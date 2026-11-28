@@ -858,7 +858,7 @@ function emptyHTML() {
     N1() +
     '</button>' +
     (imKind()
-      ? '<p class="muted" style="font-size:12.5px;margin:10px 0 0">Bringing in an existing list? Use Settings › Backup and restore › Import.</p>'
+      ? '<p class="muted" style="font-size:12.5px;margin:10px 0 0">Bringing in an existing list? Use Settings › Your records and backup › Import.</p>'
       : '') +
     '</div>'
   );

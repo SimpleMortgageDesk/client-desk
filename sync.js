@@ -5466,15 +5466,51 @@
         ) +
         grp('Security', sec + qrow) +
         grp(
-          'Storage and sync',
+          'Your records and backup',
           row(
             'Where your records are saved',
-            '<b style="color:#101C26">' + esc(rootLabel()) + '</b>',
-            btn('folder', 'Open folder'),
+            esc(rootLabel()) + '. ' + esc(pend),
+            btn('folder', 'Open folder') + ' ' + btn('sync', 'Sync now'),
             isG
               ? '<span class="cds-note">Google asks you to confirm access about once an hour. A yellow bar appears when it does, and your changes wait safely on this device.</span>'
               : ''
-          ) + row('Sync', esc(pend), btn('sync', 'Sync now'))
+          ) +
+            row(
+              'Back up everything',
+              'All records in a password-protected ZIP, saved to folders you choose, with an automatic backup every 24 hours.',
+              btn('pdfbk', 'Back up')
+            ) +
+            (window.CD_import
+              ? row(
+                  'Import or export a spreadsheet',
+                  (window.CD_imKind && window.CD_imKind()
+                    ? 'Bring in a list from an Excel or CSV file made in another app (the columns are matched for you, and you check them before anything is added), or '
+                    : '') + 'save all your records as a CSV.',
+                  (window.CD_imKind && window.CD_imKind()
+                    ? btn('imp', 'Import from Excel or CSV') + ' '
+                    : '') + btn('csvx', 'Export CSV')
+                )
+              : '') +
+            (TR().id === 'mortgage' && bkCanPick()
+              ? row(
+                  'Local copy (if ' + esc(SNAME()) + ' is slow or down)',
+                  mirOn()
+                    ? 'On: an identical copy is kept in the folder "' +
+                        esc((mirInfo() || {}).name || '') +
+                        '" on this computer.'
+                    : 'Keeps an identical copy of your records in a folder on this computer, so they still load when ' +
+                        esc(SNAME()) +
+                        ' is not responding.',
+                  btn('mirror', mirOn() ? 'Settings' : 'Set up')
+                )
+              : '') +
+            row(
+              'Use a backup file',
+              'Restore after a mistake, or add records from a ' +
+                esc(APPN) +
+                ' backup (.json). Restore replaces matching records. Add only leaves records you already have as they are.',
+              '<label class="cds-btn" for="mdRes">Restore</label><input type="file" id="mdRes" accept=".json,application/json" class="cds-file"> <label class="cds-btn" for="mdImp">Add only</label><input type="file" id="mdImp" accept=".json,application/json" class="cds-file">'
+            )
         ) +
         grp(
           'Email and calendar',
@@ -5536,50 +5572,6 @@
                       '<span class="cds-note">Shown as free time, so your diary is not blocked. Each event has the reminder and the property or client name only. Install the Outlook app on your phone and allow its notifications.</span>'
                     )
                   : ''))
-        ) +
-        grp(
-          'Backup and restore',
-          row(
-            'PDF and CSV backup',
-            'All records in a password-protected ZIP, saved to folders you choose, with an automatic backup every 24 hours.',
-            btn('pdfbk', 'Back up')
-          ) +
-            (window.CD_import
-              ? row(
-                  'Import or export a spreadsheet',
-                  (window.CD_imKind && window.CD_imKind()
-                    ? 'Bring in a list from an Excel or CSV file made in another app (the columns are matched for you, and you check them before anything is added), or '
-                    : '') + 'save all your records as a CSV.',
-                  (window.CD_imKind && window.CD_imKind()
-                    ? btn('imp', 'Import from Excel or CSV') + ' '
-                    : '') + btn('csvx', 'Export CSV')
-                )
-              : '') +
-            (TR().id === 'mortgage' && bkCanPick()
-              ? row(
-                  'Local copy (if ' + esc(SNAME()) + ' is slow or down)',
-                  mirOn()
-                    ? 'On: an identical copy is kept in the folder "' +
-                        esc((mirInfo() || {}).name || '') +
-                        '" on this computer.'
-                    : 'Keeps an identical copy of your records in a folder on this computer, so they still load when ' +
-                        esc(SNAME()) +
-                        ' is not responding.',
-                  btn('mirror', mirOn() ? 'Settings' : 'Set up')
-                )
-              : '') +
-            row(
-              'Import a backup file',
-              'Adds records from a ' +
-                esc(APPN) +
-                ' backup (.json). Records you already have are not changed.',
-              '<label class="cds-btn" for="mdImp">Choose file</label><input type="file" id="mdImp" accept=".json,application/json" class="cds-file">'
-            ) +
-            row(
-              'Restore from a backup',
-              'Puts records back after a mistake. Records in the file replace the matching records here.',
-              '<label class="cds-btn" for="mdRes">Choose file</label><input type="file" id="mdRes" accept=".json,application/json" class="cds-file">'
-            )
         ) +
         grp(
           'Sign-in and devices',
