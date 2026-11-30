@@ -37,19 +37,19 @@ function tdRow(x, t) {
     return (
       '<li class="tdrow tdedit" data-tdbox="' +
       esc(x.id) +
-      '"><div class="tdtxt" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;width:100%">' +
-      '<label class="f" style="flex:2;min-width:180px">What needs doing?<input data-tdf="text" maxlength="140" spellcheck="true" lang="en-GB" value="' +
+      '"><div class="tdadd">' +
+      '<label class="f tdtext">What needs doing?<input data-tdf="text" maxlength="140" spellcheck="true" lang="en-GB" value="' +
       esc(x.text) +
       '"></label>' +
-      '<label class="f" style="flex:1;min-width:140px">Day<input data-tdf="date" type="date" value="' +
+      '<label class="f">Day<input data-tdf="date" type="date" value="' +
       esc(x.date || '') +
       '"></label>' +
-      '<label class="tdrep" style="flex-basis:100%"><input data-tdf="daily" type="checkbox"' +
+      '<label class="tdrep"><input data-tdf="daily" type="checkbox"' +
       (x.daily ? ' checked' : '') +
       '> Repeat every day</label>' +
-      '<button type="button" class="btn sm" data-tdsave="' +
+      '<div class="add" style="margin:0;align-self:end"><button type="button" class="btn" data-tdsave="' +
       esc(x.id) +
-      '">Save</button><button type="button" class="btn ghost sm" data-tdcancel="1">Cancel</button></div></li>'
+      '">Save</button><button type="button" class="btn ghost" data-tdcancel="1">Cancel</button></div></div></li>'
     );
   var done = x.daily ? x.doneOn === t : !!x.done,
     over = !x.daily && !x.done && (x.date || t) < t;
