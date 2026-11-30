@@ -375,7 +375,13 @@ var PF_SUM = ['value', 'rent', 'pay', 'bal', 'svc', 'miss'],
   PF_MANUAL = ['ptype', 'year', 'rent', 'svc', 'gr', 'miss'];
 var pfState = null;
 function btlOf(c) {
-  return !isSpv(c) && c.stage !== 'lost' && (c.propUse === 'btl' || /buy.?to.?let/i.test(c.type || ''));
+  /* a company (SPV) case counts too, unless it is marked as a residence: its directors are the people on the summary */
+  return (
+    c.stage !== 'lost' &&
+    (c.propUse === 'btl' ||
+      /buy.?to.?let/i.test(c.type || '') ||
+      (isSpv(c) && !/^(main|second|holiday)$/.test(c.propUse || '')))
+  );
 }
 function dmy(s) {
   var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || '');
@@ -448,7 +454,7 @@ function pfRowFor(c) {
     value: c.propertyValue || '',
     rent: '',
     pay: c.monthlyPayment || '',
-    owners: people(c),
+    owners: isSpv(c) ? names(c) + (people(c) ? ' (' + people(c) + ')' : '') : people(c),
     lender: c.lender || '',
     mdate: dmy(c.completionDate),
     bal: c.loanAmount || '',
