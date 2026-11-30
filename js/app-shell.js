@@ -44,6 +44,7 @@ function renderNav() {
       ['cases', 'All ' + NS()],
       ['tasks', 'Tasks'],
       ['calculator', 'Mortgage Calculator'],
+      ['sdlt', 'Stamp duty calculator'],
       ['appointments', 'Calendar'],
       ['notebook', 'Notebook'],
       ['readdoc', 'Document reader'],
@@ -90,6 +91,7 @@ function renderNav() {
     tradesmen: 1,
     invoices: 1,
     calculator: 1,
+    sdlt: 1,
     notebook: 1,
     birthdays: 1,
     marketing: 1,
@@ -353,6 +355,7 @@ function toolItems0(l) {
     return (
       !(i[0] === 'appointments' && !T.apptTab && T.id !== 'mortgage') &&
       !(i[0] === 'calculator' && !T.calculator) &&
+      !(i[0] === 'sdlt' && T.id !== 'mortgage') &&
       !(i[0] === 'birthdays' && !T.dob) &&
       !(T.hideTabs && T.hideTabs.indexOf(i[0]) > -1)
     );
@@ -772,7 +775,12 @@ function render() {
     v.innerHTML = '<div class="empty">Loading your ' + NS() + '…</div>';
     return;
   }
-  if ((view === 'calculator' && !T.calculator) || (view === 'birthdays' && !T.dob)) view = 'tasks';
+  if (
+    (view === 'sdlt' && T.id !== 'mortgage') ||
+    (view === 'calculator' && !T.calculator) ||
+    (view === 'birthdays' && !T.dob)
+  )
+    view = 'tasks';
   if (T.hideTabs && T.hideTabs.indexOf(view) > -1) view = T.landing || 'tasks';
   if (view === 'pipeline') view = T.id === 'mortgage' ? 'cases' : T.landing || 'tasks';
   if (T.tenancyMode && (view === 'invoices' || view === 'marketing')) view = 'cases';
@@ -802,6 +810,11 @@ function render() {
       nbShown = null;
     }
     renderNotebook();
+  } else if (view === 'sdlt') {
+    if (!$('#sdMain') || !v.contains($('#sdMain'))) {
+      v.innerHTML = sdlShell();
+      sdlUpdate();
+    }
   } else if (view === 'calculator') {
     if (!$('#calcMain') || !v.contains($('#calcMain'))) {
       v.innerHTML = calcShell();

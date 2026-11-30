@@ -981,6 +981,7 @@ function renderSide() {
       : T.id === 'mortgage'
         ? [
             ['calculator', 'Mortgage Calculator'],
+            ['sdlt', 'Stamp duty calculator'],
             ['appointments', 'Calendar'],
             ['notebook', 'Notebook'],
             ['birthdays', 'Birthdays'],

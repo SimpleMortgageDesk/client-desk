@@ -34,6 +34,7 @@ var FILES = [
   'js/app-lender-pdf.js',
   'js/app-docread.js',
   'js/app-bdcard.js',
+  'js/app-sdlt.js',
   'js/app-portfolio.js',
   'js/app-appts.js',
   'js/app-remind.js',
