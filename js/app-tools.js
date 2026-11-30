@@ -974,7 +974,7 @@ function renderSide() {
           ['tasks', 'Calendar'],
           ['todo', 'To do'],
           ['reminders', 'Reminders'],
-          ['calculator', 'Calculator'],
+          ['calculator', 'Tax Calculator'],
           ['invoices', 'Quotes & invoices'],
           ['notebook', 'Notebook'],
           ['birthdays', 'Birthdays'],
@@ -991,7 +991,7 @@ function renderSide() {
           ]
         : [
             ['invoices', 'Quotes & invoices'],
-            ['calculator', T.calcKind === 'tax' ? 'Calculator' : 'Mortgage Calculator'],
+            ['calculator', T.calcKind === 'tax' ? 'Tax Calculator' : 'Mortgage Calculator'],
             ['notebook', 'Notebook'],
             ['birthdays', 'Birthdays'],
             ['marketing', 'Marketing']

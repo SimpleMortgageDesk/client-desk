@@ -14,7 +14,7 @@ function renderNav() {
           ['appointments', 'Appointments'],
           ['clients', CL()],
           ['tasks', 'Calendar'],
-          ['calculator', 'Calculator'],
+          ['calculator', 'Tax Calculator'],
           ['invoices', 'Quotes & invoices'],
           ['notebook', 'Notebook'],
           ['birthdays', 'Birthdays'],
@@ -367,75 +367,6 @@ function gbp2(n) {
 function calcPay(P, rate, n) {
   var r = rate / 1200;
   return r === 0 ? P / n : (P * r) / (1 - Math.pow(1 + r, -n));
-}
-function taxCalcShell() {
-  return (
-    '<div class="pagehead"><h1>Calculator</h1><span class="muted">VAT and a quick sole trader tax estimate</span></div><div id="calcMain" class="calc taxcalc">' +
-    '<div class="calcin"><h2 style="font-size:16px;margin:0 0 8px">VAT</h2><div class="grid">' +
-    '<label class="f">Amount<span class="ig"><i>£</i><input id="tcVat" type="number" step="any" inputmode="decimal" placeholder="e.g. 120.00"></span></label>' +
-    '<label class="f">VAT rate<select id="tcRate"><option value="20">Standard 20%</option><option value="5">Reduced 5%</option><option value="0">Zero 0%</option></select></label>' +
-    '<label class="f">The amount is<select id="tcMode"><option value="net">Without VAT (add it)</option><option value="gross">With VAT (take it out)</option></select></label></div><div id="tcVatOut"></div></div>' +
-    '<div class="calcin" style="margin-top:14px"><h2 style="font-size:16px;margin:0 0 8px">Sole trader tax estimate</h2><div class="grid">' +
-    '<label class="f">Taxable profit for the year<span class="ig"><i>£</i><input id="tcProfit" type="number" step="any" inputmode="decimal" placeholder="e.g. 45000"></span></label>' +
-    '<label class="f">Other taxable income (optional)<span class="ig"><i>£</i><input id="tcOther" type="number" step="any" inputmode="decimal" placeholder="0"></span></label></div><div id="tcTaxOut"></div>' +
-    '<p class="muted" style="font-size:12.5px;margin:10px 0 0">An estimate for 2026/27 for England, Wales and Northern Ireland: personal allowance £12,570, income tax 20%, 40% and 45%, Class 4 National Insurance 6% and 2%. It leaves out Scottish rates, dividends, student loans, pension and Gift Aid. Use it as a guide, not as a tax computation.</p></div></div>'
-  );
-}
-function taxCalcUpdate() {
-  var a = parseFloat($('#tcVat').value),
-    r = parseFloat($('#tcRate').value) / 100,
-    g = $('#tcMode').value === 'gross',
-    vo = $('#tcVatOut');
-  if (vo)
-    vo.innerHTML =
-      a >= 0
-        ? (function () {
-            var net = g ? a / (1 + r) : a,
-              vat = g ? a - net : a * r,
-              gross = g ? a : a + vat;
-            return (
-              '<div class="calcbox" style="margin-top:10px"><div class="crow"><span>Without VAT</span><b>' +
-              gbp2(net) +
-              '</b></div><div class="crow"><span>VAT</span><b>' +
-              gbp2(vat) +
-              '</b></div><div class="crow"><span>With VAT</span><b>' +
-              gbp2(gross) +
-              '</b></div></div>'
-            );
-          })()
-        : '<p class="muted" style="margin:10px 0 0">Enter an amount to work out the VAT.</p>';
-  var p = parseFloat($('#tcProfit').value),
-    o = parseFloat($('#tcOther').value) || 0,
-    to = $('#tcTaxOut');
-  if (!to) return;
-  if (!(p >= 0)) {
-    to.innerHTML =
-      '<p class="muted" style="margin:10px 0 0">Enter the taxable profit to see an estimate.</p>';
-    return;
-  }
-  var inc = p + o,
-    pa = inc > 100000 ? Math.max(0, 12570 - (inc - 100000) / 2) : 12570,
-    ti = Math.max(0, inc - pa),
-    it =
-      Math.min(ti, 37700) * 0.2 +
-      Math.max(0, Math.min(ti, 125140) - 37700) * 0.4 +
-      Math.max(0, ti - 125140) * 0.45,
-    n4 = Math.max(0, Math.min(p, 50270) - 12570) * 0.06 + Math.max(0, p - 50270) * 0.02,
-    tot = it + n4;
-  to.innerHTML =
-    '<div class="calcbox" style="margin-top:10px"><div class="crow"><span>Personal allowance used</span><b>' +
-    gbp2(pa) +
-    '</b></div><div class="crow"><span>Income tax</span><b>' +
-    gbp2(it) +
-    '</b></div><div class="crow"><span>Class 4 National Insurance</span><b>' +
-    gbp2(n4) +
-    '</b></div><div class="crow"><span><b>Total tax and NI</b></span><b>' +
-    gbp2(tot) +
-    '</b></div><div class="crow"><span>Set aside each month</span><b>' +
-    gbp2(tot / 12) +
-    '</b></div><div class="crow"><span>Left from the profit</span><b>' +
-    gbp2(p - tot) +
-    '</b></div></div>';
 }
 function calcShell() {
   if (T.calcKind === 'tax') return taxCalcShell();
