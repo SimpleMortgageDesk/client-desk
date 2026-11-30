@@ -480,13 +480,25 @@ document.addEventListener('keydown', function (e) {
   }
 });
 
-/* spelling check in every place you write sentences (notes, messages, descriptions), in British English.
-   Names, emails and numbers are left alone so they do not get red underlines. */
-document.addEventListener('focusin', function (e) {
+/* spelling check in every place you write words (notes, tasks, messages, descriptions, titles), in British English.
+   Names, emails, phone numbers, codes and numbers are left alone so they do not get red underlines.
+   It is switched on just before the box is used (touch, click or tab), because browsers read the setting when the box gets focus. */
+var SPELL_SKIP =
+  /e-?mail|phone|mobile|\btel\b|post ?code|password|number|\bno\b|\bref|url|\bvat\b|\butr\b|nino|iban|sort ?code|account|\bcode\b|name|\bdob\b|search|find|user id|company no/i;
+function spellOn(e) {
   var el = e.target;
   if (!el || !el.matches || el.hasAttribute('spellcheck')) return;
   if (el.matches('textarea, [contenteditable="true"], [contenteditable=""]')) {
     el.setAttribute('spellcheck', 'true');
-    if (!el.hasAttribute('lang')) el.setAttribute('lang', 'en-GB');
-  }
+  } else if (el.matches('input:not([type]), input[type="text"]')) {
+    if (el.hasAttribute('inputmode') || el.hasAttribute('list')) return;
+    var ac = el.getAttribute('autocomplete') || '';
+    if (ac && ac !== 'off') return;
+    if (SPELL_SKIP.test([el.id, el.name, el.getAttribute('aria-label'), el.placeholder].join(' '))) return;
+    el.setAttribute('spellcheck', 'true');
+  } else return;
+  if (!el.hasAttribute('lang')) el.setAttribute('lang', 'en-GB');
+}
+['focusin', 'pointerdown', 'touchstart'].forEach(function (n) {
+  document.addEventListener(n, spellOn, true);
 });
