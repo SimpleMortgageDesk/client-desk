@@ -4,7 +4,8 @@
 /* ---------- To do: the person's own daily tasks. Open ones due today are the first thing seen when the app opens. ---------- */
 var tdItems = [],
   tdUserNav = false,
-  tdLanded = false;
+  tdLanded = false,
+  tdEdit = null;
 function tdToday() {
   return iso(new Date());
 }
@@ -32,6 +33,24 @@ function tdSave(items) {
   renderNav();
 }
 function tdRow(x, t) {
+  if (tdEdit === x.id)
+    return (
+      '<li class="tdrow tdedit" data-tdbox="' +
+      esc(x.id) +
+      '"><div class="tdtxt" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;width:100%">' +
+      '<label class="f" style="flex:2;min-width:180px">What needs doing?<input data-tdf="text" maxlength="140" spellcheck="true" lang="en-GB" value="' +
+      esc(x.text) +
+      '"></label>' +
+      '<label class="f" style="flex:1;min-width:140px">Day<input data-tdf="date" type="date" value="' +
+      esc(x.date || '') +
+      '"></label>' +
+      '<label class="tdrep" style="flex-basis:100%"><input data-tdf="daily" type="checkbox"' +
+      (x.daily ? ' checked' : '') +
+      '> Repeat every day</label>' +
+      '<button type="button" class="btn sm" data-tdsave="' +
+      esc(x.id) +
+      '">Save</button><button type="button" class="btn ghost sm" data-tdcancel="1">Cancel</button></div></li>'
+    );
   var done = x.daily ? x.doneOn === t : !!x.done,
     over = !x.daily && !x.done && (x.date || t) < t;
   var meta = x.daily
@@ -65,6 +84,11 @@ function tdRow(x, t) {
     '>' +
     esc(meta) +
     '</small></div>' +
+    '<button type="button" class="btn ghost sm" data-tdedit="' +
+    esc(x.id) +
+    '" aria-label="Edit ' +
+    esc(x.text) +
+    '">Edit</button>' +
     '<button type="button" class="btn ghost sm danger" data-tddel="' +
     esc(x.id) +
     '" aria-label="Delete ' +
@@ -207,6 +231,41 @@ document.addEventListener(
           return Object.assign({}, x, { done: nd, doneOn: nd ? td : null });
         })
       );
+      return;
+    }
+    if ((b = t.closest('[data-tdedit]'))) {
+      tdEdit = b.getAttribute('data-tdedit');
+      render();
+      setTimeout(function () {
+        var x = document.querySelector('[data-tdf=text]');
+        if (x) x.focus();
+      }, 50);
+      return;
+    }
+    if (t.closest('[data-tdcancel]')) {
+      tdEdit = null;
+      render();
+      return;
+    }
+    if ((b = t.closest('[data-tdsave]'))) {
+      var sid = b.getAttribute('data-tdsave'),
+        bx = b.closest('[data-tdbox]'),
+        tx = bx.querySelector('[data-tdf=text]').value.trim().replace(/\s+/g, ' '),
+        dt = bx.querySelector('[data-tdf=date]').value,
+        dl = bx.querySelector('[data-tdf=daily]').checked;
+      if (!tx) {
+        toast('Type what needs doing first');
+        return;
+      }
+      tdEdit = null;
+      tdSave(
+        tdItems.map(function (x) {
+          return x.id === sid
+            ? Object.assign({}, x, { text: tx, date: dt || x.date || tdToday(), daily: dl })
+            : x;
+        })
+      );
+      toast('Updated');
       return;
     }
     if ((b = t.closest('[data-tddel]'))) {

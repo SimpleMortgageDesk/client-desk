@@ -1270,7 +1270,11 @@ function remindersHTML() {
         tone(e.date) +
         '">' +
         esc(e.kind === 'appt' ? 'Appointment' : e.kind === 'task' ? 'To do' : T.reviewWord) +
-        '</span></button><button type="button" class="btn ghost sm" data-remdone="' +
+        '</span></button><button type="button" class="btn ghost sm" ' +
+        (e.kind === 'appt'
+          ? 'data-apedit="' + esc(e.id) + '"'
+          : 'data-remedit="' + e.id + '|' + esc(e.key) + '|' + e.kind + '"') +
+        '>Edit</button><button type="button" class="btn ghost sm" data-remdone="' +
         e.id +
         '|' +
         esc(e.key) +

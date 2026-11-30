@@ -843,7 +843,9 @@ function trItem(x) {
     esc(t.text) +
     '</div>' +
     dchip +
-    '</div><div><button type="button" class="lnk" data-open="' +
+    '</div><div><button type="button" class="btn ghost sm" style="float:right;margin-left:8px" data-tkedit="' +
+    k +
+    '">Edit</button><button type="button" class="lnk" data-open="' +
     c.id +
     '">' +
     esc(names(c)) +
