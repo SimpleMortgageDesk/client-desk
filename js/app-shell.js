@@ -1594,10 +1594,11 @@ function appRow(a, i) {
     (T.dob || a.dob
       ? '<label class="f">Date of birth' +
         (T.dob ? '' : ' (optional)') +
-        (T.id === 'mortgage' ? ageTag(a.dob) : '') +
         '<input data-a="dob" type="date" value="' +
         esc(a.dob) +
-        '"></label>'
+        '">' +
+        (T.id === 'mortgage' ? ageTag(a.dob) : '') +
+        '</label>'
       : '') +
     '<label class="f">Phone<input data-a="phone" type="tel" value="' +
     esc(a.phone) +
