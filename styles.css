@@ -1420,12 +1420,12 @@ body[data-theme-trade="mortgage"] #apps{display:grid;grid-template-columns:repea
 body[data-theme-trade="mortgage"] #apps .app{margin-bottom:0}
 body[data-theme-trade="mortgage"] #apps .app:only-child{grid-column:1/-1}
 }
-/* the Today page, every trade except mortgage: a mild warm tint, an accent edge and card rows so it stands out */
-body:not([data-theme-trade="mortgage"]) .tdhome .tdpage{background:color-mix(in srgb,var(--warn-soft) 60%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 30%,var(--line));border-left:6px solid var(--warn);box-shadow:0 3px 12px color-mix(in srgb,var(--warn) 14%,transparent)}
-body:not([data-theme-trade="mortgage"]) .tdhome .tdpage .tdh{color:var(--warn);font-size:17px;border-bottom:1px solid color-mix(in srgb,var(--warn) 30%,var(--line));padding-bottom:6px}
-body:not([data-theme-trade="mortgage"]) .tdhome .tdpage .tdn{background:var(--warn);color:var(--surface)}
-body:not([data-theme-trade="mortgage"]) .tdhome .tdpage .tdrow{background:var(--surface);border:1px solid color-mix(in srgb,var(--warn) 18%,var(--line));border-radius:10px;margin:8px 0;padding:10px 12px}
-body:not([data-theme-trade="mortgage"]) .tdhome .tdpage .tdrow.tdedit{padding:12px}
-body:not([data-theme-trade="mortgage"]) .tdhome .tdpage .tdrow:hover{border-color:var(--warn)}
-body:not([data-theme-trade="mortgage"]) .tdhome .tdpage .tdchk{border-color:var(--warn)}
-body:not([data-theme-trade="mortgage"]) .tdhome .tdpage .tdchk[aria-checked="true"]{background:var(--warn);border-color:var(--warn)}
+/* the Today page, every trade (the same colour for all): a mild warm tint, an accent edge and card rows so it stands out */
+.tdhome .tdpage{background:color-mix(in srgb,var(--warn-soft) 60%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 30%,var(--line));border-left:6px solid var(--warn);box-shadow:0 3px 12px color-mix(in srgb,var(--warn) 14%,transparent)}
+.tdhome .tdpage .tdh{color:var(--warn);font-size:17px;border-bottom:1px solid color-mix(in srgb,var(--warn) 30%,var(--line));padding-bottom:6px}
+.tdhome .tdpage .tdn{background:var(--warn);color:var(--surface)}
+.tdhome .tdpage .tdrow{background:var(--surface);border:1px solid color-mix(in srgb,var(--warn) 18%,var(--line));border-radius:10px;margin:8px 0;padding:10px 12px}
+.tdhome .tdpage .tdrow.tdedit{padding:12px}
+.tdhome .tdpage .tdrow:hover{border-color:var(--warn)}
+.tdhome .tdpage .tdchk{border-color:var(--warn)}
+.tdhome .tdpage .tdchk[aria-checked="true"]{background:var(--warn);border-color:var(--warn)}
