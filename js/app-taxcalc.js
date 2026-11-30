@@ -46,6 +46,19 @@ var TAXC = {
   ctMR: 3 / 200,
   pensionAA: 60000
 };
+/* allowable expenses: the usual headings, added up into one total */
+var TC_EXP = [
+  ['Office, premises and utilities', 'rent, rates, heat, light, home office'],
+  ['Travel and vehicle', 'fuel, mileage, parking, repairs, van or car running costs'],
+  ['Staff and subcontractors', 'wages, employer NI, pension, subcontractor costs'],
+  ['Stock, materials and equipment', 'goods for resale, materials, tools, small equipment'],
+  ['Insurance', 'public liability, professional indemnity, business insurance'],
+  ['Professional fees', 'accountant, legal, bookkeeping, subscriptions, licences'],
+  ['Advertising and marketing', 'website, adverts, leaflets, promotion'],
+  ['Phone, internet and software', 'mobile, broadband, apps and subscriptions'],
+  ['Finance and bank charges', 'bank fees, card fees, loan interest on business loans'],
+  ['Training and other costs', 'courses, uniform, cleaning, anything else allowable']
+];
 var tcYear = 'cur',
   tcTab = 'vat',
   tcTips = false;
@@ -171,7 +184,9 @@ function tcDirIn() {
   var d = $('#dD'),
     dv = d && d.value.trim() !== '' ? parseFloat(d.value) : null;
   return {
-    P: tcNum('dP'),
+    P: tcNum('dG') - tcExpTotal('de'),
+    G: tcNum('dG'),
+    X: tcExpTotal('de'),
     S: tcNum('dS'),
     E: tcNum('dE'),
     B: tcNum('dB'),
@@ -185,6 +200,25 @@ function tcDirIn() {
     assoc: Math.round(tcNum('dAs')),
     ea: !!($('#dEA') && $('#dEA').checked)
   };
+}
+/* the expenses boxes for one calculator (prefix 'se' for the sole trader, 'de' for the company) */
+function tcExpSection(pre) {
+  return (
+    '<h3 style="font-size:14px;margin:14px 0 2px">Allowable expenses</h3><p class="muted" style="font-size:12.5px;margin:0 0 8px">Only costs wholly and exclusively for the business. Leave blank what does not apply.</p><div class="grid">' +
+    TC_EXP.map(function (e, i) {
+      return tcMoneyField(pre + i, e[0], '0', e[1]);
+    }).join('') +
+    '</div><div class="crow" style="margin-top:8px"><span><b>Total allowable expenses</b></span><b id="' +
+    pre +
+    'Tot">£0.00</b></div>'
+  );
+}
+function tcExpTotal(pre) {
+  var t = 0;
+  for (var i = 0; i < TC_EXP.length; i++) t += tcNum(pre + i);
+  var e = $('#' + pre + 'Tot');
+  if (e) e.textContent = gbp2(t);
+  return t;
 }
 function tcRow(l, v, bold) {
   return '<div class="crow"><span>' + (bold ? '<b>' + l + '</b>' : l) + '</span><b>' + v + '</b></div>';
@@ -322,20 +356,24 @@ function tcBody() {
       '<label class="f">The amount is<select id="tcMode"><option value="net">Without VAT (add it)</option><option value="gross">With VAT (take it out)</option></select></label></div><div id="tcVatOut"></div></div>',
     sole =
       '<div class="calcin"><h2 style="font-size:16px;margin:0 0 8px">Sole trader tax estimate</h2><div class="grid">' +
-      tcMoneyField('tcProfit', 'Taxable profit for the year', 'e.g. 45000') +
+      tcMoneyField('tcGross', 'Gross income (turnover) for the year', 'e.g. 60000', 'Before any expenses') +
       tcMoneyField('tcOther', 'Other taxable income (optional)', '0') +
-      '</div><div id="tcTaxOut"></div></div>',
+      '</div>' +
+      tcExpSection('se') +
+      '<div id="tcTaxOut"></div></div>',
     dir =
       '<div class="calcin"><h2 style="font-size:16px;margin:0 0 4px">Limited company director</h2>' +
       '<p class="muted" style="font-size:13px;margin:0 0 10px">Enter the company figures and your own. Leave anything that does not apply empty.</p>' +
       '<h3 style="font-size:14px;margin:8px 0">The company</h3><div class="grid">' +
-      tcMoneyField('dP', 'Profit before paying the director', 'e.g. 100000') +
+      tcMoneyField('dG', 'Gross income (turnover)', 'e.g. 120000', 'Before any expenses') +
       tcMoneyField('dS', "Director's salary", 'e.g. 12570') +
       tcMoneyField('dE', 'Employer pension payment', '0', 'Paid by the company into your pension') +
       tcMoneyField('dB', 'Benefits in kind (taxable value)', '0', 'Company car, private medical, etc.') +
       tcMoneyField('dC', 'Equipment or vehicles bought', '0', 'Claimed in full against profit') +
       '<label class="f">Other companies you control<input id="dAs" type="number" step="1" min="0" inputmode="numeric" placeholder="0"><small class="muted">They share the corporation tax limits</small></label>' +
-      '</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" id="dEA"> The company claims the Employment Allowance (not possible if the director is the only employee)</label>' +
+      '</div>' +
+      tcExpSection('de') +
+      '<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px"><input type="checkbox" id="dEA"> The company claims the Employment Allowance (not possible if the director is the only employee)</label>' +
       '<h3 style="font-size:14px;margin:14px 0 8px">Dividends</h3><div class="grid">' +
       tcMoneyField('dD', 'Dividends to take', 'Blank = all profit') +
       '<label class="f">Spouse or partner share (%)<input id="dSP" type="number" step="any" min="0" max="100" inputmode="decimal" placeholder="0"><small class="muted">They must really own those shares</small></label>' +
@@ -416,17 +454,25 @@ function taxCalcUpdate() {
   }
   var to = $('#tcTaxOut');
   if (to) {
-    var p = parseFloat($('#tcProfit').value),
+    var gr = tcNum('tcGross'),
+      ex = tcExpTotal('se'),
+      p = gr - ex,
       o = parseFloat($('#tcOther').value) || 0;
-    if (!(p >= 0)) {
+    if (!(gr > 0)) {
       to.innerHTML =
-        '<p class="muted" style="margin:10px 0 0">Enter the taxable profit to see an estimate.</p>';
+        '<p class="muted" style="margin:10px 0 0">Enter your gross income to see an estimate.</p>';
+    } else if (p < 0) {
+      to.innerHTML =
+        '<p class="muted" style="margin:10px 0 0">The expenses are more than the income, so there is a loss and no tax on the business this year.</p>';
     } else {
       var it = tcIncomeTax(p + o, 0, 0, y),
         n4 = tcClass4(p),
         tot = it.tax + n4;
       to.innerHTML =
         '<div class="calcbox" style="margin-top:10px">' +
+        tcRow('Gross income', gbp2(gr)) +
+        tcRow('Allowable expenses', gbp2(ex)) +
+        tcRow('Taxable profit', gbp2(p), true) +
         tcRow('Personal allowance used', gbp2(it.pa)) +
         tcRow('Income tax', gbp2(it.tax)) +
         tcRow('Class 4 National Insurance', gbp2(n4)) +
@@ -442,8 +488,10 @@ function taxCalcUpdate() {
 }
 function tcDirHTML(y, k) {
   var o = tcDirIn();
+  if (!(o.G > 0))
+    return '<p class="muted" style="margin:10px 0 0">Enter the company\u2019s gross income to see the figures.</p>';
   if (!(o.P > 0))
-    return '<p class="muted" style="margin:10px 0 0">Enter the company profit to see the figures.</p>';
+    return '<p class="muted" style="margin:10px 0 0">The expenses are more than the income, so there is no profit to pay out.</p>';
   var r = tcDirector(o, y),
     notes = [];
   if (r.capped)
@@ -508,7 +556,9 @@ function tcDirHTML(y, k) {
     '<div class="calcbox" style="margin-top:12px"><h3 style="font-size:14px;margin:0 0 6px">The company, ' +
     k.replace('-', '/') +
     '</h3>' +
-    tcRow('Profit before paying the director', m(o.P)) +
+    tcRow('Gross income', m(o.G)) +
+    tcRow('Allowable expenses', m(o.X)) +
+    tcRow('Profit before paying the director', m(o.P), true) +
     tcRow("Director's salary", m(o.S)) +
     tcRow('Employer National Insurance' + (r.ea ? ' (after Employment Allowance)' : ''), m(r.er)) +
     (o.E ? tcRow('Employer pension payment', m(o.E)) : '') +
@@ -611,6 +661,7 @@ document.addEventListener('click', function (e) {
 ['input', 'change'].forEach(function (n) {
   document.addEventListener(n, function (e) {
     var el = e.target;
-    if (el && el.closest && el.closest('.taxcalc') && /^(tc|d)[A-Za-z]+$/.test(el.id || '')) taxCalcUpdate();
+    if (el && el.closest && el.closest('.taxcalc') && /^((tc|d)[A-Za-z]+|(se|de)\d)$/.test(el.id || ''))
+      taxCalcUpdate();
   });
 });
