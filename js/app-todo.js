@@ -44,6 +44,9 @@ function tdRow(x, t) {
       '<label class="f">Day<input data-tdf="date" type="date" value="' +
       esc(x.date || '') +
       '"></label>' +
+      '<label class="f">Time<input data-tdf="time" type="time" value="' +
+      esc(x.time || '') +
+      '"></label>' +
       '<label class="tdrep"><input data-tdf="daily" type="checkbox"' +
       (x.daily ? ' checked' : '') +
       '> Repeat every day</label>' +
@@ -64,6 +67,7 @@ function tdRow(x, t) {
         : x.date && x.date > t
           ? 'Due ' + fd(x.date)
           : 'Due today';
+  if (x.time && !x.done) meta += ' at ' + x.time;
   return (
     '<li class="tdrow' +
     (done ? ' done' : '') +
@@ -112,10 +116,17 @@ function tdHTML() {
         return String(b.doneOn || '').localeCompare(String(a.doneOn || ''));
       });
   open.sort(function (a, b) {
-    return (a.daily ? 1 : 0) - (b.daily ? 1 : 0) || String(a.date || '').localeCompare(String(b.date || ''));
+    return (
+      (a.daily ? 1 : 0) - (b.daily ? 1 : 0) ||
+      String(a.date || '').localeCompare(String(b.date || '')) ||
+      String(a.time || '99:99').localeCompare(String(b.time || '99:99'))
+    );
   });
   later.sort(function (a, b) {
-    return String(a.date).localeCompare(String(b.date));
+    return (
+      String(a.date).localeCompare(String(b.date)) ||
+      String(a.time || '99:99').localeCompare(String(b.time || '99:99'))
+    );
   });
   var sec = function (h, l, id, empty) {
     return (
@@ -156,6 +167,7 @@ function tdHTML() {
     '<label class="f">Day<input id="td-date" type="date" value="' +
     t +
     '"></label>' +
+    '<label class="f">Time<input id="td-time" type="time" aria-label="Time (optional)"></label>' +
     '<label class="tdrep"><input id="td-daily" type="checkbox"> Repeat every day</label>' +
     '<div class="add" style="margin:0;align-self:end"><button type="submit" class="btn">Add</button></div></form>' +
     '<p id="tdMsg" role="alert" class="tmmsg"></p>' +
@@ -200,6 +212,7 @@ document.addEventListener('submit', function (e) {
         id: 'td' + uid() + Date.now().toString(36),
         text: tx.slice(0, 140),
         date: dt,
+        time: $('#td-time').value || '',
         daily: daily,
         done: false,
         created: Date.now()
@@ -252,6 +265,7 @@ document.addEventListener(
         bx = b.closest('[data-tdbox]'),
         tx = bx.querySelector('[data-tdf=text]').value.trim().replace(/\s+/g, ' '),
         dt = bx.querySelector('[data-tdf=date]').value,
+        tm = bx.querySelector('[data-tdf=time]').value,
         dl = bx.querySelector('[data-tdf=daily]').checked;
       if (!tx) {
         toast('Type what needs doing first');
@@ -261,7 +275,7 @@ document.addEventListener(
       tdSave(
         tdItems.map(function (x) {
           return x.id === sid
-            ? Object.assign({}, x, { text: tx, date: dt || x.date || tdToday(), daily: dl })
+            ? Object.assign({}, x, { text: tx, date: dt || x.date || tdToday(), time: tm, daily: dl })
             : x;
         })
       );
