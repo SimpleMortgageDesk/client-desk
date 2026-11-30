@@ -1400,7 +1400,7 @@ function tkEditor(k, t) {
   return (
     '<div class="tkedit" data-tkbox="' +
     k +
-    '"><input type="text" data-tkf="text" value="' +
+    '"><input type="text" data-tkf="text" spellcheck="true" lang="en-GB" value="' +
     esc(t.text) +
     '" aria-label="Task"><input type="date" data-tkf="due" value="' +
     esc(t.due || '') +
@@ -1424,7 +1424,7 @@ function noteItem(n, list, suffix, fmt) {
     return (
       '<div class="note"><small>' +
       head +
-      '</small><textarea id="ntEdit" class="nbb" style="min-height:140px" aria-label="Edit note">' +
+      '</small><textarea id="ntEdit" class="nbb" style="min-height:140px" spellcheck="true" lang="en-GB" aria-label="Edit note">' +
       esc(n.text || '') +
       '</textarea><div class="add"><button type="button" class="btn" id="ntEditSave">Save changes</button><button type="button" class="btn ghost" id="ntEditCancel">Cancel</button></div>' +
       tblBlock(n, list) +

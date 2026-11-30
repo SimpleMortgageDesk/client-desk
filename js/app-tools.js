@@ -404,7 +404,7 @@ function renderLive() {
               })
               .join('')
           : '<span class="muted">No tasks yet.</span>') +
-        '<div class="add"><input type="text" id="tkText" placeholder="Add a task, e.g. ' +
+        '<div class="add"><input type="text" id="tkText" spellcheck="true" lang="en-GB" placeholder="Add a task, e.g. ' +
         esc(T.taskHint) +
         '" aria-label="New task"><input type="date" id="tkDue" aria-label="Due date"><input type="time" id="tkTime" aria-label="Time"><label class="prichk"><input type="checkbox" id="tkPri"> High priority</label><button type="button" class="btn ghost" id="tkAdd">Add task</button><button type="button" class="btn" id="tkBook">Book appointment</button></div></fieldset>';
   box.innerHTML =
@@ -1262,7 +1262,7 @@ function openTray() {
   var t = $('#tray');
   t.hidden = false;
   t.innerHTML =
-    '<div class="th"><div><div class="eyebrow">Task tray</div><h2>Tasks</h2></div><button type="button" class="btn ghost" data-trclose>Close</button></div><div class="tb"><div class="tadd"><input type="text" id="trNewText" class="wide2" placeholder="New task, e.g. ' +
+    '<div class="th"><div><div class="eyebrow">Task tray</div><h2>Tasks</h2></div><button type="button" class="btn ghost" data-trclose>Close</button></div><div class="tb"><div class="tadd"><input type="text" id="trNewText" class="wide2" spellcheck="true" lang="en-GB" placeholder="New task, e.g. ' +
     esc(T.taskHint) +
     '" aria-label="New task"><input type="text" id="trNewCase" list="trCases" placeholder="Client (name or C number)" aria-label="Client"><datalist id="trCases"></datalist><input type="date" id="trNewDue" aria-label="Due date"><input type="time" id="trNewTime" aria-label="Time"><label class="prichk"><input type="checkbox" id="trNewPri"> High priority</label><button type="button" class="btn wide2" id="trAdd">Add task</button></div><input type="search" id="trQ" class="search" style="width:100%" placeholder="Search tasks or clients" aria-label="Search tasks" value="' +
     esc(trQuery) +

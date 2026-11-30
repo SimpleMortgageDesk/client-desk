@@ -262,7 +262,7 @@ function protFs(c) {
     '</button></div>' +
     (protHidden
       ? '<span class="muted">Hidden.</span>'
-      : '<label class="f">New note<textarea id="prText" rows="3" placeholder="' +
+      : '<label class="f">New note<textarea id="prText" rows="3" spellcheck="true" lang="en-GB" placeholder="' +
         esc(xl.ph) +
         '">' +
         esc(prDraft) +
