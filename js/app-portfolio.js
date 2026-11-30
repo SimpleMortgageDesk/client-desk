@@ -469,9 +469,6 @@ function pfLoad(k) {
   })[0];
   if (!grp) return;
   var cs = pfCases(grp.ps);
-  var kens = cs.filter(function (c) {
-    return /kensington/i.test(c.lender || '') && c.lenderRef;
-  })[0];
   pfState = {
     k: k,
     applicant:
@@ -487,7 +484,6 @@ function pfLoad(k) {
           return p.name;
         })
         .join(' & '),
-    ref: kens ? kens.lenderRef : '',
     rows: cs.slice(0, PF_MAX).map(pfRowFor)
   };
 }
@@ -531,9 +527,7 @@ function pfBody() {
     '<label class="f">Applicant name (one summary per application)<input id="pfApp" value="' +
     esc(pfState.applicant) +
     '"></label>' +
-    '<label class="f">Kensington account reference number<input id="pfRef" value="' +
-    esc(pfState.ref) +
-    '"></label></div>';
+    '</div>';
   h +=
     '<div class="muted" style="font-size:12px;margin:6px 0">Filled in from the cases. Property type, year purchased, rental income, service charge, ground rent and missed payments are not stored in the app: type them here before you save. They are lost when you close this window. Untick a property to leave it out.</div>';
   h +=
@@ -602,9 +596,7 @@ function pfUsed() {
 function pfCopyText() {
   var T = pfTotals(),
     L = [
-      ['Applicant name:', pfState.applicant, '', 'Kensington account reference number:', pfState.ref].join(
-        '\t'
-      ),
+      ['Applicant name:', pfState.applicant].join('\t'),
       PF_COLS.map(function (c) {
         return c[1];
       }).join('\t')
@@ -659,10 +651,7 @@ function pfPdf() {
   });
   var data = pdfBuildReport([sec], [], {
     title: 'PERSONAL PORTFOLIO SUMMARY',
-    lines: [
-      'Applicant name: ' + (pfState.applicant || ''),
-      'Kensington account reference number: ' + (pfState.ref || '')
-    ],
+    lines: ['Applicant name: ' + (pfState.applicant || '')],
     footer: 'Personal Portfolio Summary'
   });
   var nm =
@@ -753,10 +742,6 @@ function openPortfolio(key) {
       d = x.getAttribute && x.getAttribute('data-pf');
     if (x.id === 'pfApp') {
       pfState.applicant = x.value;
-      return;
-    }
-    if (x.id === 'pfRef') {
-      pfState.ref = x.value;
       return;
     }
     if (d) {
