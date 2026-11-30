@@ -1,7 +1,7 @@
 'use strict';
 /* MySimpleDesk app: Mortgage adviser: Portfolio summary. Fills in a client\'s buy to let cases for the Personal Portfolio Summary form,
    as a PDF or a table to paste into a spreadsheet. The values typed in (property type, year purchased, rental income, service charge,
-   ground rent, missed payments) are held only while the window is open and are never saved.
+   ground rent) are held only while the window is open and are never saved.
    All the app-*.js files share one page: they are loaded in this order by index.html and use each other's functions. */
 
 /* ---------- a small PDF writer (landscape A4 tables) ---------- */
@@ -367,12 +367,11 @@ var PF_COLS = [
   ['mdate', 'Date of Mortgage', 1],
   ['bal', 'Mortgage Balance Outstanding', 1],
   ['svc', 'Annual Service Charge Amount', 1],
-  ['gr', 'Annual Ground Rent Amount', 1],
-  ['miss', 'Current number of missed payments', 1]
+  ['gr', 'Annual Ground Rent Amount', 1]
 ];
-var PF_SUM = ['value', 'rent', 'pay', 'bal', 'svc', 'miss'],
+var PF_SUM = ['value', 'rent', 'pay', 'bal', 'svc'],
   PF_MAX = 20,
-  PF_MANUAL = ['ptype', 'year', 'rent', 'svc', 'gr', 'miss'];
+  PF_MANUAL = ['ptype', 'year', 'rent', 'svc', 'gr'];
 var pfState = null;
 function btlOf(c) {
   /* a company (SPV) case counts too, unless it is marked as a residence: its directors are the people on the summary */
@@ -459,8 +458,7 @@ function pfRowFor(c) {
     mdate: dmy(c.completionDate),
     bal: c.loanAmount || '',
     svc: '',
-    gr: '',
-    miss: ''
+    gr: ''
   };
 }
 function pfLoad(k) {
@@ -503,7 +501,7 @@ function pfTotals() {
   return T;
 }
 function pfMoney(k, v) {
-  return k === 'miss' ? String(v) : '£' + Number(v).toLocaleString('en-GB', { maximumFractionDigits: 2 });
+  return '£' + Number(v).toLocaleString('en-GB', { maximumFractionDigits: 2 });
 }
 function pfBody() {
   var grps = pfGroups(),
@@ -529,7 +527,7 @@ function pfBody() {
     '"></label>' +
     '</div>';
   h +=
-    '<div class="muted" style="font-size:12px;margin:6px 0">Filled in from the cases. Property type, year purchased, rental income, service charge, ground rent and missed payments are not stored in the app: type them here before you save. They are lost when you close this window. Untick a property to leave it out.</div>';
+    '<div class="muted" style="font-size:12px;margin:6px 0">Filled in from the cases. Property type, year purchased, rental income, service charge and ground rent are not stored in the app: type them here before you save. They are lost when you close this window. Untick a property to leave it out.</div>';
   h +=
     '<div style="overflow:auto;border:1px solid var(--line,#D4DBDF);border-radius:8px"><table class="pftab"><thead><tr><th></th>' +
     PF_COLS.map(function (c) {
@@ -554,9 +552,7 @@ function pfBody() {
           '" value="' +
           esc(r[c[0]]) +
           '"' +
-          (['value', 'rent', 'pay', 'bal', 'svc', 'gr', 'miss'].indexOf(c[0]) > -1
-            ? ' inputmode="decimal"'
-            : '') +
+          (['value', 'rent', 'pay', 'bal', 'svc', 'gr'].indexOf(c[0]) > -1 ? ' inputmode="decimal"' : '') +
           (PF_MANUAL.indexOf(c[0]) > -1 ? ' class="pfman"' : '') +
           '></td>'
         );
@@ -773,8 +769,7 @@ function openPortfolio(key) {
         mdate: '',
         bal: '',
         svc: '',
-        gr: '',
-        miss: ''
+        gr: ''
       });
       draw();
       return;
