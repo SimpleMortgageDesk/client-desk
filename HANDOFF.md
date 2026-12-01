@@ -1,4 +1,4 @@
-# MySimpleDesk – handoff (build LATEST271)
+# MySimpleDesk – handoff (build LATEST272)
 
 Live: https://mysimpledesk.co.uk · Repo: `SimpleMortgageDesk/client-desk` (old name `simplemortgagedesk/client-desk` still redirects; update the git remote when convenient) · Push to `main` auto-deploys (Cloudflare Pages + Functions + D1).
 
@@ -33,7 +33,7 @@ Welcome email; sign-in-first registration with automatic email proof; To do, Rem
 - Admin table full width; one-button login; native iPhone app (needs $99/yr Apple account).
 
 ## Testing notes
-Playwright suites are in the session scratchpad `qa/` (not in the repo): run against `python3 -m http.server 8766`; test mode `?test=<trade|both>`; tests set `window.CD_DEMO=false` to exercise the login gate. Server tests are in `srv/`. About 60 Playwright suites passed at LATEST271 (see the list in the session notes); a few older suites are slow or time-dependent (widths, gasdeep, carpage was timing-sensitive until LATEST271).
+Playwright suites are in the session scratchpad `qa/` (not in the repo): run against `python3 -m http.server 8766`; test mode `?test=<trade|both>`; tests set `window.CD_DEMO=false` to exercise the login gate. Server tests are in `srv/`. About 60 Playwright suites passed at LATEST272 (see the list in the session notes); a few older suites are slow or time-dependent (widths, gasdeep, carpage was timing-sensitive until LATEST272).
 
 ## Speed notes (added 2026-11-23)
 - `sw.js` now serves script and style files that carry a `?v=` code straight from its saved copy (no server check), and saves them at install, so repeat opens skip the network for code. This relies on the `?v=` code changing whenever a file changes: the Cloudflare build stamps it from a hash of the content. On a manual (unbuilt) deploy, bump the `?v=` labels or users will keep old files.
@@ -97,3 +97,4 @@ Pipeline removed for every trade (nav item, board page, drag-between-stages code
 - **Tax Calculator** (accountant only, `js/app-taxcalc.js`): VAT, sole trader and limited company director planner for previous/current/next tax year. All rates live in the TAXY and TAXC tables at the top: update them after each Budget. 2027/28 is flagged as an estimate. Could not be checked against gov.uk from the build session (network blocked): please verify the figures once.
 
 **Standing rule from the owner (30 Nov 2026):** from now on every amendment applies to all trades **except mortgage adviser**, unless the owner says otherwise. Gate trade-specific changes with `T.id !== 'mortgage'` / `body:not([data-theme-trade="mortgage"])`.
+- **Application forms** (`js/app-appform.js`): the mortgage PDF reader also reads application and fact-find FORMS by their labels ("Label: value", label with answer underneath, row of labels over row of answers; Applicant 1/2 sections). pdfText marks column gaps with a tab. After a new case is made the message lists what was not found. Add a label to AF_LABELS when a form uses a wording that is not read.

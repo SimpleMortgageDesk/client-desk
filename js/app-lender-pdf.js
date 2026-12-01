@@ -457,6 +457,26 @@ function docExtract(text) {
     if (phL[j] || (apps.length === 1 && phL[0])) a.phone = phL[j] || phL[0];
     if (adL[j] || (apps.length > 1 && adL.length === 1 && j === 0)) a.address = adL[j] || adL[0];
   });
+  // a form with labels and boxes (an application or a fact-find) is read by its labels, for anything the lender-letter rules did not find
+  var af = typeof docAppForm === 'function' ? docAppForm(text) : null;
+  if (af) {
+    Object.keys(af.items).forEach(function (k) {
+      add(k, af.items[k], 'Form: ' + k);
+    });
+    if (af.items.companyNumber) add('borrowerType', 'spv', 'Company number found');
+    af.applicants.forEach(function (fa, j) {
+      var a = apps[j];
+      if (!a && apps.length && !fa.name) return;
+      if (!a) {
+        a = {};
+        apps[j] = a;
+      }
+      ['name', 'dob', 'phone', 'email', 'address'].forEach(function (k) {
+        if (!a[k] && fa[k]) a[k] = fa[k];
+      });
+    });
+    apps = apps.filter(Boolean).slice(0, 4);
+  }
   // property use and case type, from clear wording (check these in the review list)
   var puv = null,
     puw = '';
@@ -667,14 +687,21 @@ function pdfText(file) {
             })
             .then(function (tc) {
               var last = null,
-                line = '';
+                line = '',
+                endX = null;
               tc.items.forEach(function (it) {
-                var y = it.transform[5];
+                var y = it.transform[5],
+                  x = it.transform[4];
+                /* blank items only mark a space: the gap is measured between the words either side */
+                if (!String(it.str).trim()) return;
                 if (last !== null && Math.abs(y - last) > 2) {
                   out += line + '\n';
                   line = '';
+                  endX = null;
                 }
-                line += it.str + ' ';
+                /* a wide gap on the same row is a new column of a table or form: marked with a tab */
+                line += (line ? (endX !== null && x - endX > 12 ? '\t' : ' ') : '') + it.str;
+                endX = x + (it.width || 0);
                 last = y;
               });
               out += line + '\n';
@@ -833,6 +860,7 @@ function importPdfs(files) {
         }
       ];
       $('#toast').hidden = true;
+      docMiss = docMissing(d);
       var cands = docCandidates(d.applicants, d.propertyAddress);
       if (!cands.length) return docCreate(d);
       docChooseClient(d, cands, files, r);
@@ -925,11 +953,32 @@ function docAsk(title, body, buttons) {
     if (f) f();
   });
 }
+/* the main facts a case needs, and which of them the document did not give */
+var docMiss = [];
+function docMissing(d) {
+  var a = (d.applicants || [])[0] || {},
+    m = [];
+  if (!a.name) m.push('name');
+  if (!a.dob) m.push('date of birth');
+  if (!a.phone && !a.email) m.push('phone or email');
+  if (!a.address) m.push('home address');
+  if (!d.loanAmount) m.push('loan amount');
+  if (!d.propertyValue && !d.purchasePrice) m.push('property value or price');
+  if (!d.termYears) m.push('term');
+  if (!d.propertyAddress) m.push('property address');
+  return m;
+}
 function docCreate(d) {
   openDrawer(null, d);
   newBase = '';
   setTimeout(autoSave, 300);
-  toast('Case created from the document and saved. Check every detail before relying on it.');
+  var miss = docMiss;
+  docMiss = [];
+  toast(
+    'Case created from the document and saved.' +
+      (miss.length ? ' Not found in the document: ' + miss.join(', ') + '. Please fill those in.' : '') +
+      ' Check every detail before relying on it.'
+  );
 }
 /* the document matches someone already here: update them, add a second property, or really make a new client */
 function docChooseClient(d, cands, files, r) {

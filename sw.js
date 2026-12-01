@@ -32,6 +32,7 @@ var FILES = [
   'js/app-import.js',
   'js/app-mortgage.js',
   'js/app-lender-pdf.js',
+  'js/app-appform.js',
   'js/app-docread.js',
   'js/app-bdcard.js',
   'js/app-sdlt.js',
