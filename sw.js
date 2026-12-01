@@ -12,6 +12,7 @@ var FILES = [
   'sync.js',
   'config.js',
   'trades.js',
+  'testdata.js',
   'js/app-core.js',
   'js/app-shell.js',
   'js/app-clients.js',

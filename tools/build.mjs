@@ -44,6 +44,7 @@ const FILES = [
   '404.html',
   'config.js',
   'trades.js',
+  'testdata.js',
   'sync.js',
   'styles.css',
   'sw.js',
