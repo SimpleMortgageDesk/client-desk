@@ -39,6 +39,26 @@ function navParts(k) {
   var p = String(k).split('|');
   return { v: p[0], d: p[1], t: p[2], o: p[3] };
 }
+/* the same red Back button at the top of every window that opens over the page (settings, document reader, appointment, questions, task list) */
+function navAddBack() {
+  var tr = $('#tray'),
+    list = [navOverlay()];
+  if (tr && !tr.hidden) list.push(tr);
+  list.forEach(function (o) {
+    if (!o) return;
+    var card =
+      o.id === 'tray'
+        ? o.querySelector('.th')
+        : o.querySelector('[role="dialog"],.cds,.apm') || o.firstElementChild;
+    if (!card || card.querySelector('.navback-in')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn backbtn navback-in';
+    b.setAttribute('data-navwin', '1');
+    b.innerHTML = '&larr; Back';
+    card.insertBefore(b, card.firstChild);
+  });
+}
 function navBtn() {
   var b = $('#navBack');
   if (b) b.hidden = navStk.length < 2;
@@ -49,7 +69,9 @@ function navFree() {
 }
 /* called after anything may have changed: remember a new step, or tidy the history when something was closed */
 function navSync() {
-  if (navBusy || !appReady) return;
+  if (!appReady) return;
+  navAddBack();
+  if (navBusy) return;
   var k = navKey(navNow()),
     top = navStk[navStk.length - 1];
   if (top === undefined) {
@@ -147,6 +169,17 @@ window.addEventListener('popstate', function (e) {
   }, 120);
 });
 document.addEventListener('click', function (e) {
+  var w = e.target && e.target.closest && e.target.closest('[data-navwin]');
+  if (w) {
+    e.preventDefault();
+    /* a window: step back (which closes it), or close it straight away when there is no step to go back to */
+    var ov = navOverlay(),
+      tr = $('#tray');
+    if (navStk.length > 1) history.back();
+    else if (ov) navCloseWindow(ov);
+    else if (tr && !tr.hidden) closeTray();
+    return;
+  }
   var b = e.target && e.target.closest && e.target.closest('#navBack');
   if (!b) return;
   e.preventDefault();

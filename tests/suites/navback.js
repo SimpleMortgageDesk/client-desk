@@ -42,8 +42,13 @@ for(const id of IDS){
  await p.evaluate(()=>{const b=document.querySelector('[data-sideacct="1"],#settingsBtn');b&&b.click()});await p.waitForTimeout(700);
  const so=await st();
  if(so.ov){await p.goBack();await p.waitForTimeout(800);ok(tag+': browser Back closes the Settings window',!(await st()).ov)}
+ // the red Back button inside windows
+ await p.evaluate(()=>{try{drStart()}catch(e){}});await p.waitForTimeout(600);
+ const rb=await p.evaluate(()=>{const x=document.querySelector('#drOv .navback-in');return !!x&&getComputedStyle(x).backgroundColor==='rgb(253, 227, 224)'});
+ ok(tag+': the document reader window has the red Back button',rb);
+ if(rb){await p.evaluate(()=>document.querySelector('#drOv .navback-in').click());await p.waitForTimeout(800);ok(tag+': its Back button closes the window and stays in the app',!(await p.evaluate(()=>!!document.getElementById('drOv')))&&(await st()).url.startsWith('http://localhost'))}
  // task tray
  await p.evaluate(()=>{try{openTray()}catch(e){}});await p.waitForTimeout(500);
- if((await st()).tray){await p.goBack();await p.waitForTimeout(700);ok(tag+': browser Back closes the task list',!(await st()).tray)}
+ if((await st()).tray){ok(tag+': the task list has the red Back button',await p.evaluate(()=>!!document.querySelector('#tray .navback-in')));await p.goBack();await p.waitForTimeout(700);ok(tag+': browser Back closes the task list',!(await st()).tray)}
  ok(tag+': no script errors',er.length===0,er.slice(0,2).join('|'));await p.close()}}
 console.log(R.filter(x=>!x).length+' failed of '+R.length);await b.close()})();
