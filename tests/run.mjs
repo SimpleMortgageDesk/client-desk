@@ -129,7 +129,11 @@ async function worker(i) {
     const r = await runOne(t, work);
     results.push(r);
     console.log((r.bad.length ? 'FAIL ' : 'PASS ') + t.name.padEnd(14) + r.secs + 's');
-    if (r.bad.length) console.log(r.bad.slice(0, 6).map((x) => '     ' + x.replace(/\n/g, '\n     ')).join('\n'));
+    if (r.bad.length) {
+      console.log(r.bad.slice(0, 6).map((x) => '     ' + x.replace(/\n/g, '\n     ')).join('\n'));
+      /* the end of what the test printed usually says which step it was on */
+      console.log(r.out.split('\n').filter(Boolean).slice(-14).map((x) => '   | ' + x.slice(0, 220)).join('\n'));
+    }
   }
 }
 await Promise.all(Array.from({ length: Math.max(1, jobs) }, (_, i) => worker(i)));
