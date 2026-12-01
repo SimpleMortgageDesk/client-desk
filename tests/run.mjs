@@ -122,10 +122,10 @@ let next = 0;
 async function worker(i) {
   while (next < list.length) {
     const t = list[next++];
-    /* each test gets its own empty folder, with the sample documents inside, so screenshots never land in the project */
+    /* each test gets its own folder with a copy of the sample documents, so screenshots and files a test writes never land in the project */
     const work = path.join(base, t.name);
     fs.mkdirSync(work, { recursive: true });
-    fs.symlinkSync(path.join(T, 'fixtures', 'docs'), path.join(work, 'docs'));
+    fs.cpSync(path.join(T, 'fixtures', 'docs'), path.join(work, 'docs'), { recursive: true });
     const r = await runOne(t, work);
     results.push(r);
     console.log((r.bad.length ? 'FAIL ' : 'PASS ') + t.name.padEnd(14) + r.secs + 's');
