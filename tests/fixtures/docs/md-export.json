@@ -1,0 +1,160 @@
+{
+  "app": "Mortgage Case Desk",
+  "exportedAt": "2026-11-28T23:22:07.006Z",
+  "count": 3,
+  "cases": [
+    {
+      "id": "imp1",
+      "clientNo": "C901",
+      "stage": "offer",
+      "type": "Purchase",
+      "propUse": "main",
+      "lender": "Nationwide",
+      "propertyAddress": "1 Import Road, AB1 2CD",
+      "loanAmount": 150000,
+      "fixedUntil": "2027-06-16",
+      "applicants": [
+        {
+          "name": "MR TEST PERSON1",
+          "dob": "1980-01-01",
+          "phone": "07000000001",
+          "email": "t1@example.com",
+          "address": "5 Old Street",
+          "resStatus": "owner",
+          "resMort": "yes",
+          "resLender": "Demo Bank"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t1",
+          "text": "Chase the valuation",
+          "due": "2026-11-25",
+          "time": "",
+          "done": false,
+          "pri": true,
+          "created": 1795908127006
+        },
+        {
+          "id": "t2",
+          "text": "Send the offer pack",
+          "due": "2026-11-30",
+          "time": "10:00",
+          "done": false,
+          "created": 1795908127006
+        },
+        {
+          "id": "t3",
+          "text": "Old done task",
+          "due": "2026-10-29",
+          "done": true,
+          "created": 1795908127006
+        }
+      ],
+      "notes": [
+        {
+          "ts": 1795476127006,
+          "text": "Spoke to the client about the offer."
+        },
+        {
+          "ts": 1795735327006,
+          "text": "Valuation booked.",
+          "table": {
+            "rows": [
+              [
+                "a",
+                "b"
+              ],
+              [
+                "1",
+                "2"
+              ]
+            ]
+          }
+        }
+      ],
+      "protection": [
+        {
+          "ts": 1795648927006,
+          "text": "Life cover reviewed."
+        }
+      ],
+      "createdAt": 1795044127006
+    },
+    {
+      "id": "imp2",
+      "clientNo": "C902",
+      "stage": "dip",
+      "type": "Buy to let",
+      "propUse": "btl",
+      "borrowerType": "spv",
+      "companyName": "Import Holdings Ltd",
+      "companyNumber": "07654321",
+      "applicants": [
+        {
+          "name": "MS TEST PERSON2",
+          "dob": "1975-05-05"
+        }
+      ],
+      "tasks": [],
+      "notes": [],
+      "createdAt": 1795044127006
+    },
+    {
+      "id": "imp3",
+      "clientNo": "C903",
+      "stage": "completed",
+      "type": "Remortgage",
+      "lender": "Demo Society",
+      "fixedUntil": "2027-01-27",
+      "reviewDate": "2026-12-28",
+      "applicants": [
+        {
+          "name": "MR TEST PERSON3"
+        }
+      ],
+      "tasks": [],
+      "notes": [
+        {
+          "ts": 1795908127006,
+          "text": "Product ends soon."
+        }
+      ],
+      "createdAt": 1795044127006
+    }
+  ],
+  "notebook": [
+    {
+      "id": "nb1",
+      "title": "Invented note",
+      "body": "Body text",
+      "createdAt": 1795908127006,
+      "updatedAt": 1795908127006
+    }
+  ],
+  "appointments": [
+    {
+      "id": "ap1",
+      "caseId": "imp1",
+      "who": "MR TEST PERSON1",
+      "type": "Mortgage review",
+      "date": "2026-12-01",
+      "time": "11:00",
+      "dur": 60,
+      "status": "booked"
+    }
+  ],
+  "marketing": [
+    {
+      "id": "contacts",
+      "items": [
+        {
+          "id": "m1",
+          "name": "Invented Contact",
+          "phone": "07000000009",
+          "consent": "yes"
+        }
+      ]
+    }
+  ]
+}

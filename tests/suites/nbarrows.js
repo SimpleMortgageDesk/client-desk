@@ -1,0 +1,34 @@
+const {chromium,devices}=require('playwright');
+const IDS=['landlord','gas','accountant','mortgage','solicitor','architect','plumber','electrician','builder','beauty','driving','general','both'];
+(async()=>{const b=await chromium.launch();const R=[];const ok=(n,c,d)=>{R.push(!!c);if(!c)console.log('FAIL '+n+' '+(d||''))};
+for(const [mode,o] of [['desk',{viewport:{width:1300,height:900}}],['touch',{...devices['iPhone 13']}]]){for(const id of IDS){
+ const p=await (await b.newContext({serviceWorkers:'block',...o})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+ await p.goto('http://localhost:8766/?test='+id);await p.waitForTimeout(2300);const tag=mode+'/'+id;const tap=async(s)=>mode==='touch'?p.tap(s):p.click(s);
+ await p.evaluate(()=>{view='notebook';render()});await p.waitForTimeout(500);
+ const mk=async(title)=>{await p.evaluate(()=>document.getElementById('nbNew').click());await p.waitForTimeout(350);await p.fill('#nbTitle',title);await p.evaluate(()=>nbFlush());await p.waitForTimeout(250)};
+ for(const t of ['A','B','C','D'])await mk(t);
+ const order=()=>p.$$eval('#nbList .nbrow .nbi b',e=>e.map(x=>x.innerText).join(''));
+ const btn=(dir,t)=>p.evaluate(([d,t])=>{const id=notes.find(n=>n.title===t).id;return '[data-nbmove="'+d+':'+id+'"]'},[dir,t]);
+ ok(tag+': newest first to begin with',(await order())==='DCBA',await order());
+ ok(tag+': top note cannot go up, bottom note cannot go down',await p.evaluate(()=>{const r=[...document.querySelectorAll('#nbList .nbrow')];return r[0].querySelector('[data-nbmove^="up"]').disabled&&r[r.length-1].querySelector('[data-nbmove^="down"]').disabled&&!r[1].querySelector('[data-nbmove^="up"]').disabled}));
+ await p.locator(await btn('up','A')).scrollIntoViewIfNeeded();await tap(await btn('up','A'));await p.waitForTimeout(250);
+ ok(tag+': tapping up on A moves it one place ('+await order()+')',(await order())==='DCAB');
+ await tap(await btn('up','A'));await tap(await btn('up','A'));await p.waitForTimeout(250);
+ ok(tag+': two more taps put A on top ('+await order()+')',(await order())==='ADCB');
+ await tap(await btn('down','D'));await tap(await btn('down','D'));await p.waitForTimeout(250);
+ ok(tag+': down arrows move D to the bottom ('+await order()+')',(await order())==='ACBD');
+ const pos=await p.evaluate(()=>nbSorted().map(n=>n.title+':'+n.pos).join(' '));
+ ok(tag+': the order is saved on every note',pos==='A:0 C:1 B:2 D:3',pos);
+ await p.evaluate(()=>{const n=notes.find(x=>x.title==='C');n.updatedAt=Date.now()+1000;nbList()});
+ ok(tag+': editing a note does not change your order',(await order())==='ACBD');
+ await mk('E');
+ ok(tag+': a new note goes on top ('+await order()+')',(await order())==='EACBD');
+ ok(tag+': focus stays on the arrow just used (keyboard friendly)',await (async()=>{await p.focus(await btn('down','E'));await p.keyboard.press('Enter');await p.waitForTimeout(250);return p.evaluate(()=>document.activeElement&&document.activeElement.getAttribute('data-nbmove')==='down:'+notes.find(n=>n.title==='E').id)})());
+ await p.fill('#nbQ','A');await p.waitForTimeout(250);
+ ok(tag+': arrows are off while searching',await p.evaluate(()=>[...document.querySelectorAll('.nbarr')].every(b=>b.disabled)));
+ await p.fill('#nbQ','');await p.waitForTimeout(250);
+ const sz=await p.evaluate(()=>{const b=document.querySelector('.nbarr:not(:disabled)').getBoundingClientRect();return Math.round(b.height)});
+ if(mode==='touch')ok(tag+': arrows are big enough to tap ('+sz+'px)',sz>=40,String(sz));
+ ok(tag+': no sideways scrolling',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ ok(tag+': no script errors',er.length===0,er.slice(0,2).join('|'));await p.close()}}
+console.log(R.filter(x=>!x).length+' failed of '+R.length);await b.close()})();

@@ -1,0 +1,24 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const R=[];const ok=(n,c,d)=>{R.push(!!c);console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(d||'')))};
+const p=await (await b.newContext({viewport:{width:1300,height:1000},serviceWorkers:'block'})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('http://localhost:8766/?test=mortgage');await p.waitForTimeout(2300);
+const r=await p.evaluate(()=>{const d=iso(new Date(Date.now()+200*864e5)),d2=iso(new Date(Date.now()+260*864e5));
+const mk=o=>Object.assign({id:'r'+Math.random(),stage:'completed',type:'Remortgage',applicants:[{name:'X'}],notes:[],tasks:[]},o);
+const f=c=>reviewItems(c,true).filter(x=>/review/i.test(x.label)).map(x=>({l:x.label,d:x.date,k:x.key}));
+const sec=[{id:'s1',address:'2 Second Street, Walsall, WS1 1AA',fixedUntil:d2,reviewDate:''},{id:'s2',address:'3 Third Road',fixedUntil:d2,reviewDate:'2027-01-15'}];
+return {deal:d,deal2:d2,completed:f(mk({fixedUntil:d})),enquiry:f(mk({stage:'enquiry',fixedUntil:d})),fma:f(mk({stage:'application',fixedUntil:d})),lost:f(mk({stage:'lost',fixedUntil:d})),twoSec:f(mk({fixedUntil:d,securities:sec})),lostSec:f(mk({stage:'lost',securities:sec})),noDates:f(mk({securities:[{id:'s9',address:'No dates'}]})),doneOne:f(mk({fixedUntil:d,securities:sec,remDone:{'sec:s1':reviewItems(mk({securities:sec})).filter(x=>x.key==='sec:s1')[0].date}}))}});
+ok('a Completed case still gets its review reminder',r.completed.length===1,JSON.stringify(r.completed));
+ok('Enquiry and FMA cases with a deal end date now get one too',r.enquiry.length===1&&r.fma.length===1,JSON.stringify([r.enquiry,r.fma]));
+ok('a Lost case gets none',r.lost.length===0&&r.lostSec.length===0);
+ok('each extra property with a deal end date has its own reminder, 4 months before it ends, with its address',r.twoSec.length===3&&r.twoSec.some(x=>/2 Second Street/.test(x.l)&&/Product ends/.test(x.l)),JSON.stringify(r.twoSec));
+ok('an extra property uses its own review date if one is typed in',r.twoSec.some(x=>/3 Third Road/.test(x.l)&&x.d==='2027-01-15'),JSON.stringify(r.twoSec));
+ok('an extra property with no dates gives no reminder',r.noDates.length===0);
+ok('marking one extra property done hides only that one',r.doneOne.length===2&&!r.doneOne.some(x=>x.k==='sec:s1'),JSON.stringify(r.doneOne));
+// shows in the real reminders and Done works
+await p.evaluate(async(d)=>{const c=cases[0];const e=JSON.parse(JSON.stringify(c));delete e.id;e.stage='completed';e.fixedUntil='';e.reviewDate='';e.securities=[{id:'sx',address:'9 Extra Lane',fixedUntil:d,reviewDate:iso(new Date(Date.now()+3*864e5))}];await col.doc(c.id).set(e)},r.deal2);
+await p.waitForTimeout(800);
+await p.evaluate(()=>document.querySelector('[data-v="reminders"]')&&document.querySelector('[data-v="reminders"]').click());await p.waitForTimeout(500);
+ok('it shows in the Reminders list',await p.evaluate(()=>/9 Extra Lane/.test(document.body.innerText)));
+await p.evaluate(()=>{const b=[...document.querySelectorAll('[data-remdone]')].find(x=>/\|sec:sx\|/.test(x.getAttribute('data-remdone')));b&&b.click()});await p.waitForTimeout(800);
+ok('Done hides it',await p.evaluate(()=>!/9 Extra Lane/.test(document.body.innerText)));
+ok('no script errors',er.length===0,er.join('|'));console.log(R.filter(x=>!x).length+' failed of '+R.length);await b.close()})();

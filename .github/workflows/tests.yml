@@ -1,0 +1,28 @@
+name: Tests
+
+# Opens the site in a real browser (with sample data only: nothing is sent anywhere) and checks every trade's pages,
+# the mortgage adviser tools, the document reader, the sign-in screens and the server rules.
+# It does not stop the site going live: it tells you afterwards if a change broke something.
+on:
+  push:
+    branches: [main]
+    paths: ['js/**', '*.js', '*.html', 'styles.css', 'functions/**', 'lib/**', 'tests/**', 'package.json', '.github/workflows/tests.yml']
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the browser tools
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Run the tests
+        run: node tests/run.mjs --jobs 3 ${{ github.event_name == 'schedule' && '--slow' || '' }}

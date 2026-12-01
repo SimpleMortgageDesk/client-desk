@@ -1,0 +1,17 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();let f=0;const ok=(n,c,d)=>{if(!c)f++;console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(d||'')))};
+const p=await (await b.newContext({serviceWorkers:'block',viewport:{width:1300,height:1000}})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('http://localhost:8766/?test=mortgage');await p.waitForTimeout(2500);
+await p.evaluate(()=>{cases.length=0;
+ const mk=(id,over)=>Object.assign({id,stage:'completed',type:'Buy to let',propUse:'btl',borrowerType:'person',applicants:[],tasks:[],notes:[],propertyAddress:id+' Test Road'},over);
+ const ann={name:'Anna Testwell',dob:'1980-01-01'},bob={name:'Bob Testwell',dob:'1979-02-02'};
+ cases.push(mk('c1',{clientNo:'C1',applicants:[ann],propertyAddress:'1 Personal Road'}));
+ cases.push(mk('c2',{clientNo:'C2',borrowerType:'spv',companyName:'Testwell Homes Ltd',companyNumber:'12345678',applicants:[ann,bob],propertyAddress:'2 Company Road',propUse:''}));
+ cases.push(mk('c3',{clientNo:'C3',borrowerType:'spv',companyName:'Other Ltd',companyNumber:'87654321',applicants:[bob],propertyAddress:'3 Home Road',propUse:'main'}));
+ openPortfolio(clientKey(cases[0]))});await p.waitForTimeout(800);
+const rows=()=>p.evaluate(()=>pfState.rows.map(r=>r.addr+'|'+r.owners));
+let r=await rows();
+ok('personal client: shows personal AND company property of the same person',r.some(x=>/1 Personal/.test(x))&&r.some(x=>/2 Company/.test(x)&&/Testwell Homes Ltd/.test(x)&&/Anna/.test(x)),JSON.stringify(r));
+ok('a company case marked Main residence is left out',!r.some(x=>/3 Home/.test(x)),JSON.stringify(r));
+await p.evaluate(()=>pfLoad(clientKey(cases[1])));r=await rows();
+ok('company client: shows its own property and the directors\' personal property',r.some(x=>/2 Company/.test(x))&&r.some(x=>/1 Personal/.test(x)),JSON.stringify(r));
+ok('no script errors',er.length===0,er.join('|'));console.log(f+' failed');await b.close()})();

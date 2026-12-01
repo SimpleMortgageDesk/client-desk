@@ -1,0 +1,3 @@
+clients,clientNo,stage,type,propertyAddress,purchasePrice,loanAmount
+Mr Test Person1 & Mrs Test Person2,C206,enquiry,Remortgage,1 Test Street AB1 1AB,0,140000
+Mr Test Person3,C207,offer,Remortgage,2 Test Street AB1 1AB,0,90000

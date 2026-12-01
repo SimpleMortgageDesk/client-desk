@@ -1,0 +1,438 @@
+[
+ {
+  "name": "age",
+  "file": "age.js",
+  "kind": "browser"
+ },
+ {
+  "name": "allt",
+  "file": "allt.js",
+  "kind": "browser"
+ },
+ {
+  "name": "alltr",
+  "file": "alltr.js",
+  "kind": "browser"
+ },
+ {
+  "name": "appnew",
+  "file": "appnew.js",
+  "kind": "browser"
+ },
+ {
+  "name": "appread",
+  "file": "appread.js",
+  "kind": "browser"
+ },
+ {
+  "name": "assets",
+  "file": "assets.js",
+  "kind": "browser"
+ },
+ {
+  "name": "backbtn",
+  "file": "backbtn.js",
+  "kind": "browser"
+ },
+ {
+  "name": "bdfx",
+  "file": "bdfx.js",
+  "kind": "browser"
+ },
+ {
+  "name": "bdmsg",
+  "file": "bdmsg.js",
+  "kind": "browser"
+ },
+ {
+  "name": "bkprog",
+  "file": "bkprog.js",
+  "kind": "browser"
+ },
+ {
+  "name": "cal1",
+  "file": "cal1.js",
+  "kind": "browser"
+ },
+ {
+  "name": "cal2",
+  "file": "cal2.js",
+  "kind": "browser"
+ },
+ {
+  "name": "cal3",
+  "file": "cal3.js",
+  "kind": "browser"
+ },
+ {
+  "name": "cal4",
+  "file": "cal4.js",
+  "kind": "browser"
+ },
+ {
+  "name": "calcq",
+  "file": "calcq.js",
+  "kind": "browser"
+ },
+ {
+  "name": "carpage",
+  "file": "carpage.js",
+  "kind": "browser"
+ },
+ {
+  "name": "contrast",
+  "file": "contrast.js",
+  "kind": "browser"
+ },
+ {
+  "name": "crawl",
+  "file": "crawl.js",
+  "kind": "browser",
+  "slow": true,
+  "timeout": 2400
+ },
+ {
+  "name": "csvmg",
+  "file": "csvmg.js",
+  "kind": "browser"
+ },
+ {
+  "name": "dark",
+  "file": "dark.js",
+  "kind": "browser"
+ },
+ {
+  "name": "docread",
+  "file": "docread.js",
+  "kind": "browser",
+  "args": [
+   "docs/"
+  ],
+  "timeout": 900
+ },
+ {
+  "name": "docs2",
+  "file": "docs2.js",
+  "kind": "browser",
+  "timeout": 600
+ },
+ {
+  "name": "docx1",
+  "file": "docx1.js",
+  "kind": "browser",
+  "args": [
+   "docs/"
+  ],
+  "timeout": 900
+ },
+ {
+  "name": "dupfind",
+  "file": "dupfind.js",
+  "kind": "browser"
+ },
+ {
+  "name": "dupids",
+  "file": "dupids.js",
+  "kind": "browser"
+ },
+ {
+  "name": "dupimp",
+  "file": "dupimp.js",
+  "kind": "browser"
+ },
+ {
+  "name": "edit3",
+  "file": "edit3.js",
+  "kind": "browser"
+ },
+ {
+  "name": "gif2",
+  "file": "gif2.js",
+  "kind": "browser"
+ },
+ {
+  "name": "imp2",
+  "file": "imp2.js",
+  "kind": "browser"
+ },
+ {
+  "name": "invacc",
+  "file": "invacc.js",
+  "kind": "browser"
+ },
+ {
+  "name": "ios",
+  "file": "ios.js",
+  "kind": "browser"
+ },
+ {
+  "name": "land",
+  "file": "land.js",
+  "kind": "browser"
+ },
+ {
+  "name": "login",
+  "file": "login.js",
+  "kind": "browser"
+ },
+ {
+  "name": "mdimport",
+  "file": "mdimport.js",
+  "kind": "browser"
+ },
+ {
+  "name": "mgapp",
+  "file": "mgapp.js",
+  "kind": "browser"
+ },
+ {
+  "name": "mgctr",
+  "file": "mgctr.js",
+  "kind": "browser"
+ },
+ {
+  "name": "mgdoc",
+  "file": "mgdoc.js",
+  "kind": "browser"
+ },
+ {
+  "name": "mginv",
+  "file": "mginv.js",
+  "kind": "browser"
+ },
+ {
+  "name": "mgpipe",
+  "file": "mgpipe.js",
+  "kind": "browser"
+ },
+ {
+  "name": "mgui",
+  "file": "mgui.js",
+  "kind": "browser"
+ },
+ {
+  "name": "mnu",
+  "file": "mnu.js",
+  "kind": "browser"
+ },
+ {
+  "name": "mort1",
+  "file": "mort1.js",
+  "kind": "browser"
+ },
+ {
+  "name": "mort2",
+  "file": "mort2.js",
+  "kind": "browser"
+ },
+ {
+  "name": "mort3",
+  "file": "mort3.js",
+  "kind": "browser"
+ },
+ {
+  "name": "mort4",
+  "file": "mort4.js",
+  "kind": "browser"
+ },
+ {
+  "name": "mort5",
+  "file": "mort5.js",
+  "kind": "browser"
+ },
+ {
+  "name": "mort6",
+  "file": "mort6.js",
+  "kind": "browser"
+ },
+ {
+  "name": "navback",
+  "file": "navback.js",
+  "kind": "browser"
+ },
+ {
+  "name": "nbarrows",
+  "file": "nbarrows.js",
+  "kind": "browser"
+ },
+ {
+  "name": "nbfinal",
+  "file": "nbfinal.js",
+  "kind": "browser"
+ },
+ {
+  "name": "nomore",
+  "file": "nomore.js",
+  "kind": "browser"
+ },
+ {
+  "name": "nopipe",
+  "file": "nopipe.js",
+  "kind": "browser"
+ },
+ {
+  "name": "notes1",
+  "file": "notes1.js",
+  "kind": "browser"
+ },
+ {
+  "name": "notes2",
+  "file": "notes2.js",
+  "kind": "browser"
+ },
+ {
+  "name": "notespaste",
+  "file": "notespaste.js",
+  "kind": "browser"
+ },
+ {
+  "name": "offline",
+  "file": "offline.js",
+  "kind": "browser"
+ },
+ {
+  "name": "pfspv",
+  "file": "pfspv.js",
+  "kind": "browser"
+ },
+ {
+  "name": "propdocs",
+  "file": "propdocs.js",
+  "kind": "browser"
+ },
+ {
+  "name": "qpin",
+  "file": "qpin.js",
+  "kind": "browser"
+ },
+ {
+  "name": "rem1",
+  "file": "rem1.js",
+  "kind": "browser"
+ },
+ {
+  "name": "rem2",
+  "file": "rem2.js",
+  "kind": "browser"
+ },
+ {
+  "name": "resume",
+  "file": "resume.js",
+  "kind": "browser"
+ },
+ {
+  "name": "revfix",
+  "file": "revfix.js",
+  "kind": "browser"
+ },
+ {
+  "name": "safety",
+  "file": "safety.js",
+  "kind": "browser"
+ },
+ {
+  "name": "sdlt",
+  "file": "sdlt.js",
+  "kind": "browser"
+ },
+ {
+  "name": "secui",
+  "file": "secui.js",
+  "kind": "browser"
+ },
+ {
+  "name": "setmir",
+  "file": "setmir.js",
+  "kind": "browser"
+ },
+ {
+  "name": "signfirst",
+  "file": "signfirst.js",
+  "kind": "browser"
+ },
+ {
+  "name": "spell",
+  "file": "spell.js",
+  "kind": "browser"
+ },
+ {
+  "name": "spell2",
+  "file": "spell2.js",
+  "kind": "browser"
+ },
+ {
+  "name": "taxcalc",
+  "file": "taxcalc.js",
+  "kind": "browser"
+ },
+ {
+  "name": "tdtime",
+  "file": "tdtime.js",
+  "kind": "browser"
+ },
+ {
+  "name": "todo",
+  "file": "todo.js",
+  "kind": "browser"
+ },
+ {
+  "name": "uni",
+  "file": "uni.js",
+  "kind": "browser"
+ },
+ {
+  "name": "up",
+  "file": "up.js",
+  "kind": "browser"
+ },
+ {
+  "name": "widths",
+  "file": "widths.js",
+  "kind": "browser"
+ },
+ {
+  "name": "xss",
+  "file": "xss.js",
+  "kind": "browser"
+ },
+ {
+  "name": "xss2",
+  "file": "xss2.js",
+  "kind": "browser"
+ },
+ {
+  "name": "xss3",
+  "file": "xss3.js",
+  "kind": "browser"
+ },
+ {
+  "name": "srv-allt",
+  "file": "allt.mjs",
+  "kind": "server",
+  "timeout": 120
+ },
+ {
+  "name": "srv-gate",
+  "file": "gate.mjs",
+  "kind": "server",
+  "timeout": 120
+ },
+ {
+  "name": "srv-proof",
+  "file": "proof.mjs",
+  "kind": "server",
+  "timeout": 120
+ },
+ {
+  "name": "srv-reg",
+  "file": "reg.mjs",
+  "kind": "server",
+  "timeout": 120
+ },
+ {
+  "name": "srv-sec",
+  "file": "sec.mjs",
+  "kind": "server",
+  "timeout": 120
+ }
+]

@@ -1,0 +1,3 @@
+Client no,Clients,Applicants,Dates of birth,Phones,Emails,Addresses,propertyAddress,Notes
+C800,Mr Test Person1 & Mrs Test Person2,Mr Test Person1 | Mrs Test Person2,1 Apr 1991 | 28 Oct 1990,07000000001 | 07000000002,one@example.com | two@example.com,"5 Home Road, AB9 9ZZ | 5 Home Road, AB9 9ZZ",1 Fill Street AB1 1AB,Called client
+C801,Mr Solo Tester,Mr Solo Tester,23 Feb 1989,07000000003,solo@example.com,"6 Solo Road, AB8 8YY",2 Fill Street AB1 1AB,

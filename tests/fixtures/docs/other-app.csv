@@ -1,0 +1,6 @@
+Client No,First Name,Surname,DOB,Mobile,Email,Home Address,Partner,Partner DOB,Security Address,Lender,Mortgage Amount,Valuation,Rate,Term,Fixed Until,Status,Case Type,Notes,Next Action,Due Date,Company,Company No
+C701,Test,Person Seven,05/06/1981,07000000007,t7@example.com,"7 Seven Street, AB7 1AA",Sample Partner,01/02/1983,"1 Alpha Road, AB1 1AA",Nationwide,"£180,000","£240,000",4.1,25,31/12/2028,Offer received,Purchase,"Spoke to client, offer expected.",Chase valuation,30/11/2026,,
+C701,Test,Person Seven,05/06/1981,07000000007,t7@example.com,"7 Seven Street, AB7 1AA",Sample Partner,01/02/1983,"2 Beta Road, AB2 2BB",Demo Bank,120000,170000,5.2,20,15/05/2027,Application,Buy to let,,,,,
+C702,,,,,,,,,"3 Gamma Lane, AB3 3CC",Barclays,95000,,,,,Closed lost,Remortgage,,,,Seven Holdings Ltd,01234567
+C703,Another,Invented Person,,07000000008,,,,,,,,,,,,Enquiry,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,

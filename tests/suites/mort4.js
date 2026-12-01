@@ -1,0 +1,35 @@
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch();const R=[];const ok=(n,c,d)=>{R.push(!!c);console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(d||'')))};
+const ctx=await b.newContext({viewport:{width:1500,height:950},serviceWorkers:'block',acceptDownloads:true,permissions:['clipboard-read','clipboard-write']});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('http://localhost:8766/?test=mortgage');await p.waitForTimeout(2500);
+await p.evaluate(()=>document.querySelector('[data-v="cases"]').click());await p.waitForTimeout(500);
+ok('the Portfolio summary button is on a client page, not the cases list',await p.evaluate(()=>{const g=pfGroups()[0];const c=cases.find(x=>clientKey(x)===g.k);openDrawer(c.id);const has=!!document.getElementById('pfBtn');closeDrawer();return has&&!document.querySelector('[data-act="portfolio"]')}));
+await p.evaluate(()=>openPortfolio());await p.waitForSelector('#pfOv');
+const opts=await p.evaluate(()=>[...document.querySelectorAll('#pfCl option')].map(o=>o.textContent.replace(/\s+/g,' ').trim()));
+console.log(JSON.stringify(opts));
+ok('clients with personal buy to let cases are offered, and a company\'s directors count through their own cases',opts.length===3&&opts.some(o=>/Directors of Sample Holdings Ltd/.test(o)),JSON.stringify(opts));
+// pick A. Sample
+await p.selectOption('#pfCl',{label:opts.find(o=>/A\. Sample/.test(o))});await p.waitForTimeout(300);
+const g=await p.evaluate(()=>({app:document.getElementById('pfApp').value,rows:document.querySelectorAll('.pftab tbody tr:not(.pftot)').length,addr:document.querySelector('[data-pf="0.addr"]').value,lender:document.querySelector('[data-pf="0.lender"]').value,bal:document.querySelector('[data-pf="0.bal"]').value,inc:document.querySelector('[data-pfinc="0"]').checked}));
+ok('it fills the applicant and the buy to let property from the case',g.app==='A. Sample'&&g.rows===1&&/2 Sample Street/.test(g.addr)&&g.lender==='Demo Bank'&&g.bal==='120000',JSON.stringify(g));
+ok('a case that is not completed starts unticked',g.inc===false);
+await p.check('[data-pfinc="0"]');await p.waitForTimeout(200);
+await p.fill('[data-pf="0.ptype"]','House');await p.fill('[data-pf="0.year"]','2019');await p.fill('[data-pf="0.rent"]','950');await p.fill('[data-pf="0.value"]','170000');await p.waitForTimeout(200);
+const tot=await p.evaluate(()=>[...document.querySelectorAll('#pfOv [data-pft]')].map(t=>t.getAttribute('data-pft')+'='+t.textContent).filter(x=>!/=$/.test(x)));
+ok('totals are worked out from the typed values',tot.some(x=>/rent=£950/.test(x))&&tot.some(x=>/value=£170,000/.test(x))&&tot.some(x=>/bal=£120,000/.test(x)),JSON.stringify(tot));
+await p.click('#pfCopy');await p.waitForTimeout(400);
+const clip=await p.evaluate(()=>navigator.clipboard.readText().catch(()=>''));
+ok('Copy table puts a tab-separated table on the clipboard',/Applicant name:\tA\. Sample/.test(clip)&&/2 Sample Street/.test(clip)&&/\t950\t/.test(clip)&&/Totals/.test(clip),clip.slice(0,200));
+const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#pfPdf')]);
+const path=await dl.path();const buf=fs.readFileSync(path);
+ok('Save as PDF downloads a PDF named for the client',/^portfolio-summary-A-Sample-\d{4}-\d{2}-\d{2}\.pdf$/.test(dl.suggestedFilename())&&buf.slice(0,5).toString()==='%PDF-',dl.suggestedFilename());
+const txt=buf.toString('latin1');fs.writeFileSync('docs/pf-out.pdf',buf);
+ok('the PDF holds the title, applicant, property and totals',/PERSONAL PORTFOLIO SUMMARY/.test(txt)&&/Applicant name: A\. Sample/.test(txt)&&/2 Sample Street/.test(txt)&&/Totals/.test(txt));
+ok('the typed values are not saved anywhere in the page storage',await p.evaluate(()=>{const all=JSON.stringify(Object.assign({},localStorage));return !/950/.test(all)}));
+await p.screenshot({path:'mort-portfolio.png'});
+await p.click('#pfX');await p.waitForTimeout(300);
+ok('closing the window removes it and forgets the typed values',await p.evaluate(()=>!document.getElementById('pfOv')));
+await p.evaluate(()=>openPortfolio());await p.waitForSelector('#pfOv');
+ok('reopening starts again without the typed values',await p.evaluate(()=>{const r=document.querySelector('[data-pf="0.rent"]');return r&&r.value===''}));
+ok('no script errors',er.length===0,er.join('|'));
+await b.close();console.log(R.filter(x=>!x).length+' failed of '+R.length)})()
