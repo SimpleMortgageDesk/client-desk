@@ -49,16 +49,16 @@ document.addEventListener('click', function (e) {
   var rde = t.closest && t.closest('[data-remedit]');
   if (rde) {
     /* Edit on a reminder: a task opens in the Tasks list ready to change; a key date opens its record */
-    var rp = rde.getAttribute('data-remedit').split('|');
-    if (rp[2] === 'task') {
+    var rpe = rde.getAttribute('data-remedit').split('|');
+    if (rpe[2] === 'task') {
       openTray();
-      editTk = rp[0] + '|' + String(rp[1]).replace(/^task:/, '');
+      editTk = rpe[0] + '|' + String(rpe[1]).replace(/^task:/, '');
       renderTray();
       setTimeout(function () {
         var x = document.querySelector('[data-tkf=text]');
         if (x) x.focus();
       }, 50);
-    } else openDrawer(rp[0]);
+    } else openDrawer(rpe[0]);
     return;
   }
   var rdn = t.closest('[data-remdone]');

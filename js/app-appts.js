@@ -528,8 +528,7 @@ function apMissTask(a) {
 }
 
 /* ---------- drag an appointment to another day / time ---------- */
-var apDrag = null,
-  apDragUsed = false;
+var apDrag = null;
 function apDragGhost(a) {
   var g = document.createElement('div');
   g.className = 'apghost';
@@ -589,10 +588,6 @@ document.addEventListener('pointerup', function (e) {
     c = d.on ? apDragCell(e.clientX, e.clientY) : null;
   apDragEnd();
   if (!d.on) return;
-  apDragUsed = true;
-  setTimeout(function () {
-    apDragUsed = false;
-  }, 300);
   if (c) apMoveOpen(d.id, c.getAttribute('data-apday'));
 });
 document.addEventListener('pointercancel', function () {
