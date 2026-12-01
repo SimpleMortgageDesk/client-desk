@@ -10,7 +10,14 @@ modules: they share one page, so a function or variable defined in one file can 
 | `app-clients.js` | Clients and appointments |
 | `app-marketing.js` | Marketing contacts and messages, birthdays |
 | `app-tools.js` | Connected clients, quick add, export, task tray, notebook, full backup |
-| `app-events.js` | Click, keyboard and form handling for the whole page |
+| `app-events-nav.js` | Clicks, part 1: menus, the top bar, reminders, the trade picker, new case, portfolio, backup and the task tray. Each part is a function that returns true when it dealt with the click |
+| `app-events-lists.js` | Clicks, part 2: filters, sorting, columns, the task tray list and the notebook buttons. Each part is a function that returns true when it dealt with the click |
+| `app-events-record.js` | Clicks, part 3: the record window (close, save, add applicants or sections, book an appointment). Each part is a function that returns true when it dealt with the click |
+| `app-events-marketing.js` | Clicks, part 4: marketing messages and birthday messages. Each part is a function that returns true when it dealt with the click |
+| `app-events-appts.js` | Clicks, part 5: the appointment calendar. Each part is a function that returns true when it dealt with the click |
+| `app-events-notes.js` | Clicks, part 6: tasks and notes on a record (edit, save, delete). Each part is a function that returns true when it dealt with the click |
+| `app-events-misc.js` | Clicks, part 7: tables in notes, duplicates, delete, adding tasks and notes. Each part is a function that returns true when it dealt with the click |
+| `app-events.js` | Hands each click to the parts above, and handles change, typing and keyboard events for the whole page |
 | `app-trade.js` | Choosing and switching trades, auto save, business details |
 | `app-legal.js` | Quotes and invoices, landlord legal-to-let, repairs, tax checks, rent statements |
 | `app-home.js` | The person's own residential property |
