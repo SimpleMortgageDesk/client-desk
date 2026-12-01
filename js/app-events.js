@@ -193,7 +193,7 @@ document.addEventListener('click', function (e) {
     openDrawer(o.dataset.open);
     return;
   }
-  if (t.closest('.brand')) {
+  if (t.closest('.brand') && !t.closest('#navBack')) {
     nbFlush();
     view = landView();
     render();

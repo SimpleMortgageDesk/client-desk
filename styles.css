@@ -1429,3 +1429,5 @@ body[data-theme-trade="mortgage"] #apps .app:only-child{grid-column:1/-1}
 .tdhome .tdpage .tdrow:hover{border-color:var(--warn)}
 .tdhome .tdpage .tdchk{border-color:var(--warn)}
 .tdhome .tdpage .tdchk[aria-checked="true"]{background:var(--warn);border-color:var(--warn)}
+.navback{padding:6px 12px;min-height:38px;margin-right:10px;flex:none;width:auto}@media (max-width:759px){.navback{min-height:44px}}
+@media (max-width:480px){.navback{padding:6px 10px;min-width:44px;margin-right:4px}.navback .navtxt{display:none}}

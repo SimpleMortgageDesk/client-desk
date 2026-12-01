@@ -28,6 +28,7 @@ modules: they share one page, so a function or variable defined in one file can 
 | `app-docread.js` | Document reader: read a document or a photo (every trade): the camera/file chooser, on-device text reading, what was found, new record or add to the open one, reminders from dates |
 | `app-taxcalc.js` | The accountant's Tax Calculator: VAT, sole trader and limited company director planner for the previous, current and next tax year. All rates are in the `TAXY` and `TAXC` tables at the top |
 | `app-appform.js` | Reads a mortgage application or fact-find FORM by its labels (names, dates of birth, contact details, loan, value, term) as a second layer under the lender-letter reader |
+| `app-nav.js` | Going back a step: the browser Back button, the iPhone swipe-back and the Back button at the top close the open window, leave a record or return to the earlier page |
 | `app-sdlt.js` | The stamp duty (SDLT) calculator for mortgage advisers: England and Northern Ireland rates, worked out live |
 | `app-bdcard.js` | The animated birthday card (a GIF with confetti, balloons and the name) to share into WhatsApp or save |
 | `app-appts.js` | Appointment extras: the reminder and confirmation messages (WhatsApp, text, email), missed and rebook, notes turned into suggested tasks |
