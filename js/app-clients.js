@@ -322,7 +322,7 @@ function relabelDirs() {
     else lg.textContent = lt;
   }
   var ad = document.getElementById('addApp');
-  if (ad) ad.textContent = 'Add ' + (dirMode ? 'director' : T.person[0].toLowerCase());
+  if (ad) ad.textContent = '+ Add ' + (dirMode ? 'director' : T.person[0].toLowerCase());
   document.querySelectorAll('#apps .app .top2 span').forEach(function (s, i) {
     s.textContent = (dirMode ? 'Director ' : T.person[0] + ' ') + (i + 1);
   });
@@ -470,7 +470,7 @@ function openDrawer(id, draft) {
         esc(T.id === 'mortgage' && isSpv(c) ? 'Directors and residential address' : T.peopleTitle) +
         '</legend><div class="appsplit"><div class="appleft"><div id="apps">' +
         (c.applicants && c.applicants.length ? c.applicants : [{}]).map(appRow).join('') +
-        '</div><button type="button" class="btn ghost sm" id="addApp">Add ' +
+        '</div><button type="button" class="btn addapp" id="addApp">+ Add ' +
         esc(T.id === 'mortgage' && isSpv(c) ? 'director' : T.person[0].toLowerCase()) +
         '</button><div class="grid" style="margin-top:10px">' +
         fld('clientNo', 'Client number', c.clientNo) +

@@ -1431,3 +1431,6 @@ body[data-theme-trade="mortgage"] #apps .app:only-child{grid-column:1/-1}
 .tdhome .tdpage .tdchk[aria-checked="true"]{background:var(--warn);border-color:var(--warn)}
 .navback{padding:6px 12px;min-height:38px;margin-right:10px;flex:none;width:auto}@media (max-width:759px){.navback{min-height:44px}}
 @media (max-width:480px){.navback{padding:6px 10px;min-width:44px;margin-right:4px}.navback .navtxt{display:none}}
+/* Add applicant / director / customer: a clear, full-width button under the people so it is easy to find */
+.btn.addapp{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;margin-top:10px;min-height:46px;padding:10px 14px;font-size:15px;font-weight:700;color:var(--accent);background:var(--accent-soft);border:2px dashed var(--accent);border-radius:10px}
+.btn.addapp:hover{background:var(--accent);color:var(--accent-ink);border-style:solid}
