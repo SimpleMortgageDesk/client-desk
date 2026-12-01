@@ -23,6 +23,6 @@ jobs:
       - name: Install the browser tools
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0
-          npx playwright install --with-deps chromium
+          for i in 1 2 3; do npx playwright install --with-deps chromium && break; echo "install failed, trying again"; sleep 20; done
       - name: Run the tests
         run: node tests/run.mjs --jobs 3 ${{ github.event_name == 'schedule' && '--slow' || '' }}
