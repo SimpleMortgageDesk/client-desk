@@ -5,7 +5,7 @@ for(const [mode,o] of [['desk',{viewport:{width:1300,height:900}}],['touch',{...
  const p=await (await b.newContext({serviceWorkers:'block',...o})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
  await p.goto('http://localhost:8766/?test='+id);await p.waitForTimeout(2300);const tag=mode+'/'+id;const tap=async(s)=>mode==='touch'?p.tap(s):p.click(s);
  await p.evaluate(()=>{view='notebook';render()});await p.waitForTimeout(500);
- const mk=async(title)=>{await p.evaluate(()=>document.getElementById('nbNew').click());await p.waitForTimeout(350);await p.fill('#nbTitle',title);await p.evaluate(()=>nbFlush());await p.waitForTimeout(250)};
+ const mk=async(title)=>{await p.evaluate(()=>document.getElementById('nbNew').click());await p.waitForTimeout(350);await p.fill('#nbTitle',title);await p.evaluate(()=>nbFlush());await p.waitForFunction(t=>notes.some(n=>n.title===t),title);await p.waitForTimeout(250)};
  for(const t of ['A','B','C','D'])await mk(t);
  const order=()=>p.$$eval('#nbList .nbrow .nbi b',e=>e.map(x=>x.innerText).join(''));
  const btn=(dir,t)=>p.evaluate(([d,t])=>{const id=notes.find(n=>n.title===t).id;return '[data-nbmove="'+d+':'+id+'"]'},[dir,t]);

@@ -5,7 +5,7 @@ for(const [mode,o] of [['desk',{viewport:{width:1300,height:1000}}],['touch',{..
 for(const id of IDS){
  if(mode==='touch'&&!['gas','landlord','mortgage'].includes(id))continue;
  const p=await (await b.newContext({serviceWorkers:'block',...o})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
- await p.goto('http://localhost:8766/?test='+id);await p.waitForTimeout(2300);const tag=mode+'/'+id;
+ await p.goto('http://localhost:8766/?test='+id);await p.waitForTimeout(2300);const tag=mode+'/'+id;await p.addStyleTag({content:'#mdTest{display:none!important}'});
  const tap=s=>mode==='touch'?p.tap(s):p.click(s);
  // ---- Today
  await p.evaluate(()=>{tdItems=[{id:'t1',text:'Call the plumber',date:iso(TODAY)}];view='todo';render()});await p.waitForTimeout(400);
