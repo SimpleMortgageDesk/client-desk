@@ -41,6 +41,7 @@ function setCases() {
   cases = casesAll.filter(function (c) {
     return trOf(c) === T.id;
   });
+  setNotes();
 }
 function tagTr(d) {
   if (TRADES.length > 1) d.tr = T.id;

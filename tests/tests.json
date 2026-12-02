@@ -10,6 +10,11 @@
   "kind": "browser"
  },
  {
+  "name": "nbtrade",
+  "file": "nbtrade.js",
+  "kind": "browser"
+ },
+ {
   "name": "age",
   "file": "age.js",
   "kind": "browser"

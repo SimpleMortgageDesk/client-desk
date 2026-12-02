@@ -154,9 +154,10 @@ claude.use('db').then(function (d) {
         return x.id === 'bday-gender';
       })[0];
       bdGen = (gdoc && gdoc.map) || {};
-      notes = all.filter(function (x) {
+      nbAll = all.filter(function (x) {
         return x.id !== 'bday-template' && x.id !== 'bday-gender';
       });
+      setNotes();
       if (view === 'notebook') renderNotebook();
       if (view === 'birthdays') {
         var a2 = document.activeElement;

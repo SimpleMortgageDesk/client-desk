@@ -1336,11 +1336,27 @@ function trAddTask() {
 
 /* ---------- notebook (general notes, not linked to any client) ---------- */
 var nbCol = null,
+  nbAll = [],
   notes = [],
   nbSel = null,
   nbShown = null,
   nbQuery = '',
   nbTimer = null;
+/* the Notebook pages of the trade you are in: each trade has its own notebook (pages with no trade belong to the main trade) */
+function setNotes() {
+  notes = nbAll.filter(function (n) {
+    return trOf(n) === T.id;
+  });
+  if (
+    nbSel &&
+    !notes.some(function (n) {
+      return n.id === nbSel;
+    })
+  ) {
+    nbSel = null;
+    nbShown = null;
+  }
+}
 /* The Notebook order: notes you have not put in place yet come first (newest change first), then the notes you arranged by hand, in your order.
    nbPend holds a new order until the saved copy catches up, so the list never flickers through half-arranged states */
 var nbPend = {};
@@ -1824,13 +1840,15 @@ function nbNew() {
   nbSel = ref.id;
   nbQuery = '';
   write('nb-' + ref.id, function () {
-    return ref.set({
-      title: '',
-      body: '',
-      hue: NB_HUES[notes.length % NB_HUES.length],
-      createdAt: now,
-      updatedAt: now
-    });
+    return ref.set(
+      tagTr({
+        title: '',
+        body: '',
+        hue: NB_HUES[notes.length % NB_HUES.length],
+        createdAt: now,
+        updatedAt: now
+      })
+    );
   }).then(function () {
     setTimeout(function () {
       var b = $('#nbBody');
