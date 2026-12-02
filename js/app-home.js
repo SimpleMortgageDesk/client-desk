@@ -589,9 +589,9 @@ function openBiz() {
       f('vatNo', 'VAT number', b.vatNo, 'GB123456789') +
       f('vatRate', 'Usual VAT rate (%)', b.vatRate != null ? b.vatRate : 20, '', 'number') +
       f(
-        'payName',
-        'Account name (the name the account is in, shown on invoices)',
-        b.payName,
+        'payLabel',
+        'Account name (shown on invoices, above the sort code and account number)',
+        b.payLabel,
         'For example: Example Ltd'
       ) +
       a(
@@ -652,14 +652,14 @@ function payAccs() {
     o.push({
       n: 1,
       label: BIZ.payLabel || 'Account 1',
-      name: String(BIZ.payName || '').trim(),
+      name: String(BIZ.payLabel || '').trim(),
       text: BIZ.payDetails
     });
   if (String(BIZ.payDetails2 || '').trim())
     o.push({
       n: 2,
       label: BIZ.payLabel2 || 'Account 2',
-      name: String(BIZ.payName2 || '').trim(),
+      name: String(BIZ.payLabel2 || '').trim(),
       text: BIZ.payDetails2
     });
   return o;
@@ -716,12 +716,11 @@ function openInv() {
     '<div class="dhd"><h2>Invoice details</h2><button type="button" class="btn ghost" data-ivclose="1">Close</button></div>' +
       '<p class="muted" style="margin:6px 0 12px">Add up to two bank accounts. When you make an invoice you choose which one it shows. Only add your own business account details, never a customer\'s.</p>' +
       '<div class="grid">' +
-      f('label', 'Account 1 name (for you)', b.payLabel, 'For example: Business account') +
       f(
-        'holder',
-        'Account 1 account name (shown on invoices)',
-        b.payName,
-        'The name the account is in, for example: Example Ltd'
+        'label',
+        'Account 1 name (shown on invoices, above the sort code and account number)',
+        b.payLabel,
+        'For example: Example Ltd'
       ) +
       a(
         'pay',
@@ -729,8 +728,12 @@ function openInv() {
         b.payDetails,
         'For example: Bank transfer to Example Ltd, sort code 00-00-00, account 00000000'
       ) +
-      f('label2', 'Account 2 name (for you)', b.payLabel2, 'For example: Client account') +
-      f('holder2', 'Account 2 account name (shown on invoices)', b.payName2, 'The name the account is in') +
+      f(
+        'label2',
+        'Account 2 name (shown on invoices)',
+        b.payLabel2,
+        'For example: Example Ltd client account'
+      ) +
       a('pay2', 'Account 2 details shown on invoices (optional)', b.payDetails2, '') +
       f('prefix', 'Invoice number starts with', b.invPrefix != null ? b.invPrefix : 'INV-') +
       f('next', 'Next invoice number', b.nextInv || 1001, '', 'number') +
@@ -771,10 +774,8 @@ document.addEventListener('click', function (e) {
   }
   var d = Object.assign({}, BIZ, {
     payLabel: g('label'),
-    payName: g('holder'),
     payDetails: g('pay'),
     payLabel2: g('label2'),
-    payName2: g('holder2'),
     payDetails2: g('pay2'),
     invPrefix: g('prefix'),
     nextInv: Math.max(1, Math.round(n('next', 1001))),
@@ -813,7 +814,7 @@ function bizSave() {
     vatReg: g('vatReg'),
     vatNo: g('vatNo'),
     vatRate: n('vatRate', 20),
-    payName: g('payName'),
+    payLabel: g('payLabel'),
     payDetails: g('payDetails'),
     payTerms: Math.max(0, Math.round(n('payTerms', 14))),
     quoteValid: Math.max(0, Math.round(n('quoteValid', 30))),
