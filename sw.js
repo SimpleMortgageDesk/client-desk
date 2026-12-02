@@ -51,6 +51,7 @@ var FILES = [
   'js/app-dupes.js',
   'js/app-start.js',
   'js/app-nav.js',
+  'js/app-account.js',
   'manifest.webmanifest',
   'icon-192.png',
   'icon-512.png',
