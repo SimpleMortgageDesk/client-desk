@@ -14,10 +14,13 @@ const trees = sources.map((s) =>
 
 const fnFile = new Map(),
   varFile = new Map(),
-  fnNode = new Map();
+  fnNode = new Map(),
+  dupes = [];
 trees.forEach((ast, fi) =>
   ast.body.forEach((n) => {
     if (n.type === 'FunctionDeclaration') {
+      /* the same function name twice on the page: the later one silently replaces the earlier one */
+      if (fnFile.has(n.id.name)) dupes.push(n.id.name);
       fnFile.set(n.id.name, fi);
       fnNode.set(n.id.name, n);
     } else if (n.type === 'VariableDeclaration')
@@ -137,6 +140,9 @@ const dead = [...fnFile.keys()].filter(
     (all.match(new RegExp('(?<![\\w$.])' + n.replace(/\$/g, '\\$') + '(?![\\w$])', 'g')) || []).length < 2
 );
 
+dupes.forEach((d) =>
+  problems.push(`the function "${d}" is defined twice, so the later one replaces the earlier one`)
+);
 const uniq = [...new Set(problems)];
 if (uniq.length) {
   console.log('PROBLEMS (a file uses something that is not there yet when the page starts):');
