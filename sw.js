@@ -53,6 +53,7 @@ var FILES = [
   'js/app-nav.js',
   'js/app-account.js',
   'js/app-backup.js',
+  'js/app-profile.js',
   'manifest.webmanifest',
   'icon-192.png',
   'icon-512.png',
