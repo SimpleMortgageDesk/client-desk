@@ -1,5 +1,10 @@
 [
  {
+  "name": "invname",
+  "file": "invname.js",
+  "kind": "browser"
+ },
+ {
   "name": "age",
   "file": "age.js",
   "kind": "browser"
