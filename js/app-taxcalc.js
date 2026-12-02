@@ -203,14 +203,19 @@ function tcDirIn() {
 }
 /* the expenses boxes for one calculator (prefix 'se' for the sole trader, 'de' for the company) */
 function tcExpSection(pre) {
+  /* the boxes are tucked away until asked for: the total stays in view, and anything typed in them still counts */
   return (
-    '<h3 style="font-size:14px;margin:14px 0 2px">Allowable expenses</h3><p class="muted" style="font-size:12.5px;margin:0 0 8px">Only costs wholly and exclusively for the business. Leave blank what does not apply.</p><div class="grid">' +
+    '<div class="crow" style="margin-top:14px;align-items:center"><span><b>Allowable expenses</b> <span class="muted">total <b id="' +
+    pre +
+    'Tot">£0.00</b></span></span><button type="button" class="btn ghost sm" data-tcexp="' +
+    pre +
+    '" aria-expanded="false">Show</button></div><div id="' +
+    pre +
+    'Box" hidden><p class="muted" style="font-size:12.5px;margin:6px 0 8px">Only costs wholly and exclusively for the business. Leave blank what does not apply.</p><div class="grid">' +
     TC_EXP.map(function (e, i) {
       return tcMoneyField(pre + i, e[0], '0', e[1]);
     }).join('') +
-    '</div><div class="crow" style="margin-top:8px"><span><b>Total allowable expenses</b></span><b id="' +
-    pre +
-    'Tot">£0.00</b></div>'
+    '</div></div>'
   );
 }
 function tcExpTotal(pre) {
@@ -636,6 +641,16 @@ function tcDirHTML(y, k) {
 document.addEventListener('click', function (e) {
   var t = e.target && e.target.closest ? e.target : null;
   if (!t) return;
+  var xb = t.closest('[data-tcexp]');
+  if (xb) {
+    var box = document.getElementById(xb.getAttribute('data-tcexp') + 'Box');
+    if (box) {
+      box.hidden = !box.hidden;
+      xb.setAttribute('aria-expanded', String(!box.hidden));
+      xb.textContent = box.hidden ? 'Show' : 'Hide';
+    }
+    return;
+  }
   var yb = t.closest('[data-tcyear]'),
     tb = t.closest('[data-tctab]'),
     tp = t.closest('#tcTipBtn');

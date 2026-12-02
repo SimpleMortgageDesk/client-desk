@@ -14,7 +14,8 @@ for(const [mode,o] of [['desk',{viewport:{width:1300,height:1100}}],['touch',{..
  if(mode==='desk'){
   // sole trader
   await p.click('[data-tctab=sole]');await p.waitForTimeout(200);
-  const sole=async(yr,pr)=>{await p.click('[data-tcyear='+yr+']');await p.fill('#tcGross',String(pr+10000));await p.fill('#se0','4000');await p.fill('#se3','6000');await p.waitForTimeout(100);return p.evaluate(()=>[...document.querySelectorAll('#tcTaxOut .crow')].map(r=>r.innerText.replace(/\s+/g,' ')))};
+  const sole=async(yr,pr)=>{await p.click('[data-tcyear='+yr+']');await p.fill('#tcGross',String(pr+10000));await p.evaluate(()=>{const b=document.querySelector('[data-tcexp=se]');if(document.getElementById('seBox').hidden)b.click()});await p.fill('#se0','4000');await p.fill('#se3','6000');await p.waitForTimeout(100);return p.evaluate(()=>[...document.querySelectorAll('#tcTaxOut .crow')].map(r=>r.innerText.replace(/\s+/g,' ')))};
+  ok('sole trader: the expenses boxes are tucked away by default but the total is in view',await p.evaluate(()=>{const x=document.querySelector('[data-tcexp=se]');return !!x&&x.innerText==='Show'&&document.getElementById('seBox').hidden&&/£0\.00/.test(document.getElementById('seTot').innerText)}));
   let r=await sole('prev',45000);
   ok('sole trader £45,000: income tax £6,486 and Class 4 £1,945.80',r.some(x=>/Income tax £6,486\.00/.test(x))&&r.some(x=>/Class 4 National Insurance £1,945\.80/.test(x)),JSON.stringify(r));
   r=await sole('next',45000);ok('next year also works',r.length>3);
@@ -23,7 +24,7 @@ for(const [mode,o] of [['desk',{viewport:{width:1300,height:1100}}],['touch',{..
   // director 2025/26
   await p.click('[data-tctab=dir]');await p.waitForTimeout(200);
   await p.click('[data-tcyear=prev]');
-  await p.fill('#dG','130000');await p.fill('#de0','12000');await p.fill('#de5','18000');await p.fill('#dS','12570');await p.waitForTimeout(150);
+  await p.fill('#dG','130000');await p.evaluate(()=>{const b=document.querySelector('[data-tcexp=de]');if(document.getElementById('deBox').hidden)b.click()});await p.fill('#de0','12000');await p.fill('#de5','18000');await p.fill('#dS','12570');await p.waitForTimeout(150);
   const get=async()=>p.evaluate(()=>{const o={};document.querySelectorAll('#tcDirOut .calcbox .crow').forEach(r=>{const s=r.querySelectorAll('span')[0].innerText.trim(),v=r.querySelector(':scope > b').innerText.replace(/[£,]/g,'');o[s]=parseFloat(v)});return o});
   let g=await get();
   ok('director 2025/26: employer NI £1,135.50',near(g['Employer National Insurance'],1135.5,0.6),JSON.stringify(g));
@@ -50,7 +51,7 @@ for(const [mode,o] of [['desk',{viewport:{width:1300,height:1100}}],['touch',{..
   await p.click('[data-tctab=vat]');await p.waitForTimeout(150);await p.fill('#tcVat','120');await p.waitForTimeout(100);
   ok('VAT: £120 + 20% = £144',await p.evaluate(()=>/With VAT\s*£144\.00/.test(document.getElementById('tcVatOut').innerText)));
  }else{
-  await p.click('[data-tctab=dir]');await p.waitForTimeout(200);await p.fill('#dG','90000');await p.fill('#de0','10000');await p.waitForTimeout(150);
+  await p.click('[data-tctab=dir]');await p.waitForTimeout(200);await p.fill('#dG','90000');await p.evaluate(()=>{const b=document.querySelector('[data-tcexp=de]');if(document.getElementById('deBox').hidden)b.click()});await p.fill('#de0','10000');await p.waitForTimeout(150);
   ok('touch: director results show',await p.evaluate(()=>/Cash you take home/.test(document.getElementById('tcDirOut').innerText)));
   ok('touch: no sideways scrolling',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  }
