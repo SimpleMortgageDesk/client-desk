@@ -8,16 +8,28 @@ var navStk = [],
   navBusy = false,
   navTimer = 0,
   navSettle = 0;
-/* what is on screen now: the page, the record, the task tray and any window on top */
+/* the sign-in, lock, PIN, verify and loading screens: no Back button, and Back must never lead from them into the app */
+var NAV_AUTH = ['mdSign', 'mdLock', 'mdQpin', 'mdVerify', 'mdLoad', 'mdGone'];
+function navAuth() {
+  return NAV_AUTH.some(function (id) {
+    var e = document.getElementById(id);
+    return e && !e.hidden && e.getClientRects().length;
+  });
+}
+/* what is on screen now: the page, the record, the task tray and any window on top (not bars, toasts or the screens above) */
 function navOverlay() {
   var kids = [].slice.call(document.body.children).filter(function (e) {
     return (
       e.nodeType === 1 &&
       /^(DIV|DIALOG|SECTION|ASIDE)$/.test(e.tagName) &&
-      !/^(app|drawer|tray|toast|mdTest|mnuPanel)$/.test(e.id) &&
+      !/^(app|drawer|tray|toast|mdTest|mnuPanel|mdToast|cdGBar|syncBar|mdOffBar|resumeBar|mdTrial|cdUpd|mirAsk|mirPerm)$/.test(
+        e.id
+      ) &&
+      NAV_AUTH.indexOf(e.id) < 0 &&
       !e.hidden &&
       e.getClientRects().length &&
-      getComputedStyle(e).position === 'fixed'
+      getComputedStyle(e).position === 'fixed' &&
+      e.getBoundingClientRect().height > 150
     );
   });
   return kids.length ? kids[kids.length - 1] : null;
@@ -61,7 +73,7 @@ function navAddBack() {
 }
 function navBtn() {
   var b = $('#navBack');
-  if (b) b.hidden = navStk.length < 2;
+  if (b) b.hidden = navStk.length < 2 || navAuth();
 }
 function navFree() {
   navBusy = false;
@@ -70,6 +82,12 @@ function navFree() {
 /* called after anything may have changed: remember a new step, or tidy the history when something was closed */
 function navSync() {
   if (!appReady) return;
+  if (navAuth()) {
+    /* signed out or locked: forget the steps, so nothing here can lead back into the app */
+    navStk = [];
+    navBtn();
+    return;
+  }
   navAddBack();
   if (navBusy) return;
   var k = navKey(navNow()),
@@ -133,6 +151,10 @@ function navCloseWindow(o) {
 /* the browser's Back (or the Back button): step back by closing what is open, or returning to the earlier page */
 window.addEventListener('popstate', function (e) {
   if (!appReady) return;
+  if (navAuth()) {
+    navFree();
+    return;
+  }
   var st = e.state;
   if (!st || !st.nk) {
     navFree();

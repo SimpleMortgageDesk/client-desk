@@ -5,6 +5,11 @@
   "kind": "browser"
  },
  {
+  "name": "navauth",
+  "file": "navauth.js",
+  "kind": "browser"
+ },
+ {
   "name": "age",
   "file": "age.js",
   "kind": "browser"
