@@ -259,6 +259,22 @@
     fd.append('file', pdf, 'receipts.pdf');
     fetch('/api/receipt', { method: 'POST', body: fd })
       .then(function (r) {
+        if (r.status === 404 || r.status === 410)
+          return r
+            .clone()
+            .json()
+            .catch(function () {
+              return {};
+            })
+            .then(function (j) {
+              /* our server answered: this link is not (or no longer) switched on for the accountant */
+              if (j && j.error === 'unknown link')
+                throw new Error('This link is not active. Please ask for a new one to be sent to you.');
+              return r;
+            });
+        return r;
+      })
+      .then(function (r) {
         if (r.status === 404 || r.status === 405 || r.status === 501 || r.status === 503)
           throw new Error('off');
         if (!r.ok)

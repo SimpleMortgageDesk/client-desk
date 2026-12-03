@@ -45,6 +45,9 @@ for(const [mode,o] of [['phone',{...devices['iPhone 13']}],['desk',{viewport:{wi
   ok(mode+': a '+st+' reply gives a plain message and keeps the photos',await q.evaluate(t=>t.test(document.getElementById('status').innerText)&&document.querySelectorAll('.th').length===1&&!document.getElementById('send').disabled,txt));
   await q.close();
  }
+ {const q=await p.context().newPage();await q.route('**/api/receipt',r=>r.fulfill({status:404,body:'{"error":"unknown link"}',contentType:'application/json'}));
+  await q.goto('http://localhost:8766/receipts.html#t='+TOK);await q.waitForTimeout(400);await q.setInputFiles('#pick','docs/gas.png');await q.waitForSelector('.th');await q.evaluate(()=>document.getElementById('send').click());await q.waitForTimeout(700);
+  ok(mode+': our server saying "unknown link" gives "not active, ask for a new one"',await q.evaluate(()=>/not active/.test(document.getElementById('status').innerText)));await q.close()}
  ok(mode+': no sideways scrolling',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  ok(mode+': no script errors',er.length===0,er.join('|'));await p.close()}
 /* ---- the accountant's side ---- */
