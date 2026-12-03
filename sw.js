@@ -51,6 +51,7 @@ var FILES = [
   'js/app-dupes.js',
   'js/app-start.js',
   'js/app-nav.js',
+  'js/app-rcpt.js',
   'js/app-account.js',
   'js/app-backup.js',
   'js/app-profile.js',

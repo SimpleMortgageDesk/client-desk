@@ -30,6 +30,11 @@
   "kind": "browser"
  },
  {
+  "name": "receipts",
+  "file": "receipts.js",
+  "kind": "browser"
+ },
+ {
   "name": "allt",
   "file": "allt.js",
   "kind": "browser"

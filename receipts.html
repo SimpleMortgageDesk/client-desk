@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#087B50">
+<title>Send your receipts</title>
+<link rel="icon" href="/icon-192.png?v=3">
+<style>
+  :root{--ink:#101C26;--muted:#58697A;--bg:#F1F7F5;--card:#fff;--line:#D4DBDF;--acc:#087B50;--acc-ink:#fff;--bad:#A3261F;--bad-soft:#FADDD9;--ok-soft:#D3EFE0}
+  @media (prefers-color-scheme:dark){:root{--ink:#E6EDF0;--muted:#94A5AF;--bg:#0E1518;--card:#172025;--line:#2B383F;--acc:#3FB58E;--acc-ink:#04140E;--bad:#F08A80;--bad-soft:#40201D;--ok-soft:#143A2E}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  main{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+  .brand{font-weight:700;font-size:15px;color:var(--muted);margin:4px 0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  h1{font-size:24px;line-height:1.2;margin:0 0 6px}
+  p{margin:8px 0}
+  .muted{color:var(--muted);font-size:15px}
+  .steps{margin:14px 0;padding-left:22px}.steps li{margin:4px 0}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;padding:12px 16px;border-radius:12px;border:2px solid var(--acc);background:var(--acc);color:var(--acc-ink);font:inherit;font-weight:700;cursor:pointer;margin:10px 0}
+  .btn.alt{background:transparent;color:var(--acc)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn:focus-visible,input:focus-visible,textarea:focus-visible,.x:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+  .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:14px 0}
+  .th{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;aspect-ratio:3/4}
+  .th img{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
+  .th .n{position:absolute;left:6px;bottom:6px;background:rgba(16,28,38,.8);color:#fff;border-radius:99px;font-size:12px;padding:1px 8px}
+  .x{position:absolute;right:4px;top:4px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(16,28,38,.82);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+  label{display:block;font-weight:600;margin:12px 0 4px}
+  textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:70px;resize:vertical}
+  .msg{border-radius:12px;padding:12px 14px;margin:12px 0}
+  .msg.bad{background:var(--bad-soft);color:var(--bad)}
+  .msg.ok{background:var(--ok-soft)}
+  .fine{font-size:13px;color:var(--muted);margin-top:16px}
+  [hidden]{display:none!important}
+  input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">MySimpleDesk</div>
+  <div class="card" id="bad" hidden>
+    <h1>This link is not complete</h1>
+    <p>Please ask for a new link to be sent to you.</p>
+  </div>
+  <div class="card" id="app" hidden>
+    <h1>Send your receipts to <span id="biz">your accountant</span></h1>
+    <p class="muted" id="forwho"></p>
+    <ol class="steps">
+      <li>Press <b>Take a photo</b> and photograph each receipt. Lay it flat in good light.</li>
+      <li>Check the pictures below. Press &times; on any that are not clear.</li>
+      <li>Press <b>Send</b>.</li>
+    </ol>
+    <label class="btn" for="cam" id="camBtn" role="button" tabindex="0">Take a photo</label>
+    <input type="file" id="cam" accept="image/*" capture="environment" aria-label="Take a photo of a receipt">
+    <label class="btn alt" for="pick" id="pickBtn" role="button" tabindex="0">Choose photos from this phone</label>
+    <input type="file" id="pick" accept="image/*" multiple aria-label="Choose photos of receipts">
+    <div class="thumbs" id="thumbs" aria-live="polite"></div>
+    <div id="notebox" hidden>
+      <label for="note">A note (optional)</label>
+      <textarea id="note" maxlength="300" placeholder="For example: fuel and parking for March" spellcheck="true" lang="en-GB"></textarea>
+    </div>
+    <p class="muted" id="count"></p>
+    <button type="button" class="btn" id="send" disabled>Send</button>
+    <div id="status" role="status" aria-live="polite"></div>
+    <p class="fine">Your photos are turned into one PDF on this phone, then sent only to <span id="biz2">your accountant</span>. Do not photograph anything other than receipts.</p>
+  </div>
+  <div class="card" id="done" hidden>
+    <h1>Thank you</h1>
+    <p id="donemsg">Your receipts have been sent.</p>
+    <button type="button" class="btn alt" id="again">Send more receipts</button>
+  </div>
+</main>
+<script src="receipts.js?v=202611221742"></script>
+</body>
+</html>

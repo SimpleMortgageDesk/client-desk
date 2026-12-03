@@ -38,6 +38,7 @@ modules: they share one page, so a function or variable defined in one file can 
 | `app-profile.js` | The My profile window. It used to be part of sync.js |
 | `app-backup.js` | The Backup window (PDF and CSV backup, folders, password, automatic daily backup). It used to be part of sync.js |
 | `app-account.js` | The Settings window. It used to be part of sync.js; sync.js hands it the few things it shares |
+| `app-rcpt.js` | Accountants: "Ask for receipts": makes a client's private link and the message to send with it (the client page is receipts.html) |
 | `app-nav.js` | Going back a step: the browser Back button, the iPhone swipe-back and the Back button at the top close the open window, leave a record or return to the earlier page |
 | `app-sdlt.js` | The stamp duty (SDLT) calculator for mortgage advisers: England and Northern Ireland rates, worked out live |
 | `app-bdcard.js` | The animated birthday card (a GIF with confetti, balloons and the name) to share into WhatsApp or save |

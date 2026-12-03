@@ -29,7 +29,7 @@ export default [
     languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: { ...browser, ...shared } }
   },
   {
-    files: ['sync.js', 'trades.js', 'config.js', 'testdata.js'],
+    files: ['sync.js', 'trades.js', 'config.js', 'testdata.js', 'receipts.js'],
     languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: browser }
   },
   {

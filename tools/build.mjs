@@ -41,6 +41,8 @@ const FILES = [
   'terms.html',
   'download.html',
   'try.html',
+  'receipts.html',
+  'receipts.js',
   '404.html',
   'config.js',
   'trades.js',
