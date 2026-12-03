@@ -16,6 +16,10 @@ function evClickRecord(e, t) {
     $('#apps').insertAdjacentHTML('beforeend', appRow({}, n));
     return true;
   }
+  if (t.id === 'addAppDoc') {
+    drAddPeople();
+    return true;
+  }
   if (t.id === 'addSec') {
     var sn = document.querySelectorAll('#secs .sec2').length;
     $('#secs').insertAdjacentHTML('beforeend', secRow({}, sn));

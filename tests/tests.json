@@ -459,5 +459,10 @@
   "file": "sec.mjs",
   "kind": "server",
   "timeout": 120
+ },
+ {
+  "name": "addappdoc",
+  "file": "addappdoc.js",
+  "kind": "browser"
  }
 ]

@@ -358,10 +358,11 @@ function drExtract(text) {
   if (m) r.phone = m[0].replace(/\s+/g, ' ').trim();
   /* name: a label, or Mr / Mrs / Ms / Miss / Dr and the words after it */
   m = flat.match(
-    /(?:customer|client|landlord|tenant|insured|policy ?holder|account holder|applicant|prepared for|installed for|property owner|name)\s*(?:name)?\s*[:\-]\s*((?:Mr|Mrs|Ms|Miss|Mx|Dr)?\.?\s*[A-Z][A-Za-z'’-]+(?:\s+[A-Z][A-Za-z'’-]+){0,3})/
+    /(?:[Cc]ustomer|[Cc]lient|[Ll]andlord|[Tt]enant|[Ii]nsured|[Pp]olicy ?[Hh]older|[Aa]ccount [Hh]older|[Aa]pplicant|[Pp]repared for|[Ii]nstalled for|[Pp]roperty owner|[Nn]ame)\s*(?:name)?\s*[:\-]\s*((?:Mr|Mrs|Ms|Miss|Mx|Dr)?\.?\s*[A-Z][A-Za-z'’-]+(?:\s+[A-Z][A-Za-z'’-]+){0,3})/
   );
   if (!m) m = flat.match(/\b((?:Mr|Mrs|Ms|Miss|Mx|Dr)\.?\s+[A-Z][A-Za-z'’-]+(?:\s+[A-Z][A-Za-z'’-]+){0,2})/);
-  if (m) r.name = m[1].replace(/\s+(?:Address|Phone|Tel|Email|Date|Ref)\b.*$/i, '').trim();
+  if (m)
+    r.name = m[1].replace(/\s+(?:Address|Phone|Tel|Mobile|Mob|Email|Date|DOB|Born|Ref)\b.*$/i, '').trim();
   /* address: the line with the first postcode, with the line above it when that is short */
   var pc = /\b([A-Z]{1,2}\d[A-Z\d]?)\s?(\d[A-Z]{2})\b/i;
   for (var i = 0; i < lines.length; i++) {
@@ -755,4 +756,67 @@ function drStart() {
     return;
   }
   drChoose(drRun);
+}
+
+/* ---------- add the people found in a document as extra applicants on the open record ---------- */
+function drPeopleFrom(text) {
+  var found = [];
+  if (T.id === 'mortgage' && typeof docAppForm === 'function') {
+    try {
+      found = (docAppForm(text).applicants || []).filter(function (a) {
+        return a && a.name;
+      });
+    } catch (e) {}
+  }
+  if (!found.length) {
+    var r = drExtract(text);
+    if (r.name) found = [{ name: r.name, phone: r.phone, email: r.email, address: r.address, dob: r.dob }];
+  }
+  return found;
+}
+function drAddPeople() {
+  drChoose(function (files) {
+    if (drOldDoc(files)) return;
+    drText(files[0])
+      .then(function (text) {
+        drBusy(false);
+        var people = drPeopleFrom(text);
+        if (!people.length) {
+          toast('No names could be read. Try a clearer photo, or type them in.');
+          return;
+        }
+        var blank = function () {
+          return [].slice.call(document.querySelectorAll('#apps .app')).filter(function (r) {
+            return ['name', 'email', 'phone', 'address', 'dob'].every(function (k) {
+              var e = r.querySelector('[data-a="' + k + '"]');
+              return !e || !String(e.value || '').trim();
+            });
+          })[0];
+        };
+        people.forEach(function (pp) {
+          var row = blank();
+          if (!row) {
+            var ab = document.getElementById('addApp');
+            if (ab) ab.click();
+            var rs = document.querySelectorAll('#apps .app');
+            row = rs[rs.length - 1];
+          }
+          if (!row) return;
+          ['name', 'phone', 'email', 'address', 'dob'].forEach(function (k) {
+            var e = row.querySelector('[data-a="' + k + '"]');
+            if (e && pp[k]) docSet(e, pp[k]);
+          });
+        });
+        toast(
+          'Added ' +
+            people.length +
+            (people.length === 1 ? ' person' : ' people') +
+            ' from the document. Check the details.'
+        );
+      })
+      .catch(function (e) {
+        drBusy(false);
+        toast((e && e.message) || 'Could not read that document');
+      });
+  });
 }

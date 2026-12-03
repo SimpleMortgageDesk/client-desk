@@ -472,7 +472,7 @@ function openDrawer(id, draft) {
         (c.applicants && c.applicants.length ? c.applicants : [{}]).map(appRow).join('') +
         '</div><button type="button" class="btn addapp" id="addApp">+ Add ' +
         esc(T.id === 'mortgage' && isSpv(c) ? 'director' : T.person[0].toLowerCase()) +
-        '</button><div class="grid" style="margin-top:10px">' +
+        '</button> <button type="button" class="btn ghost" id="addAppDoc" title="Read a document or a photo and add the people found in it">Add from document</button><div class="grid" style="margin-top:10px">' +
         fld('clientNo', 'Client number', c.clientNo) +
         '</div></div><aside class="lkpane"><div class="lkt" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span id="lkTitle">Connected clients (0)</span><button type="button" class="btn ghost sm secbtn" id="lkToggle">Show</button></div><div id="linksBox" style="display:none"></div></aside></div></fieldset>' +
         (T.securities
