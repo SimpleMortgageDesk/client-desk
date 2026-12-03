@@ -21,6 +21,7 @@ for(const id of IDS){
  await p.goBack();await p.waitForTimeout(700);
  let s2=await st();
  ok(tag+': browser Back returns to the earlier page',s2.v===s0.v&&s2.url.startsWith('http://localhost'),JSON.stringify(s2));
+ ok(tag+': the landing page has no Back button even with steps behind it',await p.evaluate(()=>document.getElementById('navBack').hidden&&navStk.length>=1&&view===landView()),JSON.stringify(await st()));
  // Back button at the top
  await menu();await go('[data-v="'+target+'"]');
  await p.evaluate(()=>document.getElementById('navBack').click());await p.waitForTimeout(700);

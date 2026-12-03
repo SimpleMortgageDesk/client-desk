@@ -71,16 +71,26 @@ function navAddBack() {
     card.insertBefore(b, card.firstChild);
   });
 }
+/* the landing page (Today, or Today and next 7 days for a mortgage adviser, or My Properties for a landlord) never has a Back button */
+function navLanding() {
+  var n = navNow();
+  return n.v === landView() && !n.d && !n.t && !n.o;
+}
 function navBtn() {
   var b = $('#navBack');
-  if (b) b.hidden = navStk.length < 2 || navAuth();
+  if (b) b.hidden = navStk.length < 2 || navAuth() || navLanding();
 }
 function navFree() {
   navBusy = false;
   clearTimeout(navTimer);
 }
-/* called after anything may have changed: remember a new step, or tidy the history when something was closed */
+/* the Back button follows the page, so it is brought up to date after every check */
 function navSync() {
+  navSync0();
+  navBtn();
+}
+/* called after anything may have changed: remember a new step, or tidy the history when something was closed */
+function navSync0() {
   if (!appReady) return;
   if (navAuth()) {
     /* signed out or locked: forget the steps, so nothing here can lead back into the app */
