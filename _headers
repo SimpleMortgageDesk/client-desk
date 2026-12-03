@@ -12,6 +12,10 @@
   X-Robots-Tag: noindex, nofollow
   Referrer-Policy: no-referrer
   Cache-Control: no-store
+/r/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
 /receipts.html
   X-Robots-Tag: noindex, nofollow
   Referrer-Policy: no-referrer

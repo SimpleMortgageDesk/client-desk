@@ -12,6 +12,8 @@
    3. Only the app's own page can call it (same origin). */
 import { rateLimit, verifyMs } from './signup.js';
 
+/* a link's code: 12 letters and digits for new links (older links have 32 hex characters) */
+export const CODE_RE = /^[a-z0-9]{8,40}$/;
 export const KEEP_DAYS = 30,
   MAX_BYTES = 4 * 1024 * 1024,
   MAX_PAGES = 12,
@@ -48,6 +50,9 @@ export async function ensureTables(db) {
       'CREATE TABLE IF NOT EXISTS rcpt_files (id TEXT PRIMARY KEY, owner TEXT, token TEXT, note TEXT, pages INTEGER, size INTEGER, created INTEGER, r2key TEXT)'
     )
     .run();
+  try {
+    await db.prepare('ALTER TABLE rcpt_links ADD COLUMN biz TEXT').run();
+  } catch (e) {}
   try {
     await db.prepare('CREATE INDEX IF NOT EXISTS rcpt_files_owner ON rcpt_files (owner)').run();
   } catch (e) {}
@@ -102,7 +107,7 @@ async function tell(env, link, pages, note) {
   const html =
     '<div style="font:16px system-ui,sans-serif;color:#101C26;max-width:480px;line-height:1.5"><p>' +
     esc(who) +
-    ' has sent you receipts (' +
+    ' has sent you documents (' +
     p +
     ').</p>' +
     (note ? '<p>Their note: ' + esc(note) + '</p>' : '') +
@@ -114,9 +119,9 @@ async function tell(env, link, pages, note) {
       body: JSON.stringify({
         from,
         to: [link.email],
-        subject: who + ' sent you receipts',
+        subject: who + ' sent you documents',
         html,
-        text: who + ' has sent you receipts (' + p + '). Open MySimpleDesk to review them.'
+        text: who + ' has sent you documents (' + p + '). Open MySimpleDesk to review them.'
       })
     });
   } catch (e) {}
@@ -139,7 +144,7 @@ export async function onRequestPost({ request, env }) {
     return json({ error: 'bad request' }, 400);
   }
   const t = clean(fd.get('t'), 40);
-  if (!/^[a-f0-9]{32}$/.test(t)) return json({ error: 'unknown link' }, 404);
+  if (!CODE_RE.test(t)) return json({ error: 'unknown link' }, 404);
   const link = await env.DB.prepare('SELECT * FROM rcpt_links WHERE token = ?1').bind(t).first();
   if (!link) return json({ error: 'unknown link' }, 404);
   if (link.revoked || link.expires < now) return json({ error: 'expired' }, 410);

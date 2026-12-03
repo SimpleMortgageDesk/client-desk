@@ -15,19 +15,46 @@
     MAX_PAGES = 12;
   var shots = [];
   var p = new URLSearchParams(location.hash.replace(/^#/, ''));
-  var token = (p.get('t') || '').trim(),
-    biz = (p.get('b') || '').trim().slice(0, 80),
-    first = (p.get('c') || '').trim().slice(0, 40);
-  if (!/^[a-f0-9]{32}$/.test(token)) {
+  /* a short link is /r/<code>; older links are /receipts#t=<code>&b=<business>&c=<first name> */
+  var pm = /^\/r\/([a-z0-9]{8,40})\/?$/.exec(location.pathname),
+    token = pm ? pm[1] : (p.get('t') || '').trim().toLowerCase();
+  function start(biz, first) {
+    biz = (biz || '').trim().slice(0, 80);
+    first = (first || '').trim().slice(0, 40);
+    $('app').hidden = false;
+    if (biz) {
+      $('biz').textContent = biz;
+      $('biz2').textContent = biz;
+    }
+    if (first) $('forwho').textContent = 'These are for ' + first.replace(/\.+$/, '') + '.';
+    window.__biz = biz;
+  }
+  function bad(text) {
+    if (text) $('badmsg').textContent = text;
     $('bad').hidden = false;
+  }
+  if (!/^[a-z0-9]{8,40}$/.test(token)) {
+    bad();
     return;
   }
-  $('app').hidden = false;
-  if (biz) {
-    $('biz').textContent = biz;
-    $('biz2').textContent = biz;
-  }
-  if (first) $('forwho').textContent = 'These are for ' + first.replace(/\.+$/, '') + '.';
+  if (pm) {
+    fetch('/api/receipt-info?t=' + encodeURIComponent(token))
+      .then(function (r) {
+        if (r.status === 404 || r.status === 410) throw new Error('gone');
+        if (!r.ok) throw new Error('off');
+        return r.json();
+      })
+      .then(function (j) {
+        start(j.b, j.c);
+      })
+      .catch(function (e) {
+        bad(
+          e.message === 'gone'
+            ? 'This link is not active. Please ask for a new one to be sent to you.'
+            : 'Sending is not switched on yet. Please try again later.'
+        );
+      });
+  } else start(p.get('b'), p.get('c'));
 
   /* a photo, turned the right way up and shrunk to about 300 KB */
   function shrink(file) {
@@ -171,14 +198,14 @@
       d.className = 'th';
       var im = document.createElement('img');
       im.src = s.url;
-      im.alt = 'Receipt ' + (i + 1);
+      im.alt = 'Document ' + (i + 1);
       var n = document.createElement('span');
       n.className = 'n';
       n.textContent = String(i + 1);
       var x = document.createElement('button');
       x.type = 'button';
       x.className = 'x';
-      x.setAttribute('aria-label', 'Remove receipt ' + (i + 1));
+      x.setAttribute('aria-label', 'Remove document ' + (i + 1));
       x.innerHTML = '&times;';
       x.onclick = function () {
         URL.revokeObjectURL(s.url);
@@ -194,11 +221,11 @@
       return a + s.bytes.length;
     }, 0);
     $('count').textContent = shots.length
-      ? shots.length + (shots.length === 1 ? ' receipt' : ' receipts') + ' ready (about ' + kb(tot) + ')'
+      ? shots.length + (shots.length === 1 ? ' document' : ' documents') + ' ready (about ' + kb(tot) + ')'
       : '';
     $('notebox').hidden = !shots.length;
     $('send').disabled = !shots.length;
-    $('send').textContent = shots.length > 1 ? 'Send ' + shots.length + ' receipts' : 'Send';
+    $('send').textContent = shots.length > 1 ? 'Send ' + shots.length + ' documents' : 'Send documents';
   }
   function add(files) {
     var list = Array.prototype.slice.call(files || []).filter(function (f) {
@@ -209,7 +236,7 @@
     var room = MAX_PAGES - shots.length;
     if (list.length > room) {
       list = list.slice(0, Math.max(0, room));
-      say('You can send up to ' + MAX_PAGES + ' receipts at a time. Send these, then send more.', 'bad');
+      say('You can send up to ' + MAX_PAGES + ' documents at a time. Send these, then send more.', 'bad');
     }
     list
       .reduce(function (chain, f) {
@@ -292,9 +319,9 @@
         $('done').hidden = false;
         $('donemsg').textContent =
           'Your ' +
-          (shots.length === 1 ? 'receipt has' : shots.length + ' receipts have') +
+          (shots.length === 1 ? 'document has' : shots.length + ' documents have') +
           ' been sent' +
-          (biz ? ' to ' + biz : '') +
+          (window.__biz ? ' to ' + window.__biz : '') +
           '.';
         shots.forEach(function (s) {
           URL.revokeObjectURL(s.url);

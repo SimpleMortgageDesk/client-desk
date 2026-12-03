@@ -57,6 +57,7 @@ const FILES = [
   'robots.txt',
   'sitemap.xml',
   '_headers',
+  '_redirects',
   'version.json'
 ];
 

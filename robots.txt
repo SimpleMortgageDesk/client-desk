@@ -3,5 +3,6 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 Disallow: /receipts
+Disallow: /r/
 
 Sitemap: https://mysimpledesk.co.uk/sitemap.xml

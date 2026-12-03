@@ -4,7 +4,7 @@ const TOK='0123456789abcdef0123456789abcdef';
 /* ---- the page the client opens ---- */
 for(const [mode,o] of [['phone',{...devices['iPhone 13']}],['desk',{viewport:{width:1200,height:900}}]]){
  const p=await (await b.newContext({serviceWorkers:'block',...o})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
- await p.goto('http://localhost:8766/receipts.html#t=nonsense');await p.waitForTimeout(500);
+ await p.goto('http://localhost:8766/receipts.html#t=not-a-code');await p.waitForTimeout(500);
  ok(mode+': a link with no proper code says it is not complete',await p.evaluate(()=>!document.getElementById('bad').hidden&&document.getElementById('app').hidden));
  await p.goto('http://localhost:8766/receipts.html#t='+TOK+'&b='+encodeURIComponent('Atik Raza Mortgages')+'&c=Asim');await p.waitForTimeout(500);
  ok(mode+': the page names the accountant and the client',await p.evaluate(()=>document.getElementById('bad').hidden&&/Atik Raza Mortgages/.test(document.getElementById('biz').textContent)&&/Asim/.test(document.getElementById('forwho').textContent)));
@@ -13,9 +13,9 @@ for(const [mode,o] of [['phone',{...devices['iPhone 13']}],['desk',{viewport:{wi
  // two photos
  await p.setInputFiles('#cam','docs/gas.png');await p.waitForSelector('.th');
  await p.setInputFiles('#pick',['docs/f_std_0.png','docs/f_std_10.png']);await p.waitForFunction(()=>document.querySelectorAll('.th').length===3,null,{timeout:8000});
- ok(mode+': three photos show as pictures and Send is ready',await p.evaluate(()=>document.querySelectorAll('.th').length===3&&!document.getElementById('send').disabled&&/3 receipts ready/.test(document.getElementById('count').innerText)));
+ ok(mode+': three photos show as pictures and Send is ready',await p.evaluate(()=>document.querySelectorAll('.th').length===3&&!document.getElementById('send').disabled&&/3 documents ready/.test(document.getElementById('count').innerText)));
  await p.evaluate(()=>document.querySelector('.th .x').click());await p.waitForTimeout(200);
- ok(mode+': a picture can be removed',await p.evaluate(()=>document.querySelectorAll('.th').length===2&&/Send 2 receipts/.test(document.getElementById('send').innerText)));
+ ok(mode+': a picture can be removed',await p.evaluate(()=>document.querySelectorAll('.th').length===2&&/Send 2 documents/.test(document.getElementById('send').innerText)));
  await p.fill('#note','Fuel for March');
  // the send: capture what is posted
  let posted=null;
@@ -54,10 +54,10 @@ for(const [mode,o] of [['phone',{...devices['iPhone 13']}],['desk',{viewport:{wi
 {const p=await (await b.newContext({serviceWorkers:'block',viewport:{width:1300,height:900}})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
  await p.goto('http://localhost:8766/?test=accountant');await p.waitForTimeout(2800);await p.addStyleTag({content:'#mdTest{display:none!important}'});
  await p.evaluate(()=>{view='cases';render();openDrawer(cases[0].id)});await p.waitForTimeout(800);
- ok('accountant: a client has an "Ask for receipts" button',await p.evaluate(()=>!!document.getElementById('rcptBtn')));
+ ok('accountant: a client has an "Ask for documents" button',await p.evaluate(()=>!!document.getElementById('rcptBtn')));
  await p.evaluate(()=>document.getElementById('rcptBtn').click());await p.waitForTimeout(500);
  const l1=await p.evaluate(()=>({link:document.getElementById('rcLink').value,txt:document.getElementById('rcTxt').value}));
- ok('accountant: a private link is made for the client',/\/receipts#t=[a-f0-9]{32}&b=/.test(l1.link)&&l1.txt.includes(l1.link),JSON.stringify(l1));
+ ok('accountant: a private link is made for the client',/\/r\/[a-z0-9]{12}$/.test(l1.link)&&l1.txt.includes(l1.link),JSON.stringify(l1));
  await p.evaluate(()=>document.getElementById('rcX').click());await p.waitForTimeout(300);
  await p.evaluate(()=>document.getElementById('rcptBtn').click());await p.waitForTimeout(400);
  const l2=await p.evaluate(()=>document.getElementById('rcLink').value);
@@ -66,20 +66,27 @@ for(const [mode,o] of [['phone',{...devices['iPhone 13']}],['desk',{viewport:{wi
  await p.evaluate(()=>{document.getElementById('rcX').click();closeDrawer();openDrawer(cases[1].id)});await p.waitForTimeout(700);
  await p.evaluate(()=>document.getElementById('rcptBtn').click());await p.waitForTimeout(400);
  const l3=await p.evaluate(()=>document.getElementById('rcLink').value);
- ok('accountant: another client has a different link',l3!==l1.link&&/#t=[a-f0-9]{32}/.test(l3));
+ ok('accountant: another client has a different link',l3!==l1.link&&/\/r\/[a-z0-9]{12}$/.test(l3));
  // making a new link needs a second press
  await p.evaluate(()=>document.getElementById('rcNew').click());await p.waitForTimeout(150);
  ok('accountant: a new link asks first',await p.evaluate(()=>/Confirm/.test(document.getElementById('rcNew').innerText))&&(await p.evaluate(()=>document.getElementById('rcLink').value))===l3);
  await p.evaluate(()=>document.getElementById('rcNew').click());await p.waitForTimeout(300);
  const l4=await p.evaluate(()=>document.getElementById('rcLink').value);
- ok('accountant: after confirming, the link changes',l4!==l3&&/#t=[a-f0-9]{32}/.test(l4));
+ ok('accountant: after confirming, the link changes',l4!==l3&&/\/r\/[a-z0-9]{12}$/.test(l4));
  // the link opens the client page for that client
- const pg=await p.context().newPage();await pg.goto(l4.replace(/^https?:\/\/[^/]+/,'http://localhost:8766').replace('/receipts#','/receipts.html#'));await pg.waitForTimeout(500);
- ok('accountant: the link opens the client page',await pg.evaluate(()=>!document.getElementById('app').hidden&&document.getElementById('bad').hidden));
+ const pg=await p.context().newPage();const page=(await (await fetch('http://localhost:8766/receipts.html')).text()).replace(/<script src="\/receipts\.js/,'<script src="http://localhost:8766/receipts.js').replace('href="/icon-192.png?v=3"','href="data:,"');
+ let asked='';await pg.route('**/r/*',r=>r.fulfill({status:200,contentType:'text/html',body:page}));
+ await pg.route('**/api/receipt-info*',r=>{asked=r.request().url();r.fulfill({status:200,contentType:'application/json',body:'{"ok":true,"b":"Raza Accountants","c":"Asim"}'})});
+ await pg.goto('http://localhost:8766'+new URL(l4).pathname);await pg.waitForTimeout(700);
+ ok('accountant: the short link opens the client page for that client',await pg.evaluate(()=>!document.getElementById('app').hidden&&document.getElementById('bad').hidden&&/Raza Accountants/.test(document.getElementById('biz').textContent)&&/Asim/.test(document.getElementById('forwho').textContent)&&/Send documents/.test(document.getElementById('send').innerText))&&asked.includes('t='+new URL(l4).pathname.split('/').pop()),asked);
+ await pg.close();
+ const pg2=await p.context().newPage();await pg2.route('**/r/*',r=>r.fulfill({status:200,contentType:'text/html',body:page}));await pg2.route('**/api/receipt-info*',r=>r.fulfill({status:404,contentType:'application/json',body:'{"error":"unknown link"}'}));
+ await pg2.goto('http://localhost:8766/r/abcdefg23456');await pg2.waitForTimeout(600);
+ ok('accountant: a short link the server does not know says it is not active',await pg2.evaluate(()=>!document.getElementById('bad').hidden&&/not active/.test(document.getElementById('badmsg').innerText)&&document.getElementById('app').hidden));
  ok('accountant: no script errors',er.length===0,er.join('|'));await p.close()}
 // other trades do not have it
 for(const id of ['gas','landlord','mortgage','plumber']){const p=await (await b.newContext({serviceWorkers:'block',viewport:{width:1300,height:900}})).newPage();
  await p.goto('http://localhost:8766/?test='+id);await p.waitForTimeout(2600);
  await p.evaluate(()=>{view=T.tenancyMode?'assets':'cases';render();openDrawer(cases[0].id)});await p.waitForTimeout(700);
- ok(id+': no "Ask for receipts" button',await p.evaluate(()=>!document.getElementById('rcptBtn')));await p.close()}
+ ok(id+': no "Ask for documents" button',await p.evaluate(()=>!document.getElementById('rcptBtn')));await p.close()}
 console.log(R.filter(x=>!x).length+' failed of '+R.length);await b.close()})();

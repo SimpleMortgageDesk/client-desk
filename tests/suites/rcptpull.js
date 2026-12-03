@@ -83,7 +83,7 @@ const { chromium } = require('playwright');
     timeout: 8000
   });
   curTok = await p.evaluate(
-    () => cases[0].rcptToken || document.getElementById('rcLink').value.match(/t=([a-f0-9]{32})/)[1]
+    () => cases[0].rcptToken || document.getElementById('rcLink').value.match(/([a-z0-9]{8,40})$/)[1]
   );
   ok(
     'the link is registered with our server using the sign-in proof',
@@ -140,7 +140,7 @@ const { chromium } = require('playwright');
     timeout: 8000
   });
   await p.waitForTimeout(400);
-  curTok = await p.evaluate(() => document.getElementById('rcLink').value.match(/t=([a-f0-9]{32})/)[1]);
+  curTok = await p.evaluate(() => document.getElementById('rcLink').value.match(/([a-z0-9]{8,40})$/)[1]);
   ok(
     'making a new link switches the old one off and the new one on',
     curTok !== before &&
@@ -161,10 +161,10 @@ const { chromium } = require('playwright');
     nm: names(cases[0])
   }));
   ok(
-    "the PDF is fetched with the proof and saved in the client's Receipts folder of your drive",
+    "the PDF is fetched with the proof and saved in the client's Documents folder of your drive",
     log.get.includes(ID) &&
       st.up.length === 1 &&
-      st.up[0].sub === 'Receipts' &&
+      st.up[0].sub === 'Documents' &&
       st.up[0].root === 'Clients' &&
       st.up[0].folder.includes(st.nm) &&
       /\(2 pages\)\.pdf$/.test(st.up[0].fname) &&
@@ -196,7 +196,7 @@ const { chromium } = require('playwright');
     'a bar says how many receipts are waiting to be reviewed',
     await p.evaluate(() => {
       const e = document.getElementById('rcBar');
-      return !e.hidden && /1 new receipt/.test(e.innerText);
+      return !e.hidden && /1 new document/.test(e.innerText);
     })
   );
   await p.evaluate(() => document.querySelector('[data-rcrev]').click());

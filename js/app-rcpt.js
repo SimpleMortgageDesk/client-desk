@@ -1,33 +1,25 @@
 'use strict';
-/* MySimpleDesk app: Accountants: ask a client for receipts.
-   Each client gets their own private link. The client opens it on their phone (receipts.html), photographs the receipts,
+/* MySimpleDesk app: Accountants: ask a client for documents.
+   Each client gets their own private link. The client opens it on their phone (receipts.html), photographs the documents,
    they are turned into one PDF on the phone and sent back. This file makes the link and the message to send with it.
    All the app-*.js files share one page: they are loaded in this order by index.html and use each other's functions. */
+/* a short private code: 12 letters and digits (no look-alikes such as 0, o, 1, l), about 59 bits, so it cannot be guessed */
 function rcptNew() {
-  var a = new Uint8Array(16);
+  var al = 'abcdefghjkmnpqrstuvwxyz23456789',
+    a = new Uint8Array(12),
+    out = '',
+    i;
   crypto.getRandomValues(a);
-  return Array.prototype.map
-    .call(a, function (b) {
-      return ('0' + b.toString(16)).slice(-2);
-    })
-    .join('');
+  for (i = 0; i < a.length; i++) out += al.charAt(a[i] % al.length);
+  return out;
 }
 function rcptBiz() {
   var p = profA();
   return String((typeof BIZ !== 'undefined' && BIZ.name) || p.biz || p.name || '').trim();
 }
-/* the private link: the code and the names after the # are not sent to our server when the page is fetched */
+/* the private link is short: the business name and the client's first name are kept with the code on our server */
 function rcptLink(c, tok) {
-  var first = bdFirst(((c.applicants || [])[0] || {}).name || '');
-  return (
-    location.origin +
-    '/receipts#t=' +
-    tok +
-    '&b=' +
-    encodeURIComponent(rcptBiz()) +
-    '&c=' +
-    encodeURIComponent(first || '')
-  );
+  return location.origin + '/r/' + tok;
 }
 function rcptText(first, link) {
   var adv = (profA().name || '').trim();
@@ -36,9 +28,9 @@ function rcptText(first, link) {
     (first || 'there') +
     ', ' +
     (adv ? 'this is ' + adv + '. ' : '') +
-    'Please send me your receipts using this private link: ' +
+    'Please send me your documents using this private link: ' +
     link +
-    '\n\nOpen it on your phone, take a clear photo of each receipt and press Send.' +
+    '\n\nOpen it on your device, take a clear photo of each document and press Send documents.' +
     (adv ? ' Thanks, ' + adv : '')
   );
 }
@@ -59,6 +51,7 @@ async function rcptReg(c, tok, action) {
       body: JSON.stringify({
         t: tok,
         label: bdFirst(((c.applicants || [])[0] || {}).name || '') || '',
+        b: rcptBiz(),
         action: action
       })
     });
@@ -71,7 +64,7 @@ function rcptAsk(c) {
   var old = document.getElementById('rcOv');
   if (old) old.remove();
   var tok = c.rcptToken || '';
-  if (!/^[a-f0-9]{32}$/.test(tok)) {
+  if (!/^[a-z0-9]{8,40}$/.test(tok)) {
     tok = rcptNew();
     patch(c.id, { rcptToken: tok, rcptAt: Date.now() });
   }
@@ -86,11 +79,11 @@ function rcptAsk(c) {
   ov.style.cssText =
     'position:fixed;inset:0;z-index:270;background:rgba(8,14,18,.55);display:flex;align-items:center;justify-content:center;padding:16px';
   ov.innerHTML =
-    '<div role="dialog" aria-modal="true" aria-label="Ask for receipts" style="background:var(--surface,#fff);color:var(--ink,#101C26);width:min(600px,100%);max-height:92vh;overflow:auto;border-radius:14px;padding:18px">' +
+    '<div role="dialog" aria-modal="true" aria-label="Ask for documents" style="background:var(--surface,#fff);color:var(--ink,#101C26);width:min(600px,100%);max-height:92vh;overflow:auto;border-radius:14px;padding:18px">' +
     '<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:20px">Ask ' +
     esc(names(c)) +
-    ' for receipts</h2><button type="button" class="btn ghost" id="rcX">Close</button></div>' +
-    '<p class="muted" style="margin:8px 0 12px">This client has their own private link. They open it on their phone, take a photo of each receipt, and the photos are sent to you as one PDF.</p>' +
+    ' for documents</h2><button type="button" class="btn ghost" id="rcX">Close</button></div>' +
+    '<p class="muted" style="margin:8px 0 12px">This client has their own private link. They open it on their device, take a photo of each document, and the photos are sent to you as one PDF.</p>' +
     (ppl.length > 1
       ? '<label class="f">Send to<select id="rcTo">' +
         ppl
@@ -110,7 +103,7 @@ function rcptAsk(c) {
     '<label class="f">Their private link<input id="rcLink" readonly style="width:100%;box-sizing:border-box" aria-label="Their private link"></label>' +
     '<label class="f">Message (you can edit it before sending)<textarea id="rcTxt" rows="7" style="width:100%;box-sizing:border-box"></textarea></label>' +
     '<div class="add" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="rcWa" disabled>Open WhatsApp</button><button type="button" class="btn ghost" id="rcEm" disabled>Send by email</button><button type="button" class="btn ghost" id="rcCopy" disabled>Copy link</button><button type="button" class="btn ghost" id="rcRetry" hidden>Try again</button></div>' +
-    '<p class="muted" style="font-size:12px;margin:10px 0 0">Anyone who has this link can send receipts to you, so send it only to this client. If it goes to the wrong person, make a new link and the old one stops working.</p>' +
+    '<p class="muted" style="font-size:12px;margin:10px 0 0">Anyone who has this link can send documents to you, so send it only to this client. If it goes to the wrong person, make a new link and the old one stops working.</p>' +
     '<div class="add" style="margin-top:8px"><button type="button" class="btn ghost sm" id="rcNew">Make a new link</button></div></div>';
   document.body.appendChild(ov);
   function who() {
@@ -137,7 +130,7 @@ function rcptAsk(c) {
     var ok = await rcptReg(c, tok, 'add');
     if (!document.getElementById('rcOv')) return;
     st.textContent = ok
-      ? 'This link is switched on. Receipts your client sends come to you.'
+      ? 'This link is switched on. Documents your client sends come to you.'
       : 'The link could not be switched on yet. Check you are online and signed in, then try again.';
     st.style.color = ok ? '' : '#A3261F';
     ['rcWa', 'rcEm', 'rcCopy'].forEach(function (id) {
@@ -196,7 +189,7 @@ function rcptAsk(c) {
         'mailto:' +
         em +
         '?subject=' +
-        encodeURIComponent('Please send your receipts') +
+        encodeURIComponent('Please send your documents') +
         '&body=' +
         encodeURIComponent(tx);
       toast('Email opened');
@@ -230,11 +223,11 @@ document.addEventListener('click', function (e) {
 });
 
 /* ---------- collecting what clients have sent ----------
-   The PDF waits on our server only until this app picks it up. It is saved in your own drive (Clients / <client> / Receipts),
+   The PDF waits on our server only until this app picks it up. It is saved in your own drive (Clients / <client> / Documents),
    noted on the client's record for you to review, and then deleted from our server. */
 var rcptBusy = false;
 function rcptFolder(c) {
-  var nm = c ? (c.clientNo ? c.clientNo + ' - ' : '') + names(c) : 'Unmatched receipts';
+  var nm = c ? (c.clientNo ? c.clientNo + ' - ' : '') + names(c) : 'Unmatched documents';
   return (
     nm
       .replace(/[\\/:*?"<>|]+/g, ' ')
@@ -266,7 +259,7 @@ async function rcptFile(item) {
         return ('0' + n).slice(-2);
       },
       fname =
-        'Receipts ' +
+        'Documents ' +
         d.getFullYear() +
         '-' +
         two(d.getMonth() + 1) +
@@ -279,7 +272,7 @@ async function rcptFile(item) {
         item.pages +
         (item.pages === 1 ? ' page' : ' pages') +
         ').pdf',
-      up = await window.CD_files.upload(rcptFolder(c), fname, blob, 'Receipts', 'Clients');
+      up = await window.CD_files.upload(rcptFolder(c), fname, blob, 'Documents', 'Clients');
     if (c) {
       var fresh = casesAll.filter(function (x) {
         return x.id === c.id;
@@ -329,8 +322,8 @@ async function rcptPull() {
     if (n)
       toast(
         n === 1
-          ? 'A client sent a receipt. It is saved in their folder.'
-          : n + ' receipts from clients are saved in their folders.'
+          ? 'A client sent a document. It is saved in their folder.'
+          : n + ' documents from clients are saved in their folders.'
       );
   } catch (e) {
     /* offline or signed out: tried again later */
@@ -374,7 +367,7 @@ function rcptBar() {
   b.innerHTML =
     '<div class="rcbar"><span><b>' +
     l.length +
-    (l.length === 1 ? ' new receipt' : ' new receipts') +
+    (l.length === 1 ? ' new document' : ' new documents') +
     '</b> from ' +
     nc +
     (nc === 1 ? ' client' : ' clients') +
@@ -392,7 +385,7 @@ function rcptFill() {
     return b.at - a.at;
   });
   box.innerHTML =
-    '<fieldset id="rcptFs"><legend>Receipts from your client</legend><ul class="rclist">' +
+    '<fieldset id="rcptFs"><legend>Documents from your client</legend><ul class="rclist">' +
     list
       .map(function (x) {
         var nw = x.state === 'new';
@@ -427,7 +420,7 @@ function rcptFill() {
       return x.state === 'new';
     })
   )
-    colOpen['receipts from your client'] = true;
+    colOpen['documents from your client'] = true;
 }
 document.addEventListener('click', function (e) {
   var t = e.target;

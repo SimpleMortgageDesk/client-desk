@@ -441,7 +441,7 @@ function openDrawer(id, draft) {
         ' for this client</button>'
       : '') +
     (id && T.id === 'accountant'
-      ? '<button type="button" class="btn" id="rcptBtn" title="Send this client a private link to photograph and send their receipts">Ask for receipts</button>'
+      ? '<button type="button" class="btn" id="rcptBtn" title="Send this client a private link to photograph and send their documents">Ask for documents</button>'
       : '') +
     /* the less-used buttons sit under More, so the top row is only Book, New and Save */
     (function () {

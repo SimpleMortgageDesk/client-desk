@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#087B50">
-<title>Send your receipts</title>
+<title>Send your documents</title>
 <link rel="icon" href="/icon-192.png?v=3">
 <style>
   :root{--ink:#101C26;--muted:#58697A;--bg:#F1F7F5;--card:#fff;--line:#D4DBDF;--acc:#087B50;--acc-ink:#fff;--bad:#A3261F;--bad-soft:#FADDD9;--ok-soft:#D3EFE0}
@@ -44,36 +44,36 @@
   <div class="brand">MySimpleDesk</div>
   <div class="card" id="bad" hidden>
     <h1>This link is not complete</h1>
-    <p>Please ask for a new link to be sent to you.</p>
+    <p id="badmsg">Please ask for a new link to be sent to you.</p>
   </div>
   <div class="card" id="app" hidden>
-    <h1>Send your receipts to <span id="biz">your accountant</span></h1>
+    <h1>Send your documents to <span id="biz">your accountant</span></h1>
     <p class="muted" id="forwho"></p>
     <ol class="steps">
-      <li>Press <b>Take a photo</b> and photograph each receipt. Lay it flat in good light.</li>
+      <li>Press <b>Take a photo</b> and photograph each document. Lay it flat in good light.</li>
       <li>Check the pictures below. Press &times; on any that are not clear.</li>
-      <li>Press <b>Send</b>.</li>
+      <li>Press <b>Send documents</b>.</li>
     </ol>
     <label class="btn" for="cam" id="camBtn" role="button" tabindex="0">Take a photo</label>
-    <input type="file" id="cam" accept="image/*" capture="environment" aria-label="Take a photo of a receipt">
-    <label class="btn alt" for="pick" id="pickBtn" role="button" tabindex="0">Choose photos from this phone</label>
-    <input type="file" id="pick" accept="image/*" multiple aria-label="Choose photos of receipts">
+    <input type="file" id="cam" accept="image/*" capture="environment" aria-label="Take a photo of a document">
+    <label class="btn alt" for="pick" id="pickBtn" role="button" tabindex="0">Choose photos from this device</label>
+    <input type="file" id="pick" accept="image/*" multiple aria-label="Choose photos of documents">
     <div class="thumbs" id="thumbs" aria-live="polite"></div>
     <div id="notebox" hidden>
       <label for="note">A note (optional)</label>
-      <textarea id="note" maxlength="300" placeholder="For example: fuel and parking for March" spellcheck="true" lang="en-GB"></textarea>
+      <textarea id="note" maxlength="300" placeholder="For example: fuel and parking receipts for March" spellcheck="true" lang="en-GB"></textarea>
     </div>
     <p class="muted" id="count"></p>
-    <button type="button" class="btn" id="send" disabled>Send</button>
+    <button type="button" class="btn" id="send" disabled>Send documents</button>
     <div id="status" role="status" aria-live="polite"></div>
-    <p class="fine">Your photos are turned into one PDF on this phone and sent to <span id="biz2">your accountant</span>. We hold the PDF only until their app collects it, and delete it within 30 days at most. Do not photograph anything other than receipts.</p>
+    <p class="fine">Your photos are turned into one PDF on this device and sent to <span id="biz2">your accountant</span>. We hold the PDF only until their app collects it, and delete it within 30 days at most. Only photograph the documents you were asked for.</p>
   </div>
   <div class="card" id="done" hidden>
     <h1>Thank you</h1>
-    <p id="donemsg">Your receipts have been sent.</p>
-    <button type="button" class="btn alt" id="again">Send more receipts</button>
+    <p id="donemsg">Your documents have been sent.</p>
+    <button type="button" class="btn alt" id="again">Send more documents</button>
   </div>
 </main>
-<script src="receipts.js?v=202611221742"></script>
+<script src="/receipts.js?v=202611221742"></script>
 </body>
 </html>

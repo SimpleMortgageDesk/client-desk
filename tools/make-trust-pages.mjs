@@ -55,7 +55,7 @@ const PAGES = [
     body: `
     <h1>How your data is protected</h1>
     <p class="muted">Last updated: 25 November 2026</p>
-    <div class="key"><p><b>The short version.</b> Your records are saved in your own OneDrive or Google Drive, under your own Microsoft or Google account. They do not pass through our computers, so we cannot read, sell or lose them. We keep only a short sign-up list with your own contact details. The one exception is for accountants who use Ask for receipts: a PDF a client sends waits in our secure storage until your app saves it in your own drive, then it is deleted (and never kept longer than 30 days).</p></div>
+    <div class="key"><p><b>The short version.</b> Your records are saved in your own OneDrive or Google Drive, under your own Microsoft or Google account. They do not pass through our computers, so we cannot read, sell or lose them. We keep only a short sign-up list with your own contact details. The one exception is for accountants who use Ask for documents: a PDF a client sends waits in our secure storage until your app saves it in your own drive, then it is deleted (and never kept longer than 30 days).</p></div>
     <h2>Where your records are</h2>
     <ul>
       <li>In a folder in your own OneDrive (<b>Apps &rsaquo; Client Desk</b>) or your own Google Drive (<b>My Drive &rsaquo; Client Desk – your business name</b>). You can open that folder any time.</li>

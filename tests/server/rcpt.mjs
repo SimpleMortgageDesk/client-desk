@@ -13,6 +13,7 @@ const env={DB,RECEIPTS,RESEND_API_KEY:'x'};
 const L=await import(new URL('../../functions/api/receipt-link.js', import.meta.url).href);
 const U=await import(new URL('../../functions/api/receipt.js', import.meta.url).href);
 const LS=await import(new URL('../../functions/api/receipts/index.js', import.meta.url).href);
+const INFO=await import(new URL('../../functions/api/receipt-info.js', import.meta.url).href);
 const ID=await import(new URL('../../functions/api/receipts/[id].js', import.meta.url).href);
 const H={Origin:'https://mysimpledesk.co.uk','Sec-Fetch-Site':'same-origin'};let ipn=10;
 const ip=()=>({'CF-Connecting-IP':'6.6.6.'+(ipn++)});
@@ -26,14 +27,14 @@ const TOK='0123456789abcdef0123456789abcdef',TOK2='fedcba9876543210fedcba9876543
 // ---- links
 let r=await link({t:TOK,label:'Asim',action:'add'});t('a link cannot be registered without proof of sign-in',r.status===401);
 r=await link({t:TOK,label:'Asim',action:'add'},jwt({},crypto.generateKeyPairSync('rsa',{modulusLength:2048}).privateKey));t('a proof signed with the wrong key is refused',r.status===401);
-r=await link({t:'short',label:'x',action:'add'},jwt({}));t('a code that is not 32 characters is refused',r.status===400);
+r=await link({t:'short',label:'x',action:'add'},jwt({}));t('a code that is too short is refused',r.status===400);
 r=await link({t:TOK,label:'Asim',action:'add'},jwt({}),{Origin:'https://evil.example'});t('another website cannot register a link',r.status===403);
 r=await link({t:TOK,label:'Asim',action:'add'},jwt({}));t('a signed-in accountant registers a link',r.status===200&&!!d.prepare('SELECT 1 FROM rcpt_links WHERE token=?').get(TOK));
 r=await link({t:TOK,label:'Asim',action:'add'},jwt({sub:'someone-else',preferred_username:'o@outlook.com'}));t('another accountant cannot take over the same code',r.status===409);
 // ---- uploads
 r=await up({t:TOK,pages:'2',note:'Fuel for March',file:pdf()});let j=await r.json();t('a client sends a PDF with the private code',r.status===200&&j.ok);
 t('the PDF is held and a row says who it is for',store.size===1&&d.prepare('SELECT COUNT(*) n FROM rcpt_files WHERE owner=?').get('sub-1').n===1);
-t('the accountant got one email naming the client',sent.length===1&&sent[0].to[0]==='acct@outlook.com'&&/Asim sent you receipts/.test(sent[0].subject));
+t('the accountant got one email naming the client',sent.length===1&&sent[0].to[0]==='acct@outlook.com'&&/Asim sent you documents/.test(sent[0].subject));
 r=await up({t:TOK,pages:'1',file:pdf()});t('a second upload is accepted',r.status===200);
 t('but not a second email within the hour',sent.length===1);
 r=await up({t:TOK2,pages:'1',file:pdf()});t('a made-up code is refused (404)',r.status===404);
@@ -62,6 +63,15 @@ r=await up({t:TOK2,pages:'1',file:pdf()});t('an expired link is refused (410)',r
 const T3='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';await link({t:T3,label:'Cy',action:'add'},jwt({}));let last=200;
 for(let i=0;i<32&&last===200;i++){const rr=await up({t:T3,pages:'1',file:pdf()});last=rr.status}
 t('one link cannot send more than 30 files a day',last===429);
+// ---- short links: the page asks who a code is for
+const info=(c,hd)=>INFO.onRequestGet({env,request:new Request('https://mysimpledesk.co.uk/api/receipt-info?t='+c,{headers:Object.assign({},ip(),hd||{})})});
+const SH='k3pqx9abcd4h';
+r=await link({t:SH,label:'Asim',b:'Raza Accountants',action:'add'},jwt({}));t('a short 12-character code can be registered',r.status===200);
+r=await info(SH);let jj=await r.json();t('the page gets only the business name and first name for a short code',r.status===200&&jj.b==='Raza Accountants'&&jj.c==='Asim'&&Object.keys(jj).sort().join()==='b,c,ok',JSON.stringify(jj));
+r=await info('zzzzzzzzzzzz');t('an unknown code is 404',r.status===404);
+r=await info('x');t('a code that is too short is 404',r.status===404);
+r=await up({t:SH,pages:'1',file:pdf()});t('a short code can send a file',r.status===200);
+await link({t:SH,label:'Asim',action:'revoke'},jwt({}));r=await info(SH);t('a switched-off short code is 410',r.status===410);
 // ---- old files go
 d.prepare('UPDATE rcpt_files SET created=? WHERE owner=?').run(Date.now()-40*864e5,'sub-1');
 await U.sweep(env,Date.now());t('files older than 30 days are deleted',d.prepare('SELECT COUNT(*) n FROM rcpt_files').get().n===0&&store.size===0,String(store.size));
