@@ -20,6 +20,11 @@
   "kind": "browser"
  },
  {
+  "name": "aptrade",
+  "file": "aptrade.js",
+  "kind": "browser"
+ },
+ {
   "name": "allt",
   "file": "allt.js",
   "kind": "browser"

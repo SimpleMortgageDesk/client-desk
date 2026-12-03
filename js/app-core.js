@@ -42,6 +42,7 @@ function setCases() {
     return trOf(c) === T.id;
   });
   setNotes();
+  setAppts();
 }
 function tagTr(d) {
   if (TRADES.length > 1) d.tr = T.id;

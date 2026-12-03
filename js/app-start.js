@@ -119,9 +119,10 @@ claude.use('db').then(function (d) {
   });
   apCol.onSnapshot(
     function (s) {
-      appts = s.docs.map(function (x) {
+      apAll = s.docs.map(function (x) {
         return Object.assign({ id: x.id }, x.data());
       });
+      setAppts();
       if (view === 'appointments' && !$('#apOv')) render();
       if ((view === 'tasks' || view === 'todo') && !$('#apOv')) {
         var hc2 = $('#homeCal');

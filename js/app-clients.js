@@ -551,7 +551,24 @@ function currentCase() {
 }
 
 /* ---------- appointments ---------- */
+/* each trade has its own appointment calendar: an appointment belongs to the trade it was booked in, or to its record's trade,
+   and one with neither belongs to the main trade. apAll holds every appointment (they all share one Outlook calendar), appts the current trade's */
+function apTrade(a) {
+  if (a.tr) return a.tr;
+  var c =
+    a.caseId &&
+    casesAll.filter(function (x) {
+      return x.id === a.caseId;
+    })[0];
+  return c ? trOf(c) : MAIN_TRADE || T.id;
+}
+function setAppts() {
+  appts = apAll.filter(function (a) {
+    return apTrade(a) === T.id;
+  });
+}
 var apCol = null,
+  apAll = [],
   appts = [],
   apMonth = { y: TODAY.getFullYear(), m: TODAY.getMonth() },
   apSel = iso(TODAY),
@@ -1216,7 +1233,7 @@ function apSave() {
     e0 = s0 + d.dur,
     clash =
       d.status === 'booked'
-        ? appts.filter(function (x) {
+        ? apAll.filter(function (x) {
             return (
               x.id !== id &&
               x.date === date &&

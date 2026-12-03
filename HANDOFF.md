@@ -1,4 +1,4 @@
-# MySimpleDesk – handoff (build LATEST286)
+# MySimpleDesk – handoff (build LATEST287)
 
 Live: https://mysimpledesk.co.uk · Repo: `SimpleMortgageDesk/client-desk` (old name `simplemortgagedesk/client-desk` still redirects; update the git remote when convenient) · Push to `main` auto-deploys (Cloudflare Pages + Functions + D1).
 
@@ -33,7 +33,7 @@ Welcome email; sign-in-first registration with automatic email proof; To do, Rem
 - Admin table full width; one-button login; native iPhone app (needs $99/yr Apple account).
 
 ## Testing notes
-Playwright suites are in the session scratchpad `qa/` (not in the repo): run against `python3 -m http.server 8766`; test mode `?test=<trade|both>`; tests set `window.CD_DEMO=false` to exercise the login gate. Server tests are in `srv/`. About 60 Playwright suites passed at LATEST286 (see the list in the session notes); a few older suites are slow or time-dependent (widths, gasdeep, carpage was timing-sensitive until LATEST286).
+Playwright suites are in the session scratchpad `qa/` (not in the repo): run against `python3 -m http.server 8766`; test mode `?test=<trade|both>`; tests set `window.CD_DEMO=false` to exercise the login gate. Server tests are in `srv/`. About 60 Playwright suites passed at LATEST287 (see the list in the session notes); a few older suites are slow or time-dependent (widths, gasdeep, carpage was timing-sensitive until LATEST287).
 
 ## Speed notes (added 2026-11-23)
 - `sw.js` now serves script and style files that carry a `?v=` code straight from its saved copy (no server check), and saves them at install, so repeat opens skip the network for code. This relies on the `?v=` code changing whenever a file changes: the Cloudflare build stamps it from a hash of the content. On a manual (unbuilt) deploy, bump the `?v=` labels or users will keep old files.
@@ -108,3 +108,4 @@ Pipeline removed for every trade (nav item, board page, drag-between-stages code
 - **Moving Notebook pages between trades** was built, used once by the owner to put the notes in the right trade, then removed (the notebook stays separate for each trade).
 - **Backup window** is in `js/app-backup.js` (`cdOpenBackup`); sync.js's openBackup hands it the 17 things it shares (the backup folders, password, saving and running a backup).
 - **My profile window** is in `js/app-profile.js` (`cdOpenProfile`); sync.js's openProfile hands it the 24 things it shares plus get/set for PROV, noAcct and setupSkipped. (`tools` note: the split scripts are not in the repo: a function that uses sync.js's changing variables needs get/set functions, not copies.)
+- **Appointments are per trade**: apAll holds every appointment (one shared Outlook calendar and one diary for double-booking checks), appts the current trade's (setAppts, from setCases). An appointment belongs to its tr tag, else its record's trade, else the main trade. Appointment reminders (the bar) only list the trade you are in.
