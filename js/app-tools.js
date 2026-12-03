@@ -332,6 +332,7 @@ function decorateSecs() {
   }
 }
 function renderLive() {
+  rcptFill();
   var box = $('#live');
   if (!box) return;
   if (!openId) {

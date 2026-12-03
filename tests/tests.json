@@ -35,6 +35,11 @@
   "kind": "browser"
  },
  {
+  "name": "rcptpull",
+  "file": "rcptpull.js",
+  "kind": "browser"
+ },
+ {
   "name": "allt",
   "file": "allt.js",
   "kind": "browser"
@@ -469,5 +474,11 @@
   "name": "addappdoc",
   "file": "addappdoc.js",
   "kind": "browser"
+ },
+ {
+  "name": "srv-rcpt",
+  "file": "rcpt.mjs",
+  "kind": "server",
+  "timeout": 120
  }
 ]

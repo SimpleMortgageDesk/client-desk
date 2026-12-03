@@ -5,6 +5,7 @@
 /* landlords: Notebook and Book appointment sit under More, in the top menu (phone) and the side menu (computer) */
 function renderNav() {
   renderSwitch();
+  rcptBar();
   updTrayBtn();
   var items = toolItems(
     T.calTab

@@ -540,6 +540,6 @@ export const COMMON_FAQS = [
   ],
   [
     'Where are my records kept?',
-    "In a folder in your own OneDrive or Google Drive. We do not collect, sell or read your records, and none of your customers' details are on our computers."
+    "In a folder in your own OneDrive or Google Drive. We do not collect, sell or read your records. Your customers' details are not on our computers, apart from a receipt PDF a customer sends you with Ask for receipts, which waits in our secure storage until your app saves it in your own folder and is then deleted."
   ]
 ];

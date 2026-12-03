@@ -1436,3 +1436,9 @@ body[data-theme-trade="mortgage"] #apps .app:only-child{grid-column:1/-1}
 /* Add applicant / director / customer: a clear, full-width button under the people so it is easy to find */
 .btn.addapp{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;margin-top:10px;min-height:46px;padding:10px 14px;font-size:15px;font-weight:700;color:var(--accent);background:var(--accent-soft);border:2px dashed var(--accent);border-radius:10px}
 .btn.addapp:hover{background:var(--accent);color:var(--accent-ink);border-style:solid}
+/* receipts from clients (accountants) */
+.rcbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;margin:0 0 12px;border-radius:10px;background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line));color:var(--ink)}
+.rclist{list-style:none;margin:0;padding:0}
+.rcrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.rcrow:first-child{border-top:0}
+.rcrow>div{flex:1;min-width:0}
+.rcrow.rcnew{background:color-mix(in srgb,var(--warn-soft) 55%,transparent)}

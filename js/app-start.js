@@ -3,6 +3,7 @@
    All the app-*.js files share one page: they are loaded in this order by index.html and use each other's functions. */
 /* ---------- start ---------- */
 appReady = true;
+rcptStart();
 render();
 claude.use('db').then(function (d) {
   db = d;

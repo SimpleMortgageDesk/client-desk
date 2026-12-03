@@ -484,6 +484,7 @@ function openDrawer(id, draft) {
             '</div><button type="button" class="btn ghost sm" id="addSec">Add security address</button></fieldset>'
           : '') +
         sectionsHtml(c)) +
+    (id && T.id === 'accountant' ? '<div id="rcptBox"></div>' : '') +
     '<div id="liveNotes"></div>' +
     '<div id="live"></div>' +
     (T.tenancyMode

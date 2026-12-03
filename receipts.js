@@ -259,7 +259,8 @@
     fd.append('file', pdf, 'receipts.pdf');
     fetch('/api/receipt', { method: 'POST', body: fd })
       .then(function (r) {
-        if (r.status === 404 || r.status === 405 || r.status === 501) throw new Error('off');
+        if (r.status === 404 || r.status === 405 || r.status === 501 || r.status === 503)
+          throw new Error('off');
         if (!r.ok)
           throw new Error(
             r.status === 429

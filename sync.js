@@ -4869,6 +4869,13 @@
     });
   }
   /* keep the email (never a password) so the login screen can fill in the User ID next time */
+  /* the proof of sign-in (refreshed if it is about to run out), for calls to our own server that must be made as this account */
+  window.CD_idt = async function () {
+    try {
+      await getToken();
+    } catch (e) {}
+    return (tok() || {}).idt || '';
+  };
   window.CD_loginMail = function () {
     try {
       return String(((tok() || {}).account || {}).mail || '');
