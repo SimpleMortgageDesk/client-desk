@@ -2,7 +2,10 @@
 /* MySimpleDesk app: The To do list and the page that opens first.
    All the app-*.js files share one page: they are loaded in this order by index.html and use each other's functions. */
 /* ---------- To do: the person's own daily tasks. Open ones due today are the first thing seen when the app opens. ---------- */
-var tdItems = [],
+/* each trade has its own Today list: an item belongs to the trade it was added in, and an older one with no trade to the main trade.
+   tdAll holds the items of every trade (they are saved together), tdItems the current trade's */
+var tdAll = [],
+  tdItems = [],
   tdUserNav = false,
   tdLanded = false,
   tdEdit = null;
@@ -20,14 +23,29 @@ function tdDue() {
     return tdIsDue(x, t);
   }).length;
 }
+function tdTrade(x) {
+  return x.tr || MAIN_TRADE || T.id;
+}
+function setTodo() {
+  tdItems = tdAll.filter(function (x) {
+    return tdTrade(x) === T.id;
+  });
+}
+/* items: this trade's list after the change; the other trade's items are kept as they are */
 function tdSave(items) {
   var cut = iso(new Date(Date.now() - 30 * 864e5));
-  tdItems = items.filter(function (x) {
-    return x.daily || !x.done || (x.doneOn || x.date || '9999') >= cut;
-  });
+  tdAll = tdAll
+    .filter(function (x) {
+      return tdTrade(x) !== T.id;
+    })
+    .concat(items)
+    .filter(function (x) {
+      return x.daily || !x.done || (x.doneOn || x.date || '9999') >= cut;
+    });
+  setTodo();
   if (setCol)
     write('set-todo', function () {
-      return setCol.doc('todo').set({ items: tdItems, updatedAt: Date.now() });
+      return setCol.doc('todo').set({ items: tdAll, updatedAt: Date.now() });
     });
   if (view === 'todo') render();
   renderNav();
@@ -206,9 +224,12 @@ document.addEventListener('submit', function (e) {
     return;
   }
   var daily = !!$('#td-daily').checked;
+  /* the page is not redrawn while you are typing in the box, so let go of it first: the new item must show at once, also when Enter was pressed */
+  var ae0 = document.activeElement;
+  if (ae0 && ae0.id === 'td-text') ae0.blur();
   tdSave(
     tdItems.concat([
-      {
+      tagTr({
         id: 'td' + uid() + Date.now().toString(36),
         text: tx.slice(0, 140),
         date: dt,
@@ -216,7 +237,7 @@ document.addEventListener('submit', function (e) {
         daily: daily,
         done: false,
         created: Date.now()
-      }
+      })
     ])
   );
   var f = $('#td-text');

@@ -25,6 +25,11 @@
   "kind": "browser"
  },
  {
+  "name": "tdtrade",
+  "file": "tdtrade.js",
+  "kind": "browser"
+ },
+ {
   "name": "allt",
   "file": "allt.js",
   "kind": "browser"

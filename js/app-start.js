@@ -23,7 +23,8 @@ claude.use('db').then(function (d) {
       var d = s.docs.filter(function (x) {
         return x.id === 'todo';
       })[0];
-      tdItems = (d && d.data().items) || [];
+      tdAll = (d && d.data().items) || [];
+      setTodo();
       if (view === 'todo') render();
       renderNav();
     },
