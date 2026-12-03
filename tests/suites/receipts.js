@@ -54,7 +54,7 @@ for(const [mode,o] of [['phone',{...devices['iPhone 13']}],['desk',{viewport:{wi
 {const p=await (await b.newContext({serviceWorkers:'block',viewport:{width:1300,height:900}})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
  await p.goto('http://localhost:8766/?test=accountant');await p.waitForTimeout(2800);await p.addStyleTag({content:'#mdTest{display:none!important}'});
  await p.evaluate(()=>{view='cases';render();openDrawer(cases[0].id)});await p.waitForTimeout(800);
- ok('accountant: a client has an "Ask for documents" button',await p.evaluate(()=>!!document.getElementById('rcptBtn')));
+ ok('accountant: a client has an "Ask documents" button',await p.evaluate(()=>!!document.getElementById('rcptBtn')));
  await p.evaluate(()=>document.getElementById('rcptBtn').click());await p.waitForTimeout(500);
  const l1=await p.evaluate(()=>({link:document.getElementById('rcLink').value,txt:document.getElementById('rcTxt').value}));
  ok('accountant: a private link is made for the client',/\/r\/[a-z0-9]{12}$/.test(l1.link)&&l1.txt.includes(l1.link),JSON.stringify(l1));
@@ -88,11 +88,11 @@ for(const [mode,o] of [['phone',{...devices['iPhone 13']}],['desk',{viewport:{wi
 for(const id of ['gas','landlord','plumber','solicitor','driving']){const p=await (await b.newContext({serviceWorkers:'block',viewport:{width:1300,height:900}})).newPage();
  await p.goto('http://localhost:8766/?test='+id);await p.waitForTimeout(2600);
  await p.evaluate(()=>{view=T.tenancyMode?'assets':'cases';render();openDrawer(cases[0].id)});await p.waitForTimeout(700);
- ok(id+': no "Ask for documents" button',await p.evaluate(()=>!document.getElementById('rcptBtn')));await p.close()}
+ ok(id+': no "Ask documents" button',await p.evaluate(()=>!document.getElementById('rcptBtn')));await p.close()}
 {const p=await (await b.newContext({serviceWorkers:'block',viewport:{width:1300,height:900}})).newPage();
  await p.goto('http://localhost:8766/?test=mortgage');await p.waitForTimeout(2600);await p.addStyleTag({content:'#mdTest{display:none!important}'});
  await p.evaluate(()=>{view='cases';render();openDrawer(cases[0].id)});await p.waitForTimeout(700);
- ok('mortgage: has "Ask for documents", beside the client name',await p.evaluate(()=>{const b=document.getElementById('rcptBtn');return !!b&&b.parentElement===document.getElementById('dTitle').parentElement}));
+ ok('mortgage: has "Ask documents", top right beside Document reader',await p.evaluate(()=>{const b=document.getElementById('rcptBtn');return !!b&&/Ask documents/.test(b.textContent)&&!!b.parentElement.querySelector('#docBtn')}));
  await p.evaluate(()=>document.getElementById('rcptBtn').click());await p.waitForTimeout(500);
  const n0=await p.evaluate(()=>(cases[0].notes||[]).length);
  await p.evaluate(()=>{window.waGo=()=>{};document.getElementById('rcNum')&&(document.getElementById('rcNum').value='07700900111');document.getElementById('rcCopy').disabled=false;document.getElementById('rcCopy').click()});await p.waitForTimeout(500);

@@ -1,4 +1,4 @@
-# MySimpleDesk – handoff (build LATEST297)
+# MySimpleDesk – handoff (build LATEST298)
 
 Live: https://mysimpledesk.co.uk · Repo: `SimpleMortgageDesk/client-desk` (old name `simplemortgagedesk/client-desk` still redirects; update the git remote when convenient) · Push to `main` auto-deploys (Cloudflare Pages + Functions + D1).
 

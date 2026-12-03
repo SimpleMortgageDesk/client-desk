@@ -1478,3 +1478,9 @@ body[data-theme-trade="mortgage"] #apps .app:only-child,body[data-theme-trade="a
 .ctdrow.done .t{text-decoration:line-through;opacity:.6}
 .ctdrow .t{flex:1;min-width:0}
 fieldset[hidden]{display:none!important}
+/* Ask for documents: a bright orange so it stands out beside the client name */
+#rcptBtn{background:linear-gradient(180deg,#FF8A1F,#E8590C);border:1px solid #C2480A;color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(232,89,12,.35)}
+#rcptBtn:hover,#rcptBtn:focus-visible{background:linear-gradient(180deg,#FF9B3D,#D9500A);color:#fff}
+/* accountants: the Limited company tab uses the same calm green as Sole trader */
+body[data-theme-trade="accountant"] .btab.spvt{border-color:#0b7a75;color:#0b7a75}
+body[data-theme-trade="accountant"] .btab.spvt[aria-selected=true]{background:#0b7a75;color:#fff;box-shadow:0 2px 8px rgba(11,122,117,.45)}

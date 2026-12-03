@@ -536,9 +536,6 @@ function openDrawer(id, draft) {
     '</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 id="dTitle" style="margin:0">' +
     esc(id ? names(c) : T.tenancyMode ? 'Add a property' : 'Add a client') +
     '</h2>' +
-    (id && rcptOn(T.id)
-      ? '<button type="button" class="btn sm" id="rcptBtn" title="Send this client a private link to photograph and send their documents">Ask for documents</button>'
-      : '') +
     '</div>' +
     (id
       ? '<div id="nextAppt" class="muted" style="font-size:12px;margin-top:4px">' + apNextHtml(id) + '</div>'
@@ -550,6 +547,9 @@ function openDrawer(id, draft) {
     (T.tenancyMode && id ? '<div id="rentHead"></div>' : '') +
     '</div>' +
     '<div class="dhb" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;flex:none">' +
+    (id && rcptOn(T.id)
+      ? '<button type="button" class="btn" id="rcptBtn" title="Send this client a private link to photograph and send their documents">Ask documents</button>'
+      : '') +
     (id
       ? T.tenancyMode
         ? '<button type="button" class="btn ghost" id="readDocBtn" title="Read a document or a photo of one, on this device">Document reader</button><button type="button" class="btn ghost" id="repBtn">Repairs</button><button type="button" class="btn" id="expBtn">Receipts and expenses</button>'
