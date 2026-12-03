@@ -3,6 +3,10 @@
    Each client gets their own private link. The client opens it on their phone (receipts.html), photographs the documents,
    they are turned into one PDF on the phone and sent back. This file makes the link and the message to send with it.
    All the app-*.js files share one page: they are loaded in this order by index.html and use each other's functions. */
+/* only accountants and mortgage advisers ask clients for documents */
+function rcptOn(id) {
+  return id === 'accountant' || id === 'mortgage';
+}
 /* a short private code: 12 letters and digits (no look-alikes such as 0, o, 1, l), about 59 bits, so it cannot be guessed */
 function rcptNew() {
   var al = 'abcdefghjkmnpqrstuvwxyz23456789',
@@ -59,6 +63,16 @@ async function rcptReg(c, tok, action) {
   } catch (e) {
     return false;
   }
+}
+/* a dated line in the client's notes each time a request for documents is sent */
+function rcptNote(c, how) {
+  var rec =
+    cases.filter(function (x) {
+      return x.id === c.id;
+    })[0] || c;
+  patch(c.id, {
+    notes: (rec.notes || []).concat([{ ts: Date.now(), text: 'Asked for documents (' + how + ').' }])
+  });
 }
 function rcptAsk(c) {
   var old = document.getElementById('rcOv');
@@ -169,6 +183,7 @@ function rcptAsk(c) {
         document.execCommand('copy');
         toast('Link copied');
       }
+      rcptNote(c, 'link copied to send');
     } else if (b.id === 'rcWa') {
       var n = bdIntl(who().phone);
       if (!n) {
@@ -179,6 +194,7 @@ function rcptAsk(c) {
       }
       waGo('https://wa.me/' + n + '?text=' + encodeURIComponent(tx));
       toast('WhatsApp opened');
+      rcptNote(c, 'by WhatsApp');
     } else if (b.id === 'rcEm') {
       var em = who().email;
       if (!em) {
@@ -193,6 +209,7 @@ function rcptAsk(c) {
         '&body=' +
         encodeURIComponent(tx);
       toast('Email opened');
+      rcptNote(c, 'by email');
     } else if (b.id === 'rcNew') {
       if (!b.classList.contains('armed')) {
         b.classList.add('armed');
@@ -303,7 +320,7 @@ async function rcptPull() {
     !window.CD_files ||
     !loaded ||
     typeof TRADES === 'undefined' ||
-    TRADES.indexOf('accountant') < 0
+    !TRADES.some(rcptOn)
   )
     return;
   rcptBusy = true;
@@ -352,7 +369,12 @@ function rcptNewOnes() {
 function rcptBar() {
   var b = document.getElementById('rcBar');
   if (!b) return;
-  var l = typeof T !== 'undefined' && T.id === 'accountant' ? rcptNewOnes() : [];
+  var l =
+    typeof T !== 'undefined' && rcptOn(T.id)
+      ? rcptNewOnes().filter(function (o) {
+          return trOf(o.c) === T.id;
+        })
+      : [];
   if (!l.length) {
     b.hidden = true;
     b.innerHTML = '';

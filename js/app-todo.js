@@ -47,7 +47,7 @@ function tdSave(items) {
     write('set-todo', function () {
       return setCol.doc('todo').set({ items: tdAll, updatedAt: Date.now() });
     });
-  if (view === 'todo') render();
+  if (view === 'todo' || (view === 'tasks' && $('#tdPanel'))) render();
   renderNav();
 }
 function tdRow(x, t) {
@@ -118,7 +118,7 @@ function tdRow(x, t) {
     '">Delete</button></li>'
   );
 }
-function tdHTML() {
+function tdParts() {
   var t = tdToday(),
     open = tdItems.filter(function (x) {
       return tdIsDue(x, t);
@@ -169,13 +169,14 @@ function tdHTML() {
           : '')
     );
   };
-  return (
+  var head =
     '<div class="pagehead"><h1>' +
     (T.tenancyMode ? 'To do' : 'Today') +
     '</h1><span class="muted">' +
     (open.length ? open.length + ' to do today' : 'Nothing left for today') +
-    '</span></div>' +
-    '<div class="tdhome"><div class="tdmain"><div class="tdpage"><form id="tdForm" class="tdadd" novalidate><label class="f tdtext">What needs doing?<input id="td-text" maxlength="140" autocomplete="off" placeholder="For example: ' +
+    '</span></div>';
+  var main =
+    '<div class="tdpage"><form id="tdForm" class="tdadd" novalidate><label class="f tdtext">What needs doing?<input id="td-text" maxlength="140" autocomplete="off" placeholder="For example: ' +
     esc(
       T.tenancyMode || !T.taskHint
         ? 'Call the tenant about the boiler'
@@ -197,10 +198,24 @@ function tdHTML() {
     ) +
     (later.length ? sec('Coming up', later, 'tdH2') : '') +
     (dn.length ? sec('Done', dn, 'tdH3') : '') +
-    '</div></div>' +
+    '</div>';
+  return { head: head, main: main };
+}
+function tdHTML() {
+  var p = tdParts();
+  return (
+    p.head +
+    '<div class="tdhome"><div class="tdmain">' +
+    p.main +
+    '</div>' +
     '<aside class="hp hrem" id="homeRem" aria-label="Upcoming reminders"></aside>' +
     '<section class="hp tdcal" id="homeCal" aria-label="Appointments calendar"></section></div>'
   );
+}
+/* the To do list as a panel on the landing page (accountants have no client tasks, so it sits where the Tasks list is for others) */
+function tdPanelHtml() {
+  var p = tdParts();
+  return p.head.replace('<h1>Today</h1>', '<h1>To do</h1>') + p.main;
 }
 /* the landing page also carries the Reminders and the Calendar, drawn after the page is in place */
 function tdFill() {

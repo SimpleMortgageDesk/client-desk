@@ -26,7 +26,7 @@ claude.use('db').then(function (d) {
       })[0];
       tdAll = (d && d.data().items) || [];
       setTodo();
-      if (view === 'todo') render();
+      if (view === 'todo' || (view === 'tasks' && $('#tdPanel'))) render();
       renderNav();
     },
     function () {}

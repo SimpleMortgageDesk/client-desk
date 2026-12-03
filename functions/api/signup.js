@@ -219,6 +219,57 @@ const say = (t, s) =>
     }
   });
 
+/* an email to the owner when someone registers, or registers again after deleting their account.
+   Needs OWNER_EMAIL (where to send it) and RESEND_API_KEY; MAIL_FROM is optional. Without them nothing is sent. */
+async function tellOwner(env, kind, d, userNo) {
+  if (!env.RESEND_API_KEY || !env.OWNER_EMAIL) return;
+  const esc = (s) =>
+    String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const rows = [
+    ['Name', clean(d.name, 100)],
+    ['Email', clean(d.email || d.accountEmail, 160)],
+    ['Mobile', clean(d.mobile, 30)],
+    ['Business', clean(d.business, 120)],
+    ['Kind of work', clean(d.trade, 60)],
+    ['Account', clean(d.account, 20)],
+    ['User number', userNo || ''],
+    ['When', new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC']
+  ].filter((r) => r[1]);
+  const title =
+    kind === 'again'
+      ? 'Returning user: registered again after deleting their account'
+      : 'New user registered';
+  const html =
+    '<div style="font:16px system-ui,sans-serif;color:#101C26;max-width:520px"><h2 style="margin:0 0 10px;font-size:18px">' +
+    esc(title) +
+    '</h2><table style="border-collapse:collapse">' +
+    rows
+      .map(
+        (r) =>
+          '<tr><td style="padding:3px 14px 3px 0;color:#58697A">' +
+          esc(r[0]) +
+          '</td><td style="padding:3px 0">' +
+          esc(r[1]) +
+          '</td></tr>'
+      )
+      .join('') +
+    '</table></div>';
+  try {
+    await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: env.MAIL_FROM || 'MySimpleDesk <support@mysimpledesk.co.uk>',
+        to: [env.OWNER_EMAIL],
+        subject:
+          (kind === 'again' ? 'Returning user: ' : 'New user: ') + (clean(d.name, 60) || clean(d.email, 60)),
+        html,
+        text: title + '\n' + rows.map((r) => r[0] + ': ' + r[1]).join('\n')
+      }),
+      signal: AbortSignal.timeout(4000)
+    });
+  } catch (e) {}
+}
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return say('sign-up list not set up', 503);
   /* only accept calls made by the app's own pages */
@@ -288,9 +339,11 @@ export async function onRequestPost({ request, env }) {
       return d.event === 'signup' ? say('incomplete registration', 400) : say('ok');
   }
   /* a deleted account stays quiet until the owner restores it; a fresh registration starts it again */
+  let again = false;
   if (cur && cur.deleted_at) {
     if (d.event !== 'signup') return say('ok');
     await env.DB.prepare('UPDATE users SET deleted_at = NULL WHERE email = ?1').bind(email).run();
+    again = true;
   }
   /* an account tied to a Microsoft sign-in accepts nothing from anyone else */
   if (bound && !owner) return say('ok');
@@ -339,6 +392,11 @@ export async function onRequestPost({ request, env }) {
       .bind(email, key)
       .run();
   await giveNumber(env.DB, email);
+  /* tell the owner about a new registration, or one made again after deleting the account */
+  if (!known || again) {
+    const un = await env.DB.prepare('SELECT user_no FROM users WHERE email = ?1').bind(email).first();
+    await tellOwner(env, again ? 'again' : 'new', d, un && un.user_no);
+  }
   /* how many properties they manage: a number only, sent by the app so the right plan can be shown */
   /* only from the app signed in to that account (it holds the matching key), so nobody else can change someone's count */
   if (key && Number.isInteger(d.props) && d.props >= 0 && d.props < 10000) {

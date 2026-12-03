@@ -48,7 +48,6 @@ function renderNav() {
       ['sdlt', 'Stamp duty calculator'],
       ['appointments', 'Calendar'],
       ['notebook', 'Notebook'],
-      ['readdoc', 'Document reader'],
       ['birthdays', 'Birthdays'],
       ['marketing', 'Marketing']
     ];
@@ -111,12 +110,12 @@ function renderNav() {
   /* every other trade: the top menu is just Today, the main list and (where it has one) Appointments;
      everything else is in the tools menu (the side menu on a computer, the same Menu button on a phone) */
   if (!T.tenancyMode && !mgNav) {
-    var topKeep = { todo: 1, cases: 1, appointments: 1 },
+    var topKeep = { tasks: 1, cases: 1, appointments: 1 },
       ORD = [
-        'todo',
+        'tasks',
         'cases',
         'appointments',
-        'tasks',
+        'todo',
         'reminders',
         'clients',
         'invoices',
@@ -135,7 +134,7 @@ function renderNav() {
     });
     items = items
       .map(function (i) {
-        return i[0] === 'todo' ? ['todo', 'Today'] : i;
+        return i[0] === 'tasks' ? ['tasks', 'Today'] : i;
       })
       .sort(function (a, b) {
         return rank(a) - rank(b);
@@ -151,7 +150,6 @@ function renderNav() {
           ['tradesmen', 'My tradesmen'],
           ['gendocs', 'Reports and agreements'],
           ['notebook', 'Notebook'],
-          ['readdoc', 'Document reader'],
           ['bookappt', 'Book appointment']
         ]
           .concat([['acctset', 'Settings']])
@@ -343,18 +341,13 @@ if (NAV_MQ) {
 }
 
 function toolItems(l) {
-  var out = toolItems0(l),
-    ni = out.findIndex(function (i) {
-      return i[0] === 'notebook';
-    });
-  /* every trade can read a document or a photo: it sits next to the Notebook */
-  if (ni > -1) out.splice(ni + 1, 0, ['readdoc', 'Document reader']);
-  return out;
+  /* the Document reader is not in the menus: it is on the client (or new client) window */
+  return toolItems0(l);
 }
 function toolItems0(l) {
   return l.filter(function (i) {
     return (
-      !(i[0] === 'appointments' && !T.apptTab && T.id !== 'mortgage') &&
+      !(i[0] === 'appointments' && T.tenancyMode) &&
       !(i[0] === 'calculator' && !T.calculator) &&
       !(i[0] === 'sdlt' && T.id !== 'mortgage') &&
       !(i[0] === 'birthdays' && !T.dob) &&
@@ -719,22 +712,33 @@ function render() {
   if (!T.tenancyMode && view === 'tradesmen') view = T.landing || 'tasks';
   if (T.tenancyMode && view === 'cases') view = 'assets';
   if (view === 'tasks') {
-    var CALV = T.tenancyMode || T.calTab;
-    if ((!CALV && (!$('#trList') || !v.contains($('#trList')))) || (CALV && !$('#homeCal'))) {
+    var CALV = T.tenancyMode,
+      TDP = T.noTasks && !T.tenancyMode;
+    if (
+      (!CALV && !TDP && (!$('#trList') || !v.contains($('#trList')))) ||
+      (TDP && !$('#tdPanel')) ||
+      (CALV && !$('#homeCal'))
+    ) {
       v.innerHTML =
         '<div class="homesplit' +
         (CALV ? ' nocal' : ' calfull') +
         '"><section class="hp" id="homeCal" aria-label="Appointments calendar"></section>' +
         (CALV
           ? ''
-          : '<section class="hp htk" aria-label="Tasks"><div class="pagehead"><h1>Tasks</h1><span class="muted">Due today first, then overdue, then soonest</span></div><div class="tpage">' +
-            taskShell() +
-            '</div></section>') +
+          : TDP
+            ? '<section class="hp htk" id="tdPanel" aria-label="To do"></section>'
+            : '<section class="hp htk" aria-label="Tasks"><div class="pagehead"><h1>Tasks</h1><span class="muted">Due today first, then overdue, then soonest</span></div><div class="tpage">' +
+              taskShell() +
+              '</div></section>') +
         '<aside class="hp hrem" id="homeRem" aria-label="Upcoming reminders"></aside></div>';
     }
     var hc = $('#homeCal');
     if (hc && !$('#apOv')) hc.innerHTML = apHome();
-    if (!CALV) renderTray();
+    var tp = $('#tdPanel'),
+      tae = document.activeElement;
+    if (tp && !(tae && /^(INPUT|TEXTAREA|SELECT)$/.test(tae.tagName) && tp.contains(tae)))
+      tp.innerHTML = tdPanelHtml();
+    if (!CALV && !TDP) renderTray();
     renderRem();
   } else if (view === 'notebook') {
     if (!$('#nbMain') || !v.contains($('#nbMain'))) {

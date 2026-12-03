@@ -426,7 +426,11 @@ function openDrawer(id, draft) {
         : 'New ' + N1()) +
     '</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 id="dTitle" style="margin:0">' +
     esc(id ? names(c) : T.tenancyMode ? 'Add a property' : 'Add a client') +
-    '</h2></div>' +
+    '</h2>' +
+    (id && rcptOn(T.id)
+      ? '<button type="button" class="btn sm" id="rcptBtn" title="Send this client a private link to photograph and send their documents">Ask for documents</button>'
+      : '') +
+    '</div>' +
     (id
       ? '<div id="nextAppt" class="muted" style="font-size:12px;margin-top:4px">' + apNextHtml(id) + '</div>'
       : '') +
@@ -439,21 +443,20 @@ function openDrawer(id, draft) {
     '<div class="dhb" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;flex:none">' +
     (id
       ? T.tenancyMode
-        ? '<button type="button" class="btn ghost" id="repBtn">Repairs</button><button type="button" class="btn" id="expBtn">Receipts and expenses</button>'
+        ? '<button type="button" class="btn ghost" id="readDocBtn" title="Read a document or a photo of one, on this device">Document reader</button><button type="button" class="btn ghost" id="repBtn">Repairs</button><button type="button" class="btn" id="expBtn">Receipts and expenses</button>'
         : (T.id === 'mortgage'
             ? '<button type="button" class="btn ghost" id="docBtn" title="Read a lender document (decision in principle or mortgage offer) on this device">Document reader</button>'
             : '<button type="button" class="btn ghost" id="readDocBtn" title="Read a document or a photo of one, on this device">Document reader</button>') +
           '<button type="button" class="btn" id="bookBtn">Book appointment</button>'
-      : '') +
+      : '<button type="button" class="btn ghost" id="readDocBtn" title="Read a document or a photo of one and fill in the new ' +
+        esc(N1()) +
+        '">Document reader</button>') +
     (id && !T.tenancyMode && N1() !== 'client'
       ? '<button type="button" class="btn" id="dupBtn" title="Same client, another ' +
         esc(N1()) +
         '">New ' +
         esc(N1()) +
         ' for this client</button>'
-      : '') +
-    (id && T.id === 'accountant'
-      ? '<button type="button" class="btn" id="rcptBtn" title="Send this client a private link to photograph and send their documents">Ask for documents</button>'
       : '') +
     /* the less-used buttons sit under More, so the top row is only Book, New and Save */
     (function () {
@@ -498,7 +501,7 @@ function openDrawer(id, draft) {
             '</div><button type="button" class="btn ghost sm" id="addSec">Add security address</button></fieldset>'
           : '') +
         sectionsHtml(c)) +
-    (id && T.id === 'accountant' ? '<div id="rcptBox"></div>' : '') +
+    (id && rcptOn(T.id) ? '<div id="rcptBox"></div>' : '') +
     '<div id="liveNotes"></div>' +
     '<div id="live"></div>' +
     (T.tenancyMode
@@ -904,9 +907,11 @@ function apHome() {
     );
   var tI = iso(TODAY),
     h =
-      '<div class="aphead"><h2>Today and next 7 days</h2><button type="button" class="btn ghost sm" data-hmtog="1">' +
-      (T.id === 'mortgage' ? 'Month view' : 'Calendar view') +
-      '</button><button type="button" class="btn" data-apnew="1" style="margin-left:auto">Book appointment</button></div>',
+      '<div class="aphead"><h2>Today and next 7 days</h2>' +
+      (T.tenancyMode
+        ? '<button type="button" class="btn ghost sm" data-hmtog="1">Calendar view</button>'
+        : '') +
+      '<button type="button" class="btn" data-apnew="1" style="margin-left:auto">Book appointment</button></div>',
     any = 0;
   for (var i = 0; i < 8; i++) {
     var di = addDays(tI, i),

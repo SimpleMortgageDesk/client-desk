@@ -85,8 +85,18 @@ for(const [mode,o] of [['phone',{...devices['iPhone 13']}],['desk',{viewport:{wi
  ok('accountant: a short link the server does not know says it is not active',await pg2.evaluate(()=>!document.getElementById('bad').hidden&&/not active/.test(document.getElementById('badmsg').innerText)&&document.getElementById('app').hidden));
  ok('accountant: no script errors',er.length===0,er.join('|'));await p.close()}
 // other trades do not have it
-for(const id of ['gas','landlord','mortgage','plumber']){const p=await (await b.newContext({serviceWorkers:'block',viewport:{width:1300,height:900}})).newPage();
+for(const id of ['gas','landlord','plumber','solicitor','driving']){const p=await (await b.newContext({serviceWorkers:'block',viewport:{width:1300,height:900}})).newPage();
  await p.goto('http://localhost:8766/?test='+id);await p.waitForTimeout(2600);
  await p.evaluate(()=>{view=T.tenancyMode?'assets':'cases';render();openDrawer(cases[0].id)});await p.waitForTimeout(700);
  ok(id+': no "Ask for documents" button',await p.evaluate(()=>!document.getElementById('rcptBtn')));await p.close()}
+{const p=await (await b.newContext({serviceWorkers:'block',viewport:{width:1300,height:900}})).newPage();
+ await p.goto('http://localhost:8766/?test=mortgage');await p.waitForTimeout(2600);await p.addStyleTag({content:'#mdTest{display:none!important}'});
+ await p.evaluate(()=>{view='cases';render();openDrawer(cases[0].id)});await p.waitForTimeout(700);
+ ok('mortgage: has "Ask for documents", beside the client name',await p.evaluate(()=>{const b=document.getElementById('rcptBtn');return !!b&&b.parentElement===document.getElementById('dTitle').parentElement}));
+ await p.evaluate(()=>document.getElementById('rcptBtn').click());await p.waitForTimeout(500);
+ const n0=await p.evaluate(()=>(cases[0].notes||[]).length);
+ await p.evaluate(()=>{window.waGo=()=>{};document.getElementById('rcNum')&&(document.getElementById('rcNum').value='07700900111');document.getElementById('rcCopy').disabled=false;document.getElementById('rcCopy').click()});await p.waitForTimeout(500);
+ const nn=await p.evaluate(()=>cases[0].notes||[]);
+ ok('mortgage: sending a request adds a dated note to the client notes',nn.length===n0+1&&/Asked for documents/.test(nn[nn.length-1].text)&&nn[nn.length-1].ts>Date.now()-10000,JSON.stringify(nn.slice(-1)));
+ await p.close()}
 console.log(R.filter(x=>!x).length+' failed of '+R.length);await b.close()})();

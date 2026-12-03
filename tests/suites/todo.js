@@ -7,7 +7,7 @@ for(const t of all){if(t==='mortgage'){ok('mortgage: the adviser has no To do ta
  const order=await p.evaluate(()=>{const r=[];document.querySelectorAll('#nav button[data-v],#nav2 button[data-v]').forEach(e=>r.push(e.dataset.v+':'+e.textContent.replace(/\s+\d+.*$/,'').trim()));return r});
  const i=order.findIndex(x=>x.startsWith('todo:'));const cal=order.findIndex(x=>x.startsWith('tasks:')||x.startsWith('appointments:'));
  ok(t+': To do tab exists (the mortgage adviser has none: reminders and tasks are on the Tasks page)',t==='mortgage'||i>=0,order.join(' | '));
- ok(t+': Today is the first tab (landlords keep To do beside the calendar)',t==='mortgage'||(t==='landlord'?(i>=0&&Math.abs(i-cal)===1):i===0),order.join(' | '));
+ ok(t+': Today (the agenda, tasks and reminders) is the first tab; To do is in the tools menu',t==='mortgage'||(t==='landlord'?(i>=0&&Math.abs(i-cal)===1):order.findIndex(x=>x.startsWith('tasks:'))===0),order.join(' | '));
  await p.locator('button[data-v="todo"]:visible').first().click();await p.waitForTimeout(500);
  ok(t+': page opens with the add form',await p.evaluate(()=>!!document.getElementById('tdForm')&&/To do|Today/.test(document.querySelector('.pagehead h1').textContent)));
  // add today, repeating, future
@@ -36,16 +36,16 @@ for(const t of all){if(t==='mortgage'){ok('mortgage: the adviser has no To do ta
  await p.evaluate(()=>{document.querySelector('.brand').click()});await p.waitForTimeout(400);
  const before=await p.evaluate(()=>document.getElementById('tdForm')?'todo':'other');
  await p.evaluate(()=>window.CD_tdLand());await p.waitForTimeout(800);
- ok(t+': when the app opens, the first page is '+(t==='landlord'?'My Properties and Cars':(t==='mortgage'?'Tasks (the agenda)':'To do')),t==='landlord'?await p.evaluate(()=>(document.querySelector('.pagehead h1')||{}).textContent==='My Properties and Cars'):(t==='mortgage'?await p.evaluate(()=>window.view==='tasks'):await p.evaluate(()=>!!document.getElementById('tdForm'))));
+ ok(t+': when the app opens, the first page is '+(t==='landlord'?'My Properties and Cars':'Today'),t==='landlord'?await p.evaluate(()=>(document.querySelector('.pagehead h1')||{}).textContent==='My Properties and Cars'):await p.evaluate(()=>window.view==='tasks'));
  ok(t+': no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  if(t==='plumber')await p.screenshot({path:'full/todo-plumber.png'});if(t==='gas')await p.screenshot({path:'full/todo-gas.png'});if(t==='landlord')await p.screenshot({path:'full/todo-landlord.png'});
  ok(t+': no script errors',er.length===0,er.join('|'));await ctx.close()}
 // nothing due -> normal landing; user already clicked -> not hijacked; phone
 {const ctx=await b.newContext({serviceWorkers:'block',viewport:{width:1400,height:900}});const p=await ctx.newPage();await p.goto('http://localhost:8766/?test=plumber',{waitUntil:'load'});await p.waitForTimeout(2300);
- await p.evaluate(()=>window.CD_tdLand());await p.waitForTimeout(600);ok('no tasks: To do is still the first page',await p.evaluate(()=>!!document.getElementById('tdForm')));
+ await p.evaluate(()=>window.CD_tdLand());await p.waitForTimeout(600);ok('nothing due: Today is the first page',await p.evaluate(()=>window.view==='tasks'));
  await p.evaluate(()=>document.querySelector('button[data-v="todo"]').click());await p.waitForTimeout(300);await p.fill('#td-text','Ring supplier');await p.click('#tdForm button[type=submit]');await p.waitForTimeout(200);
  await p.evaluate(()=>{document.querySelector('.brand').click()});await p.waitForTimeout(300);
- await p.evaluate(()=>{window.CD_tdLand()});await p.waitForTimeout(600);ok('after tasks exist it does open To do',await p.evaluate(()=>!!document.getElementById('tdForm')));await ctx.close()}
+ await p.evaluate(()=>{window.CD_tdLand()});await p.waitForTimeout(600);ok('after tasks exist it still opens on Today',await p.evaluate(()=>window.view==='tasks'));await ctx.close()}
 {const ctx=await b.newContext(Object.assign({serviceWorkers:'block'},devices['iPhone 13']));const p=await ctx.newPage();await p.goto('http://localhost:8766/?test=plumber',{waitUntil:'load'});await p.waitForTimeout(2300);
  await p.evaluate(()=>document.querySelector('button[data-v="todo"]').click());await p.waitForTimeout(400);await p.fill('#td-text','Order boiler part for Mrs Patel tomorrow morning at nine');await p.click('#tdForm button[type=submit]');await p.waitForTimeout(300);
  ok('phone: no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

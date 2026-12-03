@@ -6,11 +6,14 @@ for(const [mode,o] of [['desk',{viewport:{width:1300,height:900}}],['touch',{...
  if(mode==='touch'&&!['gas','landlord','mortgage'].includes(id))continue;
  const ctx=await b.newContext({serviceWorkers:'block',...o});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
  await p.goto('http://localhost:8766/?test='+id);await p.waitForTimeout(2300);const tag=mode+'/'+id;
- // open from the menu
+ // not in the menus; it is on the new client window
  if(mode==='touch'){await p.evaluate(()=>document.getElementById('mnuBtn').click());await p.waitForTimeout(250)}
- const hasItem=await p.evaluate(()=>[...document.querySelectorAll('#mnuPanel button,#sideTools button,#nav2 button,#nav button')].some(b=>/Document reader/.test(b.innerText)&&b.offsetParent));
- ok(tag+': "Document reader" is in the menu',hasItem);
- await p.evaluate(()=>{const b=[...document.querySelectorAll('#mnuPanel button,#sideTools button,#nav2 button,#nav button')].find(b=>/Document reader/.test(b.innerText)&&b.offsetParent);b&&b.click()});await p.waitForTimeout(400);
+ const inMenu=await p.evaluate(()=>[...document.querySelectorAll('#mnuPanel button,#sideTools button,#nav2 button,#nav button')].some(b=>/Document reader/.test(b.innerText)&&b.offsetParent));
+ ok(tag+': "Document reader" is not in the menus',!inMenu);
+ if(mode==='touch'){await p.evaluate(()=>{const m=document.getElementById('mnuBtn');if(m&&document.getElementById('mnuPanel')&&!document.getElementById('mnuPanel').hidden)m.click()});await p.waitForTimeout(200)}
+ await p.evaluate(()=>{view=T.tenancyMode?'assets':'cases';render();openDrawer(null)});await p.waitForTimeout(700);
+ ok(tag+': the new client window has a Document reader button',await p.evaluate(()=>!!document.getElementById('readDocBtn')));
+ await p.evaluate(()=>document.getElementById('readDocBtn').click());await p.waitForTimeout(400);
  ok(tag+': the chooser has Take a photo and Choose a file',await p.evaluate(()=>!!document.getElementById('drCam')&&!!document.getElementById('drFile')));
  ok(tag+': the camera button asks for the rear camera',await (async()=>{const [fc]=await Promise.all([p.waitForEvent('filechooser',{timeout:4000}).catch(()=>null),p.evaluate(()=>document.getElementById('drCam').click())]);if(!fc)return false;const acc=await fc.element().evaluate(e=>e.getAttribute('capture')+'|'+e.accept);await fc.setFiles([]).catch(()=>{});return /environment\|image/.test(acc)})());
  // choose the PDF

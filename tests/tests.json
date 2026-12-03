@@ -480,5 +480,11 @@
   "file": "rcpt.mjs",
   "kind": "server",
   "timeout": 120
+ },
+ {
+  "name": "srv-notify",
+  "file": "notify.mjs",
+  "kind": "server",
+  "timeout": 120
  }
 ]

@@ -965,14 +965,13 @@ function renderSide() {
       (view === 'tradesmen' ? ' aria-current="page"' : '') +
       '>My tradesmen</button><button type="button" class="sbtn" data-gnopen="1">Reports and agreements</button><button type="button" class="sbtn" data-v="notebook"' +
       (view === 'notebook' ? ' aria-current="page"' : '') +
-      '>Notebook</button><button type="button" class="sbtn" data-v="readdoc">Document reader</button><button type="button" class="sbtn" data-bookappt="1">Book appointment</button>' +
+      '>Notebook</button><button type="button" class="sbtn" data-bookappt="1">Book appointment</button>' +
       '<button type="button" class="sbtn acct" data-sideacct="1" style="margin:auto 0 6px">Settings</button><button type="button" class="sbtn logout" id="logoutBtn">Log out</button></div>';
     return;
   }
   var items = toolItems(
     T.calTab
       ? [
-          ['tasks', 'Calendar'],
           ['todo', 'To do'],
           ['reminders', 'Reminders'],
           ['calculator', 'Tax Calculator'],
@@ -991,6 +990,7 @@ function renderSide() {
             ['marketing', 'Marketing']
           ]
         : [
+            ['todo', 'To do'],
             ['invoices', 'Quotes & invoices'],
             ['calculator', T.calcKind === 'tax' ? 'Tax Calculator' : 'Mortgage Calculator'],
             ['notebook', 'Notebook'],

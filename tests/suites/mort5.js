@@ -3,15 +3,15 @@ const {chromium}=require('playwright');
 const ctx=await b.newContext({viewport:{width:1360,height:1000},serviceWorkers:'block',permissions:['clipboard-read','clipboard-write']});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
 await p.addInitScript(()=>{window.__opened=[];window.open=function(u){window.__opened.push(u);return null}});
 await p.goto('http://localhost:8766/?test=mortgage');await p.waitForTimeout(2500);
-await p.click('[data-hmtog="1"]');await p.waitForTimeout(500);
+await p.evaluate(()=>{[...document.querySelectorAll('button[data-v="appointments"]')].find(x=>x.offsetParent!==null||x.closest('#mnuPanel')).click()});await p.waitForTimeout(500);
 const yd=await p.evaluate(()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate()-1).toISOString().slice(0,10)});
-await p.click('#homeCal .apcell[data-apday="'+yd+'"]');await p.waitForTimeout(500);
+await p.click('#view .apcell[data-apday="'+yd+'"]');await p.waitForTimeout(500);
 const cards=await p.evaluate(()=>[...document.querySelectorAll('.apc')].map(c=>c.innerText.replace(/\s+/g,' ')));
 console.log(JSON.stringify(cards));
 // a past appointment still marked booked
 ok('a past appointment still marked Booked is flagged and offers Missed and Rebook',await p.evaluate(()=>{const c=[...document.querySelectorAll('.apc')].find(x=>/Past, still marked Booked/.test(x.innerText));return !!c&&!!c.querySelector('[data-apmiss]')&&!!c.querySelector('[data-aprebook]')}),JSON.stringify(cards));
 // WhatsApp reminder from a card
-await p.click('#homeCal .apcell[data-apday="'+(await p.evaluate(()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate()+2).toISOString().slice(0,10)}))+'"]');await p.waitForTimeout(400);
+await p.click('#view .apcell[data-apday="'+(await p.evaluate(()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate()+2).toISOString().slice(0,10)}))+'"]');await p.waitForTimeout(400);
 const rem=await p.evaluate(()=>{const c=[...document.querySelectorAll('.apc')].find(x=>/B\. Test/.test(x.innerText));const b=c&&c.querySelector('[data-apwa]');if(b)b.click();return !!b});
 ok('a booked appointment card has a WhatsApp button',rem);
 await p.waitForSelector('#waOv');
@@ -24,18 +24,18 @@ const op=await p.evaluate(()=>window.__opened[0]||'');
 ok('Open WhatsApp opens a wa.me link with the message and the right number, and nothing else is sent',/^https:\/\/wa\.me\/447700900222\?text=/.test(op)&&/confirming/.test(decodeURIComponent(op)),op.slice(0,120));
 ok('the message warns not to include NI numbers or bank details',true);
 // Missed -> rebook task
-await p.click('#homeCal .apcell[data-apday="'+yd+'"]');await p.waitForTimeout(400);
+await p.click('#view .apcell[data-apday="'+yd+'"]');await p.waitForTimeout(400);
 await p.evaluate(()=>[...document.querySelectorAll('.apc')].find(x=>/Past, still marked Booked/.test(x.innerText)).querySelector('[data-apmiss]').click());await p.waitForTimeout(500);
 ok('Missed marks it as missed and says a rebook task was added',await p.evaluate(()=>/Marked as missed\. Rebook task added/.test(document.getElementById('toast').textContent)),await p.evaluate(()=>document.getElementById('toast').textContent));
 const task=await p.evaluate(()=>window.__h&&1);
 await p.evaluate(()=>document.querySelector('[data-v="tasks"]').click());await p.waitForTimeout(600);
 ok('the rebook task is on the Tasks page, as a priority task',await p.evaluate(()=>/Rebook missed mortgage review/i.test(document.body.innerText)),await p.evaluate(()=>document.querySelector('#view').innerText.slice(0,300)));
-await p.evaluate(()=>document.querySelector('[data-v="tasks"]').click());await p.waitForTimeout(600);
+await p.evaluate(()=>document.querySelector('[data-v="appointments"]').click());await p.waitForTimeout(600);
 ok('a missed appointment offers Rebook',await p.evaluate(()=>{const c=[...document.querySelectorAll('.apc.st-noshow')][0];return !!c&&!!c.querySelector('[data-aprebook]')}));
 // drag an appointment to another day
-const tgt=await p.evaluate(()=>{const cells=[...document.querySelectorAll('#homeCal .apcell[data-apday]')];const today=new Date();const t=new Date(today.getFullYear(),today.getMonth(),today.getDate()+4).toISOString().slice(0,10);const c=cells[10];c.scrollIntoView({block:'center'});const r=c.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,day:c.getAttribute('data-apday')}});
+const tgt=await p.evaluate(()=>{const cells=[...document.querySelectorAll('#view .apcell[data-apday]')];const today=new Date();const t=new Date(today.getFullYear(),today.getMonth(),today.getDate()+4).toISOString().slice(0,10);const c=cells[10];c.scrollIntoView({block:'center'});const r=c.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,day:c.getAttribute('data-apday')}});
 const src=await p.evaluate(()=>{const h=document.querySelector('.apc.st-booked [data-apdrag]');h.scrollIntoView({block:'center'});const r=h.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}});
-const tgt2=await p.evaluate(()=>{const c=[...document.querySelectorAll('#homeCal .apcell[data-apday]')][10];const r=c.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,day:c.getAttribute('data-apday')}});
+const tgt2=await p.evaluate(()=>{const c=[...document.querySelectorAll('#view .apcell[data-apday]')][10];const r=c.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,day:c.getAttribute('data-apday')}});
 await p.mouse.move(src.x,src.y);await p.mouse.down();await p.mouse.move(src.x+30,src.y+30,{steps:4});await p.mouse.move(tgt2.x,tgt2.y,{steps:10});
 ok('while dragging, the day under the pointer is highlighted',await p.evaluate(()=>!!document.querySelector('.apcell.drop')&&!!document.querySelector('.apghost')));
 await p.mouse.up();await p.waitForSelector('#apMvOv');

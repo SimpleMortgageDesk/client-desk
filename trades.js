@@ -882,8 +882,7 @@
     person: ['Customer', 'Customers'],
     peopleTitle: 'Customer',
     /* no Tasks tab: an Appointments tab and a Reminders tab instead (to-dos with a date show as reminders) */
-    landing: 'appointments',
-    hideTabs: ['tasks'],
+    landing: 'tasks',
     noTasks: true,
     apptTab: true,
     remTab: true,
@@ -1348,8 +1347,7 @@
     person: ['Learner', 'Learners'],
     peopleTitle: 'Learner',
     /* lessons are appointments: an Appointments tab and a Reminders tab, no Tasks */
-    landing: 'appointments',
-    hideTabs: ['tasks'],
+    landing: 'tasks',
     noTasks: true,
     apptTab: true,
     remTab: true,

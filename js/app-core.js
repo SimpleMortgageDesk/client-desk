@@ -8,9 +8,9 @@ var T,
   AP_TYPES,
   landingDone = false,
   homeMonth;
-/* the first page after logging in: the list of properties and cars for landlords and home owners, To do for everyone else */
+/* the first page after logging in: the list of properties and cars for landlords and home owners, Today (appointments, tasks and reminders) for everyone else */
 function landView() {
-  return T && T.tenancyMode ? 'assets' : T && T.id === 'mortgage' ? 'tasks' : 'todo';
+  return T && T.tenancyMode ? 'assets' : 'tasks';
 }
 /* the site name: "My" is quiet, "Simple" is bold and "Desk" is bold green, so it reads as SimpleDesk */
 function brandHtml(an) {
@@ -51,7 +51,7 @@ function tagTr(d) {
 }
 function applyTrade() {
   T = window.CD_T();
-  homeMonth = T.id !== 'mortgage';
+  homeMonth = !!T.tenancyMode;
   /* the calendar opens as a month view with the coming up appointments on top, for every trade */ /* each trade has its own colour theme */ document.body.setAttribute(
     'data-theme-trade',
     T.id || ''
