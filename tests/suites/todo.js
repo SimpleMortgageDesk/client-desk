@@ -15,14 +15,14 @@ for(const t of all){if(t==='mortgage'){ok('mortgage: the adviser has no To do ta
  await p.click('#tdForm button[type=submit]');ok(t+': empty task refused',await p.evaluate(()=>/Write what needs doing/.test(document.getElementById('tdMsg').innerText)));
  await add('Call the tenant <b>now</b>',false);await add('Check van stock',true);
  const fut=new Date(Date.now()+3*864e5).toISOString().slice(0,10);await add('Send invoice to Mr Jones',false,fut);
- const s1=await p.evaluate(()=>({rows:[...document.querySelectorAll('.tdrow')].map(r=>r.innerText.replace(/\s+/g,' ')),h:[...document.querySelectorAll('.tdh')].map(h=>h.innerText.replace(/\s+/g,' ')),bold:!!document.querySelector('.tdtxt b'),badge:(document.querySelector('button[data-v="todo"] .badge')||{}).textContent}));
+ const s1=await p.evaluate(()=>({rows:[...document.querySelectorAll('.tdrow')].map(r=>r.innerText.replace(/\s+/g,' ')),h:[...document.querySelectorAll('.tdh')].map(h=>h.innerText.replace(/\s+/g,' ')).filter(x=>!/^Add a task/.test(x)),bold:!!document.querySelector('.tdtxt b'),badge:(document.querySelector('button[data-v="todo"] .badge')||{}).textContent}));
  ok(t+': two tasks under Today, one under Coming up',s1.h.length===2&&/Today 2/.test(s1.h[0])&&/Coming up 1/.test(s1.h[1]),JSON.stringify(s1.h));
  ok(t+': the repeating one says Every day',s1.rows.some(r=>/Check van stock.*Every day/.test(r)));
  ok(t+': task text with HTML is shown as plain text',!s1.bold);
  ok(t+': tab shows "2 today"',/2 today/.test(s1.badge||''),s1.badge);
  // tick one-off and repeating
  await p.click('[data-tdtog]');await p.waitForTimeout(250);
- const s2=await p.evaluate(()=>({h:[...document.querySelectorAll('.tdh')].map(h=>h.innerText.replace(/\s+/g,' ')),badge:(document.querySelector('button[data-v="todo"] .badge')||{}).textContent}));
+ const s2=await p.evaluate(()=>({h:[...document.querySelectorAll('.tdh')].map(h=>h.innerText.replace(/\s+/g,' ')).filter(x=>!/^Add a task/.test(x)),badge:(document.querySelector('button[data-v="todo"] .badge')||{}).textContent}));
  ok(t+': ticking moves it to Done and the count drops',s2.h.some(x=>/^Done/.test(x))&&/1 today/.test(s2.badge||''),JSON.stringify(s2));
  // untick
  await p.evaluate(()=>{const d=document.querySelector('.tdrow.done [data-tdtog]');d.click()});await p.waitForTimeout(250);

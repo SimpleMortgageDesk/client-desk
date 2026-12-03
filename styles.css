@@ -1410,15 +1410,15 @@ body.side-on #app>#calBar,body.side-on #app>#rmBar{grid-column:2;min-width:0}
 .dobage{font-weight:700;color:var(--accent);font-size:13px;line-height:1.2;margin-top:4px}
 .dobage:empty{display:none}
 
-/* mortgage advisers, on a computer: a client opens in a window in the middle of the page, and joint applicants sit side by side */
+/* mortgage advisers and accountants, on a computer: a client opens in a window in the middle of the page, and joint applicants sit side by side */
 @media (min-width:900px){
-body[data-theme-trade="mortgage"] #drawer{justify-content:center;align-items:center;padding:20px}
-body[data-theme-trade="mortgage"] #drawer .panel{width:min(1240px,100%);height:min(100%,980px);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-body[data-theme-trade="mortgage"] .appsplit{grid-template-columns:minmax(0,1fr)}
-body[data-theme-trade="mortgage"] .lkpane{border-left:0;padding-left:0;border-top:1px dashed color-mix(in srgb,#a68a4b 50%,var(--line));padding-top:12px}
-body[data-theme-trade="mortgage"] #apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
-body[data-theme-trade="mortgage"] #apps .app{margin-bottom:0}
-body[data-theme-trade="mortgage"] #apps .app:only-child{grid-column:1/-1}
+body[data-theme-trade="mortgage"] #drawer,body[data-theme-trade="accountant"] #drawer{justify-content:center;align-items:center;padding:20px}
+body[data-theme-trade="mortgage"] #drawer .panel,body[data-theme-trade="accountant"] #drawer .panel{width:min(1240px,100%);height:min(100%,980px);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+body[data-theme-trade="mortgage"] .appsplit,body[data-theme-trade="accountant"] .appsplit{grid-template-columns:minmax(0,1fr)}
+body[data-theme-trade="mortgage"] .lkpane,body[data-theme-trade="accountant"] .lkpane{border-left:0;padding-left:0;border-top:1px dashed color-mix(in srgb,#a68a4b 50%,var(--line));padding-top:12px}
+body[data-theme-trade="mortgage"] #apps,body[data-theme-trade="accountant"] #apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+body[data-theme-trade="mortgage"] #apps .app,body[data-theme-trade="accountant"] #apps .app{margin-bottom:0}
+body[data-theme-trade="mortgage"] #apps .app:only-child,body[data-theme-trade="accountant"] #apps .app:only-child{grid-column:1/-1}
 }
 /* the Today page, every trade (the same colour for all): a mild warm tint, an accent edge and card rows so it stands out */
 .tdhome .tdpage{background:color-mix(in srgb,var(--warn-soft) 60%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 30%,var(--line));border-left:6px solid var(--warn);box-shadow:0 3px 12px color-mix(in srgb,var(--warn) 14%,transparent)}
@@ -1472,3 +1472,9 @@ body[data-theme-trade="mortgage"] #apps .app:only-child{grid-column:1/-1}
 @media (max-width:560px){.addappbar #addAppDoc{border-left:0}}
 @media (min-width:1100px){#tdPanel .tdadd{grid-template-columns:repeat(2,minmax(0,1fr))}#tdPanel .tdadd .tdtext,#tdPanel .tdadd .add{grid-column:1 / -1}}
 #tdPanel .tdpage{height:auto}
+
+.empfs .emp{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;background:var(--surface)}
+.ctdrow{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.ctdrow.done .t{text-decoration:line-through;opacity:.6}
+.ctdrow .t{flex:1;min-width:0}
+fieldset[hidden]{display:none!important}

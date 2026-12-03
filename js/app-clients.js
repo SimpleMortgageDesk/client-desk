@@ -383,6 +383,115 @@ document.addEventListener('change', function (e) {
     z.hidden = x.value !== 'spv';
   });
 });
+/* ---------- accountant: the client is a sole trader or a limited company (a company has directors and employees) ---------- */
+function acLtd(c) {
+  return (
+    T.id === 'accountant' &&
+    (c.clientKind === 'ltd' || (!c.clientKind && /^(Limited company|LLP)$/.test(c.bizType || '')))
+  );
+}
+function kindFs(c) {
+  var ltd = acLtd(c);
+  dirMode = ltd;
+  return (
+    '<fieldset data-nocol="1"><legend>This client is</legend><div class="grid"><div class="f wide"><span>Client type</span>' +
+    '<div class="btabs" role="tablist" aria-label="Client type">' +
+    '<button type="button" role="tab" class="btab pers" data-ktab="sole" aria-selected="' +
+    !ltd +
+    '">Sole trader</button>' +
+    '<button type="button" role="tab" class="btab spvt" data-ktab="ltd" aria-selected="' +
+    ltd +
+    '">Limited company</button></div>' +
+    '<span style="display:none">' +
+    sel('clientKind', 'Client type', ltd ? 'ltd' : 'sole', [
+      ['sole', 'Sole trader'],
+      ['ltd', 'Limited company']
+    ]) +
+    '</span></div></div></fieldset>'
+  );
+}
+function empRow(x, i) {
+  x = x || {};
+  var eid = x.id || 'e' + Math.random().toString(36).slice(2, 9);
+  return (
+    '<div class="emp" data-eid="' +
+    eid +
+    '"><div class="top2"><span>Employee ' +
+    (i + 1) +
+    '</span><button type="button" class="btn ghost sm" data-rmemp="' +
+    eid +
+    '">Remove</button></div><div class="grid">' +
+    '<label class="f">Full name<input data-e="name" value="' +
+    esc(x.name) +
+    '"></label><label class="f">Job title<input data-e="role" value="' +
+    esc(x.role) +
+    '"></label><label class="f">Started on<input type="date" data-e="start" value="' +
+    esc(x.start) +
+    '"></label><label class="f">Mobile<input type="tel" data-e="phone" value="' +
+    esc(x.phone) +
+    '"></label><label class="f wide">Email<input type="email" data-e="email" value="' +
+    esc(x.email) +
+    '"></label></div></div>'
+  );
+}
+function empFs(c) {
+  return (
+    '<fieldset class="empfs" data-nocol="1" id="empFs"' +
+    (acLtd(c) ? '' : ' hidden') +
+    '><legend>Employees</legend><p class="muted" style="font-size:12px;margin:0 0 8px">Staff the company employs. Never type National Insurance numbers here.</p><div id="emps">' +
+    (c.employees || []).map(empRow).join('') +
+    '</div><button type="button" class="btn ghost sm" id="addEmp">Add employee</button></fieldset>'
+  );
+}
+function acKindApply(k) {
+  var ltd = k === 'ltd';
+  dirMode = ltd;
+  document.querySelectorAll('[data-ktab]').forEach(function (b) {
+    b.setAttribute('aria-selected', String(b.getAttribute('data-ktab') === k));
+  });
+  var lg = document.getElementById('dirLegend');
+  if (lg) {
+    var lt = ltd ? 'Directors' : T.peopleTitle;
+    if (lg.firstChild && lg.firstChild.nodeType === 3) lg.firstChild.nodeValue = lt;
+    else lg.textContent = lt;
+  }
+  document.querySelectorAll('#apps .app .top2 span').forEach(function (s, i) {
+    s.textContent = (ltd ? 'Director ' : T.person[0] + ' ') + (i + 1);
+  });
+  apBarLabels();
+  var ef = document.getElementById('empFs');
+  if (ef) ef.hidden = !ltd;
+  var st = document.querySelector('[data-sec="soletrader"]');
+  if (st) st.hidden = ltd;
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-ktab]');
+  if (!b) return;
+  var s = document.getElementById('f-clientKind');
+  if (!s) return;
+  var k = b.getAttribute('data-ktab'),
+    bt = document.getElementById('f-bizType');
+  s.value = k;
+  if (bt) {
+    var ltdNow = /^(Limited company|LLP)$/.test(bt.value);
+    if (k === 'ltd' && !ltdNow) bt.value = 'Limited company';
+    if (k === 'sole' && (ltdNow || !bt.value)) bt.value = 'Sole trader';
+  }
+  s.dispatchEvent(new Event('change', { bubbles: true }));
+});
+document.addEventListener('change', function (e) {
+  var x = e.target;
+  if (!x) return;
+  if (x.id === 'f-clientKind') acKindApply(x.value);
+  if (x.id === 'f-bizType' && document.getElementById('f-clientKind')) {
+    var k = /^(Limited company|LLP)$/.test(x.value) ? 'ltd' : 'sole',
+      ks = document.getElementById('f-clientKind');
+    if (ks.value !== k) {
+      ks.value = k;
+      acKindApply(k);
+    }
+  }
+});
 function openDrawer(id, draft) {
   openId = id;
   ntDraft = '';
@@ -483,15 +592,33 @@ function openDrawer(id, draft) {
     (T.tenancyMode
       ? llBody(c)
       : (!id && !draft ? pickClient() : '') +
-        (T.id === 'mortgage' ? borrowerFs(c) : '') +
+        (T.id === 'mortgage' ? borrowerFs(c) : T.id === 'accountant' ? kindFs(c) : '') +
         '<fieldset id="peopleFs"><legend id="dirLegend">' +
-        esc(T.id === 'mortgage' && isSpv(c) ? 'Directors and residential address' : T.peopleTitle) +
+        esc(
+          T.id === 'mortgage' && isSpv(c)
+            ? 'Directors and residential address'
+            : acLtd(c)
+              ? 'Directors'
+              : T.peopleTitle
+        ) +
         '</legend><div class="appsplit"><div class="appleft"><div id="apps">' +
         (c.applicants && c.applicants.length ? c.applicants : [{}]).map(appRow).join('') +
         '</div><div class="addappbar"><button type="button" class="btn addapp" id="addApp">' +
-        esc(apBarText((c.applicants && c.applicants.length) || 1, false, T.id === 'mortgage' && isSpv(c))) +
+        esc(
+          apBarText(
+            (c.applicants && c.applicants.length) || 1,
+            false,
+            (T.id === 'mortgage' && isSpv(c)) || acLtd(c)
+          )
+        ) +
         '</button><button type="button" class="btn addapp" id="addAppDoc" title="Read a document or a photo and add the people found in it">' +
-        esc(apBarText((c.applicants && c.applicants.length) || 1, true, T.id === 'mortgage' && isSpv(c))) +
+        esc(
+          apBarText(
+            (c.applicants && c.applicants.length) || 1,
+            true,
+            (T.id === 'mortgage' && isSpv(c)) || acLtd(c)
+          )
+        ) +
         '</button></div><div class="grid" style="margin-top:10px">' +
         fld('clientNo', 'Client number', c.clientNo) +
         '</div></div><aside class="lkpane"><div class="lkt" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span id="lkTitle">Connected clients (0)</span><button type="button" class="btn ghost sm secbtn" id="lkToggle">Show</button></div><div id="linksBox" style="display:none"></div></aside></div></fieldset>' +
@@ -500,7 +627,8 @@ function openDrawer(id, draft) {
             (c.securities || []).map(secRow).join('') +
             '</div><button type="button" class="btn ghost sm" id="addSec">Add security address</button></fieldset>'
           : '') +
-        sectionsHtml(c)) +
+        sectionsHtml(c) +
+        (T.id === 'accountant' ? empFs(c) : '')) +
     (id && rcptOn(T.id) ? '<div id="rcptBox"></div>' : '') +
     '<div id="liveNotes"></div>' +
     '<div id="live"></div>' +
@@ -529,12 +657,14 @@ function openDrawer(id, draft) {
     colOpen['property documents'] = true;
   } else if (!id) colOpen[(T.sections[0].title || '').toLowerCase()] = true;
   if (T.id === 'mortgage' && !id) colOpen.applicants = true;
+  if (id && tdClientOn()) colOpen['tasks and to do'] = true;
   lkOpen = false;
   curLinks = ((c && c.links) || []).map(function (l) {
     return { id: l.id, cid: l.cid, rel: l.rel };
   });
   renderLive();
   renderLinks();
+  if (T.id === 'accountant') acKindApply(acLtd(c) ? 'ltd' : 'sole');
   var first = $('#drawer [data-a="name"]');
   if (first && !id) first.focus();
   ntDraft = (id && c.noteDraft) || '';

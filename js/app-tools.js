@@ -359,7 +359,9 @@ function renderLive() {
   });
   var tasksHtml =
     T.tenancyMode || T.noTasks
-      ? ''
+      ? tdClientOn() && c.id
+        ? tdClientFs(c)
+        : ''
       : '<fieldset><legend>Tasks</legend>' +
         (ts.length
           ? ts
@@ -499,6 +501,16 @@ function collectForm() {
   T.fields.forEach(function (f) {
     if (f.auto && o[f.k] && o[f.k] === autoOf(o, f)) o[f.k] = '';
   });
+  if ($('#emps')) {
+    o.employees = [];
+    document.querySelectorAll('#emps .emp').forEach(function (card) {
+      var x = { id: card.getAttribute('data-eid') };
+      card.querySelectorAll('[data-e]').forEach(function (i) {
+        x[i.getAttribute('data-e')] = i.value.trim();
+      });
+      if (x.name || x.role || x.phone || x.email) o.employees.push(x);
+    });
+  }
   if ($('#secs')) o.securities = [];
   document.querySelectorAll('#secs .sec2').forEach(function (card) {
     var sid0 = card.getAttribute('data-sid'),

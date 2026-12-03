@@ -1535,7 +1535,7 @@ function appRow(a, i) {
     '<div class="app" data-app="' +
     i +
     '"><div class="top2"><span>' +
-    esc(T.id === 'mortgage' && dirMode ? 'Director' : T.person[0]) +
+    esc(dirMode && (T.id === 'mortgage' || T.id === 'accountant') ? 'Director' : T.person[0]) +
     ' ' +
     (i + 1) +
     '</span><button type="button" class="btn ghost sm" data-rmapp="' +

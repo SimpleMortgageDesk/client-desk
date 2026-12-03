@@ -105,6 +105,7 @@ function tdRow(x, t) {
     (over ? ' class="tdover"' : '') +
     '>' +
     esc(meta) +
+    (x.cid ? ' · ' + esc(tdClientName(x)) : '') +
     '</small></div>' +
     '<button type="button" class="btn ghost sm" data-tdedit="' +
     esc(x.id) +
@@ -175,8 +176,8 @@ function tdParts() {
     '</h1><span class="muted">' +
     (open.length ? open.length + ' to do today' : 'Nothing left for today') +
     '</span></div>';
-  var main =
-    '<div class="tdpage"><form id="tdForm" class="tdadd" novalidate><label class="f tdtext">What needs doing?<input id="td-text" maxlength="140" autocomplete="off" placeholder="For example: ' +
+  var form =
+    '<form id="tdForm" class="tdadd" novalidate><label class="f tdtext">What needs doing?<input id="td-text" maxlength="140" autocomplete="off" placeholder="For example: ' +
     esc(
       T.tenancyMode || !T.taskHint
         ? 'Call the tenant about the boiler'
@@ -189,15 +190,20 @@ function tdParts() {
     '<label class="f">Time<input id="td-time" type="time" aria-label="Time (optional)"></label>' +
     '<label class="tdrep"><input id="td-daily" type="checkbox"> Repeat every day</label>' +
     '<div class="add" style="margin:0;align-self:end"><button type="submit" class="btn">Add</button></div></form>' +
-    '<p id="tdMsg" role="alert" class="tmmsg"></p>' +
+    '<p id="tdMsg" role="alert" class="tmmsg"></p>';
+  /* the lists first, and the form to add something at the bottom of the To do */
+  var main =
+    '<div class="tdpage">' +
     sec(
       'Today',
       open,
       'tdH1',
-      'Nothing to do today. Add something above and it will be the first thing you see when you open the app.'
+      'Nothing to do today. Add something below and it will be the first thing you see when you open the app.'
     ) +
     (later.length ? sec('Coming up', later, 'tdH2') : '') +
     (dn.length ? sec('Done', dn, 'tdH3') : '') +
+    '<h2 class="tdh" style="margin-top:14px">Add a task or to do</h2>' +
+    form +
     '</div>';
   return { head: head, main: main };
 }
@@ -357,3 +363,115 @@ function tdLand(n) {
     render();
   }
 }
+
+/* ---------- a to do for one client, added from the client's own page (shows in the To do list with the client's name) ---------- */
+function tdClientName(x) {
+  var c = casesAll.filter(function (k) {
+    return k.id === x.cid;
+  })[0];
+  return c ? names(c) : x.cname || 'client';
+}
+function tdClientOn() {
+  return !!(T.noTasks && !T.tenancyMode);
+}
+function tdClientFs(c) {
+  var t = tdToday(),
+    mine = tdItems
+      .filter(function (x) {
+        return x.cid === c.id;
+      })
+      .sort(function (a, b) {
+        return (
+          Number(!!a.done) - Number(!!b.done) || String(a.date || '').localeCompare(String(b.date || ''))
+        );
+      });
+  return (
+    '<fieldset id="ctdFs"><legend>Tasks and to do (' +
+    mine.filter(function (x) {
+      return !x.done;
+    }).length +
+    ')</legend>' +
+    (mine.length
+      ? mine
+          .map(function (x) {
+            return (
+              '<div class="ctdrow' +
+              (x.done ? ' done' : '') +
+              '"><input type="checkbox" data-ctdtog="' +
+              esc(x.id) +
+              '"' +
+              (x.done ? ' checked' : '') +
+              ' aria-label="Done"><span class="t">' +
+              esc(x.text) +
+              '</span>' +
+              (x.date
+                ? '<span class="chip ' +
+                  (x.done ? '' : tone(x.date)) +
+                  '">' +
+                  fd(x.date) +
+                  (x.time ? ' · ' + esc(x.time) : '') +
+                  '</span>'
+                : '') +
+              '<button type="button" class="x" data-ctddel="' +
+              esc(x.id) +
+              '" aria-label="Delete">×</button></div>'
+            );
+          })
+          .join('')
+      : '<span class="muted">Nothing to do for this client yet.</span>') +
+    '<div class="add"><input type="text" id="ctText" maxlength="140" spellcheck="true" lang="en-GB" placeholder="Add a task or to do for this client" aria-label="New task or to do"><input type="date" id="ctDate" value="' +
+    t +
+    '" aria-label="Day"><input type="time" id="ctTime" aria-label="Time"><button type="button" class="btn" id="ctAdd">Add</button></div></fieldset>'
+  );
+}
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var b;
+  if (t.id === 'ctAdd') {
+    var tx = ($('#ctText').value || '').trim().replace(/\s+/g, ' ');
+    if (!tx || openId == null) {
+      $('#ctText').focus();
+      return;
+    }
+    var c = currentCase();
+    tdSave(
+      tdItems.concat([
+        tagTr({
+          id: 'td' + uid() + Date.now().toString(36),
+          text: tx.slice(0, 140),
+          date: $('#ctDate').value || tdToday(),
+          time: $('#ctTime').value || '',
+          done: false,
+          created: Date.now(),
+          cid: openId,
+          cname: c ? names(c) : ''
+        })
+      ])
+    );
+    renderLive();
+    toast('Added to your To do');
+    return;
+  }
+  if ((b = t.closest('[data-ctddel]'))) {
+    var di = b.getAttribute('data-ctddel');
+    tdSave(
+      tdItems.filter(function (x) {
+        return x.id !== di;
+      })
+    );
+    renderLive();
+  }
+});
+document.addEventListener('change', function (e) {
+  var b = e.target && e.target.closest && e.target.closest('[data-ctdtog]');
+  if (!b) return;
+  var id = b.getAttribute('data-ctdtog'),
+    td = tdToday();
+  tdSave(
+    tdItems.map(function (x) {
+      return x.id === id ? Object.assign({}, x, { done: b.checked, doneOn: b.checked ? td : null }) : x;
+    })
+  );
+  renderLive();
+});
