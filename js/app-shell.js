@@ -1283,7 +1283,7 @@ function plinks(p) {
   var d = String(p || '').replace(/[^\d+]/g, '');
   if (d.replace(/\D/g, '').length < 7) return '';
   var intl = d.charAt(0) === '+' ? d.slice(1) : d.charAt(0) === '0' ? '44' + d.slice(1) : d;
-  return '<a href="https://wa.me/' + intl + '" target="_blank" rel="noopener">WhatsApp</a>';
+  return '<a href="https://wa.me/' + intl + '" target="_blank" rel="noopener">Send WhatsApp message</a>';
 }
 var secCollapsed = {};
 function secSumText(x) {
