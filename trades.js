@@ -205,12 +205,12 @@
     subRef: 'lenderRef',
     filter: { k: 'lender', l: 'lenders' },
     cols: [
+      ['note', 'Latest note'],
+      ['task', 'Next task due'],
       ['type', 'Type'],
       ['stage', 'Stage'],
-      ['lender', 'Lender'],
-      ['task', 'Next task due'],
       ['review', 'Review date'],
-      ['note', 'Latest note'],
+      ['lender', 'Lender'],
       ['prot', 'Protection']
     ],
     strip: [

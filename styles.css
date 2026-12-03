@@ -1436,9 +1436,37 @@ body[data-theme-trade="mortgage"] #apps .app:only-child{grid-column:1/-1}
 /* Add applicant / director / customer: a clear, full-width button under the people so it is easy to find */
 .btn.addapp{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;margin-top:10px;min-height:46px;padding:10px 14px;font-size:15px;font-weight:700;color:var(--accent);background:var(--accent-soft);border:2px dashed var(--accent);border-radius:10px}
 .btn.addapp:hover{background:var(--accent);color:var(--accent-ink);border-style:solid}
+/* one long bar split into two: add a person by hand, or from a document */
+.addappbar{display:flex;margin-top:10px;border:2px dashed var(--accent);border-radius:10px;overflow:hidden;background:var(--accent-soft)}
+.addappbar .btn.addapp{flex:1 1 0;margin:0;border:0;border-radius:0;background:transparent;min-width:0;text-align:center}
+.addappbar .btn.addapp+.btn.addapp{border-left:2px dashed var(--accent)}
+.addappbar .btn.addapp:hover{background:var(--accent);color:var(--accent-ink)}
+@media (max-width:560px){.addappbar{flex-direction:column}.addappbar .btn.addapp+.btn.addapp{border-left:0;border-top:2px dashed var(--accent)}}
 /* receipts from clients (accountants) */
 .rcbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;margin:0 0 12px;border-radius:10px;background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line));color:var(--ink)}
 .rclist{list-style:none;margin:0;padding:0}
 .rcrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.rcrow:first-child{border-top:0}
 .rcrow>div{flex:1;min-width:0}
 .rcrow.rcnew{background:color-mix(in srgb,var(--warn-soft) 55%,transparent)}
+
+/* Today, every trade: the appointments and the tasks sit side by side, and the reminders run along the bottom of the page */
+.tdhome{grid-template-areas:"cal" "todo" "rem"}
+@media (min-width:1100px){
+  .homesplit:not(.nocal){grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"cal tasks" "rem rem";grid-template-rows:auto auto}
+  .homesplit.calfull .htk{grid-column:auto}
+  .homesplit:not(.nocal) .hrem{grid-column:1 / -1}
+  .homesplit:not(.nocal) .htk,.homesplit:not(.nocal) #homeCal{align-self:stretch}
+  .tdhome{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"cal todo" "rem rem"}
+  .tdhome .hrem{max-height:none;overflow:visible;align-self:start}
+  .tdhome .tdadd{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tdhome .tdadd .tdtext,.tdhome .tdadd .add{grid-column:1 / -1}
+}
+.homesplit:not(.nocal) #homeCal .apwrap,.tdhome #homeCal .apwrap{grid-template-columns:minmax(0,1fr)}
+.homesplit:not(.nocal) .hrem,.tdhome .hrem{min-height:0}
+/* the two halves of the add-person bar: the first soft, the second solid, both in the trade's own theme colour */
+.addappbar{background:transparent}
+.addappbar #addApp{background:var(--accent-soft);color:var(--accent)}
+.addappbar #addAppDoc{background:var(--accent);color:var(--accent-ink);border-left:2px solid var(--accent)}
+.addappbar #addApp:hover{background:var(--accent);color:var(--accent-ink)}
+.addappbar #addAppDoc:hover{filter:brightness(1.12)}
+@media (max-width:560px){.addappbar #addAppDoc{border-left:0}}

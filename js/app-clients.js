@@ -309,6 +309,19 @@ function startFrom(src) {
   closeDrawer();
   openDrawer(null, d);
 }
+/* the long bar under the people: "Add second applicant" and "Add second applicant from document" (third, fourth and so on as more are added) */
+var AP_ORD = ['second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+function apBarText(rows, fromDoc, dir) {
+  var word = dir ? 'director' : T.person[0].toLowerCase();
+  return '+ Add ' + (AP_ORD[rows - 1] || rows + 1 + 'th') + ' ' + word + (fromDoc ? ' from document' : '');
+}
+function apBarLabels() {
+  var rows = document.querySelectorAll('#apps .app').length || 1,
+    a = document.getElementById('addApp'),
+    b = document.getElementById('addAppDoc');
+  if (a) a.textContent = apBarText(rows, false, dirMode);
+  if (b) b.textContent = apBarText(rows, true, dirMode);
+}
 /* ---------- mortgage adviser: Applying as (a person or a limited company) ---------- */
 function relabelDirs() {
   var f = document.getElementById('f-borrowerType');
@@ -321,11 +334,10 @@ function relabelDirs() {
     if (lg.firstChild && lg.firstChild.nodeType === 3) lg.firstChild.nodeValue = lt;
     else lg.textContent = lt;
   }
-  var ad = document.getElementById('addApp');
-  if (ad) ad.textContent = '+ Add ' + (dirMode ? 'director' : T.person[0].toLowerCase());
   document.querySelectorAll('#apps .app .top2 span').forEach(function (s, i) {
     s.textContent = (dirMode ? 'Director ' : T.person[0] + ' ') + (i + 1);
   });
+  apBarLabels();
 }
 function borrowerFs(c) {
   var spv = isSpv(c);
@@ -473,9 +485,11 @@ function openDrawer(id, draft) {
         esc(T.id === 'mortgage' && isSpv(c) ? 'Directors and residential address' : T.peopleTitle) +
         '</legend><div class="appsplit"><div class="appleft"><div id="apps">' +
         (c.applicants && c.applicants.length ? c.applicants : [{}]).map(appRow).join('') +
-        '</div><button type="button" class="btn addapp" id="addApp">+ Add ' +
-        esc(T.id === 'mortgage' && isSpv(c) ? 'director' : T.person[0].toLowerCase()) +
-        '</button> <button type="button" class="btn ghost" id="addAppDoc" title="Read a document or a photo and add the people found in it">Add from document</button><div class="grid" style="margin-top:10px">' +
+        '</div><div class="addappbar"><button type="button" class="btn addapp" id="addApp">' +
+        esc(apBarText((c.applicants && c.applicants.length) || 1, false, T.id === 'mortgage' && isSpv(c))) +
+        '</button><button type="button" class="btn addapp" id="addAppDoc" title="Read a document or a photo and add the people found in it">' +
+        esc(apBarText((c.applicants && c.applicants.length) || 1, true, T.id === 'mortgage' && isSpv(c))) +
+        '</button></div><div class="grid" style="margin-top:10px">' +
         fld('clientNo', 'Client number', c.clientNo) +
         '</div></div><aside class="lkpane"><div class="lkt" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span id="lkTitle">Connected clients (0)</span><button type="button" class="btn ghost sm secbtn" id="lkToggle">Show</button></div><div id="linksBox" style="display:none"></div></aside></div></fieldset>' +
         (T.securities

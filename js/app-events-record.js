@@ -14,6 +14,7 @@ function evClickRecord(e, t) {
   if (t.id === 'addApp') {
     var n = document.querySelectorAll('#apps .app').length;
     $('#apps').insertAdjacentHTML('beforeend', appRow({}, n));
+    apBarLabels();
     return true;
   }
   if (t.id === 'addAppDoc') {
@@ -49,7 +50,10 @@ function evClickRecord(e, t) {
   var rm2 = t.closest('[data-rmapp]');
   if (rm2) {
     var row = rm2.closest('.app');
-    if (document.querySelectorAll('#apps .app').length > 1) row.remove();
+    if (document.querySelectorAll('#apps .app').length > 1) {
+      row.remove();
+      apBarLabels();
+    }
     return true;
   }
   if (t.id === 'apOv') {
