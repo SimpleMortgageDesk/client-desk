@@ -1357,78 +1357,6 @@ function setNotes() {
     nbShown = null;
   }
 }
-/* two trades: move Notebook pages from one trade to the other (one page from its editor, or all of a trade's pages at once) */
-function nbTradeName(id) {
-  var t = window.CD_TRADES && window.CD_TRADES.all && window.CD_TRADES.all[id];
-  return (t && t.label) || id;
-}
-function nbOtherHtml() {
-  if (TRADES.length < 2) return '';
-  return TRADES.filter(function (o) {
-    return o !== T.id;
-  })
-    .map(function (o) {
-      var n = nbAll.filter(function (x) {
-        return trOf(x) === o;
-      }).length;
-      return n
-        ? '<div class="nbmvall" style="padding:10px 0"><button type="button" class="btn ghost sm" data-nbmvall="' +
-            esc(o) +
-            '">Bring in the ' +
-            n +
-            (n === 1 ? ' note' : ' notes') +
-            ' from ' +
-            esc(nbTradeName(o)) +
-            '</button></div>'
-        : '';
-    })
-    .join('');
-}
-function nbToTrade(ids, tr) {
-  ids = ids.filter(Boolean);
-  if (!ids.length || !nbCol) return;
-  nbFlush();
-  ids.forEach(function (id) {
-    write('nb-' + id, function () {
-      return nbCol.doc(id).update({ tr: tr });
-    });
-  });
-  nbSel = null;
-  nbShown = null;
-  toast(
-    ids.length === 1 ? 'Note moved to ' + nbTradeName(tr) : ids.length + ' notes moved to ' + nbTradeName(tr)
-  );
-}
-function nbToTradeAsk(from) {
-  var ids = nbAll
-    .filter(function (x) {
-      return trOf(x) === from;
-    })
-    .map(function (x) {
-      return x.id;
-    });
-  if (!ids.length) return;
-  docAsk(
-    'Bring the notes into ' + nbTradeName(T.id) + '?',
-    ids.length +
-      (ids.length === 1 ? ' note moves' : ' notes move') +
-      ' from the ' +
-      esc(nbTradeName(from)) +
-      ' notebook into the ' +
-      esc(nbTradeName(T.id)) +
-      ' notebook. You can move them back one at a time.',
-    [
-      {
-        pri: true,
-        label: '<b>Move ' + (ids.length === 1 ? 'it' : 'them') + ' here</b>',
-        go: function () {
-          nbToTrade(ids, T.id);
-        }
-      },
-      { label: 'Cancel', go: null }
-    ]
-  );
-}
 /* The Notebook order: notes you have not put in place yet come first (newest change first), then the notes you arranged by hand, in your order.
    nbPend holds a new order until the saved copy catches up, so the list never flickers through half-arranged states */
 var nbPend = {};
@@ -1583,7 +1511,6 @@ function nbList() {
     : '<div class="muted" style="padding:10px">' +
       (notes.length ? 'No notes match.' : 'No notes yet. Click New note.') +
       '</div>';
-  box.insertAdjacentHTML('beforeend', nbOtherHtml());
   /* the list is drawn again after every change, so keep the keyboard on the arrow that was just used (or on its twin at the top or bottom) */
   if (held) {
     var twin = held.replace(/^(up|down)/, function (d) {
@@ -1847,19 +1774,6 @@ function nbEditor() {
     "'>" +
     nbTablesHtml(n) +
     '</div><div class="add"><button type="button" class="btn danger" id="nbDel">Delete note</button>' +
-    TRADES.filter(function (o) {
-      return o !== T.id;
-    })
-      .map(function (o) {
-        return (
-          '<button type="button" class="btn ghost" data-nbmv="' +
-          esc(o) +
-          '">Move to ' +
-          esc(nbTradeName(o)) +
-          '</button>'
-        );
-      })
-      .join('') +
     '<span class="muted" id="nbMsg" style="align-self:center;font-size:12px">Saves automatically</span></div>';
 }
 function renderNotebook() {

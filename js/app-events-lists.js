@@ -56,16 +56,6 @@ function evClickLists(e, t) {
     renderNotebook();
     return true;
   }
-  var mva = t.closest && t.closest('[data-nbmvall]');
-  if (mva) {
-    nbToTradeAsk(mva.getAttribute('data-nbmvall'));
-    return true;
-  }
-  var mv1 = t.closest && t.closest('[data-nbmv]');
-  if (mv1) {
-    nbToTrade([nbShown], mv1.getAttribute('data-nbmv'));
-    return true;
-  }
   if (t.id === 'nbDel') {
     if (!t.classList.contains('armed')) {
       t.classList.add('armed');

@@ -25,22 +25,6 @@ for(const [mode,o] of [['desk',{viewport:{width:1300,height:900}}],['phone',{...
  await p.evaluate((t0)=>{switchTrade(t0)},T0);await p.waitForTimeout(700);
  await p.evaluate(()=>{view='notebook';render()});await p.waitForTimeout(500);
  ok(mode+': back in '+T0+' its own notes are there and the other trade\'s is not',(await titles()).sort().join()==='Landlord note,Old page',JSON.stringify(await titles()));
- // move pages between the trades
- await p.evaluate(()=>{const other=TRADES.find(t=>t!==T.id);switchTrade(other)});await p.waitForTimeout(700);
- await p.evaluate(()=>{view='notebook';render()});await p.waitForTimeout(500);
- const bring=await p.evaluate(()=>{const x=document.querySelector('#nbList [data-nbmvall]');return x?x.innerText:''});
- ok(mode+': the other trade offers to bring in its notes ('+bring+')',/Bring in the 2 notes from/.test(bring),bring);
- await p.evaluate(()=>document.querySelector('#nbList [data-nbmvall]').click());await p.waitForTimeout(500);
- ok(mode+': it asks first',await p.evaluate(()=>!!document.getElementById('docAsk')&&/Bring the notes into/.test(document.getElementById('docAsk').innerText)));
- await p.evaluate(()=>{const b=[...document.querySelectorAll('#docAsk button')].find(x=>/Move them here/.test(x.innerText));b.click()});
- await p.waitForFunction(()=>notes.length===3,null,{timeout:8000}).catch(()=>{});await p.waitForTimeout(500);
- ok(mode+': after confirming, the notes are in this trade ('+JSON.stringify(await titles())+')',(await titles()).length===3,JSON.stringify(await titles()));
- // one page back to the other trade, from its editor
- await p.evaluate(()=>{const id=notes.find(n=>n.title==='Landlord note').id;nbSel=id;renderNotebook()});await p.waitForTimeout(500);
- ok(mode+': the editor offers to move this one note',await p.evaluate(()=>!!document.querySelector('#nbMain [data-nbmv]')));
- await p.evaluate(()=>document.querySelector('#nbMain [data-nbmv]').click());
- await p.waitForFunction(()=>notes.length===2,null,{timeout:8000}).catch(()=>{});await p.waitForTimeout(400);
- ok(mode+': that note left this trade',!(await titles()).includes('Landlord note')&&(await titles()).length===2,JSON.stringify(await titles()));
  ok(mode+': no script errors',er.length===0,er.join('|'));await p.close()}
 // one trade only: everything shows, nothing is tagged
 {const p=await (await b.newContext({serviceWorkers:'block',viewport:{width:1300,height:900}})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
