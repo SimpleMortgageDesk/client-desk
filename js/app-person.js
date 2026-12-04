@@ -30,7 +30,7 @@ function prfClose() {
   var o = $('#prfOv');
   if (o) o.remove();
 }
-function prfOpen(no) {
+function prfOpen(no, edit) {
   prfClose();
   var recs = prfCases(no);
   if (!recs.length) {
@@ -51,12 +51,39 @@ function prfOpen(no) {
     esc(no) +
     '</span></h2><button type="button" class="cds-x" id="prfX" aria-label="Close">&times;</button></div><div class="cds-body">' +
     '<div class="prf-box"><h3>Details</h3>' +
-    row('Client number', esc(no)) +
-    row('Date of birth', p.dob ? esc(fd(p.dob)) : '') +
-    row('Phone', p.phone ? esc(p.phone) + ' <span class="pl">' + plinks(p.phone) + '</span>' : '') +
-    row('Email', p.email ? esc(p.email) + ' <span class="pl">' + elinks(p.email) + '</span>' : '') +
-    row('Address', esc(p.address)) +
-    '<div class="add" style="margin:10px 0 0"><button type="button" class="btn sm" id="prfNew">New case for this client</button></div></div>' +
+    (edit
+      ? row('Client number', esc(no)) +
+        [
+          ['name', 'Full name', 'text'],
+          ['dob', 'Date of birth', 'date'],
+          ['phone', 'Phone', 'tel'],
+          ['email', 'Email', 'email'],
+          ['address', 'Address', 'text']
+        ]
+          .map(function (f) {
+            return (
+              '<label class="f" style="margin-top:6px">' +
+              f[1] +
+              '<input data-prfe="' +
+              f[0] +
+              '" type="' +
+              f[2] +
+              '" value="' +
+              esc(p[f[0]]) +
+              '"></label>'
+            );
+          })
+          .join('') +
+        '<p class="muted" style="font-size:12px;margin:8px 0 0">Saving updates this person on every case they are on (' +
+        recs.length +
+        ').</p><div class="add" style="margin:10px 0 0"><button type="button" class="btn sm" id="prfSave">Save details</button><button type="button" class="btn ghost sm" id="prfCancel">Cancel</button></div>'
+      : row('Client number', esc(no)) +
+        row('Date of birth', p.dob ? esc(fd(p.dob)) : '') +
+        row('Phone', p.phone ? esc(p.phone) + ' <span class="pl">' + plinks(p.phone) + '</span>' : '') +
+        row('Email', p.email ? esc(p.email) + ' <span class="pl">' + elinks(p.email) + '</span>' : '') +
+        row('Address', esc(p.address)) +
+        '<div class="add" style="margin:10px 0 0"><button type="button" class="btn sm" id="prfEdit">Edit details</button><button type="button" class="btn sm" id="prfNew">New case for this client</button></div>') +
+    '</div>' +
     '<div class="prf-box"><h3>Cases (' +
     recs.length +
     ')</h3>' +
@@ -98,6 +125,33 @@ function prfOpen(no) {
       prfClose();
       closeDrawer();
       openDrawer(b.getAttribute('data-prfcase'));
+      return;
+    }
+    if (t.closest('#prfEdit')) return prfOpen(no, true);
+    if (t.closest('#prfCancel')) return prfOpen(no);
+    if (t.closest('#prfSave')) {
+      var v = {};
+      ov.querySelectorAll('[data-prfe]').forEach(function (i) {
+        v[i.getAttribute('data-prfe')] = i.value.trim();
+      });
+      if (!v.name) {
+        toast('A name is needed');
+        return;
+      }
+      var jobs = recs.map(function (c) {
+        var ap = JSON.parse(JSON.stringify(c.applicants || []));
+        ap.forEach(function (x) {
+          if (x.cno === no)
+            Object.keys(v).forEach(function (k) {
+              x[k] = v[k];
+            });
+        });
+        return patch(c.id, { applicants: ap });
+      });
+      Promise.all(jobs).then(function () {
+        toast('Details saved on ' + plural(recs.length, 'case'));
+        prfOpen(no);
+      });
       return;
     }
     if (t.closest('#prfNew')) {
