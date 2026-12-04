@@ -32,7 +32,7 @@ await p.evaluate(()=>document.querySelector('.cds-ov [data-a="close"]').click())
 if(two){const tr=await p.evaluate(()=>casesAll.filter(c=>/^imp/.test(c.id)).map(c=>c.tr));ok('two-trade account: imported cases are tagged with the trade in use (so they do not land in the other trade)',tr.length===3&&tr.every(x=>x==='landlord'),JSON.stringify(tr));await ctx.close();continue}
 await p.evaluate(()=>document.querySelector('[data-v="cases"]').click());await p.waitForTimeout(700);
 const t=await p.evaluate(()=>document.querySelector('#view').innerText.replace(/\s+/g,' '));
-ok((two?'two-trade: ':'')+'the imported clients appear in All cases with their client numbers',/C901/.test(t)&&/C902/.test(t)&&/C903/.test(t)&&/Import Holdings Ltd/.test(t),t.slice(0,300));
+ok((two?'two-trade: ':'')+'the imported clients appear in All cases (client numbers are never shown)',!/C90[123]/.test(t)&&/Import Holdings Ltd/.test(t),t.slice(0,300));
 const rec=await p.evaluate(()=>{const c=cases.find(x=>x.clientNo==='C901');return c?{tasks:(c.tasks||[]).length,open:(c.tasks||[]).filter(x=>!x.done).length,notes:(c.notes||[]).length,prot:(c.protection||[]).length,tbl:!!(c.notes||[]).find(n=>n.table),res:c.applicants[0].resLender,tr:c.tr||''}:null});
 console.log(JSON.stringify(rec));
 ok((two?'two-trade: ':'')+'tasks, notes (with a table) and protection notes came across intact',rec&&rec.tasks===3&&rec.open===2&&rec.notes===2&&rec.prot===1&&rec.tbl&&rec.res==='Demo Bank',JSON.stringify(rec));

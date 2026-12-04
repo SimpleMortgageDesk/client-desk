@@ -540,7 +540,11 @@ function openDrawer(id, draft) {
     '</div>' +
     '<div class="dhb" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;flex:none">' +
     (id && rcptOn(T.id)
-      ? '<button type="button" class="btn" id="rcptBtn" title="Send this client a private link to photograph and send their documents">Ask documents</button>'
+      ? '<button type="button" class="btn' +
+        (T.id === 'accountant' ? ' rcacc' : '') +
+        '" id="rcptBtn" title="Send this client a private link to photograph and send their documents">' +
+        (T.id === 'accountant' ? 'Request Client Documents' : 'Ask documents') +
+        '</button>'
       : '') +
     (id
       ? T.tenancyMode

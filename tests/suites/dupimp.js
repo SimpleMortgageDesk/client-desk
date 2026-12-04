@@ -14,5 +14,5 @@ await p.setInputFiles('#imFile','docs/dupimp.csv');await p.waitForSelector('[dat
 await p.evaluate(()=>[...document.querySelectorAll('button')].find(x=>/^Import \d+ case/.test(x.textContent)).click());
 await p.waitForTimeout(5000);console.log(await p.evaluate(()=>JSON.stringify({g:dupGroups(),imOv:!!document.getElementById('imOv'),mdOv:!!document.getElementById('mdImpOv'),n:cases.filter(c=>/70\d/.test(c.clientNo)).map(c=>[c.clientNo,c.applicants.map(a=>a.name),c.propertyAddress])})));await p.waitForSelector('#dupOv',{timeout:15000});
 const t=await p.evaluate(()=>document.getElementById('dupOv').innerText);
-ok('after an import the duplicate review opens by itself and shows the pair',/Possible duplicates/.test(t)&&/C700/.test(t)&&/C701/.test(t)&&/spelled differently/.test(t),t.slice(0,200));
+ok('after an import the duplicate review opens by itself and shows the pair',/Possible duplicates/.test(t)&&/Bea/.test(t)&&/spelled differently/.test(t),t.slice(0,200));
 ok('no script errors',er.length===0,er.join('|'));console.log(R.filter(x=>!x).length+' failed of '+R.length);await b.close()})();

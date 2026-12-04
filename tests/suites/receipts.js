@@ -54,7 +54,7 @@ for(const [mode,o] of [['phone',{...devices['iPhone 13']}],['desk',{viewport:{wi
 {const p=await (await b.newContext({serviceWorkers:'block',viewport:{width:1300,height:900}})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
  await p.goto('http://localhost:8766/?test=accountant');await p.waitForTimeout(2800);await p.addStyleTag({content:'#mdTest{display:none!important}'});
  await p.evaluate(()=>{view='cases';render();openDrawer(cases[0].id)});await p.waitForTimeout(800);
- ok('accountant: a client has an "Ask documents" button',await p.evaluate(()=>!!document.getElementById('rcptBtn')));
+ ok('accountant: a client has a "Request Client Documents" button',await p.evaluate(()=>{const b=document.getElementById('rcptBtn');return !!b&&/Request Client Documents/.test(b.textContent)}));
  await p.evaluate(()=>document.getElementById('rcptBtn').click());await p.waitForTimeout(500);
  const l1=await p.evaluate(()=>({link:document.getElementById('rcLink').value,txt:document.getElementById('rcTxt').value}));
  ok('accountant: a private link is made for the client',/\/r\/[a-z0-9]{12}$/.test(l1.link)&&l1.txt.includes(l1.link),JSON.stringify(l1));
