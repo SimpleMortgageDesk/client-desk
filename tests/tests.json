@@ -496,5 +496,10 @@
   "name": "pnos",
   "file": "pnos.js",
   "kind": "browser"
+ },
+ {
+  "name": "person",
+  "file": "person.js",
+  "kind": "browser"
  }
 ]

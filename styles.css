@@ -1485,3 +1485,5 @@ fieldset[hidden]{display:none!important}
 body[data-theme-trade="accountant"] .btab.spvt{border-color:#0b7a75;color:#0b7a75}
 body[data-theme-trade="accountant"] .btab.spvt[aria-selected=true]{background:#0b7a75;color:#fff;box-shadow:0 2px 8px rgba(11,122,117,.45)}
 .tpb.mainlk{cursor:not-allowed;box-shadow:none}
+.prf{width:min(640px,100%)}.prf-box{background:#fff;border:1px solid #E1E6E9;border-radius:12px;padding:12px 14px;margin-bottom:12px}.prf-box h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:#0A6B50}.prf-r{display:flex;gap:10px;padding:3px 0;font-size:14px}.prf-r span{width:110px;color:#5b6b76;flex:none}.prf-r b{font-weight:600;word-break:break-word}.prf-l{padding:5px 0;border-top:1px solid #EEF1F3;font-size:14px}.prf-l:first-of-type{border-top:0}td.cnocol a{color:inherit;text-decoration:underline dotted}
+#prfOv{z-index:300}

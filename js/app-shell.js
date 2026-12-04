@@ -907,7 +907,15 @@ function caseRowHTML(c, ing) {
     '" data-open="' +
     c.id +
     '">' +
-    (mg ? '<td class="cnocol">' + cnoList(c).map(esc).join('<br>') + '</td>' : '') +
+    (mg
+      ? '<td class="cnocol">' +
+        cnoList(c)
+          .map(function (n) {
+            return '<a href="#" data-prf="' + esc(n) + '">' + esc(n) + '</a>';
+          })
+          .join('<br>') +
+        '</td>'
+      : '') +
     '<td><b>' +
     esc(names(c)) +
     '</b>' +
@@ -1547,7 +1555,13 @@ function appRow(a, i) {
     (T.id === 'mortgage'
       ? '<label class="f">Client number<input data-a="cno" readonly value="' +
         esc(a.cno || '') +
-        '" placeholder="Given when saved"></label>'
+        '" placeholder="Given when saved">' +
+        (a.cno
+          ? '<button type="button" class="btn ghost sm" data-prf="' +
+            esc(a.cno) +
+            '" style="margin-top:4px">Open profile</button>'
+          : '') +
+        '</label>'
       : '') +
     (T.dob || a.dob
       ? '<label class="f">Date of birth' +
