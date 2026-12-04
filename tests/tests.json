@@ -501,5 +501,10 @@
   "name": "person",
   "file": "person.js",
   "kind": "browser"
+ },
+ {
+  "name": "trpick",
+  "file": "trpick.js",
+  "kind": "browser"
  }
 ]

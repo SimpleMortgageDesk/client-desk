@@ -115,7 +115,8 @@ function renderSwitch() {
 (function () {
   try {
     var q = new URLSearchParams(location.search).get('trade');
-    if (q && window.CD_TRADES && window.CD_TRADES.all[q]) localStorage.setItem('cd.tradehint', q);
+    if (q && window.CD_TRADES && window.CD_TRADES.all[q])
+      localStorage.setItem('cd.tradehint', (window.CD_TRADES.retired || {})[q] || q);
   } catch (e) {}
 })();
 var tpSel = [];
@@ -221,6 +222,9 @@ function openTradePicker(first) {
       : ' Your saved records keep all their details. A trade you take off is hidden, not deleted, and comes back if you add it again.') +
     '</p><div class="tpgrid">' +
     A.order
+      .filter(function (id) {
+        return !(A.retired || {})[id] || tpSel.indexOf(id) > -1;
+      })
       .map(function (id) {
         var x = A.all[id],
           op = !window.CD_tradeOpen || window.CD_tradeOpen(id);

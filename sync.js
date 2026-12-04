@@ -8,7 +8,7 @@
   try {
     var tq = new URLSearchParams(location.search).get('trade');
     if (tq && window.CD_TRADES && window.CD_TRADES.all && window.CD_TRADES.all[tq])
-      localStorage.setItem('cd.tradehint', tq);
+      localStorage.setItem('cd.tradehint', (window.CD_TRADES.retired || {})[tq] || tq);
   } catch (e) {}
   var APPN = CFG.appName || 'MySimpleDesk',
     APPF = APPN.replace(/[^A-Za-z0-9]+/g, '-'),
@@ -6382,6 +6382,9 @@
           inp +
           '"><option value="">Choose…</option>' +
           TT.order
+            .filter(function (id) {
+              return !(TT.retired || {})[id];
+            })
             .map(function (id) {
               var op = !window.CD_tradeOpen || window.CD_tradeOpen(id),
                 one = TT.open && TT.open.length === 1 && TT.open[0] === id;

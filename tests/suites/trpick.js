@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const R=[];const ok=(n,c,d)=>{R.push(!!c);console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(d||'')))};
+const ctx=await b.newContext({viewport:{width:1100,height:900},serviceWorkers:'block'});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('http://localhost:8766/?test=mortgage');await p.waitForTimeout(2500);
+await p.evaluate(()=>openTradePicker(false));await p.waitForSelector('#tpOv');
+const ids=await p.evaluate(()=>[...document.querySelectorAll('#tpOv [data-trade]')].map(x=>x.dataset.trade));
+ok('the picker no longer offers Plumber or Electrician',!ids.includes('plumber')&&!ids.includes('electrician')&&ids.includes('builder'),ids.join(','));
+const tx=await p.evaluate(()=>document.getElementById('tpOv').innerText);
+ok('the picker has Hair and beauty salon and Home trades, and no Barber wording',/Hair and beauty salon/.test(tx)&&/Home trades/.test(tx)&&!/Barber/.test(tx),tx.slice(0,300));
+const q=await ctx.newPage();await q.goto('http://localhost:8766/?test=plumber');await q.waitForTimeout(2500);
+ok('an account already set up as a plumber still works',await q.evaluate(()=>T.id==='plumber'&&cases.length>=0));
+ok('no page errors',er.length===0,er.join('|'));
+await b.close();process.exit(R.every(Boolean)?0:1)})();
