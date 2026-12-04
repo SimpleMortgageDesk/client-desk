@@ -1530,7 +1530,7 @@ function nbList() {
         })
         .join('')
     : '<div class="muted" style="padding:10px">' +
-      (notes.length ? 'No notes match.' : 'No notes yet. Click New note.') +
+      (notes.length ? 'No notes match.' : 'No notes yet. Press New note.') +
       '</div>';
   /* the list is drawn again after every change, so keep the keyboard on the arrow that was just used (or on its twin at the top or bottom) */
   if (held) {
@@ -1778,7 +1778,7 @@ function nbEditor() {
     return x.id === nbSel;
   })[0];
   if (!n) {
-    m.innerHTML = '<div class="empty"><h2>Notebook</h2>Click New note to start typing.</div>';
+    m.innerHTML = '<div class="empty"><h2>Notebook</h2>Press New note to start typing.</div>';
     nbShown = null;
     return;
   }

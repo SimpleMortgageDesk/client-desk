@@ -721,7 +721,7 @@ function pendHtml(k) {
     tb.rows.length +
     ' rows × ' +
     (tb.rows[0] ? tb.rows[0].length : 0) +
-    ' columns. Click Add note to save it. <button type="button" class="btn ghost sm" data-tb="drop' +
+    ' columns. Press Add note to save it. <button type="button" class="btn ghost sm" data-tb="drop' +
     k +
     '">Remove table</button></div><div class="tblwrap"><table class="nt xl"><tbody>' +
     tblInner(tb.rows, false) +
