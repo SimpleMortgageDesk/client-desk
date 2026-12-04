@@ -37,30 +37,7 @@ function prfOpen(no) {
     toast('No records found for ' + no);
     return;
   }
-  var p = prfPerson(no, recs),
-    ids = recs.map(function (c) {
-      return c.id;
-    }),
-    ap = apAll
-      .filter(function (a) {
-        return ids.indexOf(a.caseId) > -1;
-      })
-      .sort(function (a, b) {
-        return (b.date + ' ' + (b.time || '')).localeCompare(a.date + ' ' + (a.time || ''));
-      }),
-    tasks = [],
-    notes = [];
-  recs.forEach(function (c) {
-    (c.tasks || []).forEach(function (t) {
-      if (!t.done) tasks.push({ t: t, c: c });
-    });
-    (c.notes || []).forEach(function (n) {
-      notes.push({ n: n, c: c });
-    });
-  });
-  notes.sort(function (a, b) {
-    return (b.n.ts || 0) - (a.n.ts || 0);
-  });
+  var p = prfPerson(no, recs);
   var row = function (l, v) {
       return v ? '<div class="prf-r"><span>' + esc(l) + '</span><b>' + v + '</b></div>' : '';
     },
@@ -79,7 +56,7 @@ function prfOpen(no) {
     row('Phone', p.phone ? esc(p.phone) + ' <span class="pl">' + plinks(p.phone) + '</span>' : '') +
     row('Email', p.email ? esc(p.email) + ' <span class="pl">' + elinks(p.email) + '</span>' : '') +
     row('Address', esc(p.address)) +
-    '<div class="add" style="margin:10px 0 0"><button type="button" class="btn sm" id="prfNew">New case for this client</button><button type="button" class="btn ghost sm" id="prfBook">Book appointment</button></div></div>' +
+    '<div class="add" style="margin:10px 0 0"><button type="button" class="btn sm" id="prfNew">New case for this client</button></div></div>' +
     '<div class="prf-box"><h3>Cases (' +
     recs.length +
     ')</h3>' +
@@ -111,56 +88,6 @@ function prfOpen(no) {
         );
       })
       .join('') +
-    '</div><div class="prf-box"><h3>Appointments (' +
-    ap.length +
-    ')</h3>' +
-    (ap.length
-      ? ap
-          .slice(0, 8)
-          .map(function (a) {
-            return (
-              '<div class="prf-l">' +
-              esc(fd(a.date)) +
-              (a.time ? ' · ' + esc(a.time) : '') +
-              ' <span class="chip">' +
-              esc(AP_STATUS[a.status] || 'Booked') +
-              '</span></div>'
-            );
-          })
-          .join('')
-      : '<div class="muted">None booked.</div>') +
-    '</div><div class="prf-box"><h3>Open tasks (' +
-    tasks.length +
-    ')</h3>' +
-    (tasks.length
-      ? tasks
-          .map(function (x) {
-            return (
-              '<div class="prf-l">' +
-              esc(x.t.text || '') +
-              (x.t.due ? ' <span class="chip ' + tone(x.t.due) + '">' + esc(fd(x.t.due)) + '</span>' : '') +
-              '</div>'
-            );
-          })
-          .join('')
-      : '<div class="muted">Nothing to do.</div>') +
-    '</div><div class="prf-box"><h3>Notes (' +
-    notes.length +
-    ')</h3>' +
-    (notes.length
-      ? notes
-          .slice(0, 6)
-          .map(function (x) {
-            return (
-              '<div class="prf-l"><span class="muted" style="font-size:12px">' +
-              esc(stampOf(x.n.ts || 0)) +
-              '</span><br>' +
-              esc(String(x.n.text || '').slice(0, 300)) +
-              '</div>'
-            );
-          })
-          .join('')
-      : '<div class="muted">No notes yet.</div>') +
     '</div></div></div>';
   document.body.appendChild(ov);
   ov.addEventListener('click', function (e) {
@@ -177,9 +104,6 @@ function prfOpen(no) {
       prfClose();
       closeDrawer();
       startFrom(recs[0]);
-    } else if (t.closest('#prfBook')) {
-      prfClose();
-      apOpen(null, iso(TODAY), recs[0].id);
     }
   });
 }

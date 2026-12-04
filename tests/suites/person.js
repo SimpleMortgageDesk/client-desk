@@ -7,7 +7,7 @@ ok('a person has a client number',/^C\d+$/.test(no),no);
 await p.evaluate(n=>prfOpen(n),no);await p.waitForSelector('#prfOv');
 const t=await p.evaluate(()=>document.getElementById('prfOv').innerText);
 console.log(t.replace(/\s+/g,' ').slice(0,400));
-ok('the profile shows name, number, cases, appointments, tasks and notes',/details/i.test(t)&&/cases \(\d+\)/i.test(t)&&/appointments/i.test(t)&&/open tasks/i.test(t)&&/notes/i.test(t));
+ok('the profile shows personal details and cases only (notes, tasks and appointments stay on the case)',/details/i.test(t)&&/cases \(\d+\)/i.test(t)&&!/appointments|open tasks|notes/i.test(t));
 ok('the profile lists the case',await p.evaluate(()=>document.querySelectorAll('#prfOv [data-prfcase]').length>=1));
 await p.click('#prfOv [data-prfcase]');await p.waitForTimeout(900);
 ok('tapping a case closes the profile and opens the case',await p.evaluate(()=>!document.getElementById('prfOv')&&!!document.querySelector('#apps .app')));
