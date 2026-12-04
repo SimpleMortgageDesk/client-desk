@@ -223,7 +223,7 @@ function openTradePicker(first) {
     '</p><div class="tpgrid">' +
     A.order
       .filter(function (id) {
-        return !(A.retired || {})[id] || tpSel.indexOf(id) > -1;
+        return !(A.retired || {})[id] || tpSel.indexOf(id) > -1 || allTradesOn();
       })
       .map(function (id) {
         var x = A.all[id],

@@ -15,21 +15,21 @@ const overlay=p=>p.evaluate(()=>{const o=document.getElementById('mdVerify');ret
  console.log(JSON.stringify(await p.evaluate(()=>({f:!!document.getElementById('vdForm'),n:(document.getElementById('vdName')||{}).value,ph:!!document.getElementById('vdPhone'),t:!!document.getElementById('vdTrade'),txt:document.getElementById('mdVerify')&&document.getElementById('mdVerify').innerText.slice(0,120)}))));
  ok('A: a new person is asked only for mobile and what they do (name prefilled)',await p.evaluate(()=>!!document.getElementById('vdForm')&&document.getElementById('vdName').value==='Test User'&&!!document.getElementById('vdPhone')&&!!document.getElementById('vdTrade')&&!document.getElementById('vdMail')&&/Welcome to/.test(document.getElementById('mdVerify').innerText)&&/test@example.com/.test(document.getElementById('mdVerify').innerText)));
  ok('A: no confirmation email was sent to them',!calls.some(c=>c.action==='start'));
- const opts=await p.$$eval('#vdTrade option',o=>o.map(x=>x.textContent+(x.disabled?' [disabled]':'')));ok('A: every profession is a real choice on the details screen',opts.filter(x=>/coming soon|disabled/.test(x)).length===0&&opts.length===13,opts.join(' | '));
+ const opts=await p.$$eval('#vdTrade option',o=>o.map(x=>x.textContent+(x.disabled?' [disabled]':'')));ok('A: every profession is a real choice on the details screen',opts.filter(x=>/coming soon|disabled/.test(x)).length===0&&opts.length===11,opts.join(' | '));
  await p.screenshot({path:'full/details-pc.png'});
  const sub=async()=>{await p.click('#vdGo');await p.waitForTimeout(350);return p.evaluate(()=>document.getElementById('vdErr').innerText)};
  await p.fill('#vdName','');let m=await sub();ok('A: empty name refused',/full name/.test(m),m);
  await p.fill('#vdName','Tina Tester');m=await sub();ok('A: no mobile refused',/mobile number/.test(m),m);
  await p.fill('#vdPhone','12');m=await sub();ok('A: bad mobile refused',/does not look like a phone/.test(m),m);
  await p.fill('#vdPhone','07700 900123');m=await sub();ok('A: no trade refused with the "at least one" wording',/at least one trade/.test(m),m);
- await p.selectOption('#vdTrade','plumber');ok('A: landlord tick appears for a profession',await p.evaluate(()=>document.getElementById('vdLLw').style.display==='block'));
+ await p.selectOption('#vdTrade','builder');ok('A: landlord tick appears for a profession',await p.evaluate(()=>document.getElementById('vdLLw').style.display==='block'));
  await p.check('#vdLL');await p.click('#vdGo');await p.waitForTimeout(900);
  const pr=calls.filter(c=>c.action==='proof');
- ok('A: proof sent once with their details',pr.length===1&&pr[0].email==='test@example.com'&&pr[0].name==='Tina Tester'&&/^\+?\d{9,}/.test(String(pr[0].mobile).replace(/\s/g,''))&&pr[0].trade==='plumber',JSON.stringify(pr));
+ ok('A: proof sent once with their details',pr.length===1&&pr[0].email==='test@example.com'&&pr[0].name==='Tina Tester'&&/^\+?\d{9,}/.test(String(pr[0].mobile).replace(/\s/g,''))&&pr[0].trade==='builder',JSON.stringify(pr));
  await p.waitForTimeout(3500);
  const st=await p.evaluate(()=>({ov:!!document.getElementById('mdVerify'),state:window.__t.st(),inert:!!document.getElementById('app').inert,prof:JSON.parse(localStorage.getItem('cd.profile')||'null'),trade:(window.__t.mem.settings.trade||{}).data}));
  ok('A: they are let in straight away (no email step)',!st.ov&&st.state==='ok'&&!st.inert,JSON.stringify(st));
- ok('A: their account is set up from what they typed (name, trade and second trade = landlord)',!!st.prof&&st.prof.name==='Tina Tester'&&!!st.trade&&st.trade.trade==='plumber'&&(st.trade.trades||[]).join()==='plumber,landlord',JSON.stringify(st));
+ ok('A: their account is set up from what they typed (name, trade and second trade = landlord)',!!st.prof&&st.prof.name==='Tina Tester'&&!!st.trade&&st.trade.trade==='builder'&&(st.trade.trades||[]).join()==='builder,landlord',JSON.stringify(st));
  ok('A: no script errors',er.length===0,er.join('|'));await ctx.close()}
 // A2 phone layout
 {const {p,ctx}=await open(devices['iPhone 13'],{gate:'register',proof:true});await p.evaluate(()=>{delete window.__t.mem.settings.profile;window.CD_DEMO=false;window.__t.run()});await p.waitForSelector('#vdForm',{timeout:15000}).catch(()=>{});await p.waitForTimeout(300);

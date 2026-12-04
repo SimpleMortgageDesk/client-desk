@@ -26,7 +26,7 @@ for(const [lab,vp] of [['desk',{width:1300,height:950}],['phone',{width:390,heig
 // invite link
 {const p=await (await b.newContext({viewport:{width:1300,height:950},serviceWorkers:'block'})).newPage();await p.goto('http://localhost:8766/?trade=plumber&test=general');await p.waitForTimeout(2300);
  const h=await p.evaluate(()=>{const v=localStorage.getItem('cd.tradehint');openTradePicker(true);return {v,on:[...document.querySelectorAll('#tpOv [aria-pressed="true"]')].map(x=>x.dataset.trade)}});
- ok('an invite link /?trade=plumber has Plumber ticked in the first-time chooser',h.v==='plumber'&&h.on.length===1&&h.on[0]==='plumber',JSON.stringify(h));
+ ok('an invite link /?trade=plumber ticks Home trades in the first-time chooser',h.v==='builder'&&h.on.length===1&&h.on[0]==='builder',JSON.stringify(h));
  const q=await (await b.newContext({serviceWorkers:'block'})).newPage();await q.goto('http://localhost:8766/?trade=notatrade&test=general');await q.waitForTimeout(1800);
  ok('a made-up trade in the link is ignored',await q.evaluate(()=>!localStorage.getItem('cd.tradehint')));}
 console.log(R.filter(x=>!x).length+' failed of '+R.length);await b.close()})();
