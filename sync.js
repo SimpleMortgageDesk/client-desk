@@ -1292,8 +1292,14 @@
         nRemote = 0,
         nSynced = 0,
         nGone = 0;
+      /* the lists of every folder are asked for at the same time, not one after another */
+      var allLists = await Promise.all(
+        COLS.map(function (c) {
+          return listRemote(c);
+        })
+      );
       for (var li = 0; li < COLS.length; li++) {
-        var rl = await listRemote(COLS[li]),
+        var rl = allLists[li],
           sn = {};
         lists.push(rl);
         nRemote += rl.length;
@@ -1340,7 +1346,12 @@
           }
         });
       }
+      /* small folders (settings, appointments, notes) are read first, the many cases last, so the app is usable sooner */
+      todo.sort(function (x, y) {
+        return (x.col === 'cases' ? 1 : 0) - (y.col === 'cases' ? 1 : 0);
+      });
       var total = todo.length,
+        lastShow = 0,
         done = 0,
         touched = {},
         big = total > 20;
@@ -1358,9 +1369,20 @@
           done++;
           if (big && done % 5 === 0)
             showLoading('Loading your records from ' + SNAME() + '… ' + done + ' of ' + total);
+          /* on a big first load the cases appear as they arrive, instead of all at the end */
+          if (big && !firstPullDone && Date.now() - lastShow > 1500) {
+            lastShow = Date.now();
+            COLS.forEach(function (c) {
+              if (touched[c]) notify(c);
+            });
+          }
         }
       }
-      await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+      await Promise.all(
+        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function () {
+          return worker();
+        })
+      );
       hideLoading();
       COLS.forEach(function (c) {
         if (touched[c] || removed[c]) notify(c);
