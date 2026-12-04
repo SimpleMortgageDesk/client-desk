@@ -211,7 +211,6 @@ function dupBtn() {
 function dupLine(c) {
   var bits = [];
   var ad = c.propertyAddress || (typeof paddr === 'function' ? paddr(c) : '') || c.address;
-  if (c.clientNo) bits.push(esc(c.clientNo));
   if (ad) bits.push(esc(String(ad)));
   if (c.lender) bits.push(esc(c.lender));
   if (c.loanAmount) bits.push('£' + Number(c.loanAmount).toLocaleString('en-GB'));

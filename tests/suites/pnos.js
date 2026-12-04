@@ -16,6 +16,9 @@ ok('the same person on another case keeps their number, a new person gets a new 
 ok('a case lists each person\'s number',r.list.length===3);
 await p.evaluate(()=>{const c=cases[0];openDrawer?openDrawer(c.id):0});await p.waitForTimeout(800);
 const ui=await p.evaluate(()=>({cn:[...document.querySelectorAll('#apps input[data-a="cno"]')].length,cf:!!document.getElementById('f-clientNo')}));
-ok('each person row shows a Client number and the case has no number box',ui.cn>=1&&!ui.cf,JSON.stringify(ui));
+const vis=await p.evaluate(()=>[...document.querySelectorAll('#apps input[data-a="cno"]')].every(i=>i.type==='hidden')&&!/client no|client number/i.test(document.getElementById('apps').innerText));
+ok('numbers are kept but never shown: no Client number on the person rows or the case',ui.cn>=1&&!ui.cf&&vis,JSON.stringify(ui));
+await p.evaluate(()=>closeDrawer());await p.waitForTimeout(500);
+ok('the cases list shows no client number column or chips',await p.evaluate(()=>{const th=[...document.querySelectorAll('thead th')].filter(x=>x.offsetParent!==null).map(x=>x.innerText).join('|');return !/client no|^No\./i.test(th)&&!document.querySelector('.cno')}));
 ok('no page errors',er.length===0,er.join('|'));
 await b.close();process.exit(R.every(Boolean)?0:1)})();

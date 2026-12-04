@@ -1132,7 +1132,7 @@ function bdItem(p) {
     ' · <button type="button" class="lnk" data-open="' +
     c0.id +
     '">' +
-    (c0.clientNo ? esc(c0.clientNo) : 'open case') +
+    'open case' +
     '</button></div></div>';
   if (!open)
     return (

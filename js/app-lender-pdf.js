@@ -784,7 +784,6 @@ function docRead(files) {
           'This looks like a different client',
           "The document's name and date of birth match <b>" +
             esc(names(oc)) +
-            (oc.clientNo ? ' (' + esc(oc.clientNo) + ')' : '') +
             '</b>, not the case you have open.',
           [
             {
@@ -985,7 +984,7 @@ function docChooseClient(d, cands, files, r) {
   var btns = [];
   cands.forEach(function (k) {
     var c = k.c,
-      who = esc(names(c)) + (c.clientNo ? ' (' + esc(c.clientNo) + ')' : '');
+      who = esc(names(c));
     var why =
       (k.dobHit ? 'name and date of birth match' : 'name matches') +
       (k.sameProp ? ', same property' : c.propertyAddress ? ', property: ' + esc(c.propertyAddress) : '');

@@ -26,6 +26,16 @@ function prfPerson(no, recs) {
   });
   return p;
 }
+/* the client number behind a row of the Clients view (never shown, only used to open the profile) */
+function prfNoOf(p) {
+  var no = '';
+  p.recs.forEach(function (c) {
+    (c.applicants || []).forEach(function (a) {
+      if (!no && a.cno && clKey(a) === p.key) no = a.cno;
+    });
+  });
+  return no;
+}
 function prfClose() {
   var o = $('#prfOv');
   if (o) o.remove();
@@ -47,12 +57,10 @@ function prfOpen(no, edit) {
   ov.innerHTML =
     '<div class="cds prf" role="dialog" aria-modal="true" aria-label="Client profile"><div class="cds-head"><h2>' +
     esc(p.name || 'Client') +
-    ' <span class="cno">' +
-    esc(no) +
-    '</span></h2><button type="button" class="cds-x" id="prfX" aria-label="Close">&times;</button></div><div class="cds-body">' +
+    '</h2><button type="button" class="cds-x" id="prfX" aria-label="Close">&times;</button></div><div class="cds-body">' +
     '<div class="prf-box"><h3>Details</h3>' +
     (edit
-      ? row('Client number', esc(no)) +
+      ? '' +
         [
           ['name', 'Full name', 'text'],
           ['dob', 'Date of birth', 'date'],
@@ -77,7 +85,7 @@ function prfOpen(no, edit) {
         '<p class="muted" style="font-size:12px;margin:8px 0 0">Saving updates this person on every case they are on (' +
         recs.length +
         ').</p><div class="add" style="margin:10px 0 0"><button type="button" class="btn sm" id="prfSave">Save details</button><button type="button" class="btn ghost sm" id="prfCancel">Cancel</button></div>'
-      : row('Client number', esc(no)) +
+      : '' +
         row('Date of birth', p.dob ? esc(fd(p.dob)) : '') +
         row('Phone', p.phone ? esc(p.phone) + ' <span class="pl">' + plinks(p.phone) + '</span>' : '') +
         row('Email', p.email ? esc(p.email) + ' <span class="pl">' + elinks(p.email) + '</span>' : '') +
@@ -95,7 +103,7 @@ function prfOpen(no, edit) {
               return a.cno && a.cno !== no;
             })
             .map(function (a) {
-              return esc(a.name || '') + ' <span class="cno">' + esc(a.cno) + '</span>';
+              return esc(a.name || '');
             });
         return (
           '<button type="button" class="clrec" data-prfcase="' +

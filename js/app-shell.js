@@ -422,7 +422,6 @@ function calcFind(q) {
             '"><b>' +
             esc(names(x)) +
             '</b>' +
-            (x.clientNo ? ' <span class="muted">(' + esc(x.clientNo) + ')</span>' : '') +
             '</button>'
           );
         })
@@ -443,7 +442,7 @@ function calcPick(id) {
   $('#calcYrs').value = cc.termLeft || cc.termYears || '';
   $('#calcMon').value = '';
   $('#calcRate').value = cc.rate || '';
-  calcWho = names(cc) + (cc.clientNo ? ' (' + cc.clientNo + ')' : '');
+  calcWho = names(cc);
   $('#calcQ').value = calcWho;
   $('#calcRes').innerHTML = '';
   calcUpdate();
@@ -907,15 +906,7 @@ function caseRowHTML(c, ing) {
     '" data-open="' +
     c.id +
     '">' +
-    (mg
-      ? '<td class="cnocol">' +
-        cnoList(c)
-          .map(function (n) {
-            return '<a href="#" data-prf="' + esc(n) + '">' + esc(n) + '</a>';
-          })
-          .join('<br>') +
-        '</td>'
-      : '') +
+    (mg ? '<td class="cnocol"></td>' : '') +
     '<td><b>' +
     esc(names(c)) +
     '</b>' +
@@ -1037,8 +1028,7 @@ function casesHTML(embed) {
       ['updated', 'Sort: recently updated'],
       ['first', 'Sort: first name A–Z'],
       ['review', 'Sort: next ' + T.reviewWord.toLowerCase() + ' date'],
-      ['task', T.tenancyMode || T.noTasks ? 'Sort: next reminder or to-do date' : 'Sort: next task due date'],
-      ['clientno', 'Sort: client number']
+      ['task', T.tenancyMode || T.noTasks ? 'Sort: next reminder or to-do date' : 'Sort: next task due date']
     ]
       .map(function (o) {
         return (
@@ -1077,7 +1067,7 @@ function casesHTML(embed) {
   h +=
     (mg ? stLegendHTML() : '') +
     '<div class="tw" tabindex="0" role="region" aria-label="Table: scroll sideways to see more"><table><thead><tr>' +
-    (mg ? '<th class="cnoh">Client no.</th>' : '') +
+    (mg ? '<th class="cnoh"></th>' : '') +
     '<th>' +
     esc(
       T.tenancyMode
@@ -1553,15 +1543,15 @@ function appRow(a, i) {
     esc(a.name) +
     '"></label>' +
     (T.id === 'mortgage'
-      ? '<label class="f">Client number<input data-a="cno" readonly value="' +
+      ? '<div class="f"><input data-a="cno" type="hidden" value="' +
         esc(a.cno || '') +
-        '" placeholder="Given when saved">' +
+        '">' +
         (a.cno
           ? '<button type="button" class="btn ghost sm" data-prf="' +
             esc(a.cno) +
-            '" style="margin-top:4px">Open profile</button>'
+            '" style="margin-top:22px">Open client profile</button>'
           : '') +
-        '</label>'
+        '</div>'
       : '') +
     (T.dob || a.dob
       ? '<label class="f">Date of birth' +

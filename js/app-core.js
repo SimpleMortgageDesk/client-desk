@@ -313,12 +313,9 @@ function cnoList(c) {
   if (!l.length && c.clientNo) l.push(c.clientNo);
   return l;
 }
-function cno(c) {
-  return cnoList(c)
-    .map(function (n) {
-      return ' <span class="cno">' + esc(n) + '</span>';
-    })
-    .join('');
+/* client numbers are kept on the records but never shown */
+function cno() {
+  return '';
 }
 function nextClientNo(extra) {
   var m = 0,

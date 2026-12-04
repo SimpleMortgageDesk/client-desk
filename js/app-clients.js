@@ -151,7 +151,6 @@ function clRender() {
           '"><td><b>' +
           esc(p.name) +
           '</b>' +
-          (p.cno ? ' <span class="cno">' + esc(p.cno) + '</span>' : '') +
           (p.address ? '<div class="muted" style="font-size:12px">' + esc(short(p.address)) + '</div>' : '') +
           '</td>' +
           '<td class="num">' +
@@ -183,7 +182,13 @@ function clRender() {
             esc(N1()) +
             ' for this ' +
             esc(CL() === 'Clients' ? 'client' : T.person[0].toLowerCase()) +
-            '</button><button type="button" class="btn ghost sm" data-clbook="' +
+            '</button>' +
+            (T.id === 'mortgage' && prfNoOf(p)
+              ? '<button type="button" class="btn ghost sm" data-prf="' +
+                esc(prfNoOf(p)) +
+                '">Open profile</button>'
+              : '') +
+            '<button type="button" class="btn ghost sm" data-clbook="' +
             esc(p.recs[0].id) +
             '">Book appointment</button>' +
             (p.appts
@@ -205,7 +210,6 @@ function clRender() {
                   '"><b>' +
                   esc(c.type || T.noun[0]) +
                   '</b>' +
-                  (c.clientNo ? ' <span class="cno">' + esc(c.clientNo) + '</span>' : '') +
                   ' <span class="chip">' +
                   esc(c.stage === 'lost' ? 'Closed lost' : STAGE_LABEL[stageOf(c)] || '') +
                   '</span>' +
@@ -272,13 +276,7 @@ function pickClient() {
     '<label class="f" style="margin-bottom:12px">Start from an existing client (copies their details)<select id="fromClient"><option value="">Choose a client, or leave blank for a new one</option>' +
     list
       .map(function (x) {
-        return (
-          '<option value="' +
-          esc(x.id) +
-          '">' +
-          esc(names(x) + (x.clientNo ? ' (' + x.clientNo + ')' : '')) +
-          '</option>'
-        );
+        return '<option value="' + esc(x.id) + '">' + esc(names(x)) + '</option>';
       })
       .join('') +
     '</select></label>'
@@ -295,13 +293,7 @@ function startFrom(src) {
     notes: [
       {
         ts: Date.now(),
-        text:
-          'New ' +
-          N1() +
-          ' for an existing client: ' +
-          names(src) +
-          (src.clientNo ? ' (see ' + src.clientNo + ')' : '') +
-          '.'
+        text: 'New ' + N1() + ' for an existing client: ' + names(src) + '.'
       }
     ]
   };
@@ -762,7 +754,7 @@ function apWhoHtml(a) {
     : esc(a.who || 'Unnamed') + ' <span class="apst">not yet a case</span>';
 }
 function apLabel(c) {
-  return c.clientNo ? c.clientNo + ' · ' + names(c) : names(c);
+  return names(c);
 }
 function apFindCase(v) {
   v = String(v || '').trim();
@@ -1269,7 +1261,7 @@ function apOpen(id, date, preCase) {
     '</h2><div class="apf">' +
     '<label class="full">Client<input type="text" id="apWho" list="apCases" value="' +
     esc(who) +
-    '" placeholder="Pick a client or case number, or type a new name" autocomplete="off"></label><datalist id="apCases">' +
+    '" placeholder="Pick a client, or type a new name" autocomplete="off"></label><datalist id="apCases">' +
     cases
       .slice()
       .sort(function (x, y) {

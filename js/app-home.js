@@ -1565,11 +1565,6 @@ function dcRender() {
       '"></label><label class="f wide">Their address<textarea id="dc-toAddr" rows="2">' +
       esc(d.toAddr || '') +
       '</textarea></label>' +
-      (T.id === 'mortgage'
-        ? '<label class="f">Client number<input id="dc-clientNo" value="' +
-          esc(d.clientNo || '') +
-          '"></label>'
-        : '') +
       '<label class="f wide">' +
       (T.id === 'mortgage' ? 'Regarding (property)' : 'Job or property address (if different)') +
       '<input id="dc-job" value="' +
@@ -1655,11 +1650,10 @@ function dcHtml(d) {
       ? '<div class="dpaid">PAID' + (d.paidDate ? ' ' + fd(d.paidDate) : '') + '</div>'
       : '') +
     '</div></div>' +
-    (T.id === 'mortgage' && (d.job || d.clientNo)
+    (T.id === 'mortgage' && d.job
       ? '<div class="dregard"><div><div class="dlab">Client</div><b>' +
         esc(d.toName || '') +
         '</b>' +
-        (d.clientNo ? ' · Client no. ' + esc(d.clientNo) : '') +
         '</div><div><div class="dlab">Regarding (property)</div><b>' +
         esc(d.job || '') +
         '</b></div></div>'
@@ -1785,7 +1779,7 @@ function dcPdf(d) {
     my += 18;
   }
   var top = Math.max(40 + lh, my) + 18;
-  if (T.id === 'mortgage' && (d.job || d.clientNo)) {
+  if (T.id === 'mortgage' && d.job) {
     /* client and property at the top of the invoice */
     var cy = top,
       py = top;
@@ -1793,12 +1787,10 @@ function dcPdf(d) {
     P.t(320, py, 'REGARDING (PROPERTY)', 7.5, true, 'l', G);
     cy += 11;
     py += 11;
-    wrapT((d.toName || '') + (d.clientNo ? '  ·  Client no. ' + d.clientNo : ''), 260, 10, true).forEach(
-      function (l) {
-        P.t(40, cy, l, 10, true);
-        cy += 13;
-      }
-    );
+    wrapT(d.toName || '', 260, 10, true).forEach(function (l) {
+      P.t(40, cy, l, 10, true);
+      cy += 13;
+    });
     wrapT(d.job || '', 235, 10, true).forEach(function (l) {
       P.t(320, py, l, 10, true);
       py += 13;
