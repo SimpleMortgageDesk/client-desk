@@ -130,9 +130,22 @@ function evClickNav(e) {
   if (tpb) {
     var tid2 = tpb.getAttribute('data-trade'),
       ix = tpSel.indexOf(tid2),
-      tm = $('#tpMsg');
-    if (ix > -1) tpSel.splice(ix, 1);
-    else if (tpSel.length >= (allTradesOn() ? 99 : 2)) {
+      tm = $('#tpMsg'),
+      lk2 = !!document.querySelector('#tpOv[data-lk]');
+    if (lk2 && tid2 === MAIN_TRADE) {
+      if (tm) tm.textContent = 'Your trade is locked. You can change the second one.';
+      return true;
+    }
+    if (lk2 && ix < 0) {
+      /* the second trade is swapped for the one tapped */
+      tpSel = [MAIN_TRADE, tid2];
+    } else if (ix > -1) {
+      if (lk2) {
+        if (tm) tm.textContent = 'Tap the trade you want instead, to swap it.';
+        return true;
+      }
+      tpSel.splice(ix, 1);
+    } else if (tpSel.length >= (allTradesOn() ? 99 : 2)) {
       if (tm) tm.textContent = 'You can choose up to two. Take one off first.';
       return true;
     } else tpSel.push(tid2);
@@ -143,11 +156,13 @@ function evClickNav(e) {
       b.setAttribute('aria-pressed', on);
     });
     var go = $('#tpGo');
-    if (go) go.disabled = !tpSel.length;
+    if (go) go.disabled = lk2 ? tpSel.length !== 2 : !tpSel.length;
     return true;
   }
   if (t.closest('[data-tpgo]')) {
     if (!tpSel.length) return true;
+    if (document.querySelector('#tpOv[data-lk]') && (tpSel.length !== 2 || tpSel.indexOf(MAIN_TRADE) < 0))
+      return true;
     saveTrades(tpSel.slice());
     var ov = $('#tpOv');
     if (ov) ov.remove();

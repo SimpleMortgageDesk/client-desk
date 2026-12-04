@@ -486,5 +486,10 @@
   "file": "notify.mjs",
   "kind": "server",
   "timeout": 120
+ },
+ {
+  "name": "trlock",
+  "file": "trlock.js",
+  "kind": "browser"
  }
 ]

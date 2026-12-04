@@ -122,12 +122,15 @@ function cdOpenProfile(C, setup) {
           inp +
           '"><p style="margin:-6px 0 10px;color:#58697A;font-size:12px">Once saved, the number is locked. Changing it later needs your Microsoft account password.</p>') +
       '<label>Email address <span style="color:#b3261e">*</span></label><input id="prMail"' +
-      dis +
+      (setup ? '' : ' disabled') +
       ' type="email" maxlength="120" value="' +
       esc(p.email || acc.mail || '') +
       '" style="' +
       inp +
       '">' +
+      (setup
+        ? ''
+        : '<p style="margin:-6px 0 10px;color:#58697A;font-size:12px">Your email address cannot be changed once you are registered, because it is the account where your client documents are kept.</p>') +
       (needPw
         ? '<label>Password <span style="color:#b3261e">*</span></label>' +
           '<label style="display:flex;gap:8px;align-items:center;margin:4px 0;font-size:13.5px"><input type="radio" name="prMode" value="pw" checked> Create a password for this app</label>' +

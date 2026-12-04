@@ -198,10 +198,10 @@ async function cdOpenAccount(C) {
             ? ''
             : window.CD_tradesLocked && window.CD_tradesLocked()
               ? row(
-                  'Change your trades',
+                  'Change your second trade',
                   esc(tradeLabels()) +
-                    '. Locked, because two trades are chosen. To change them, email support@mysimpledesk.co.uk.',
-                  '<a class="cds-btn" href="mailto:support@mysimpledesk.co.uk?subject=Change%20my%20trades">Email support</a>'
+                    '. Your first trade is locked. You can change the second one. To change your trade itself, email support@mysimpledesk.co.uk.',
+                  btn('trade', 'Change second trade')
                 )
               : row(
                   tradeIds().length > 1 ? 'Change your trades' : 'Change your trade',

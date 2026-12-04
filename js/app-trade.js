@@ -119,7 +119,7 @@ function renderSwitch() {
   } catch (e) {}
 })();
 var tpSel = [];
-/* choosing two trades locks the choice; support unlocks it (admin page) and the unlock is used up when the person next saves their trades */
+/* choosing two trades locks the main trade ("your trade", the first one); the second can be changed freely. Support can unlock the main trade (admin page) and the unlock is used up when the person next saves their trades */
 function tradesLocked() {
   if (allTradesOn()) return false;
   var tu = window.CD_tuAt && window.CD_tuAt();
@@ -187,25 +187,14 @@ window.CD_saveForm = function () {
     if (openId !== undefined) autoSave();
   } catch (e) {}
 };
-function tradeLockedNote() {
-  if ($('#tpOv')) return;
-  var o = document.createElement('div');
-  o.id = 'tpOv';
-  o.className = 'mkov';
-  o.innerHTML =
-    '<div class="mkpanel tpick" role="dialog" aria-label="Your trades are locked"><h2>Your two trades are locked</h2><p class="muted" style="margin:4px 0 12px">Once two trades are chosen they stay as they are. You can still switch between them with the tabs at the top. To change them, email <a href="mailto:support@mysimpledesk.co.uk?subject=Change%20my%20trades">support@mysimpledesk.co.uk</a> and we will unlock the choice for you.</p><div class="mkact"><button type="button" class="btn ghost" data-tpclose="1">Close</button><a class="btn" href="mailto:support@mysimpledesk.co.uk?subject=Change%20my%20trades">Email support</a></div></div>';
-  document.body.appendChild(o);
-}
 function openTradePicker(first) {
   if ($('#tpOv') || window.CD_TRADES.only) return;
-  if (!first && tradesLocked()) {
-    tradeLockedNote();
-    return;
-  }
-  var A = window.CD_TRADES,
+  var lk = !first && tradesLocked(),
+    A = window.CD_TRADES,
     o = document.createElement('div');
   o.id = 'tpOv';
   o.className = 'mkov';
+  if (lk) o.setAttribute('data-lk', '1');
   /* a link like mysimpledesk.co.uk/?trade=plumber has the trade ticked already for a new person */
   var hint = '';
   try {
@@ -220,11 +209,13 @@ function openTradePicker(first) {
       : [T.id];
   o.innerHTML =
     '<div class="mkpanel tpick" role="dialog" aria-label="Choose your trades"><h2>' +
-    (first ? 'Welcome. I am…' : 'Your trades') +
+    (first ? 'Welcome. I am…' : lk ? 'Change your second trade' : 'Your trades') +
     '</h2><p class="muted" style="margin:4px 0 12px">' +
     (allTradesOn()
       ? 'This account has every trade. Choose as many as you like and switch between them from the drop-down at the top.'
-      : 'Choose one, or two if you work in both. Each has its own list, menu and reminders, and you switch between them with one tap. There is no extra charge for a second one. Once you have chosen two they are locked, and changing them later means emailing support@mysimpledesk.co.uk.') +
+      : lk
+        ? 'Your trade is locked. Pick a different second trade below and press Continue. Your records in the old one are hidden, not deleted, and come back if you choose it again. To change your trade itself, email support@mysimpledesk.co.uk.'
+        : 'Choose one, or two if you work in both. Each has its own list, menu and reminders, and you switch between them with one tap. There is no extra charge for a second one. Once you have chosen two, your first trade is locked. You can still change the second one.') +
     (first
       ? ''
       : ' Your saved records keep all their details. A trade you take off is hidden, not deleted, and comes back if you add it again.') +
@@ -237,6 +228,7 @@ function openTradePicker(first) {
           '<button type="button" class="tpb' +
           (tpSel.indexOf(id) > -1 ? ' on' : '') +
           (op ? '' : ' soon') +
+          (lk && id === MAIN_TRADE ? ' mainlk' : '') +
           '" data-trade="' +
           id +
           '" aria-pressed="' +
@@ -245,6 +237,7 @@ function openTradePicker(first) {
           (op ? '' : ' disabled aria-disabled="true"') +
           '><b>' +
           esc(x.label) +
+          (lk && id === MAIN_TRADE ? ' <em class="tpsoon">Your trade, locked</em>' : '') +
           (op ? '' : ' <em class="tpsoon">Coming soon</em>') +
           '</b><span>' +
           esc(x.noun[1]) +
@@ -264,7 +257,7 @@ function openTradePicker(first) {
     '</div><p id="tpMsg" class="tmmsg" role="alert"></p><div class="mkact">' +
     (first ? '' : '<button type="button" class="btn ghost" data-tpclose="1">Cancel</button>') +
     '<button type="button" class="btn" id="tpGo" data-tpgo="1"' +
-    (tpSel.length ? '' : ' disabled') +
+    (lk ? (tpSel.length === 2 ? '' : ' disabled') : tpSel.length ? '' : ' disabled') +
     '>Continue</button></div></div>';
   document.body.appendChild(o);
 }

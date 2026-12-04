@@ -1484,3 +1484,4 @@ fieldset[hidden]{display:none!important}
 /* accountants: the Limited company tab uses the same calm green as Sole trader */
 body[data-theme-trade="accountant"] .btab.spvt{border-color:#0b7a75;color:#0b7a75}
 body[data-theme-trade="accountant"] .btab.spvt[aria-selected=true]{background:#0b7a75;color:#fff;box-shadow:0 2px 8px rgba(11,122,117,.45)}
+.tpb.mainlk{cursor:not-allowed;box-shadow:none}
