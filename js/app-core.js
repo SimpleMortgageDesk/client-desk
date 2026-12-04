@@ -347,31 +347,50 @@ function pKey(a) {
     (a.dob || '')
   );
 }
+/* one pass over the records: who has which number, and the highest number used (so numbering many cases stays fast) */
+function personIndex(list) {
+  var ix = { byKey: {}, used: {}, max: 0 };
+  list.forEach(function (c) {
+    ixAdd(ix, c);
+  });
+  return ix;
+}
+function ixAdd(ix, c) {
+  var num = function (n) {
+    var r = /^C(\d+)$/i.exec(n || '');
+    if (r) ix.max = Math.max(ix.max, +r[1]);
+  };
+  num(c.clientNo);
+  (c.applicants || []).forEach(function (a) {
+    if (!a.cno) return;
+    num(a.cno);
+    ix.used[a.cno] = 1;
+    if (!ix.byKey[pKey(a)]) ix.byKey[pKey(a)] = a.cno;
+  });
+}
 /* give each person without a number the number they already have on another case, or the next free one */
-function givePersonNos(c, others) {
-  var all = (others || (casesAll.length ? casesAll : cases)).filter(function (x) {
-      return x.id !== c.id;
-    }),
-    ch = false;
+function givePersonNos(c, ix) {
+  if (!ix)
+    ix = personIndex(
+      (casesAll.length ? casesAll : cases).filter(function (x) {
+        return x.id !== c.id;
+      })
+    );
+  var ch = false;
   (c.applicants || []).forEach(function (a, i) {
     if (a.cno || !String(a.name || '').trim()) return;
     var k = pKey(a),
-      hit = '';
-    all.forEach(function (x) {
-      (x.applicants || []).forEach(function (b) {
-        if (!hit && b.cno && pKey(b) === k) hit = b.cno;
-      });
-    });
-    if (
-      !hit &&
-      i === 0 &&
-      c.clientNo &&
-      !all.some(function (x) {
-        return cnoList(x).indexOf(c.clientNo) >= 0;
-      })
-    )
-      hit = c.clientNo;
-    a.cno = hit || nextClientNo([c].concat(all));
+      hit = ix.byKey[k] || '';
+    if (!hit && i === 0 && c.clientNo && !ix.used[c.clientNo]) hit = c.clientNo;
+    if (!hit) {
+      ix.max++;
+      hit = 'C' + String(ix.max).padStart(3, '0');
+    }
+    a.cno = hit;
+    var rn = /^C(\d+)$/i.exec(hit);
+    if (rn) ix.max = Math.max(ix.max, +rn[1]);
+    ix.used[hit] = 1;
+    ix.byKey[k] = hit;
     ch = true;
   });
   var f = (c.applicants || []).filter(function (a) {

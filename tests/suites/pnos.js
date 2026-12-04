@@ -6,7 +6,7 @@ const r=await p.evaluate(()=>{
  const a={id:'x1',clientNo:'C001',applicants:[{name:'Ann Tester',dob:'1980-01-01'},{name:'Ben Tester',dob:'1981-02-02'},{name:'Cal Tester'}]};
  const o={id:'x2',applicants:[{name:'Ben Tester',dob:'1981-02-02'},{name:'Dee New'}]};
  const all=[a,o];
- givePersonNos(a,all);givePersonNos(o,all);
+ const ix=personIndex([]);givePersonNos(a,ix);givePersonNos(o,ix);
  return {a:a.applicants.map(x=>x.cno),o:o.applicants.map(x=>x.cno),ac:a.clientNo,oc:o.clientNo,list:cnoList(a)};
 });
 console.log(JSON.stringify(r));

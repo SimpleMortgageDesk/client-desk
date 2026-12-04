@@ -369,23 +369,26 @@ if (window.CD_firstPull)
   });
 function fillClientNos() {
   if (T.id !== 'mortgage' || fillBusy || !nosReady || !col || !cases.length) return;
-  var local = cases
-      .map(function (c) {
-        return JSON.parse(
-          JSON.stringify({
-            id: c.id,
-            clientNo: c.clientNo,
-            applicants: c.applicants || [],
-            createdAt: c.createdAt
-          })
-        );
-      })
-      .sort(function (a, b) {
-        return (a.createdAt || 0) - (b.createdAt || 0);
-      }),
-    done = [];
-  local.forEach(function (c) {
-    if (givePersonNos(c, local)) done.push(patch(c.id, { clientNo: c.clientNo, applicants: c.applicants }));
+  var ix = personIndex([]),
+    done = [],
+    todo = [];
+  /* numbers already given are noted first, so nobody is handed a number that is taken */
+  cases.forEach(function (c) {
+    ixAdd(ix, c);
+  });
+  cases
+    .slice()
+    .sort(function (a, b) {
+      return (a.createdAt || 0) - (b.createdAt || 0);
+    })
+    .forEach(function (c) {
+      if (todo.length >= 10) return;
+      var cl = JSON.parse(JSON.stringify({ id: c.id, clientNo: c.clientNo, applicants: c.applicants || [] }));
+      if (givePersonNos(cl, ix)) todo.push(cl);
+    });
+  /* a few at a time, so a large record set is never rewritten all at once */
+  todo.forEach(function (c) {
+    done.push(patch(c.id, { clientNo: c.clientNo, applicants: c.applicants }));
   });
   if (!done.length) return;
   fillBusy = true;
