@@ -674,6 +674,14 @@ function saveCase() {
   }
   var btn = $('#saveCloseBtn');
   if (btn) btn.disabled = true;
+  if (T.id === 'mortgage') {
+    var cur = casesAll.filter(function (x) {
+        return x.id === openId;
+      })[0],
+      tmp = { id: openId || 'new', applicants: data.applicants, clientNo: (cur && cur.clientNo) || '' };
+    givePersonNos(tmp);
+    if (tmp.clientNo) data.clientNo = tmp.clientNo;
+  }
   var p;
   if (openId) {
     p = patch(openId, data);

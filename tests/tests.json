@@ -491,5 +491,10 @@
   "name": "trlock",
   "file": "trlock.js",
   "kind": "browser"
+ },
+ {
+  "name": "pnos",
+  "file": "pnos.js",
+  "kind": "browser"
  }
 ]

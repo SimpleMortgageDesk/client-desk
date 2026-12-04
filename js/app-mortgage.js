@@ -143,7 +143,7 @@ document.addEventListener('change', function (e) {
 /* the table header, shared by the cases table and the lists below it */
 function caseHeadHTML() {
   return (
-    '<div class="tw" tabindex="0" role="region" aria-label="Table: scroll sideways to see more"><table><thead><tr><th class="cnoh">No.</th><th>Client</th>' +
+    '<div class="tw" tabindex="0" role="region" aria-label="Table: scroll sideways to see more"><table><thead><tr><th class="cnoh">Client no.</th><th>Client</th>' +
     T.cols
       .filter(function (x) {
         return colOn(x[0]);
@@ -205,7 +205,7 @@ function resHTML(list) {
       '<div class="muted">No residential details are recorded for these clients yet. Open a case and fill in "Living at this address as" under the applicant.</div></div>'
     );
   h +=
-    '<div class="tw" tabindex="0" role="region" aria-label="Table: scroll sideways to see more"><table><thead><tr><th class="cnoh">No.</th><th>Client</th><th>Address</th><th>Living as</th><th>Mortgage</th><th>Lender</th><th>Type</th><th>Deal ends</th><th>Rate</th><th>Balance</th><th>Owned by</th></tr></thead><tbody>';
+    '<div class="tw" tabindex="0" role="region" aria-label="Table: scroll sideways to see more"><table><thead><tr><th class="cnoh">Client no.</th><th>Client</th><th>Address</th><th>Living as</th><th>Mortgage</th><th>Lender</th><th>Type</th><th>Deal ends</th><th>Rate</th><th>Balance</th><th>Owned by</th></tr></thead><tbody>';
   var dash = '<span class="muted">—</span>';
   rows.forEach(function (r) {
     var a = r.a,
@@ -220,7 +220,7 @@ function resHTML(list) {
       '<tr class="click" data-open="' +
       r.c.id +
       '"><td class="cnocol">' +
-      esc(r.c.clientNo || '') +
+      esc(clientNoOf(r.c, r.a)) +
       '</td><td><b>' +
       esc(r.names.join(' & ')) +
       '</b></td><td>' +
@@ -369,38 +369,26 @@ if (window.CD_firstPull)
   });
 function fillClientNos() {
   if (T.id !== 'mortgage' || fillBusy || !nosReady || !col || !cases.length) return;
-  var miss = cases
-    .filter(function (c) {
-      return !c.clientNo;
-    })
-    .sort(function (a, b) {
-      return (a.createdAt || 0) - (b.createdAt || 0);
-    });
-  if (!miss.length) return;
-  fillBusy = true;
-  var done = [],
-    local = cases.map(function (c) {
-      return { id: c.id, clientNo: c.clientNo, applicants: c.applicants };
-    }),
-    nextLocal = function () {
-      var m = 0;
-      local.forEach(function (c) {
-        var r = /^C(\d+)$/i.exec(c.clientNo || '');
-        if (r) m = Math.max(m, +r[1]);
-      });
-      return 'C' + String(m + 1).padStart(3, '0');
-    };
-  miss.forEach(function (c) {
-    var k = clientKey(c),
-      sib = local.filter(function (x) {
-        return x.clientNo && clientKey(x) === k;
-      })[0],
-      no = sib ? sib.clientNo : nextLocal();
-    local.filter(function (x) {
-      return x.id === c.id;
-    })[0].clientNo = no;
-    done.push(patch(c.id, { clientNo: no }));
+  var local = cases
+      .map(function (c) {
+        return JSON.parse(
+          JSON.stringify({
+            id: c.id,
+            clientNo: c.clientNo,
+            applicants: c.applicants || [],
+            createdAt: c.createdAt
+          })
+        );
+      })
+      .sort(function (a, b) {
+        return (a.createdAt || 0) - (b.createdAt || 0);
+      }),
+    done = [];
+  local.forEach(function (c) {
+    if (givePersonNos(c, local)) done.push(patch(c.id, { clientNo: c.clientNo, applicants: c.applicants }));
   });
+  if (!done.length) return;
+  fillBusy = true;
   Promise.all(done).then(
     function () {
       fillBusy = false;

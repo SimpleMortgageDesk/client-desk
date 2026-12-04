@@ -304,16 +304,84 @@ function latestNoteCell(c, key) {
     '</div>'
   );
 }
-function cno(c) {
-  return c.clientNo ? ' <span class="cno">' + esc(c.clientNo) + '</span>' : '';
+/* every person on a case has their own client number (c.clientNo is kept as the first person's, for older records) */
+function cnoList(c) {
+  var l = [];
+  (c.applicants || []).forEach(function (a) {
+    if (a.cno && l.indexOf(a.cno) < 0) l.push(a.cno);
+  });
+  if (!l.length && c.clientNo) l.push(c.clientNo);
+  return l;
 }
-function nextClientNo() {
-  var m = 0;
-  (casesAll.length ? casesAll : cases).forEach(function (c) {
-    var r = /^C(\d+)$/i.exec(c.clientNo || '');
-    if (r) m = Math.max(m, +r[1]);
+function cno(c) {
+  return cnoList(c)
+    .map(function (n) {
+      return ' <span class="cno">' + esc(n) + '</span>';
+    })
+    .join('');
+}
+function nextClientNo(extra) {
+  var m = 0,
+    seen = function (n) {
+      var r = /^C(\d+)$/i.exec(n || '');
+      if (r) m = Math.max(m, +r[1]);
+    };
+  (casesAll.length ? casesAll : cases).concat(extra || []).forEach(function (c) {
+    seen(c.clientNo);
+    (c.applicants || []).forEach(function (a) {
+      seen(a.cno);
+    });
   });
   return 'C' + String(m + 1).padStart(3, '0');
+}
+function clientNoOf(c, a) {
+  return (a && a.cno) || cnoList(c)[0] || '';
+}
+function pKey(a) {
+  return (
+    String(a.name || '')
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, ' ') +
+    '|' +
+    (a.dob || '')
+  );
+}
+/* give each person without a number the number they already have on another case, or the next free one */
+function givePersonNos(c, others) {
+  var all = (others || (casesAll.length ? casesAll : cases)).filter(function (x) {
+      return x.id !== c.id;
+    }),
+    ch = false;
+  (c.applicants || []).forEach(function (a, i) {
+    if (a.cno || !String(a.name || '').trim()) return;
+    var k = pKey(a),
+      hit = '';
+    all.forEach(function (x) {
+      (x.applicants || []).forEach(function (b) {
+        if (!hit && b.cno && pKey(b) === k) hit = b.cno;
+      });
+    });
+    if (
+      !hit &&
+      i === 0 &&
+      c.clientNo &&
+      !all.some(function (x) {
+        return cnoList(x).indexOf(c.clientNo) >= 0;
+      })
+    )
+      hit = c.clientNo;
+    a.cno = hit || nextClientNo([c].concat(all));
+    ch = true;
+  });
+  var f = (c.applicants || []).filter(function (a) {
+    return a.cno;
+  })[0];
+  if (f && c.clientNo !== f.cno) {
+    c.clientNo = f.cno;
+    ch = true;
+  }
+  return ch;
 }
 /* full property address: line one plus the postcode (not repeated if the postcode is already typed in line one) */
 function pcFmt(raw) {
@@ -1129,7 +1197,7 @@ function visible() {
       if (revFilter === 'none' ? !!rv : rv.slice(0, 7) !== revFilter) return false;
     }
     if (!q) return true;
-    var hay = [names(c), c.clientNo, c.type, c.companyName, c.companyNumber, coNo(c)]
+    var hay = [names(c), c.clientNo, cnoList(c).join(' '), c.type, c.companyName, c.companyNumber, coNo(c)]
       .concat(
         T.fields
           .filter(function (f) {

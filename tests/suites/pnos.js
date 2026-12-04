@@ -1,0 +1,21 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const R=[];const ok=(n,c,d)=>{R.push(!!c);console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(d||'')))};
+const ctx=await b.newContext({viewport:{width:1360,height:1000},serviceWorkers:'block'});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('http://localhost:8766/?test=mortgage');await p.waitForTimeout(2500);
+const r=await p.evaluate(()=>{
+ const a={id:'x1',clientNo:'C001',applicants:[{name:'Ann Tester',dob:'1980-01-01'},{name:'Ben Tester',dob:'1981-02-02'},{name:'Cal Tester'}]};
+ const o={id:'x2',applicants:[{name:'Ben Tester',dob:'1981-02-02'},{name:'Dee New'}]};
+ const all=[a,o];
+ givePersonNos(a,all);givePersonNos(o,all);
+ return {a:a.applicants.map(x=>x.cno),o:o.applicants.map(x=>x.cno),ac:a.clientNo,oc:o.clientNo,list:cnoList(a)};
+});
+console.log(JSON.stringify(r));
+ok('the first person keeps the number the case already had',r.a[0]==='C001'&&r.ac==='C001');
+ok('every person gets their own number',new Set(r.a).size===3&&r.a.every(Boolean));
+ok('the same person on another case keeps their number, a new person gets a new one',r.o[0]===r.a[1]&&r.o[1]&&!r.a.includes(r.o[1]));
+ok('a case lists each person\'s number',r.list.length===3);
+await p.evaluate(()=>{const c=cases[0];openDrawer?openDrawer(c.id):0});await p.waitForTimeout(800);
+const ui=await p.evaluate(()=>({cn:[...document.querySelectorAll('#apps input[data-a="cno"]')].length,cf:!!document.getElementById('f-clientNo')}));
+ok('each person row shows a Client number and the case has no number box',ui.cn>=1&&!ui.cf,JSON.stringify(ui));
+ok('no page errors',er.length===0,er.join('|'));
+await b.close();process.exit(R.every(Boolean)?0:1)})();

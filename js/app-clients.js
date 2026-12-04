@@ -620,7 +620,6 @@ function openDrawer(id, draft) {
           )
         ) +
         '</button></div><div class="grid" style="margin-top:10px">' +
-        fld('clientNo', 'Client number', c.clientNo) +
         '</div></div><aside class="lkpane"><div class="lkt" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span id="lkTitle">Connected clients (0)</span><button type="button" class="btn ghost sm secbtn" id="lkToggle">Show</button></div><div id="linksBox" style="display:none"></div></aside></div></fieldset>' +
         (T.securities
           ? '<fieldset class="secfs"><legend>Security addresses (buy to let and other properties)</legend><p class="muted" style="font-size:12px;margin:0 0 8px">Add the address of each property the mortgage is secured on.</p><div id="secs">' +

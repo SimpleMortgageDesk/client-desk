@@ -907,7 +907,7 @@ function caseRowHTML(c, ing) {
     '" data-open="' +
     c.id +
     '">' +
-    (mg ? '<td class="cnocol">' + esc(c.clientNo || '') + '</td>' : '') +
+    (mg ? '<td class="cnocol">' + cnoList(c).map(esc).join('<br>') + '</td>' : '') +
     '<td><b>' +
     esc(names(c)) +
     '</b>' +
@@ -1069,7 +1069,7 @@ function casesHTML(embed) {
   h +=
     (mg ? stLegendHTML() : '') +
     '<div class="tw" tabindex="0" role="region" aria-label="Table: scroll sideways to see more"><table><thead><tr>' +
-    (mg ? '<th class="cnoh">No.</th>' : '') +
+    (mg ? '<th class="cnoh">Client no.</th>' : '') +
     '<th>' +
     esc(
       T.tenancyMode
@@ -1544,6 +1544,11 @@ function appRow(a, i) {
     '<label class="f">Full name<input data-a="name" value="' +
     esc(a.name) +
     '"></label>' +
+    (T.id === 'mortgage'
+      ? '<label class="f">Client number<input data-a="cno" readonly value="' +
+        esc(a.cno || '') +
+        '" placeholder="Given when saved"></label>'
+      : '') +
     (T.dob || a.dob
       ? '<label class="f">Date of birth' +
         (T.dob ? '' : ' (optional)') +
