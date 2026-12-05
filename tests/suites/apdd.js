@@ -4,11 +4,11 @@ for(const [lab,opts] of [['phone',devices['iPhone 13']],['desktop',{viewport:{wi
 const ctx=await b.newContext({...opts,serviceWorkers:'block'});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
 await p.goto('http://localhost:8766/?test=accountant');await p.waitForTimeout(2800);
 await p.evaluate(()=>apOpen(null,iso(TODAY)));await p.waitForSelector('#apDateSel');
-ok(lab+': day and time are drop-downs',await p.evaluate(()=>document.getElementById('apDateSel').tagName==='SELECT'&&document.getElementById('apTimeSel').tagName==='SELECT'));
-const n=await p.evaluate(()=>[document.querySelectorAll('#apDateSel option').length,document.querySelectorAll('#apTimeSel option').length]);
-ok(lab+': a year of days and every 15 minutes are offered',n[0]>=395&&n[1]>=56,n.join());
+ok(lab+': day is a full calendar picker and time is a drop-down',await p.evaluate(()=>document.getElementById('apDateSel').type==='date'&&document.getElementById('apTimeSel').tagName==='SELECT'));
+const n=await p.evaluate(()=>document.querySelectorAll('#apTimeSel option').length);
+ok(lab+': every 15 minutes are offered',n>=56,n);
 const target=await p.evaluate(()=>iso(new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()+9)));
-await p.selectOption('#apDateSel',target);await p.selectOption('#apTimeSel','14:45');
+await p.fill('#apDateSel',target);await p.selectOption('#apTimeSel','14:45');
 await p.fill('#apWho','Dropdown Person');
 ok(lab+': choosing sets the day and time and keeps the summary',await p.evaluate(t=>document.getElementById('apDate').value===t&&document.getElementById('apTime').value==='14:45'&&/14:45 to 15:15/.test(document.querySelector('.apdsum').innerText),target));
 await p.evaluate(()=>document.getElementById('apSave').click());await p.waitForTimeout(1300);

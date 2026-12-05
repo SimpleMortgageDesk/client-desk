@@ -1132,32 +1132,6 @@ function apDpRender() {
   live.forEach(function (x) {
     cnt[x.date] = (cnt[x.date] || 0) + 1;
   });
-  /* the day: a drop-down of the next 13 months, grouped by month (an earlier day is added if one is already chosen) */
-  var from = pd(dv) < TODAY ? pd(dv) : TODAY,
-    to = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + 400),
-    dh = '',
-    lastM = '';
-  if (pd(dv) > to) to = pd(dv);
-  for (var d = new Date(from); d <= to; d.setDate(d.getDate() + 1)) {
-    var ds = iso(d),
-      mk = d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
-    if (mk !== lastM) {
-      if (lastM) dh += '</optgroup>';
-      dh += '<optgroup label="' + mk + '">';
-      lastM = mk;
-    }
-    dh +=
-      '<option value="' +
-      ds +
-      '"' +
-      (ds === dv ? ' selected' : '') +
-      '>' +
-      (ds === tIso ? 'Today, ' : '') +
-      d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) +
-      (cnt[ds] ? ' (' + cnt[ds] + ' booked)' : '') +
-      '</option>';
-  }
-  dh += '</optgroup>';
   var day = live.filter(function (x) {
     return x.date === dv;
   });
@@ -1202,9 +1176,9 @@ function apDpRender() {
     })
     .join(' &middot; ');
   box.innerHTML =
-    '<div class="apdsel2"><label>Day<select id="apDateSel" aria-label="Day">' +
-    dh +
-    '</select></label><label>Time<select id="apTimeSel" aria-label="Time">' +
+    '<div class="apdsel2"><label>Day<input type="date" id="apDateSel" aria-label="Day" value="' +
+    esc(dv) +
+    '"></label><label>Time<select id="apTimeSel" aria-label="Time">' +
     th +
     '</select></label></div>' +
     '<div class="apdsum"><b>' +
@@ -1215,10 +1189,20 @@ function apDpRender() {
       : '<div class="muted">Nothing else booked that day.</div>') +
     '</div>';
 }
+/* tapping the day opens the full calendar (day, month and year) straight away */
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  if (t && t.id === 'apDateSel' && t.showPicker) {
+    try {
+      t.showPicker();
+    } catch (x) {}
+  }
+});
 document.addEventListener('change', function (e) {
   var t = e.target;
   if (!t || !t.id) return;
   if (t.id === 'apDateSel') {
+    if (!t.value) return;
     $('#apDate').value = t.value;
     apClash = false;
     apDpRender();
