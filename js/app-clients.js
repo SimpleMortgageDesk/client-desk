@@ -1326,9 +1326,11 @@ function apOpen(id, date, preCase) {
     document.body.appendChild(o);
   }
   o.innerHTML =
-    '<div class="apm" role="dialog" aria-label="Appointment"><h2>' +
+    '<div class="apm" role="dialog" aria-label="Appointment"><div class="aphead"><h2>' +
     (a ? 'Edit appointment' : 'Book appointment') +
-    '</h2><div class="apf">' +
+    '</h2><div class="aphb"><button type="button" class="btn ghost" data-apclose="1">Cancel</button><button type="button" class="btn" id="apSave">' +
+    (a ? 'Save changes' : 'Book it') +
+    '</button></div></div><p id="apMsg" class="muted" style="min-height:18px;margin:0 0 8px"></p><div class="apf">' +
     '<label class="full">Client<input type="text" id="apWho" list="apCases" value="' +
     esc(who) +
     '" placeholder="Pick a client, or type any name" autocomplete="off"></label><p class="muted" style="font-size:12px;margin:-4px 0 6px">You can book anyone: pick one of your clients from the list, or type any name.</p><datalist id="apCases">' +
@@ -1408,11 +1410,10 @@ function apOpen(id, date, preCase) {
             : '📅 Will be added to your Outlook calendar when you save.') +
         '</p>'
       : '') +
-    '<p id="apMsg" class="muted" style="min-height:18px;margin:8px 0 0"></p><div class="add" style="margin-top:8px"><button type="button" class="btn" id="apSave">' +
-    (a ? 'Save changes' : 'Book it') +
-    '</button><button type="button" class="btn ghost" data-apclose="1">Cancel</button>' +
-    (a ? '<button type="button" class="btn danger" id="apDel">Delete</button>' : '') +
-    '</div></div>';
+    (a
+      ? '<div class="add" style="margin-top:12px"><button type="button" class="btn danger" id="apDel">Delete</button></div>'
+      : '') +
+    '</div>';
   apDpRender();
   apTypeShow();
   /* on a phone the keyboard is not forced open, so the whole form stays in view until a box is tapped */
