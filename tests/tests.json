@@ -506,5 +506,10 @@
   "name": "trpick",
   "file": "trpick.js",
   "kind": "browser"
+ },
+ {
+  "name": "apfree",
+  "file": "apfree.js",
+  "kind": "browser"
  }
 ]

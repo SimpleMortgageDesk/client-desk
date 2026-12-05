@@ -796,7 +796,7 @@ document.addEventListener('click', function (e) {
         var ty = $('#apType'),
           md = $('#apMode'),
           dr = $('#apDur');
-        if (ty && ra.type) ty.value = ra.type;
+        if (ty && ra.type) apTypeSet(ra.type);
         if (md && ra.mode) md.value = ra.mode;
         if (dr && ra.dur) dr.value = ra.dur;
         apDpRender();

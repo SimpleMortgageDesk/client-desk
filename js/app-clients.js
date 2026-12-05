@@ -1265,7 +1265,7 @@ function apOpen(id, date, preCase) {
     '</h2><div class="apf">' +
     '<label class="full">Client<input type="text" id="apWho" list="apCases" value="' +
     esc(who) +
-    '" placeholder="Pick a client, or type a new name" autocomplete="off"></label><datalist id="apCases">' +
+    '" placeholder="Pick a client, or type any name" autocomplete="off"></label><p class="muted" style="font-size:12px;margin:-4px 0 6px">You can book anyone: pick one of your clients from the list, or type any name.</p><datalist id="apCases">' +
     cases
       .slice()
       .sort(function (x, y) {
@@ -1282,8 +1282,15 @@ function apOpen(id, date, preCase) {
     esc(a ? a.time : '10:00') +
     '"><div class="full apdp" id="apDp"></div>' +
     '<label>Type<select id="apType">' +
-    opt(AP_TYPES, a && a.type) +
-    '</select></label><label>Length<select id="apDur">' +
+    opt(
+      AP_TYPES.filter(function (v) {
+        return v !== 'Other';
+      }),
+      a && a.type
+    ) +
+    '<option value="__other"' +
+    (a && a.type && (AP_TYPES.indexOf(a.type) < 0 || a.type === 'Other') ? ' selected' : '') +
+    '>Other (type your own)</option></select></label><label>Length<select id="apDur">' +
     AP_DURS.map(function (v) {
       return (
         '<option value="' +
@@ -1296,6 +1303,9 @@ function apOpen(id, date, preCase) {
       );
     }).join('') +
     '</select></label>' +
+    '<label class="full" id="apTypeOw" style="display:none">Type of appointment<input type="text" id="apTypeOther" maxlength="60" placeholder="For example: Lunch meeting, Site visit" value="' +
+    esc(a && a.type && AP_TYPES.indexOf(a.type) < 0 ? a.type : '') +
+    '"></label>' +
     '<label>How<select id="apMode">' +
     opt(AP_MODES, a && a.mode) +
     '</select></label><label>Where or link<input type="text" id="apWhere" value="' +
@@ -1336,11 +1346,49 @@ function apOpen(id, date, preCase) {
     (a ? '<button type="button" class="btn danger" id="apDel">Delete</button>' : '') +
     '</div></div>';
   apDpRender();
-  setTimeout(function () {
-    var w = $('#apWho');
-    if (w) w.focus();
-  }, 50);
+  apTypeShow();
+  /* on a phone the keyboard is not forced open, so the whole form stays in view until a box is tapped */
+  if (window.innerWidth > 700)
+    setTimeout(function () {
+      var w = $('#apWho');
+      if (w) w.focus();
+    }, 50);
 }
+function apTypeShow() {
+  var s = $('#apType'),
+    w = $('#apTypeOw');
+  if (s && w) w.style.display = s.value === '__other' ? '' : 'none';
+}
+function apTypeVal() {
+  var s = $('#apType');
+  if (!s) return '';
+  if (s.value !== '__other') return s.value;
+  var o = $('#apTypeOther');
+  return (o && o.value.trim()) || 'Other';
+}
+function apTypeSet(v) {
+  var s = $('#apType'),
+    o = $('#apTypeOther');
+  if (!s || !v) return;
+  var has = [].some.call(s.options, function (x) {
+    return x.value === v;
+  });
+  if (has) s.value = v;
+  else {
+    s.value = '__other';
+    if (o) o.value = v === 'Other' ? '' : v;
+  }
+  apTypeShow();
+}
+document.addEventListener('change', function (e) {
+  if (e.target && e.target.id === 'apType') {
+    apTypeShow();
+    if (e.target.value === '__other') {
+      var o = $('#apTypeOther');
+      if (o) o.focus();
+    }
+  }
+});
 function apSave() {
   var msg = $('#apMsg'),
     wv = $('#apWho').value.trim(),
@@ -1366,7 +1414,7 @@ function apSave() {
     caseId: c ? c.id : '',
     tr: (ex && ex.tr) || (c && c.tr) || (typeof T !== 'undefined' && T.id) || '',
     who: c ? names(c) : wv,
-    type: $('#apType').value,
+    type: apTypeVal(),
     date: date,
     time: time,
     dur: +$('#apDur').value || 30,
