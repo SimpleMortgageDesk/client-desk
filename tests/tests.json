@@ -511,5 +511,10 @@
   "name": "apfree",
   "file": "apfree.js",
   "kind": "browser"
+ },
+ {
+  "name": "apdd",
+  "file": "apdd.js",
+  "kind": "browser"
  }
 ]

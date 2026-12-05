@@ -1490,3 +1490,4 @@ body[data-theme-trade="accountant"] .btab.spvt[aria-selected=true]{background:#0
 td.cnocol,th.cnoh{display:none}
 #rcptBtn.rcacc{background:linear-gradient(180deg,#F2A25C,#D9792B);border-color:#BF6A22;box-shadow:0 1px 5px rgba(217,121,43,.28);color:#fff}
 #rcptBtn.rcacc:hover,#rcptBtn.rcacc:focus-visible{background:linear-gradient(180deg,#F5AE70,#CF7125);color:#fff}
+.apdsel2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}.apdsel2 label{display:block;font-size:12px;color:var(--muted)}.apdsel2 select{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;font-size:15px;color:var(--ink);border:1px solid var(--line);border-radius:8px;background:var(--bg)}@media(max-width:420px){.apdsel2{grid-template-columns:minmax(0,1fr)}}

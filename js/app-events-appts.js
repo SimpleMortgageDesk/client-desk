@@ -59,30 +59,6 @@ function evClickAppts(e, t) {
     }
     return true;
   }
-  if (t.closest && t.closest('[data-apdm]')) {
-    var dmb = t.closest('[data-apdm]'),
-      dn = +dmb.getAttribute('data-apdm');
-    apDpM = new Date(apDpM.y, apDpM.m + dn, 1);
-    apDpM = { y: apDpM.getFullYear(), m: apDpM.getMonth() };
-    apDpRender();
-    return true;
-  }
-  if (t.closest && t.closest('[data-apdd]')) {
-    var ddb = t.closest('[data-apdd]'),
-      dv2 = ddb.getAttribute('data-apdd'),
-      q2 = dv2.split('-');
-    $('#apDate').value = dv2;
-    apDpM = { y: +q2[0], m: +q2[1] - 1 };
-    apClash = false;
-    apDpRender();
-    return true;
-  }
-  if (t.closest && t.closest('[data-apts]')) {
-    $('#apTime').value = t.closest('[data-apts]').getAttribute('data-apts');
-    apClash = false;
-    apDpRender();
-    return true;
-  }
   if (t.closest && t.closest('[data-apclose]')) {
     apClose();
     return true;

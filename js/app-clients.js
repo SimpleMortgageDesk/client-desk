@@ -1106,7 +1106,6 @@ function apClose() {
   if (o) o.remove();
   apEditId = null;
   apClash = false;
-  apDpM = null;
 }
 document.addEventListener('change', function (e) {
   if (e.target && e.target.id === 'apDur') {
@@ -1114,23 +1113,17 @@ document.addEventListener('change', function (e) {
     apDpRender();
   }
 });
-var apDpM = null;
 function apT(m) {
   return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 }
 function apDpRender() {
   var box = $('#apDp');
   if (!box) return;
-  var oldSl = $('#apSl'),
-    keep = oldSl ? oldSl.scrollTop : null;
   var dv = $('#apDate').value || iso(TODAY),
     tv = $('#apTime').value || '10:00',
     dur = +($('#apDur') || {}).value || 30,
-    pp = dv.split('-');
-  if (!apDpM) apDpM = { y: +pp[0], m: +pp[1] - 1 };
-  var first = new Date(apDpM.y, apDpM.m, 1),
-    off = (first.getDay() + 6) % 7,
-    dim = new Date(apDpM.y, apDpM.m + 1, 0).getDate(),
+    pp = dv.split('-'),
+    s0 = apMin(tv),
     tIso = iso(TODAY);
   var live = appts.filter(function (x) {
       return (x.status || 'booked') === 'booked' && x.id !== apEditId;
@@ -1139,58 +1132,58 @@ function apDpRender() {
   live.forEach(function (x) {
     cnt[x.date] = (cnt[x.date] || 0) + 1;
   });
-  var cal =
-    '<div class="apdh"><button type="button" class="btn ghost sm" data-apdm="-1" aria-label="Previous month">&#8249;</button><b>' +
-    first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) +
-    '</b><button type="button" class="btn ghost sm" data-apdm="1" aria-label="Next month">&#8250;</button></div><div class="apdg">' +
-    ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-      .map(function (h) {
-        return '<span class="apdw">' + h + '</span>';
-      })
-      .join('');
-  for (var i = 0; i < off; i++) cal += '<span></span>';
-  for (var d = 1; d <= dim; d++) {
-    var ds = apDpM.y + '-' + String(apDpM.m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-    cal +=
-      '<button type="button" class="apdd' +
-      (ds === dv ? ' sel' : '') +
-      (ds === tIso ? ' today' : '') +
-      '" data-apdd="' +
+  /* the day: a drop-down of the next 13 months, grouped by month (an earlier day is added if one is already chosen) */
+  var from = pd(dv) < TODAY ? pd(dv) : TODAY,
+    to = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + 400),
+    dh = '',
+    lastM = '';
+  if (pd(dv) > to) to = pd(dv);
+  for (var d = new Date(from); d <= to; d.setDate(d.getDate() + 1)) {
+    var ds = iso(d),
+      mk = d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    if (mk !== lastM) {
+      if (lastM) dh += '</optgroup>';
+      dh += '<optgroup label="' + mk + '">';
+      lastM = mk;
+    }
+    dh +=
+      '<option value="' +
       ds +
-      '" aria-label="' +
-      ds +
-      (cnt[ds] ? ', ' + cnt[ds] + ' booked' : '') +
-      '">' +
-      d +
-      (cnt[ds] ? '<i class="apdot"></i>' : '') +
-      '</button>';
+      '"' +
+      (ds === dv ? ' selected' : '') +
+      '>' +
+      (ds === tIso ? 'Today, ' : '') +
+      d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) +
+      (cnt[ds] ? ' (' + cnt[ds] + ' booked)' : '') +
+      '</option>';
   }
-  cal +=
-    '</div><button type="button" class="btn ghost sm" data-apdd="' +
-    tIso +
-    '" style="margin-top:6px">Today</button>';
-  var s0 = apMin(tv),
-    lo = Math.min(7 * 60, s0),
+  dh += '</optgroup>';
+  var day = live.filter(function (x) {
+    return x.date === dv;
+  });
+  /* the time: every 15 minutes; a slot that is already taken says who by, but can still be chosen */
+  var lo = Math.min(7 * 60, s0),
     hi = Math.max(21 * 60 + 45, s0),
-    day = live.filter(function (x) {
-      return x.date === dv;
-    });
-  var sl = '';
+    th = '',
+    seen = false;
   for (var m = lo; m <= hi; m += 15) {
+    if (m === s0) seen = true;
+    if (!seen && m > s0) {
+      th += '<option value="' + apT(s0) + '" selected>' + apT(s0) + '</option>';
+      seen = true;
+    }
     var busy = day.filter(function (x) {
       return apMin(x.time) < m + 15 && apMin(x.time) + (+x.dur || 30) > m;
     })[0];
-    sl +=
-      '<button type="button" class="apts' +
-      (m === s0 ? ' sel' : m > s0 && m < s0 + dur ? ' span' : '') +
-      (busy ? ' busy' : '') +
-      '" data-apts="' +
+    th +=
+      '<option value="' +
       apT(m) +
       '"' +
-      (busy ? ' title="Already booked: ' + esc(apWho(busy)) + '"' : '') +
+      (m === s0 ? ' selected' : '') +
       '>' +
       apT(m) +
-      '</button>';
+      (busy ? ' (booked: ' + esc(apWho(busy)) + ')' : '') +
+      '</option>';
   }
   var dd = new Date(+pp[0], +pp[1] - 1, +pp[2]),
     sum =
@@ -1209,11 +1202,11 @@ function apDpRender() {
     })
     .join(' &middot; ');
   box.innerHTML =
-    '<div class="apdwrap"><div class="apdcal">' +
-    cal +
-    '</div><div class="apdslots"><div class="apdlbl">Time (15-minute slots)</div><div class="apdsl" id="apSl">' +
-    sl +
-    '</div></div></div>' +
+    '<div class="apdsel2"><label>Day<select id="apDateSel" aria-label="Day">' +
+    dh +
+    '</select></label><label>Time<select id="apTimeSel" aria-label="Time">' +
+    th +
+    '</select></label></div>' +
     '<div class="apdsum"><b>' +
     esc(sum) +
     '</b>' +
@@ -1221,15 +1214,21 @@ function apDpRender() {
       ? '<div class="muted">Already booked that day: ' + bk + '</div>'
       : '<div class="muted">Nothing else booked that day.</div>') +
     '</div>';
-  var se = box.querySelector('.apts.sel'),
-    sc = $('#apSl');
-  if (sc) {
-    if (keep != null) sc.scrollTop = keep;
-    else if (se) sc.scrollTop = Math.max(0, se.offsetTop - sc.offsetTop - 60);
-  }
 }
+document.addEventListener('change', function (e) {
+  var t = e.target;
+  if (!t || !t.id) return;
+  if (t.id === 'apDateSel') {
+    $('#apDate').value = t.value;
+    apClash = false;
+    apDpRender();
+  } else if (t.id === 'apTimeSel') {
+    $('#apTime').value = t.value;
+    apClash = false;
+    apDpRender();
+  }
+});
 function apOpen(id, date, preCase) {
-  apDpM = null;
   var a = id
     ? appts.filter(function (x) {
         return x.id === id;
