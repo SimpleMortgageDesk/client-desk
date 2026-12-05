@@ -1281,7 +1281,9 @@ function apOpen(id, date, preCase) {
     '"><input type="hidden" id="apTime" value="' +
     esc(a ? a.time : '10:00') +
     '"><div class="full apdp" id="apDp"></div>' +
-    '<label>Type<select id="apType">' +
+    '<label>Type <span class="muted">(optional)</span><select id="apType"><option value=""' +
+    (a && a.type ? '' : ' selected') +
+    '>No type</option>' +
     opt(
       AP_TYPES.filter(function (v) {
         return v !== 'Other';

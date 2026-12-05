@@ -12,6 +12,10 @@ ok(tr+' phone: choosing Other shows a box to type your own type',await p.evaluat
 await p.fill('#apTypeOther','Lunch meeting');
 await p.evaluate(()=>document.getElementById('apSave').click());await p.waitForTimeout(1500);
 const t=await p.evaluate(()=>{const a=apAll.filter(x=>x.who==='Walk In Visitor')[0];return a&&a.type});
+await p.evaluate(()=>apOpen(null,iso(TODAY)));await p.waitForSelector('#apWho');await p.fill('#apWho','No Type Person');await p.evaluate(()=>{const d=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()+3);document.getElementById('apDate').value=iso(d)});
+ok(tr+': Type is optional and starts as No type',await p.evaluate(()=>document.getElementById('apType').value===''));
+await p.evaluate(()=>document.getElementById('apSave').click());await p.waitForTimeout(1200);
+ok(tr+': an appointment can be booked with no type',await p.evaluate(()=>{const a=apAll.filter(x=>x.who==='No Type Person')[0];return !!a&&!a.type}));
 ok(tr+': the appointment is saved with the typed type',t==='Lunch meeting',t);
 await p.evaluate(()=>{const a=apAll.filter(x=>x.who==='Walk In Visitor')[0];apOpen(a.id)});await p.waitForTimeout(500);
 ok(tr+': editing it shows the typed type again',await p.evaluate(()=>document.getElementById('apType').value==='__other'&&document.getElementById('apTypeOther').value==='Lunch meeting'));
