@@ -1176,8 +1176,10 @@ function apDpRender() {
     })
     .join(' &middot; ');
   box.innerHTML =
-    '<div class="apdsel2"><label>Day<input type="date" id="apDateSel" aria-label="Day" value="' +
-    esc(dv) +
+    '<div class="apdsel2"><label>Day<input type="text" readonly id="apDateSel" aria-label="Day, tap to open the calendar" value="' +
+    esc(
+      dd.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+    ) +
     '"></label><label>Time<select id="apTimeSel" aria-label="Time">' +
     th +
     '</select></label></div>' +
@@ -1189,24 +1191,105 @@ function apDpRender() {
       : '<div class="muted">Nothing else booked that day.</div>') +
     '</div>';
 }
-/* tapping the day opens the full calendar (day, month and year) straight away */
+/* tapping the day opens a full calendar: month arrows, a month and a year list, and every day of the month */
+var apCalM = null;
+function apCalRender() {
+  var ov = $('#apCalOv');
+  if (!ov) return;
+  var dv = $('#apDate').value || iso(TODAY),
+    tIso = iso(TODAY),
+    first = new Date(apCalM.y, apCalM.m, 1),
+    off = (first.getDay() + 6) % 7,
+    dim = new Date(apCalM.y, apCalM.m + 1, 0).getDate(),
+    cnt = {};
+  appts.forEach(function (x) {
+    if ((x.status || 'booked') === 'booked' && x.id !== apEditId) cnt[x.date] = (cnt[x.date] || 0) + 1;
+  });
+  var mo = '',
+    yr = '',
+    MN = [];
+  for (var i = 0; i < 12; i++) {
+    MN[i] = new Date(2000, i, 1).toLocaleDateString('en-GB', { month: 'long' });
+    mo += '<option value="' + i + '"' + (i === apCalM.m ? ' selected' : '') + '>' + MN[i] + '</option>';
+  }
+  for (var y = TODAY.getFullYear() - 2; y <= TODAY.getFullYear() + 6; y++)
+    yr += '<option' + (y === apCalM.y ? ' selected' : '') + '>' + y + '</option>';
+  var g = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+    .map(function (h) {
+      return '<span class="apdw">' + h + '</span>';
+    })
+    .join('');
+  for (var k = 0; k < off; k++) g += '<span></span>';
+  for (var d = 1; d <= dim; d++) {
+    var ds = apCalM.y + '-' + String(apCalM.m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    g +=
+      '<button type="button" class="apdd' +
+      (ds === dv ? ' sel' : '') +
+      (ds === tIso ? ' today' : '') +
+      '" data-apcd="' +
+      ds +
+      '">' +
+      d +
+      (cnt[ds] ? '<i class="apdot"></i>' : '') +
+      '</button>';
+  }
+  ov.innerHTML =
+    '<div class="apcalbox" role="dialog" aria-label="Choose a day"><div class="apdh"><button type="button" class="btn ghost sm" data-apcm="-1" aria-label="Previous month">&#8249;</button><span class="apcsel"><select id="apCalMo" aria-label="Month">' +
+    mo +
+    '</select><select id="apCalYr" aria-label="Year">' +
+    yr +
+    '</select></span><button type="button" class="btn ghost sm" data-apcm="1" aria-label="Next month">&#8250;</button></div><div class="apdg">' +
+    g +
+    '</div><div class="add" style="margin-top:10px"><button type="button" class="btn ghost sm" data-apcd="' +
+    tIso +
+    '">Today</button><button type="button" class="btn ghost sm" id="apCalX">Close</button></div><p class="muted" style="font-size:12px;margin:8px 0 0">A dot shows a day that already has appointments.</p></div>';
+}
+function apCalOpen() {
+  var dv = $('#apDate').value || iso(TODAY),
+    p = dv.split('-'),
+    ov = $('#apCalOv');
+  apCalM = { y: +p[0], m: +p[1] - 1 };
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'apCalOv';
+    document.body.appendChild(ov);
+  }
+  apCalRender();
+}
+function apCalClose() {
+  var ov = $('#apCalOv');
+  if (ov) ov.remove();
+}
 document.addEventListener('click', function (e) {
   var t = e.target;
-  if (t && t.id === 'apDateSel' && t.showPicker) {
-    try {
-      t.showPicker();
-    } catch (x) {}
+  if (!t || !t.closest) return;
+  if (t.id === 'apDateSel') return apCalOpen();
+  if (!$('#apCalOv')) return;
+  if (t.id === 'apCalOv' || t.id === 'apCalX') return apCalClose();
+  var m = t.closest('[data-apcm]'),
+    dd = t.closest('[data-apcd]');
+  if (m) {
+    var n = new Date(apCalM.y, apCalM.m + +m.getAttribute('data-apcm'), 1);
+    apCalM = { y: n.getFullYear(), m: n.getMonth() };
+    apCalRender();
+  } else if (dd) {
+    $('#apDate').value = dd.getAttribute('data-apcd');
+    apClash = false;
+    apCalClose();
+    apDpRender();
+  }
+});
+document.addEventListener('change', function (e) {
+  var t = e.target;
+  if (t && (t.id === 'apCalMo' || t.id === 'apCalYr') && apCalM) {
+    apCalM = { y: +$('#apCalYr').value, m: +$('#apCalMo').value };
+    apCalRender();
   }
 });
 document.addEventListener('change', function (e) {
   var t = e.target;
   if (!t || !t.id) return;
-  if (t.id === 'apDateSel') {
-    if (!t.value) return;
-    $('#apDate').value = t.value;
-    apClash = false;
-    apDpRender();
-  } else if (t.id === 'apTimeSel') {
+  if (t.id === 'apTimeSel') {
     $('#apTime').value = t.value;
     apClash = false;
     apDpRender();
