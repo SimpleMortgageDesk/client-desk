@@ -331,9 +331,6 @@ function nextClientNo(extra) {
   });
   return 'C' + String(m + 1).padStart(3, '0');
 }
-function clientNoOf(c, a) {
-  return (a && a.cno) || cnoList(c)[0] || '';
-}
 function pKey(a) {
   return (
     String(a.name || '')

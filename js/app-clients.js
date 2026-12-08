@@ -540,10 +540,8 @@ function openDrawer(id, draft) {
     '</div>' +
     '<div class="dhb" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;flex:none">' +
     (id && rcptOn(T.id)
-      ? '<button type="button" class="btn' +
-        (T.id === 'accountant' ? ' rcacc' : '') +
-        '" id="rcptBtn" title="Send this client a private link to photograph and send their documents">' +
-        (T.id === 'accountant' ? 'Request Client Documents' : 'Ask documents') +
+      ? '<button type="button" class="btn" id="rcptBtn" title="Send this client a private link to photograph and send their documents">' +
+        'Request Client Documents' +
         '</button>'
       : '') +
     (id
@@ -648,10 +646,10 @@ function openDrawer(id, draft) {
     '</span></div></div>';
   colOpen = {};
   if (T.tenancyMode) {
-    if (!id) colOpen[(T.sections[0].title || '').toLowerCase()] = 1;
+    colOpen[(T.sections[0].title || '').toLowerCase()] = 1;
     colOpen['property documents'] = true;
-  } else if (!id) colOpen[(T.sections[0].title || '').toLowerCase()] = true;
-  if (T.id === 'mortgage' && !id) colOpen.applicants = true;
+  } else colOpen[(T.sections[0].title || '').toLowerCase()] = true;
+  if (T.id === 'mortgage') colOpen.applicants = true;
   if (id && tdClientOn()) colOpen['tasks and to do'] = true;
   lkOpen = false;
   curLinks = ((c && c.links) || []).map(function (l) {

@@ -5317,7 +5317,7 @@
         '<input id="mdLockQ" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="' +
         (qd.n || 6) +
         '" aria-label="PIN" style="width:100%;box-sizing:border-box;padding:14px;font-size:26px;letter-spacing:10px;text-align:center;border-radius:8px;border:1px solid #3d5a4e;background:#fff;color:#101C26">' +
-        '<button type="submit" id="mdLockGo" style="width:100%;margin-top:12px;padding:12px;font-size:16px;border:0;border-radius:8px;background:#2f8f6b;color:#fff;cursor:pointer">Unlock</button>' +
+        '<button type="submit" id="mdLockGo" style="width:100%;margin-top:12px;padding:12px;font-size:16px;border:0;border-radius:8px;background:#0A6B50;color:#fff;cursor:pointer">Unlock</button>' +
         '<p id="mdLockMsg" role="alert" style="min-height:20px;margin:10px 0 0;color:#ffb4a8;font-size:13px"></p><p style="margin:26px 0 0;padding-top:16px;border-top:1px solid #3d5a4e;color:#b9c8c0;font-size:13px">Forgot your PIN?</p><button type="button" id="mdLockOut" style="margin-top:8px;background:none;border:1px solid #6f8a7e;border-radius:8px;color:#d6e2dc;cursor:pointer;font-size:14px;padding:9px 18px">Log out, then log in again</button></form>';
       document.body.appendChild(ov);
       var appq = $('app');
@@ -5411,7 +5411,7 @@
         '</h2><p style="margin:0 0 16px;color:#b9c8c0;font-size:13px">Sign in to your ' +
         (PROV === 'google' ? 'Google' : 'Microsoft') +
         ' account again to carry on.</p>' +
-        '<button type="button" id="mdLockAcct" style="width:100%;padding:12px;font-size:16px;border:0;border-radius:8px;background:#2f8f6b;color:#fff;cursor:pointer">Unlock with ' +
+        '<button type="button" id="mdLockAcct" style="width:100%;padding:12px;font-size:16px;border:0;border-radius:8px;background:#0A6B50;color:#fff;cursor:pointer">Unlock with ' +
         (PROV === 'google' ? 'Gmail' : 'Outlook') +
         '</button><p style="margin:34px 0 0;padding-top:18px;border-top:1px solid #3d5a4e"><button type="button" id="mdLockOut" style="background:none;border:1px solid #6f8a7e;border-radius:8px;color:#d6e2dc;cursor:pointer;font-size:14px;padding:9px 18px">Log out instead</button></p></div>';
       document.body.appendChild(ov);
@@ -5443,7 +5443,7 @@
       esc(note || APPN + ' is locked') +
       '</h2><p style="margin:0 0 16px;color:#b9c8c0;font-size:13px">Enter your app password to carry on.</p>' +
       '<input id="mdLockPin" type="password" autocomplete="current-password" maxlength="128" aria-label="App password" style="width:100%;box-sizing:border-box;padding:12px;font-size:18px;text-align:center;border-radius:8px;border:1px solid #3d5a4e;background:#fff;color:#101C26">' +
-      '<button type="submit" id="mdLockGo" style="width:100%;margin-top:12px;padding:12px;font-size:16px;border:0;border-radius:8px;background:#2f8f6b;color:#fff;cursor:pointer">Unlock</button>' +
+      '<button type="submit" id="mdLockGo" style="width:100%;margin-top:12px;padding:12px;font-size:16px;border:0;border-radius:8px;background:#0A6B50;color:#fff;cursor:pointer">Unlock</button>' +
       '<p id="mdLockMsg" style="min-height:20px;margin:10px 0 0;color:#ffb4a8;font-size:13px"></p><p style="margin:30px 0 0;padding-top:18px;border-top:1px solid #3d5a4e;color:#b9c8c0;font-size:13px">Forgot your app password?</p><button type="button" id="mdLockOut" style="margin-top:8px;background:none;border:1px solid #6f8a7e;border-radius:8px;color:#d6e2dc;cursor:pointer;font-size:14px;padding:9px 18px">Log out, then sign in again</button></form>';
     document.body.appendChild(ov);
     var app = $('app');
@@ -6265,7 +6265,7 @@
             '" style="' +
             bs +
             (n === 0
-              ? 'border:0;background:#2f8f6b;color:#fff'
+              ? 'border:0;background:#0A6B50;color:#fff'
               : 'border:1px solid #6f8a7e;background:none;color:#d6e2dc') +
             '">' +
             b[0] +
@@ -6425,7 +6425,7 @@
           '</select></label>' +
           '<label id="vdLLw" style="display:none;text-align:left;margin:-4px 0 12px;font-size:14px;color:#d6e2dc;cursor:pointer"><input type="checkbox" id="vdLL" style="width:auto;margin:0 8px 0 0;vertical-align:-2px">I am also a landlord or home owner</label>'
         : '') +
-      '<button type="submit" id="vdGo" style="width:100%;padding:13px;font-size:16px;border:0;border-radius:9px;background:#2f8f6b;color:#fff;cursor:pointer;font-weight:600">Finish and open ' +
+      '<button type="submit" id="vdGo" style="width:100%;padding:13px;font-size:16px;border:0;border-radius:9px;background:#0A6B50;color:#fff;cursor:pointer;font-weight:600">Finish and open ' +
       esc(APPN) +
       '</button>' +
       '<p style="margin:10px 0 0;color:#b9c8c0;font-size:12.5px;text-align:center">We keep your name, email and mobile to run your account. We never see your clients\' or properties\' details.</p>' +
@@ -6682,7 +6682,7 @@
       '<p style="margin:0 0 14px;color:#b9c8c0;font-size:13px">Cannot see it? Check your Junk or Spam folder.</p>' +
       '<button type="button" id="mdVgo" style="' +
       bs +
-      'border:0;background:#2f8f6b;color:#fff">I have confirmed it, continue</button>' +
+      'border:0;background:#0A6B50;color:#fff">I have confirmed it, continue</button>' +
       '<button type="button" id="mdVre" style="' +
       bs +
       'border:1px solid #6f8a7e;background:none;color:#d6e2dc">Send the email again</button>' +

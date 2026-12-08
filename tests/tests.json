@@ -516,5 +516,10 @@
   "name": "apdd",
   "file": "apdd.js",
   "kind": "browser"
+ },
+ {
+  "name": "drawopen",
+  "file": "drawopen.js",
+  "kind": "browser"
  }
 ]

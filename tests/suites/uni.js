@@ -10,7 +10,7 @@ for(const id of IDS){for(const [lab,vp] of [['desk',{width:1280,height:900}],['p
  // client page
  const r=await p.evaluate(()=>new Promise(res=>{try{openDrawer(cases[0].id)}catch(e){res({err:e.message});return}setTimeout(()=>{const dh=[...document.querySelectorAll('#drawer .dhb > button, #drawer .dhb > a, #drawer .dhb > span > button')];const top=[...document.querySelectorAll('#drawer .dhb > button')].map(x=>x.textContent.trim());const more=[...document.querySelectorAll('#moreMenu button')].map(x=>x.textContent.trim());const save=document.getElementById('saveCloseBtn');res({top,more,save:save&&save.textContent.trim(),hasMore:!!document.getElementById('moreBtn')})},600)}));
  ok(tag+': the button that closes a client page says Save',r.save==='Save',JSON.stringify(r));
- if(id!=='landlord'){ok(tag+': top row is short (at most 4 buttons, 5 with Ask documents)',r.top.filter(x=>x!=='Ask documents').length<=4,r.top.join('|'));
+ if(id!=='landlord'){ok(tag+': top row is short (at most 4 buttons, 5 with Request Client Documents)',r.top.filter(x=>x!=='Request Client Documents').length<=4,r.top.join('|'));
   if(r.hasMore){await p.evaluate(()=>document.getElementById('moreBtn').click());await p.waitForTimeout(200);
    const o=await p.evaluate(()=>{const m=document.getElementById('moreMenu');const r=m.getBoundingClientRect();return {open:!m.hidden,inView:r.right<=innerWidth+1&&r.left>=-1&&r.height>0,n:m.querySelectorAll('button').length}});
    ok(tag+': More opens a menu that stays on screen',o.open&&o.inView&&o.n>0,JSON.stringify(o));
