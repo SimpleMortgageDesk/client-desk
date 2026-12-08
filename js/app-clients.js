@@ -649,7 +649,8 @@ function openDrawer(id, draft) {
     colOpen[(T.sections[0].title || '').toLowerCase()] = 1;
     colOpen['property documents'] = true;
   } else colOpen[(T.sections[0].title || '').toLowerCase()] = true;
-  if (T.id === 'mortgage') colOpen.applicants = true;
+  /* a mortgage adviser's existing case keeps Applicants folded away (it stays open on a new case) */
+  if (T.id === 'mortgage' && !id) colOpen.applicants = true;
   if (id && tdClientOn()) colOpen['tasks and to do'] = true;
   lkOpen = false;
   curLinks = ((c && c.links) || []).map(function (l) {
