@@ -778,7 +778,7 @@ function exportCsv() {
 
 /* ---------- task tray ---------- */
 var trayOpen = false,
-  trFilter = 'open',
+  trFilter = 'week',
   trQuery = '',
   trOpen = {};
 function allTasks() {
@@ -1176,12 +1176,12 @@ function renderTray() {
     }
   });
   var chips = [
-    ['open', 'All open'],
-    ['over', 'Overdue'],
     ['today', 'Today'],
     ['week', 'Next 7 days'],
-    ['none', 'No date'],
-    ['done', 'Done']
+    ['over', 'Overdue'],
+    ['open', 'All open'],
+    ['done', 'Done'],
+    ['none', 'No date']
   ];
   var tbk = $('#trBulk');
   if (tbk)
