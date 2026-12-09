@@ -485,7 +485,6 @@
     sub: 'bizType',
     subRef: 'companyNo',
     cols: [
-      ['type', 'Main service'],
       ['stage', 'Stage'],
       ['bizType', 'Business type'],
       ['fee', 'Annual fee'],

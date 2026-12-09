@@ -1006,6 +1006,7 @@ function renderSide() {
           ]
         : [
             ['todo', 'To do'],
+            ['reminders', 'Reminders'],
             ['invoices', 'Quotes & invoices'],
             ['calculator', T.calcKind === 'tax' ? 'Tax Calculator' : 'Mortgage Calculator'],
             ['notebook', 'Notebook'],

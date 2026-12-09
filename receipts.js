@@ -26,6 +26,7 @@
       $('biz').textContent = biz;
       $('biz2').textContent = biz;
     }
+    $('namebox').hidden = !!first;
     if (first) $('forwho').textContent = 'These are for ' + first.replace(/\.+$/, '') + '.';
     window.__biz = biz;
   }
@@ -275,13 +276,22 @@
   var sending = false;
   $('send').addEventListener('click', function () {
     if (sending || !shots.length) return;
+    var who = $('namebox').hidden ? '' : ($('fromname').value || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+    if (!$('namebox').hidden && !who) {
+      say('Please add your name first, so they know who sent these.', 'bad');
+      $('fromname').focus();
+      return;
+    }
     sending = true;
     $('send').disabled = true;
     say('Sending…');
     var pdf = new Blob([buildPdf(shots)], { type: 'application/pdf' }),
       fd = new FormData();
     fd.append('t', token);
-    fd.append('note', ($('note').value || '').trim().slice(0, 300));
+    fd.append(
+      'note',
+      ((who ? 'From ' + who.replace(/\./g, '') + '. ' : '') + ($('note').value || '').trim()).slice(0, 300)
+    );
     fd.append('pages', String(shots.length));
     fd.append('file', pdf, 'receipts.pdf');
     fetch('/api/receipt', { method: 'POST', body: fd })

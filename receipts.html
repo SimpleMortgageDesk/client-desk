@@ -58,6 +58,10 @@
     <input type="file" id="cam" accept="image/*" capture="environment" aria-label="Take a photo of a document">
     <label class="btn alt" for="pick" id="pickBtn" role="button" tabindex="0">Choose photos from this device</label>
     <input type="file" id="pick" accept="image/*" multiple aria-label="Choose photos of documents">
+    <div id="namebox" hidden>
+      <label for="fromname">Your name (required)</label>
+      <input type="text" id="fromname" maxlength="60" autocomplete="name" spellcheck="false" aria-label="Your name">
+    </div>
     <div class="thumbs" id="thumbs" aria-live="polite"></div>
     <div id="notebox" hidden>
       <label for="note">A note (optional)</label>

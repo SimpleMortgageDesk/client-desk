@@ -44,6 +44,7 @@ function renderNav() {
     items = [
       ['cases', 'All ' + NS()],
       ['tasks', 'To Do'],
+      ['reminders', 'Reminders'],
       ['calculator', 'Mortgage Calculator'],
       ['sdlt', 'Stamp duty'],
       ['appointments', 'Calendar'],
@@ -53,7 +54,7 @@ function renderNav() {
     ];
   /* accountants and mortgage advisers: ask a new client for documents straight from the top menu */
   if (rcptOn(T.id) && !T.tenancyMode) {
-    var rnAt = mgNav ? 2 : items.length;
+    var rnAt = mgNav ? 3 : items.length;
     items.splice(rnAt, 0, ['rcptnew', 'Request Documents']);
   }
   var tdIx = items
@@ -836,6 +837,12 @@ var colsHide = (function () {
     return [];
   }
 })();
+/* the Stage column and the stage filter are for the mortgage adviser only */
+function caseCols() {
+  return T.cols.filter(function (x) {
+    return x[0] !== 'stage' || T.id === 'mortgage';
+  });
+}
 function colOn(k) {
   return colsHide.indexOf(k) < 0;
 }
@@ -903,7 +910,7 @@ function revSelHTML() {
 /* one row of the cases table (also used to list a company's directors' own properties) */
 function caseRowHTML(c, ing) {
   var mg = T.id === 'mortgage',
-    shown = T.cols.filter(function (x) {
+    shown = caseCols().filter(function (x) {
       return colOn(x[0]);
     });
   var ad = T.tenancyMode
@@ -927,13 +934,18 @@ function caseRowHTML(c, ing) {
     esc(names(c)) +
     '</b>' +
     (mg ? propTag(c) : cno(c)) +
-    (T.tenancyMode ? '' : cwaHTML(c.applicants)) +
     (mg && isSpv(c) && pnames(c) !== 'Unnamed client'
       ? '<div class="muted" style="font-size:12px">Directors: ' + esc(pnames(c)) + '</div>'
       : '') +
     '<div class="muted" style="font-size:12px">' +
     esc(ad) +
     '</div></td>' +
+    (T.tenancyMode
+      ? ''
+      : '<td class="cwtd">' + (cwaHTML(c.applicants) || '<span class="muted">—</span>') + '</td>') +
+    (T.id === 'accountant'
+      ? '<td>' + (cemHTML(c.applicants) || '<span class="muted">—</span>') + '</td>'
+      : '') +
     shown
       .map(function (x) {
         var k = x[0];
@@ -993,8 +1005,9 @@ function stLegendHTML() {
   );
 }
 function casesHTML(embed) {
-  var CASE_COLS = T.cols,
-    list = sortList(visible());
+  var CASE_COLS = caseCols();
+  if (T.id !== 'mortgage') stageFilter = '';
+  var list = sortList(visible());
   var opts =
     '<option value="">All stages</option>' +
     STAGES.concat([{ id: 'lost', label: 'Closed lost' }])
@@ -1039,7 +1052,9 @@ function casesHTML(embed) {
     '</div>' +
     dupBar() +
     '<!--F--><div class="filters">' +
-    (T.tenancyMode ? '' : '<select id="stageSel" aria-label="Filter by stage">' + opts + '</select> ') +
+    (T.tenancyMode || T.id !== 'mortgage'
+      ? ''
+      : '<select id="stageSel" aria-label="Filter by stage">' + opts + '</select> ') +
     '<select id="sortSel" aria-label="Sort clients">' +
     [
       ['updated', 'Sort: recently updated'],
@@ -1094,6 +1109,8 @@ function casesHTML(embed) {
           : T.person[0]
     ) +
     '</th>' +
+    (T.tenancyMode ? '' : '<th>Phone no</th>') +
+    (T.id === 'accountant' ? '<th>Email</th>' : '') +
     shown
       .map(function (x) {
         return '<th>' + esc(x[1]) + '</th>';
@@ -1101,7 +1118,7 @@ function casesHTML(embed) {
       .join('') +
     '</tr></thead><tbody>';
   if (!list.length)
-    h += '<tr><td colspan="' + (shown.length + 1) + '" class="muted">No ' + NS() + ' match.</td></tr>';
+    h += '<tr><td colspan="' + (shown.length + 3) + '" class="muted">No ' + NS() + ' match.</td></tr>';
   var rowOf = function (c, ing) {
     h += caseRowHTML(c, ing);
   };
@@ -1120,7 +1137,7 @@ function casesHTML(embed) {
       if (g.length > 1)
         h +=
           '<tr class="cg"><td colspan="' +
-          (shown.length + 2) +
+          (shown.length + 3) +
           '"><b>' +
           esc(names(c0)) +
           '</b> <span class="muted">' +
@@ -1181,7 +1198,11 @@ function remindersHTML() {
     '<div class="pagehead"><h1>Reminders</h1><span class="muted">' +
     (T.tenancyMode || T.noTasks
       ? 'Key dates, to-dos and appointments from your calendar'
-      : 'Key dates from your ' + NS() + '. Tasks are in the Tasks tab') +
+      : 'Key dates from your ' +
+        NS() +
+        '. Tasks are in the ' +
+        (T.id === 'mortgage' ? 'To Do' : 'Tasks') +
+        ' tab') +
     '</span></div>';
   if (!ev.length)
     return (
@@ -1312,6 +1333,16 @@ function cwaOne(name, phone) {
     esc(name || 'this client') +
     ' a WhatsApp message" title="Send a WhatsApp message">WhatsApp</a></span>'
   );
+}
+/* accountants: the email addresses shown in their own column, each one a link that opens a new email */
+function cemHTML(list) {
+  var out = [];
+  (list || []).forEach(function (p) {
+    var e = String((p && p.email) || '').trim();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && out.length < 2)
+      out.push('<a class="cem" href="mailto:' + esc(e) + '">' + esc(e) + '</a>');
+  });
+  return out.length ? '<div class="cwal">' + out.join('') + '</div>' : '';
 }
 function cwaHTML(list) {
   var out = [];

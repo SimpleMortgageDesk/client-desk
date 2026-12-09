@@ -232,76 +232,145 @@ function rcptAsk(c) {
     }
   });
 }
-/* the top menu button: ask someone who is not on the list yet. The name and a way to reach them make their record; then the
-   usual "ask for documents" window opens. For a client already on the list, open them and press Request Client Documents. */
-function rcptNewClient() {
-  overlay(
-    'rnOv',
-    '<div class="dhd"><h2>Request documents from a new client</h2><button type="button" class="btn ghost" data-rnclose="1">Close</button></div>' +
-      '<p class="muted" style="margin:6px 0 12px">Add the name and how to reach them. They are added to your list, and you can then send them their private link. For a client already on your list, open them and press Request Client Documents.</p>' +
-      '<form id="rnForm" autocomplete="off" novalidate><div class="grid">' +
-      '<label class="f wide">Name (required)<input id="rn-name" maxlength="80" placeholder="e.g. Alex Example"></label>' +
-      '<label class="f">Mobile (for WhatsApp)<input id="rn-ph" type="tel" maxlength="20" placeholder="07..."></label>' +
-      '<label class="f">Email<input id="rn-em" type="email" maxlength="120"></label></div>' +
-      '<p id="rnMsg" role="alert" style="margin:0 0 8px;color:#b3261e;font-size:13px;font-weight:600"></p>' +
-      '<div class="add"><button type="submit" class="btn">Continue</button><button type="button" class="btn ghost" data-rnclose="1">Cancel</button></div></form>'
-  );
-  setTimeout(function () {
-    var f = $('#rn-name');
-    if (f) f.focus();
-  }, 50);
+/* the top menu button: one general link for new clients. It is copied into WhatsApp (or an email) and sent to anyone.
+   The client's page asks for their name, and when their documents arrive they are added to the list as a new client. */
+function rcptGenSave(tok) {
+  var nb = Object.assign({}, BIZ, { rcptGen: tok });
+  BIZ = nb;
+  if (typeof setCol !== 'undefined' && setCol)
+    write('set-biz', function () {
+      return setCol.doc('business').set(nb);
+    });
 }
-document.addEventListener('click', function (e) {
-  if (e.target && e.target.closest && e.target.closest('[data-rnclose]')) closeOv('rnOv');
-});
-document.addEventListener('submit', function (e) {
-  if (!e.target || e.target.id !== 'rnForm') return;
-  e.preventDefault();
-  var nm = ($('#rn-name').value || '').trim().replace(/\s+/g, ' '),
-    ph = ($('#rn-ph').value || '').trim(),
-    em = ($('#rn-em').value || '').trim(),
-    msg = $('#rnMsg');
-  if (!nm) {
-    msg.textContent = 'Add their name.';
-    $('#rn-name').focus();
-    return;
+function rcptCopy(text, what) {
+  function done() {
+    toast(what + ' copied');
   }
-  if (!bdIntl(ph) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
-    msg.textContent = 'Add a mobile number or an email address so you can send them the link.';
-    return;
+  try {
+    navigator.clipboard.writeText(text).then(done, function () {
+      document.execCommand('copy');
+      done();
+    });
+  } catch (x) {
+    document.execCommand('copy');
+    done();
   }
-  var a = { name: nm };
-  if (ph) a.phone = ph;
-  if (em) a.email = em;
-  var data = { applicants: [a] };
-  if (T.id === 'mortgage') {
+}
+function rcptNewClient() {
+  var old = document.getElementById('rcOv');
+  if (old) old.remove();
+  var tok = /^[a-z0-9]{8,40}$/.test((BIZ || {}).rcptGen || '') ? BIZ.rcptGen : '';
+  if (!tok) {
+    tok = rcptNew();
+    rcptGenSave(tok);
+  }
+  var fake = { applicants: [] },
+    ov = document.createElement('div');
+  ov.id = 'rcOv';
+  ov.style.cssText =
+    'position:fixed;inset:0;z-index:270;background:rgba(8,14,18,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+  ov.innerHTML =
+    '<div role="dialog" aria-modal="true" aria-label="Request documents from a new client" style="background:var(--surface,#fff);color:var(--ink,#101C26);width:min(600px,100%);max-height:92vh;overflow:auto;border-radius:14px;padding:18px">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:20px">Request documents from a new client</h2><button type="button" class="btn ghost" id="rcX">Close</button></div>' +
+    '<p class="muted" style="margin:8px 0 12px">Copy this message into WhatsApp or an email and send it to the client. They open the link, add their name, take a photo of each document and send them. When the documents arrive, they are added to your list as a new client.</p>' +
+    '<p id="rcState" class="muted" role="status" style="margin:0 0 8px;font-size:13px">Switching the link on…</p>' +
+    '<label class="f">Your link<input id="rcLink" readonly style="width:100%;box-sizing:border-box" aria-label="Your link"></label>' +
+    '<label class="f">Message (you can edit it before copying)<textarea id="rcTxt" rows="7" style="width:100%;box-sizing:border-box"></textarea></label>' +
+    '<div class="add" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="rcCopyMsg" disabled>Copy message</button><button type="button" class="btn ghost" id="rcCopy" disabled>Copy link only</button><button type="button" class="btn ghost" id="rcRetry" hidden>Try again</button></div>' +
+    '<p class="muted" style="font-size:12px;margin:10px 0 0">This one link works for every new client, so anyone who has it can send documents to you. Send it only to people you expect to hear from. If it goes astray, make a new link and the old one stops working.</p>' +
+    '<div class="add" style="margin-top:8px"><button type="button" class="btn ghost sm" id="rcNew">Make a new link</button></div></div>';
+  document.body.appendChild(ov);
+  function fill() {
+    var l = rcptLink(fake, tok),
+      t = document.getElementById('rcTxt');
+    document.getElementById('rcLink').value = l;
+    t.value = rcptText('', l);
+  }
+  fill();
+  async function switchOn() {
+    var st = document.getElementById('rcState');
+    st.textContent = 'Switching the link on…';
+    ['rcCopyMsg', 'rcCopy'].forEach(function (id) {
+      document.getElementById(id).disabled = true;
+    });
+    document.getElementById('rcRetry').hidden = true;
+    var ok = await rcptReg(fake, tok, 'add');
+    if (!document.getElementById('rcOv')) return;
+    st.textContent = ok
+      ? 'This link is switched on. Documents from new clients come to you.'
+      : 'The link could not be switched on yet. Check you are online and signed in, then try again.';
+    st.style.color = ok ? '' : '#A3261F';
+    ['rcCopyMsg', 'rcCopy'].forEach(function (id) {
+      document.getElementById(id).disabled = !ok;
+    });
+    document.getElementById('rcRetry').hidden = ok;
+  }
+  switchOn();
+  ov.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button');
+    if (e.target === ov) {
+      ov.remove();
+      return;
+    }
+    if (!b) return;
+    if (b.id === 'rcX') ov.remove();
+    else if (b.id === 'rcRetry') switchOn();
+    else if (b.id === 'rcCopyMsg') rcptCopy(document.getElementById('rcTxt').value, 'Message');
+    else if (b.id === 'rcCopy') rcptCopy(document.getElementById('rcLink').value, 'Link');
+    else if (b.id === 'rcNew') {
+      if (!b.classList.contains('armed')) {
+        b.classList.add('armed');
+        b.textContent = 'Confirm: the old link will stop working';
+        return;
+      }
+      var oldTok = tok;
+      tok = rcptNew();
+      rcptGenSave(tok);
+      rcptReg(fake, oldTok, 'revoke');
+      b.classList.remove('armed');
+      b.textContent = 'Make a new link';
+      fill();
+      switchOn();
+      toast('New link made. The old one no longer works.');
+    }
+  });
+}
+/* documents that arrive on the general link carry the sender's name ("From Alex Example. ..."): add them to the list, or to the
+   record made for the same name the last time */
+async function rcptNewFrom(name) {
+  var lc = name.toLowerCase(),
+    hit = casesAll.filter(function (x) {
+      return x.rcptAuto && String(names(x)).toLowerCase() === lc;
+    })[0];
+  if (hit) return hit;
+  var tid = TRADES.filter(rcptOn)[0] || T.id,
+    data = { applicants: [{ name: name }], rcptAuto: true };
+  if (tid === 'mortgage') {
     var tmp = { id: 'new', applicants: data.applicants, clientNo: '' };
     givePersonNos(tmp);
     if (tmp.clientNo) data.clientNo = tmp.clientNo;
   }
   if (!data.clientNo) data.clientNo = nextClientNo();
-  tagTr(data);
+  if (TRADES.length > 1) data.tr = tid;
   var ref = col.doc();
   data.createdAt = Date.now();
   data.updatedAt = data.createdAt;
   data.tasks = [];
   data.notes = [];
-  closeOv('rnOv');
-  write(ref.id, function () {
+  await write(ref.id, function () {
     return ref.set(data);
-  }).then(function () {
-    var n = 0,
-      t = setInterval(function () {
-        var c = casesAll.filter(function (x) {
-          return x.id === ref.id;
-        })[0];
-        if (c || ++n > 20) {
-          clearInterval(t);
-          if (c) rcptAsk(c);
-        }
-      }, 100);
   });
-});
+  for (var n = 0; n < 30; n++) {
+    var c = casesAll.filter(function (x) {
+      return x.id === ref.id;
+    })[0];
+    if (c) return c;
+    await new Promise(function (r) {
+      setTimeout(r, 100);
+    });
+  }
+  return null;
+}
 document.addEventListener('click', function (e) {
   var b = e.target && e.target.closest && e.target.closest('#rcptBtn');
   if (!b) return;
@@ -332,11 +401,20 @@ function rcptCaseFor(token) {
 }
 async function rcptFile(item) {
   var c = rcptCaseFor(item.token),
-    done =
-      c &&
-      (c.receipts || []).some(function (x) {
-        return x.sid === item.id;
-      });
+    fm = !c && /^From ([^.]{1,60})\. ?/.exec(item.note || ''),
+    isNew = false;
+  if (fm) {
+    item.note = String(item.note).slice(fm[0].length);
+    isNew = !casesAll.some(function (x) {
+      return x.rcptAuto && String(names(x)).toLowerCase() === fm[1].trim().toLowerCase();
+    });
+    c = await rcptNewFrom(fm[1].trim());
+  }
+  var done =
+    c &&
+    (c.receipts || []).some(function (x) {
+      return x.sid === item.id;
+    });
   if (!done) {
     var r = await rcptFetch('/api/receipts/' + item.id);
     if (!r.ok) return false;
@@ -361,6 +439,7 @@ async function rcptFile(item) {
         ').pdf',
       up = await window.CD_files.upload(rcptFolder(c), fname, blob, 'Documents', 'Clients');
     if (c) {
+      if (isNew) toast(fm[1].trim() + ' is a new client. They are added to your list.');
       var fresh = casesAll.filter(function (x) {
         return x.id === c.id;
       })[0];
