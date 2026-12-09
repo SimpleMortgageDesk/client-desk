@@ -51,6 +51,11 @@ function renderNav() {
       ['birthdays', 'Birthdays'],
       ['marketing', 'Marketing']
     ];
+  /* accountants and mortgage advisers: ask a new client for documents straight from the top menu */
+  if (rcptOn(T.id) && !T.tenancyMode) {
+    var rnAt = mgNav ? 2 : items.length;
+    items.splice(rnAt, 0, ['rcptnew', 'Request Documents']);
+  }
   var tdIx = items
       .map(function (i) {
         return i[0];
@@ -118,11 +123,12 @@ function renderNav() {
   /* every other trade: the top menu is just Today, the main list and (where it has one) Appointments;
      everything else is in the tools menu (the side menu on a computer, the same Menu button on a phone) */
   if (!T.tenancyMode && !mgNav) {
-    var topKeep = { tasks: 1, cases: 1, appointments: 1, calculator: T.calTab ? 1 : 0 },
+    var topKeep = { tasks: 1, cases: 1, appointments: 1, rcptnew: 1, calculator: T.calTab ? 1 : 0 },
       ORD = [
         'tasks',
         'cases',
         'appointments',
+        'rcptnew',
         'todo',
         'reminders',
         'clients',

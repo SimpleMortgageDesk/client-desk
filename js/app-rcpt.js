@@ -232,6 +232,76 @@ function rcptAsk(c) {
     }
   });
 }
+/* the top menu button: ask someone who is not on the list yet. The name and a way to reach them make their record; then the
+   usual "ask for documents" window opens. For a client already on the list, open them and press Request Client Documents. */
+function rcptNewClient() {
+  overlay(
+    'rnOv',
+    '<div class="dhd"><h2>Request documents from a new client</h2><button type="button" class="btn ghost" data-rnclose="1">Close</button></div>' +
+      '<p class="muted" style="margin:6px 0 12px">Add the name and how to reach them. They are added to your list, and you can then send them their private link. For a client already on your list, open them and press Request Client Documents.</p>' +
+      '<form id="rnForm" autocomplete="off" novalidate><div class="grid">' +
+      '<label class="f wide">Name (required)<input id="rn-name" maxlength="80" placeholder="e.g. Alex Example"></label>' +
+      '<label class="f">Mobile (for WhatsApp)<input id="rn-ph" type="tel" maxlength="20" placeholder="07..."></label>' +
+      '<label class="f">Email<input id="rn-em" type="email" maxlength="120"></label></div>' +
+      '<p id="rnMsg" role="alert" style="margin:0 0 8px;color:#b3261e;font-size:13px;font-weight:600"></p>' +
+      '<div class="add"><button type="submit" class="btn">Continue</button><button type="button" class="btn ghost" data-rnclose="1">Cancel</button></div></form>'
+  );
+  setTimeout(function () {
+    var f = $('#rn-name');
+    if (f) f.focus();
+  }, 50);
+}
+document.addEventListener('click', function (e) {
+  if (e.target && e.target.closest && e.target.closest('[data-rnclose]')) closeOv('rnOv');
+});
+document.addEventListener('submit', function (e) {
+  if (!e.target || e.target.id !== 'rnForm') return;
+  e.preventDefault();
+  var nm = ($('#rn-name').value || '').trim().replace(/\s+/g, ' '),
+    ph = ($('#rn-ph').value || '').trim(),
+    em = ($('#rn-em').value || '').trim(),
+    msg = $('#rnMsg');
+  if (!nm) {
+    msg.textContent = 'Add their name.';
+    $('#rn-name').focus();
+    return;
+  }
+  if (!bdIntl(ph) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
+    msg.textContent = 'Add a mobile number or an email address so you can send them the link.';
+    return;
+  }
+  var a = { name: nm };
+  if (ph) a.phone = ph;
+  if (em) a.email = em;
+  var data = { applicants: [a] };
+  if (T.id === 'mortgage') {
+    var tmp = { id: 'new', applicants: data.applicants, clientNo: '' };
+    givePersonNos(tmp);
+    if (tmp.clientNo) data.clientNo = tmp.clientNo;
+  }
+  if (!data.clientNo) data.clientNo = nextClientNo();
+  tagTr(data);
+  var ref = col.doc();
+  data.createdAt = Date.now();
+  data.updatedAt = data.createdAt;
+  data.tasks = [];
+  data.notes = [];
+  closeOv('rnOv');
+  write(ref.id, function () {
+    return ref.set(data);
+  }).then(function () {
+    var n = 0,
+      t = setInterval(function () {
+        var c = casesAll.filter(function (x) {
+          return x.id === ref.id;
+        })[0];
+        if (c || ++n > 20) {
+          clearInterval(t);
+          if (c) rcptAsk(c);
+        }
+      }, 100);
+  });
+});
 document.addEventListener('click', function (e) {
   var b = e.target && e.target.closest && e.target.closest('#rcptBtn');
   if (!b) return;

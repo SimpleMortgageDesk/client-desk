@@ -521,5 +521,10 @@
   "name": "drawopen",
   "file": "drawopen.js",
   "kind": "browser"
+ },
+ {
+  "name": "rcptnew",
+  "file": "rcptnew.js",
+  "kind": "browser"
  }
 ]

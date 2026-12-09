@@ -229,6 +229,10 @@ function evClickNav(e) {
     apOpen(null, iso(TODAY));
     return true;
   }
+  if (nv && nv.dataset.v === 'rcptnew') {
+    rcptNewClient();
+    return true;
+  }
   if (nv && nv.dataset.v === 'readdoc') {
     drStart();
     return true;
