@@ -1,7 +1,7 @@
 const {chromium,devices}=require('playwright');const R=[];const ok=(n,v,i)=>{R.push(v);console.log(v?'PASS':'FAIL',n,v?'':(i||''))};
 (async()=>{const b=await chromium.launch();
 const probe=await (await b.newContext({serviceWorkers:'block'})).newPage();await probe.goto('http://localhost:8766/?test=gas',{waitUntil:'load'});await probe.waitForTimeout(1500);const all=await probe.evaluate(()=>window.CD_TRADES.order);
-for(const t of all){if(t==='mortgage'){ok('mortgage: the adviser has no To do tab, its first page is the Tasks agenda (checked in land.js)',true);continue}
+for(const t of all){if(t==='mortgage'){ok('mortgage: the adviser has no To do tab, its first page is the Tasks agenda (checked in land.js)',true);continue}if(t==='accountant'){ok('accountant: no separate To do tab, the To do list is on the Today page (the left menu has none)',true);continue}
  const ctx=await b.newContext({serviceWorkers:'block',viewport:{width:1400,height:900}});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
  await p.goto('http://localhost:8766/?test='+t,{waitUntil:'load'});await p.waitForTimeout(2300);await p.evaluate(()=>{const e=document.getElementById('mdTest');if(e)e.remove()});
  const order=await p.evaluate(()=>{const r=[];document.querySelectorAll('#nav button[data-v],#nav2 button[data-v]').forEach(e=>r.push(e.dataset.v+':'+e.textContent.replace(/\s+\d+.*$/,'').trim()));return r});

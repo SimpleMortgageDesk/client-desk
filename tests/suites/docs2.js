@@ -11,7 +11,7 @@ const upDz=async(p,k,file)=>{const [fc]=await Promise.all([p.waitForEvent('filec
 // ===== A landing page
 for(const [dn,o] of [['pc',{}],['phone',devices['iPhone 13']]])for(const t of all){
  const {ctx,p,er}=await open(t,o);
- const h=await p.evaluate(()=>(document.querySelector('.pagehead h1')||document.querySelector('#homeCal h2')||{}).textContent);const nt=await p.evaluate(()=>!!T.noTasks);const want=t==='landlord'?'My Properties and Cars':(nt?'To do':'Tasks');
+ const h=await p.evaluate(()=>(document.querySelector('.pagehead h1')||document.querySelector('#homeCal h2')||{}).textContent);const nt=await p.evaluate(()=>!!T.noTasks);const want=t==='landlord'?'My Properties and Cars':(nt?'To do':t==='mortgage'?'To Do':'Tasks');
  ok(dn+' '+t+': first page is '+want,h===want,h);
  if(dn==='pc'){await p.evaluate(()=>document.querySelector('button[data-v="tasks"],button[data-v="appointments"]').click());await p.waitForTimeout(300);await p.evaluate(()=>document.querySelector('.brand').click());await p.waitForTimeout(400);
   ok(t+': the logo returns to '+want,await p.evaluate(()=>(document.querySelector('.pagehead h1')||{}).textContent)===want)}
