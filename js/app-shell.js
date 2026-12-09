@@ -45,7 +45,7 @@ function renderNav() {
       ['cases', 'All ' + NS()],
       ['tasks', 'Tasks'],
       ['calculator', 'Mortgage Calculator'],
-      ['sdlt', 'Stamp duty calculator'],
+      ['sdlt', 'Stamp duty'],
       ['appointments', 'Calendar'],
       ['notebook', 'Notebook'],
       ['birthdays', 'Birthdays'],
@@ -101,7 +101,11 @@ function renderNav() {
     myhome: 1,
     more: 1
   };
-  if (mgNav) tools.appointments = 1;
+  if (mgNav) {
+    tools.appointments = 1;
+    tools.calculator = 0;
+    tools.sdlt = 0;
+  }
   if (T.calTab) tools.tasks = 1;
   if (T.calTab && tdAnch === 'tasks') {
     tools.todo = 1;

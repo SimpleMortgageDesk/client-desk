@@ -5,8 +5,8 @@ for(const [mode,o] of [['desk',{viewport:{width:1300,height:1000}}],['touch',{..
  await p.goto('http://localhost:8766/?test=mortgage');await p.waitForTimeout(2400);
  if(mode==='touch'){await p.evaluate(()=>document.getElementById('mnuBtn').click());await p.waitForTimeout(250)}
  const nav=await p.evaluate(()=>[...document.querySelectorAll('#mnuPanel button,#sideTools button,#nav2 button,#nav button,[data-v]')].filter(b=>b.getClientRects().length).map(b=>b.innerText.trim()).filter(Boolean));
- const i1=nav.indexOf('Mortgage Calculator'),i2=nav.indexOf('Stamp duty calculator');
- ok(mode+': menu has Stamp duty calculator straight after Mortgage Calculator',i1>-1&&i2===i1+1,JSON.stringify(nav));
+ const i1=nav.indexOf('Mortgage Calculator'),i2=nav.indexOf('Stamp duty');
+ ok(mode+': menu has Stamp duty straight after Mortgage Calculator',i1>-1&&i2===i1+1,JSON.stringify(nav));
  await p.evaluate(()=>{const b=[...document.querySelectorAll('[data-v]')].find(x=>/Stamp duty/.test(x.innerText)&&x.getClientRects().length);b.click()});await p.waitForTimeout(500);
  const tot=async(price,type,nr)=>{await p.fill('#sdPrice',String(price));await p.selectOption('#sdType',type);await p.evaluate(v=>{const c=document.getElementById('sdNR');c.checked=v;c.dispatchEvent(new Event('change',{bubbles:true}))},!!nr);await p.waitForTimeout(80);return p.evaluate(()=>{const e=document.querySelector('#sdOut .cbig');return e?e.innerText:''})};
  if(mode==='desk'){
