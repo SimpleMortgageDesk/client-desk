@@ -927,6 +927,7 @@ function caseRowHTML(c, ing) {
     esc(names(c)) +
     '</b>' +
     (mg ? propTag(c) : cno(c)) +
+    (T.tenancyMode ? '' : cwaHTML(c.applicants)) +
     (mg && isSpv(c) && pnames(c) !== 'Unnamed client'
       ? '<div class="muted" style="font-size:12px">Directors: ' + esc(pnames(c)) + '</div>'
       : '') +
@@ -942,7 +943,7 @@ function caseRowHTML(c, ing) {
             '<td>' +
             (tnCurrent(c)
               .map(function (tn) {
-                return esc(tnNames(tn) || 'Unnamed tenant');
+                return esc(tnNames(tn) || 'Unnamed tenant') + cwaHTML(tn.people);
               })
               .join('<br>') || '<span class="muted">None</span>') +
             '</td>'
@@ -1292,6 +1293,33 @@ function elinks(m) {
   m = String(m || '').trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) return '';
   return '<a href="mailto:' + esc(m) + '" target="_blank" rel="noopener">Send email</a>';
+}
+/* a phone number with a one-tap WhatsApp button, shown next to a client's name in the lists */
+function cwaOne(name, phone) {
+  var d = String(phone || '').replace(/[^\d+]/g, '');
+  if (d.replace(/\D/g, '').length < 7) return '';
+  var intl = d.charAt(0) === '+' ? d.slice(1) : d.charAt(0) === '0' ? '44' + d.slice(1) : d;
+  return (
+    '<span class="cwa"><a class="cwph" href="tel:' +
+    esc(d) +
+    '" title="Call ' +
+    esc(name || 'this client') +
+    '">' +
+    esc(String(phone).trim()) +
+    '</a><a class="cwab" href="https://wa.me/' +
+    esc(intl) +
+    '" target="_blank" rel="noopener" aria-label="Send ' +
+    esc(name || 'this client') +
+    ' a WhatsApp message" title="Send a WhatsApp message">WhatsApp</a></span>'
+  );
+}
+function cwaHTML(list) {
+  var out = [];
+  (list || []).forEach(function (p) {
+    var h = cwaOne(p && p.name, p && p.phone);
+    if (h && out.length < 2) out.push(h);
+  });
+  return out.length ? '<div class="cwal">' + out.join('') + '</div>' : '';
 }
 function plinks(p) {
   var d = String(p || '').replace(/[^\d+]/g, '');

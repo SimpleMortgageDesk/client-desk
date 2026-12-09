@@ -3,6 +3,7 @@
    Part of the click handling that app-events.js hands out one area at a time: each function returns true when it dealt with the click.
    All the app-*.js files share one page: they are loaded in this order by index.html and use each other's functions. */
 function evClickNav(e) {
+  if (e.target.closest && e.target.closest('.cwa')) return true;
   var cb = e.target.closest && e.target.closest('[data-coltoggle]');
   if (cb) {
     var ck = cb.getAttribute('data-coltoggle'),

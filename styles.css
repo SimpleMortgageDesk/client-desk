@@ -1491,3 +1491,11 @@ td.cnocol,th.cnoh{display:none}
 #apCalOv{position:fixed;inset:0;z-index:420;background:rgba(8,14,18,.5);display:flex;align-items:center;justify-content:center;padding:16px}.apcalbox{background:var(--bg,#fff);color:var(--ink,#101C26);width:min(360px,100%);border-radius:14px;padding:14px;box-shadow:0 18px 50px rgba(16,28,38,.35)}.apcalbox .apdd{padding:11px 0;font-size:15px}.apcsel{display:flex;gap:6px}.apcsel select{padding:8px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:inherit}.apdsel2 input[readonly]{cursor:pointer}
 .aphead{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-24px;z-index:3;background:var(--surface);margin:-16px -16px 10px;padding:12px 16px;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}.aphead h2{margin:0}.aphb{display:flex;gap:8px;flex:none}@media(max-width:420px){.aphead h2{font-size:16px}.aphb .btn{padding:8px 12px}}
 #rcptBtn{background:linear-gradient(180deg,#F8B676,#F0913E);border:1px solid #D9792B;color:#2B1500;font-weight:700;box-shadow:0 1px 5px rgba(217,121,43,.28)}#rcptBtn:hover,#rcptBtn:focus-visible{background:linear-gradient(180deg,#FAC48F,#F29A4D);color:#2B1500}
+/* phone number and WhatsApp button next to a client's name in the lists */
+.cwal{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.cwa{display:inline-flex;align-items:center;gap:8px;font-size:12.5px}
+.cwph{color:var(--ink);text-decoration:none;font-variant-numeric:tabular-nums}
+.cwph:hover{text-decoration:underline}
+.cwab{background:#E3F4EC;color:#0A5A43;border:1px solid #BFE3D2;border-radius:99px;padding:1px 9px;font-weight:700;font-size:12px;text-decoration:none}
+.cwab:hover{background:#D3EDE1}
+:root[data-theme="dark"] .cwab{background:#143A2E;color:#9FE0C4;border-color:#27594A}

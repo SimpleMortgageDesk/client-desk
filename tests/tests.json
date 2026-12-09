@@ -526,5 +526,10 @@
   "name": "rcptnew",
   "file": "rcptnew.js",
   "kind": "browser"
+ },
+ {
+  "name": "cwa",
+  "file": "cwa.js",
+  "kind": "browser"
  }
 ]
