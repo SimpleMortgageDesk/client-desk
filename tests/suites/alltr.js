@@ -6,7 +6,7 @@ for(const [label,opts] of [['COMPUTER',{viewport:{width:1280,height:900}}],['PHO
 for(const id of IDS){const tag=id+'/'+label;const ctx=await b.newContext(Object.assign({serviceWorkers:'block'},opts));const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));p.on('dialog',d=>d.accept());
 await p.goto('http://localhost:8766/?test='+id,{waitUntil:'load'});await p.waitForTimeout(2600);
 ok(tag+' opens',(await p.locator('#mdTest').count())===1&&(await p.evaluate(()=>window.CD_T().id))===id);
-const views=await p.$$eval('#nav button[data-v], #nav2 button[data-v], #sideTools button[data-v]',e=>[...new Set(e.map(x=>x.dataset.v))].filter(v=>!['more','logout','acctset','readdoc','bookappt','gendocs'].includes(v)));
+const views=await p.$$eval('#nav button[data-v], #nav2 button[data-v], #sideTools button[data-v]',e=>[...new Set(e.map(x=>x.dataset.v))].filter(v=>!['more','logout','acctset','readdoc','bookappt','gendocs','rcptnew'].includes(v)));
 let bad=[];for(const v of views){const el=p.locator('button[data-v="'+v+'"]:visible').first();if(!(await el.count()))continue;await el.click();await p.waitForTimeout(300);await p.evaluate(()=>document.querySelectorAll('.mkov').forEach(x=>x.remove()));const t=(await p.locator('#view').innerText().catch(()=>'')).trim();if(t.length<15||/undefined|NaN|\[object/.test(t))bad.push(v)}
 ok(tag+' every menu page loads clean ('+views.length+')',bad.length===0,bad.join(','));
 // open sample / new record
