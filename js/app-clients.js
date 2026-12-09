@@ -1122,8 +1122,7 @@ function apDpRender() {
     tv = $('#apTime').value || '10:00',
     dur = +($('#apDur') || {}).value || 30,
     pp = dv.split('-'),
-    s0 = apMin(tv),
-    tIso = iso(TODAY);
+    s0 = apMin(tv);
   var live = appts.filter(function (x) {
       return (x.status || 'booked') === 'booked' && x.id !== apEditId;
     }),
