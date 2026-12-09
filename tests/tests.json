@@ -531,5 +531,10 @@
   "name": "cwa",
   "file": "cwa.js",
   "kind": "browser"
+ },
+ {
+  "name": "tabtips",
+  "file": "tabtips.js",
+  "kind": "browser"
  }
 ]

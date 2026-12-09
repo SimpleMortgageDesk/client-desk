@@ -981,12 +981,24 @@ function renderSide() {
       '<div id="sideTools"><div class="sh acctname"><b>Account</b>' +
       (an ? '<strong class="an">' + esc(an) + '</strong>' : '') +
       (lm ? '<span class="am">Logged in with<br><b>' + esc(lm) + '</b></span>' : '') +
-      '</div><button type="button" class="sbtn" data-v="tradesmen"' +
+      '</div><button type="button" class="sbtn" title="' +
+      esc(tabTip('tradesmen')) +
+      '" data-v="tradesmen"' +
       (view === 'tradesmen' ? ' aria-current="page"' : '') +
-      '>My tradesmen</button><button type="button" class="sbtn" data-gnopen="1">Reports and agreements</button><button type="button" class="sbtn" data-v="notebook"' +
+      '>My tradesmen</button><button type="button" class="sbtn" title="' +
+      esc(tabTip('gendocs')) +
+      '" data-gnopen="1">Reports and agreements</button><button type="button" class="sbtn" title="' +
+      esc(tabTip('notebook')) +
+      '" data-v="notebook"' +
       (view === 'notebook' ? ' aria-current="page"' : '') +
-      '>Notebook</button><button type="button" class="sbtn" data-bookappt="1">Book appointment</button>' +
-      '<button type="button" class="sbtn acct" data-sideacct="1" style="margin:auto 0 6px">Settings</button><button type="button" class="sbtn logout" id="logoutBtn">Log out</button></div>';
+      '>Notebook</button><button type="button" class="sbtn" title="' +
+      esc(tabTip('bookappt')) +
+      '" data-bookappt="1">Book appointment</button>' +
+      '<button type="button" class="sbtn acct" title="' +
+      esc(tabTip('acctset')) +
+      '" data-sideacct="1" style="margin:auto 0 6px">Settings</button><button type="button" class="sbtn logout" title="' +
+      esc(tabTip('logout')) +
+      '" id="logoutBtn">Log out</button></div>';
     return;
   }
   var items = toolItems(
@@ -1017,7 +1029,9 @@ function renderSide() {
   var assetsBtn =
     '<button type="button" class="sbtn" data-v="assets"' +
     (view === 'assets' || view === 'myhome' || view === 'mycar' ? ' aria-current="page"' : '') +
-    '>My Properties and Cars</button>';
+    ' title="' +
+    esc(tabTip('assets')) +
+    '">My Properties and Cars</button>';
   var an2 = bizName() || profA().name || '',
     lm2 = (window.CD_loginMail && window.CD_loginMail()) || '';
   s.innerHTML =
@@ -1033,6 +1047,7 @@ function renderSide() {
           '<button type="button" class="sbtn" data-v="' +
           i[0] +
           '"' +
+          (tabTip(i[0]) ? ' title="' + esc(tabTip(i[0])) + '"' : '') +
           (view === i[0] ? ' aria-current="page"' : '') +
           '>' +
           i[1] +
@@ -1044,7 +1059,11 @@ function renderSide() {
         );
       })
       .join('') +
-    '<button type="button" class="sbtn acct" data-sideacct="1">Settings</button><button type="button" class="sbtn logout" id="logoutBtn">Log out</button></div>';
+    '<button type="button" class="sbtn acct" data-sideacct="1" title="' +
+    esc(tabTip('acctset')) +
+    '">Settings</button><button type="button" class="sbtn logout" id="logoutBtn" title="' +
+    esc(tabTip('logout')) +
+    '">Log out</button></div>';
 }
 function renderRem() {
   var s = $('#homeRem');

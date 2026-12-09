@@ -177,6 +177,7 @@ function renderNav() {
           '<button data-v="' +
           i[0] +
           '"' +
+          (tabTip(i[0]) ? ' title="' + esc(tabTip(i[0])) + '"' : '') +
           (view === i[0] || (view === 'mycar' && i[0] === 'assets') ? ' aria-current="page"' : '') +
           '>' +
           i[1] +
@@ -276,7 +277,12 @@ function phoneMenu() {
     var v = x.dataset.v;
     if (v === 'more' || v === 'logout' || v === 'acctset' || seen[v]) return;
     seen[v] = 1;
-    rows.push({ v: v, h: x.innerHTML, cur: x.getAttribute('aria-current') === 'page' });
+    rows.push({
+      v: v,
+      h: x.innerHTML,
+      cur: x.getAttribute('aria-current') === 'page',
+      tip: x.getAttribute('title') || ''
+    });
   });
   if (T && T.tenancyMode) {
     if (!seen.notebook) rows.push({ v: 'notebook', h: 'Notebook', cur: view === 'notebook' });
@@ -837,6 +843,43 @@ var colsHide = (function () {
     return [];
   }
 })();
+/* a short "what does it do" note for each menu tab, shown when the pointer rests on it (and read out by screen readers) */
+function tabTip(v) {
+  var mg = T.id === 'mortgage',
+    tips = {
+      tasks: mg
+        ? 'Your to-do list: tasks due today, overdue and coming up, with your appointments diary.'
+        : 'Your day at a glance: today’s tasks, appointments and reminders.',
+      todo: 'Your own to-do list: what needs doing today and in the days ahead.',
+      reminders: 'Dates coming up that you should not miss, such as renewals, reviews and deadlines.',
+      cases: 'Every ' + N1() + ' in one list. Search, sort and open any of them.',
+      assets: 'Your own home and cars, with insurance, MOT and service dates and documents.',
+      appointments: 'Book and manage appointments, and send reminders by WhatsApp, text or email.',
+      clients: 'The people and businesses you deal with, and their contact details.',
+      invoices: 'Make quotes and invoices, and see what has been paid.',
+      calculator:
+        T.calcKind === 'tax'
+          ? 'Quick tax calculations for a client: VAT, sole trader and company director.'
+          : 'Work out monthly mortgage payments for different amounts, rates and terms.',
+      sdlt: 'Work out the stamp duty on a property purchase.',
+      notebook: 'Your own notes, not linked to any client.',
+      birthdays: 'See whose birthday is coming up and send a message with one tap.',
+      marketing: 'Messages and contact lists for keeping in touch with your clients.',
+      rcptnew: 'Get a link to send a new client, so they can photograph and send you their documents.',
+      tradesmen: 'The tradespeople you use for repairs and jobs.',
+      gendocs: 'Make tenancy agreements and reports.',
+      bookappt: 'Book an appointment.',
+      readdoc: 'Read a document or a photo of one on this device.',
+      acctset: 'Your details, business settings and security.',
+      logout: 'Sign out of this device.'
+    };
+  if (T.tenancyMode) {
+    tips.tasks = 'A calendar of your appointments and key dates.';
+    tips.cases = 'Your properties in one list.';
+    tips.assets = 'Your properties and cars, with certificates, tenants, rent and documents.';
+  }
+  return tips[v] || '';
+}
 /* the Stage column and the stage filter are for the mortgage adviser only */
 function caseCols() {
   return T.cols.filter(function (x) {
