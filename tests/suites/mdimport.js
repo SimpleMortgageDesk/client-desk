@@ -38,6 +38,7 @@ console.log(JSON.stringify(rec));
 ok((two?'two-trade: ':'')+'tasks, notes (with a table) and protection notes came across intact',rec&&rec.tasks===3&&rec.open===2&&rec.notes===2&&rec.prot===1&&rec.tbl&&rec.res==='Demo Bank',JSON.stringify(rec));
 if(two)ok('two-trade: imported cases were tagged with the mortgage trade',rec&&rec.tr==='mortgage',JSON.stringify(rec));
 await p.evaluate(()=>document.querySelector('[data-v="tasks"]').click());await p.waitForTimeout(800);
+await p.evaluate(()=>{var b=document.querySelector('[data-trf="open"]');if(b)b.click()});await p.waitForTimeout(400);
 const tk=await p.evaluate(()=>document.querySelector('#view').innerText.replace(/\s+/g,' '));
 ok((two?'two-trade: ':'')+'the open tasks show on the Tasks page and the appointment on the agenda',/Chase the valuation/.test(tk)&&/Send the offer pack/.test(tk)&&/MR TEST PERSON1/.test(tk),tk.slice(0,400));
 ok((two?'two-trade: ':'')+'no script errors',er.length===0,er.join('|'));await ctx.close()}
