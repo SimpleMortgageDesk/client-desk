@@ -1491,35 +1491,3 @@ td.cnocol,th.cnoh{display:none}
 #apCalOv{position:fixed;inset:0;z-index:420;background:rgba(8,14,18,.5);display:flex;align-items:center;justify-content:center;padding:16px}.apcalbox{background:var(--bg,#fff);color:var(--ink,#101C26);width:min(360px,100%);border-radius:14px;padding:14px;box-shadow:0 18px 50px rgba(16,28,38,.35)}.apcalbox .apdd{padding:11px 0;font-size:15px}.apcsel{display:flex;gap:6px}.apcsel select{padding:8px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:inherit}.apdsel2 input[readonly]{cursor:pointer}
 .aphead{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-24px;z-index:3;background:var(--surface);margin:-16px -16px 10px;padding:12px 16px;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}.aphead h2{margin:0}.aphb{display:flex;gap:8px;flex:none}@media(max-width:420px){.aphead h2{font-size:16px}.aphb .btn{padding:8px 12px}}
 #rcptBtn{background:linear-gradient(180deg,#F8B676,#F0913E);border:1px solid #D9792B;color:#2B1500;font-weight:700;box-shadow:0 1px 5px rgba(217,121,43,.28)}#rcptBtn:hover,#rcptBtn:focus-visible{background:linear-gradient(180deg,#FAC48F,#F29A4D);color:#2B1500}
-/* mortgage adviser home: number cards, calendar, tasks and reviews */
-.mgd{display:flex;flex-direction:column;gap:14px}
-.mgcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media (min-width:900px){.mgcards{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.mgc{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;cursor:pointer;box-shadow:0 1px 3px rgba(16,28,38,.05);color:var(--ink)}
-.mgc:hover{border-color:var(--accent)}
-.mgc b{font-size:14.5px;font-weight:700}
-.mgc .mgn{font-size:30px;font-weight:700;line-height:1.15;color:var(--accent)}
-.mgc small{font-size:12.5px;color:var(--muted)}
-.mgc.c4 .mgn{color:#C45A00}
-.mgc.c4{background:linear-gradient(135deg,var(--surface) 55%,#FFF1E3)}
-.mgc.c1{background:linear-gradient(135deg,var(--surface) 55%,var(--accent-soft))}
-.mgrow{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
-@media (min-width:1100px){.mgrow{grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr)}}
-.mgd #homeCal{max-height:none;height:auto;overflow:visible}
-.mgside{padding:0;overflow:hidden;min-height:260px}
-.mgtabs{display:flex;gap:6px;padding:12px 12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.mgt{border:0;background:var(--surface2);border-radius:8px 8px 0 0;padding:9px 14px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
-.mgt.on{background:var(--accent-soft);color:var(--accent);border-bottom-color:var(--accent)}
-.mgtn{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--surface);font-size:12px;text-align:center;margin-left:4px}
-.mgbody{padding:10px 12px 14px;display:flex;flex-direction:column;gap:8px;max-height:640px;overflow:auto}
-.mgempty{text-align:center;padding:36px 12px}
-.mgtick{width:44px;height:44px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;border:2px solid var(--accent);color:var(--accent);font-size:22px}
-.mgchk{width:22px;height:22px;margin:2px 10px 0 0;flex:none;accent-color:var(--accent)}
-.mgbody .si{display:flex;align-items:flex-start}
-.mgd .hp{height:auto;min-height:0;max-height:none;overflow:visible;grid-area:auto;position:static}
-.mgd #homeCal{grid-area:auto;max-height:none;padding:16px;background:var(--surface)}
-.mgd #homeCal .apwrap{grid-template-columns:minmax(0,1fr)}
-.mgd #homeCal .apcell{min-height:92px}
-.mgd .mgside{padding:0;overflow:hidden;background:var(--surface)}
-.mgd .htk{background:var(--surface)}
-@media (max-width:1099px){.mgrow{display:flex;flex-direction:column}.mgrow .mgside{order:-1}}

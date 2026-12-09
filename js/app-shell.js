@@ -722,24 +722,18 @@ function render() {
       (TDP && !$('#tdPanel')) ||
       (CALV && !$('#homeCal'))
     ) {
-      if (T.id === 'mortgage')
-        v.innerHTML =
-          '<div class="mgd"><div id="mgCards"></div><div class="mgrow"><section class="hp" id="homeCal" aria-label="Calendar"></section><section class="hp mgside" id="mgTabs" aria-label="Tasks and reviews"></section></div><section class="hp htk" aria-label="All tasks"><div class="pagehead"><h1>All tasks</h1><span class="muted">Due today first, then overdue, then soonest</span></div><div class="tpage">' +
-          taskShell() +
-          '</div></section></div>';
-      else
-        v.innerHTML =
-          '<div class="homesplit' +
-          (CALV ? ' nocal' : ' calfull') +
-          '"><section class="hp" id="homeCal" aria-label="Appointments calendar"></section>' +
-          (CALV
-            ? ''
-            : TDP
-              ? '<section class="hp htk" id="tdPanel" aria-label="To do"></section>'
-              : '<section class="hp htk" aria-label="Tasks"><div class="pagehead"><h1>Tasks</h1><span class="muted">Due today first, then overdue, then soonest</span></div><div class="tpage">' +
-                taskShell() +
-                '</div></section>') +
-          '<aside class="hp hrem" id="homeRem" aria-label="Upcoming reminders"></aside></div>';
+      v.innerHTML =
+        '<div class="homesplit' +
+        (CALV ? ' nocal' : ' calfull') +
+        '"><section class="hp" id="homeCal" aria-label="Appointments calendar"></section>' +
+        (CALV
+          ? ''
+          : TDP
+            ? '<section class="hp htk" id="tdPanel" aria-label="To do"></section>'
+            : '<section class="hp htk" aria-label="Tasks"><div class="pagehead"><h1>Tasks</h1><span class="muted">Due today first, then overdue, then soonest</span></div><div class="tpage">' +
+              taskShell() +
+              '</div></section>') +
+        '<aside class="hp hrem" id="homeRem" aria-label="Upcoming reminders"></aside></div>';
     }
     var hc = $('#homeCal');
     if (hc && !$('#apOv')) hc.innerHTML = apHome();
@@ -748,7 +742,6 @@ function render() {
     if (tp && !(tae && /^(INPUT|TEXTAREA|SELECT)$/.test(tae.tagName) && tp.contains(tae)))
       tp.innerHTML = tdPanelHtml();
     if (!CALV && !TDP) renderTray();
-    if (T.id === 'mortgage') mgdFill();
     renderRem();
   } else if (view === 'notebook') {
     if (!$('#nbMain') || !v.contains($('#nbMain'))) {

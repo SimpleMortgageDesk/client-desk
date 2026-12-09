@@ -36,7 +36,6 @@ var FILES = [
   'js/app-leases.js',
   'js/app-assets.js',
   'js/app-todo.js',
-  'js/app-mgdash.js',
   'js/app-person.js',
   'js/app-dates.js',
   'js/app-import.js',

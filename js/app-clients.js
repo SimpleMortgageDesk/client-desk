@@ -1023,7 +1023,7 @@ function apHome() {
       '<div class="aphead" style="margin-bottom:6px"><h2 style="font-size:' +
       (T.tenancyMode || T.calTab ? '20' : '15') +
       'px">' +
-      'Calendar' +
+      (T.id === 'mortgage' ? 'Month view' : 'Calendar') +
       '</h2><button type="button" class="btn ghost sm" data-hmtog="0">' +
       (T.id === 'mortgage' ? 'Back to agenda' : 'List view') +
       '</button></div>' +
