@@ -43,7 +43,7 @@ function renderNav() {
     /* the mortgage adviser's menu: All cases and Tasks across the top; the tools down the side */
     items = [
       ['cases', 'All ' + NS()],
-      ['tasks', 'Tasks'],
+      ['tasks', 'To Do'],
       ['calculator', 'Mortgage Calculator'],
       ['sdlt', 'Stamp duty'],
       ['appointments', 'Calendar'],
@@ -730,7 +730,9 @@ function render() {
           ? ''
           : TDP
             ? '<section class="hp htk" id="tdPanel" aria-label="To do"></section>'
-            : '<section class="hp htk" aria-label="Tasks"><div class="pagehead"><h1>Tasks</h1><span class="muted">Due today first, then overdue, then soonest</span></div><div class="tpage">' +
+            : '<section class="hp htk" aria-label="Tasks"><div class="pagehead"><h1>' +
+              (T.id === 'mortgage' ? 'To Do' : 'Tasks') +
+              '</h1><span class="muted">Due today first, then overdue, then soonest</span></div><div class="tpage">' +
               taskShell() +
               '</div></section>') +
         '<aside class="hp hrem" id="homeRem" aria-label="Upcoming reminders"></aside></div>';

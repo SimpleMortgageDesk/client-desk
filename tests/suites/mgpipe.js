@@ -5,7 +5,7 @@ const p=await (await b.newContext({viewport:vp,serviceWorkers:'block'})).newPage
 await p.goto('http://localhost:8766/?test=mortgage');await p.waitForTimeout(2300);
 if(lab==='phone')await p.evaluate(()=>{const e=document.querySelector('#mnuBtn');e&&e.click()});
 ok(lab+': no Pipeline in the menu',await p.evaluate(()=>![...document.querySelectorAll('button,a')].some(x=>/^Pipeline$/.test(x.textContent.trim()))));
-ok(lab+': All cases and Tasks are still there',await p.evaluate(()=>['All cases','Tasks'].every(t=>[...document.querySelectorAll('button')].some(x=>x.textContent.trim()===t))));
+ok(lab+': All cases and To Do are still there',await p.evaluate(()=>['All cases','To Do'].every(t=>[...document.querySelectorAll('button')].some(x=>x.textContent.trim()===t))));
 await p.evaluate(()=>{view='pipeline';render()});await p.waitForTimeout(400);
 ok(lab+': going to the pipeline by any other route shows All cases instead',await p.evaluate(()=>!/Pipeline/.test(document.querySelector('.pagehead h1')?document.querySelector('.pagehead h1').innerText:'')&&/All cases/i.test(document.querySelector('.pagehead h1')?document.querySelector('.pagehead h1').innerText:'')));
 ok(lab+': no script errors',er.length===0,er.join('|'));await p.close()}
