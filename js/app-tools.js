@@ -992,9 +992,6 @@ function renderSide() {
   var items = toolItems(
     T.calTab
       ? [
-          ['todo', 'To do'],
-          ['reminders', 'Reminders'],
-          ['calculator', 'Tax Calculator'],
           ['invoices', 'Quotes & invoices'],
           ['notebook', 'Notebook'],
           ['birthdays', 'Birthdays'],

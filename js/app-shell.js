@@ -80,6 +80,10 @@ function renderNav() {
       ['reminders', 'Reminders']
     );
   }
+  if (T.calTab && !T.tenancyMode)
+    items = items.filter(function (i) {
+      return i[0] !== 'todo' && i[0] !== 'reminders';
+    });
   var dc = dueCount(),
     tdc = allTasks().filter(function (x) {
       return trBucket(x) === 'over';
@@ -114,7 +118,7 @@ function renderNav() {
   /* every other trade: the top menu is just Today, the main list and (where it has one) Appointments;
      everything else is in the tools menu (the side menu on a computer, the same Menu button on a phone) */
   if (!T.tenancyMode && !mgNav) {
-    var topKeep = { tasks: 1, cases: 1, appointments: 1 },
+    var topKeep = { tasks: 1, cases: 1, appointments: 1, calculator: T.calTab ? 1 : 0 },
       ORD = [
         'tasks',
         'cases',

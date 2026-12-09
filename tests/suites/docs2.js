@@ -19,7 +19,7 @@ for(const [dn,o] of [['pc',{}],['phone',devices['iPhone 13']]])for(const t of al
 {const {ctx,p}=await open('both');
  ok('both (landlord first): opens on My Properties and Cars',await p.evaluate(()=>(document.querySelector('.pagehead h1')||{}).textContent)==='My Properties and Cars');
  await p.evaluate(()=>{const x=[...document.querySelectorAll('#trSw button')].find(e=>e.getAttribute('aria-pressed')!=='true');x&&x.click()});await p.waitForTimeout(700);
- ok('both: switching to the other trade lands on the Tasks page',await p.evaluate(()=>(document.querySelector('.pagehead h1')||{}).textContent===(T.noTasks?'To do':'Tasks')));
+ ok('both: switching to the other trade lands on the Tasks page',await p.evaluate(()=>(document.querySelector('.pagehead h1')||{}).textContent===(T.noTasks?'To do':T.id==='mortgage'?'To Do':'Tasks')));
  await p.evaluate(()=>{const x=[...document.querySelectorAll('#trSw button')].find(e=>e.getAttribute('aria-pressed')!=='true');x&&x.click()});await p.waitForTimeout(700);
  ok('both: switching back to landlord lands on My Properties and Cars',await p.evaluate(()=>(document.querySelector('.pagehead h1')||{}).textContent)==='My Properties and Cars');await ctx.close()}
 // ===== B delete: rental property documents
