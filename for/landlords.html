@@ -17,21 +17,21 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"MySimpleDesk","applicationCategory":"BusinessApplication","operatingSystem":"Web browser, Android","url":"https://mysimpledesk.co.uk/for/landlords","description":"A simple app for landlords: tenants, rent paid and overdue, gas safety, EICR and EPC dates, tenancy agreements and reminders. Saved in your own OneDrive or Google Drive. First year free.","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP","description":"First year free, no card needed"},"audience":{"@type":"Audience","audienceType":"landlords"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the tenancy agreement legal advice?","acceptedAnswer":{"@type":"Answer","text":"No. The agreements are templates for England that follow current government guidance. Always have important documents checked by a solicitor."}},{"@type":"Question","name":"Can I keep more than one property?","acceptedAnswer":{"@type":"Answer","text":"Yes. Each property has its own tenants, rent, certificates and renewal dates, and the Today screen shows what is due across all of them."}},{"@type":"Question","name":"What does it cost?","acceptedAnswer":{"@type":"Answer","text":"The first year is free and needs no card. After that the price is shown before you pay anything, and you can leave at any time with your records still in your own account."}},{"@type":"Question","name":"Where are my records kept?","acceptedAnswer":{"@type":"Answer","text":"In a folder in your own OneDrive or Google Drive. We do not collect, sell or read your records. Your customers' details are not on our computers, apart from a document PDF a customer sends you with Ask for documents, which waits in our secure storage until your app saves it in your own folder and is then deleted."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MySimpleDesk","item":"https://mysimpledesk.co.uk/home"},{"@type":"ListItem","position":2,"name":"For landlords","item":"https://mysimpledesk.co.uk/for/landlords"}]}]}</script>
 <script src="/config.js?v=202611221742"></script>
 <style>
-:root{--ink:#101C26;--muted:#4f6070;--line:#D4DBDF;--bg:#F6F8F7;--card:#fff;--acc:#0A6B50;--acc2:#0d8a66;--soft:#DCEFE8;--warn:#8A5A00;--warnsoft:#FBEFD2;--bad:#A3261F;--badsoft:#FADDD9;
+:root{--ink:#1B2A35;--muted:#5C6C78;--line:#E3EAE7;--bg:#FBFDFC;--card:#fff;--acc:#0A6B50;--acc2:#0d8a66;--soft:#EAF6F1;--warn:#8A5A00;--warnsoft:#FBEFD2;--bad:#A3261F;--badsoft:#FADDD9;
   --font:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased}
+body{margin:0;font-family:var(--font);color:var(--ink);background:linear-gradient(180deg,#F2FAF6 0,#FBFDFC 520px) var(--bg) no-repeat;line-height:1.55;-webkit-font-smoothing:antialiased}
 a{color:var(--acc)}
 .wrap{width:min(1120px,100% - 40px);margin:0 auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:10px;font:600 16px var(--font);text-decoration:none;border:1.5px solid var(--acc);cursor:pointer;transition:transform .12s,background .12s}
 .btn:hover{transform:translateY(-1px)}
-.btn.pri{background:var(--acc);color:#fff}
+.btn.pri{background:#12805F;border-color:#12805F;color:#fff}
 .btn.pri:hover{background:var(--acc2)}
 .btn.sec{background:#fff;color:var(--acc)}
 .btn.sm{padding:8px 14px;font-size:14.5px}
 /* header */
-header{position:sticky;top:0;z-index:10;background:rgba(246,248,247,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:10;background:rgba(251,253,252,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:18px;height:64px}
 .brand{font-weight:800;font-size:19px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px;white-space:nowrap}
 .brand i{width:26px;height:26px;border-radius:7px;background:var(--acc);display:inline-block;position:relative}
@@ -42,7 +42,7 @@ nav.links a{color:var(--muted);text-decoration:none;font-size:15px}
 nav.links a:hover{color:var(--ink)}
 header .acts{margin-left:auto;display:flex;gap:10px}
 /* trust bar: the main promise, straight under the menu */
-.trustbar{background:var(--soft);color:#0A4A38;font-size:15px;border-bottom:1px solid #BFE0D2}
+.trustbar{background:#EEF8F3;color:#0A4A38;font-size:15px;border-bottom:1px solid #D5EBE1}
 .trustbar .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;padding:10px 0;text-align:center}
 .trustbar svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .trustbar .hl{background:#fff;color:#0A4A38;font-weight:800;padding:5px 14px;border-radius:99px;border:1px solid #9FD2BD;animation:trustpulse 1.8s ease-in-out infinite}
