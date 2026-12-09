@@ -521,5 +521,10 @@
   "name": "drawopen",
   "file": "drawopen.js",
   "kind": "browser"
+ },
+ {
+  "name": "mgdash",
+  "file": "mgdash.js",
+  "kind": "browser"
  }
 ]

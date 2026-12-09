@@ -51,7 +51,7 @@ function tagTr(d) {
 }
 function applyTrade() {
   T = window.CD_T();
-  homeMonth = !!T.tenancyMode;
+  homeMonth = !!T.tenancyMode || T.id === 'mortgage';
   /* the calendar opens as a month view with the coming up appointments on top, for every trade */ /* each trade has its own colour theme */ document.body.setAttribute(
     'data-theme-trade',
     T.id || ''
