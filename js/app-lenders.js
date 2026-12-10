@@ -225,13 +225,13 @@ function lenBodyHTML() {
     '<input id="lenQ" type="search" autocomplete="off" placeholder="Type part of a name" aria-label="Find a ' +
     w +
     '"></label>' +
-    '<div class="lentools"><button type="button" class="btn ghost sm" id="lenEditBtn"></button></div>' +
+    '<div class="lentools"><button type="button" class="btn ghost sm" id="lenEditBtn"></button> <button type="button" class="btn ghost sm" id="lenSaveCopy">Save a copy</button> <label class="btn ghost sm lenload">Load a copy<input type="file" id="lenLoad" accept=".json,application/json" hidden></label> <span id="lenCopyMsg" class="muted" role="status"></span></div>' +
     '<div id="lenForm"></div><div id="lenList"></div>' +
     '<p class="muted lennote">Your user names and passwords are saved with the rest of your records, in your own cloud storage, and nowhere else. Do not use this on a shared computer.</p>'
   );
 }
 /* a box for one of the details kept against a lender */
-function lenBox(nm, f, type, val, what) {
+function lenBox(nm, f, type, val, what, max) {
   return (
     '<td><input class="leni" type="' +
     type +
@@ -241,7 +241,9 @@ function lenBox(nm, f, type, val, what) {
     f +
     '" value="' +
     esc(val || '') +
-    '" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="' +
+    '" maxlength="' +
+    (max || 120) +
+    '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="' +
     what +
     ' for ' +
     nm +
@@ -278,22 +280,25 @@ function lenUpdate() {
     out =
       '<div class="lentblw"><table class="lentbl"><thead><tr><th>' +
       (lenTab === 'prot' ? 'Provider' : 'Lender') +
-      '</th><th>BDM name</th><th>BDM phone no</th><th>BDM email</th><th>User name</th><th>Password</th>' +
+      '</th><th>BDM name</th><th>BDM phone no</th><th>BDM email</th><th>User name</th><th>Password</th><th>Agency no and notes</th>' +
       (lenEdit ? '<th><span class="sr">Remove</span></th>' : '') +
       '</tr></thead><tbody>';
     rows.forEach(function (l) {
       var lg = m.login[l.n] || {},
         nm = esc(l.n);
       out +=
-        '<tr><td class="lenn"><a class="lenb" style="--h:' +
-        lenHue(l.n) +
-        '" href="' +
-        esc(lenHref(l.u)) +
-        '" target="_blank" rel="noopener noreferrer" title="Open ' +
-        nm +
-        ' in a new tab">' +
-        nm +
-        '</a>' +
+        '<tr><td class="lenn">' +
+        (l.u
+          ? '<a class="lenb" style="--h:' +
+            lenHue(l.n) +
+            '" href="' +
+            esc(lenHref(l.u)) +
+            '" target="_blank" rel="noopener noreferrer" title="Open ' +
+            nm +
+            ' in a new tab">' +
+            nm +
+            '</a>'
+          : '<span class="lenb" style="--h:' + lenHue(l.n) + '">' + nm + '</span>') +
         (l.own ? ' <small class="muted">(yours)</small>' : '') +
         '</td>' +
         lenBox(nm, 'bn', 'text', lg.bn, 'BDM name') +
@@ -315,6 +320,7 @@ function lenUpdate() {
         '"><button type="button" class="lenshow" data-lenshow aria-label="Show password for ' +
         nm +
         '">Show</button></td>' +
+        lenBox(nm, 'nt', 'text', lg.nt, 'Agency no and notes', 400) +
         (lenEdit
           ? '<td><button type="button" class="lendel" data-lendel="' +
             nm +
@@ -342,7 +348,7 @@ function lenUpdate() {
           '<div class="lenadd"><label class="f">' +
           (lenTab === 'prot' ? 'Provider' : 'Lender') +
           ' name<input id="lenName" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Example Building Society"></label>' +
-          '<label class="f">Website address<input id="lenUrl" type="text" maxlength="300" autocomplete="off" inputmode="url" placeholder="e.g. www.example.co.uk/brokers"></label>' +
+          '<label class="f">Website address<input id="lenUrl" type="text" maxlength="300" autocomplete="off" inputmode="url" placeholder="e.g. www.example.co.uk/brokers (optional)"></label>' +
           '<div><button type="button" class="btn pri sm" id="lenAddBtn">Add ' +
           w +
           '</button> <span id="lenMsg" class="muted" role="status"></span></div>' +
@@ -368,7 +374,7 @@ function lenAddOne() {
     if (msg) msg.textContent = t;
   }
   if (!n) return say('Type the ' + lenWord() + ' name.');
-  if (!u) return say('That website address does not look right.');
+  if (($('#lenUrl') || {}).value.trim() && !u) return say('That website address does not look right.');
   var all = lenMine(),
     m = lenSet(all);
   if (
@@ -393,12 +399,12 @@ document.addEventListener('change', function (e) {
   var t = e.target;
   if (!t || !t.getAttribute || !t.hasAttribute('data-lenlogin')) return;
   var nm = t.getAttribute('data-lenlogin'),
-    f = /^(u|p|bn|bp|be)$/.test(t.getAttribute('data-f')) ? t.getAttribute('data-f') : 'u',
+    f = /^(u|p|bn|bp|be|nt)$/.test(t.getAttribute('data-f')) ? t.getAttribute('data-f') : 'u',
     all = lenMine(),
     m = lenSet(all),
     lg = Object.assign({}, m.login[nm] || {});
   lg[f] = t.value;
-  if (!lg.u && !lg.p && !lg.bn && !lg.bp && !lg.be) delete m.login[nm];
+  if (!lg.u && !lg.p && !lg.bn && !lg.bp && !lg.be && !lg.nt) delete m.login[nm];
   else m.login[nm] = lg;
   lenSave(all);
   toast('Saved');
@@ -454,4 +460,113 @@ document.addEventListener('keydown', function (e) {
     e.preventDefault();
     lenAddOne();
   }
+});
+
+/* a copy of everything kept on this page, as a file: to keep safe, to move to another device, or to load back */
+function lenTrim(v, max) {
+  return typeof v === 'string' ? v.trim().slice(0, max) : '';
+}
+function lenClean(part) {
+  var r = { add: [], gone: [], login: {} };
+  part = part && typeof part === 'object' ? part : {};
+  (Array.isArray(part.add) ? part.add : []).slice(0, 600).forEach(function (a) {
+    var n = Array.isArray(a) ? lenTrim(a[0], 60) : '',
+      u = Array.isArray(a) ? lenTrim(a[1], 300) : '';
+    if (n && (!u || lenUrl(u))) r.add.push([n, u ? lenUrl(u) : '']);
+  });
+  (Array.isArray(part.gone) ? part.gone : []).slice(0, 600).forEach(function (g) {
+    if (lenTrim(g, 60)) r.gone.push(lenTrim(g, 60));
+  });
+  var lg = part.login && typeof part.login === 'object' ? part.login : {};
+  Object.keys(lg)
+    .slice(0, 600)
+    .forEach(function (k) {
+      var d = lg[k] && typeof lg[k] === 'object' ? lg[k] : {},
+        o = {},
+        any = false;
+      [
+        ['u', 120],
+        ['p', 120],
+        ['bn', 120],
+        ['bp', 120],
+        ['be', 120],
+        ['nt', 400]
+      ].forEach(function (f) {
+        var v = lenTrim(d[f[0]], f[1]);
+        if (v) {
+          o[f[0]] = v;
+          any = true;
+        }
+      });
+      if (any && lenTrim(k, 60)) r.login[lenTrim(k, 60)] = o;
+    });
+  return r;
+}
+function lenMerge(into, from) {
+  from.add.forEach(function (a) {
+    if (
+      !into.add.some(function (x) {
+        return x[0].toLowerCase() === a[0].toLowerCase();
+      })
+    )
+      into.add.push(a);
+  });
+  from.gone.forEach(function (g) {
+    if (into.gone.indexOf(g) < 0) into.gone.push(g);
+  });
+  Object.keys(from.login).forEach(function (k) {
+    into.login[k] = Object.assign({}, into.login[k] || {}, from.login[k]);
+  });
+}
+function lenCopyMsg(t) {
+  var m = $('#lenCopyMsg');
+  if (m) m.textContent = t;
+}
+document.addEventListener('click', function (e) {
+  if (!e.target || !e.target.closest || !e.target.closest('#lenSaveCopy')) return;
+  var m = lenMine(),
+    blob = new Blob(
+      [JSON.stringify({ kind: 'lenders-copy', v: 1, lenders: lenClean(m), prot: lenClean(m.prot) })],
+      {
+        type: 'application/json'
+      }
+    ),
+    a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'lenders-and-providers-copy.json';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () {
+    URL.revokeObjectURL(a.href);
+    a.remove();
+  }, 500);
+  lenCopyMsg('Copy saved. It holds your passwords, so keep it somewhere private.');
+});
+document.addEventListener('change', function (e) {
+  var f = e.target;
+  if (!f || f.id !== 'lenLoad' || !f.files || !f.files[0]) return;
+  var file = f.files[0],
+    rd = new FileReader();
+  rd.onload = function () {
+    var d;
+    try {
+      d = JSON.parse(String(rd.result));
+    } catch (x) {
+      d = null;
+    }
+    if (!d || d.kind !== 'lenders-copy') {
+      lenCopyMsg('That is not a copy saved from this page.');
+      f.value = '';
+      return;
+    }
+    var m = lenMine();
+    lenMerge(m, lenClean(d.lenders));
+    lenMerge(m.prot, lenClean(d.prot));
+    lenSave(m);
+    f.value = '';
+    lenUpdate();
+    lenCopyMsg('Loaded. Anything you had typed is kept unless the copy has something for the same box.');
+    toast('Copy loaded');
+  };
+  rd.readAsText(file);
 });

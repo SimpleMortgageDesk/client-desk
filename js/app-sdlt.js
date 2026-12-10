@@ -38,10 +38,9 @@ function sdTotal(rows) {
 function sdMoney(n) {
   return '£' + Math.round(n).toLocaleString('en-GB');
 }
-function sdlShell() {
+function sdlBodyHTML() {
   return (
-    '<div class="calcwrap"><div class="calchead"><h1>Stamp duty calculator</h1>' +
-    '<p class="muted">Stamp Duty Land Tax for England and Northern Ireland. The answer updates as you type. Scotland and Wales have their own taxes, so do not use this for them.</p></div>' +
+    '<p class="muted">Stamp Duty Land Tax for England and Northern Ireland. The answer updates as you type. Scotland and Wales have their own taxes, so do not use this for them.</p>' +
     '<div id="sdMain" class="calc"><div class="calcin"><div class="calcgrid">' +
     '<label class="f">Purchase price<span class="ig"><i>£</i><input id="sdPrice" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 350000"></span></label>' +
     '<label class="f">The buyer is<select id="sdType">' +
@@ -51,7 +50,7 @@ function sdlShell() {
     '<option value="company">A company buying a residential property</option>' +
     '</select></label></div>' +
     '<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px"><input type="checkbox" id="sdNR"> Buyer is not resident in the UK (adds 2%)</label>' +
-    '</div><div id="sdOut"></div></div></div>'
+    '</div><div id="sdOut"></div></div>'
   );
 }
 function sdlUpdate() {

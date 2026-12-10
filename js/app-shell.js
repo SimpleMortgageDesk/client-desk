@@ -46,7 +46,6 @@ function renderNav() {
       ['tasks', 'To Do'],
       ['reminders', 'Reminders'],
       ['calculator', 'Calculators'],
-      ['sdlt', 'Stamp duty'],
       ['lenders', 'Lenders'],
       ['appointments', 'Calendar'],
       ['notebook', 'Notebook'],
@@ -102,7 +101,6 @@ function renderNav() {
     tradesmen: 1,
     invoices: 1,
     calculator: 1,
-    sdlt: 1,
     lenders: 1,
     notebook: 1,
     birthdays: 1,
@@ -116,7 +114,6 @@ function renderNav() {
   if (mgNav) {
     tools.appointments = 1;
     tools.calculator = 0;
-    tools.sdlt = 0;
     tools.lenders = 0;
   }
   if (T.calTab) tools.tasks = 1;
@@ -373,7 +370,6 @@ function toolItems0(l) {
     return (
       !(i[0] === 'appointments' && T.tenancyMode) &&
       !(i[0] === 'calculator' && !T.calculator) &&
-      !(i[0] === 'sdlt' && T.id !== 'mortgage') &&
       !(i[0] === 'lenders' && T.id !== 'mortgage') &&
       !(i[0] === 'birthdays' && !T.dob) &&
       !(T.hideTabs && T.hideTabs.indexOf(i[0]) > -1)
@@ -732,7 +728,6 @@ function render() {
     return;
   }
   if (
-    (view === 'sdlt' && T.id !== 'mortgage') ||
     (view === 'lenders' && T.id !== 'mortgage') ||
     (view === 'calculator' && !T.calculator) ||
     (view === 'birthdays' && !T.dob)
@@ -780,11 +775,6 @@ function render() {
       nbShown = null;
     }
     renderNotebook();
-  } else if (view === 'sdlt') {
-    if (!$('#sdMain') || !v.contains($('#sdMain'))) {
-      v.innerHTML = sdlShell();
-      sdlUpdate();
-    }
   } else if (view === 'lenders') {
     if (!$('#lenList') || !v.contains($('#lenList'))) {
       v.innerHTML = lenShell();
@@ -880,7 +870,6 @@ function tabTip(v) {
         T.calcKind === 'tax'
           ? 'Quick tax calculations for a client: VAT, sole trader and company director.'
           : 'A standard calculator, mortgage payments for different amounts, rates and terms, and how much a client could borrow.',
-      sdlt: 'Work out the stamp duty on a property purchase.',
       lenders: "One tap to a lender's own website.",
       notebook: 'Your own notes, not linked to any client.',
       birthdays: 'See whose birthday is coming up and send a message with one tap.',

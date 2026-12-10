@@ -4,22 +4,27 @@ var calcTab = 'pay',
   CALC_TABS = [
     ['std', 'Calculator (Standard)'],
     ['pay', 'Payment calculator'],
-    ['aff', 'Affordability calculator']
+    ['aff', 'Affordability calculator'],
+    ['sdlt', 'Stamp duty calculator']
   ];
 function calcTabsBar() {
   return (
     '<div class="calctabs" role="tablist" aria-label="Calculators">' +
-    CALC_TABS.map(function (t) {
-      return (
-        '<button type="button" role="tab" data-calctab="' +
-        t[0] +
-        '" aria-selected="' +
-        (calcTab === t[0]) +
-        '">' +
-        t[1] +
-        '</button>'
-      );
-    }).join('') +
+    CALC_TABS.filter(function (t) {
+      return t[0] !== 'sdlt' || T.id === 'mortgage';
+    })
+      .map(function (t) {
+        return (
+          '<button type="button" role="tab" data-calctab="' +
+          t[0] +
+          '" aria-selected="' +
+          (calcTab === t[0]) +
+          '">' +
+          t[1] +
+          '</button>'
+        );
+      })
+      .join('') +
     '</div>'
   );
 }
@@ -29,9 +34,14 @@ function calcBodyShow() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-calctab]'), function (x) {
     x.setAttribute('aria-selected', String(x.getAttribute('data-calctab') === calcTab));
   });
+  if (calcTab === 'sdlt' && T.id !== 'mortgage') calcTab = 'pay';
   if (calcTab === 'std') {
     b.innerHTML = stdHTML();
     stdShow();
+    stdLogShow();
+  } else if (calcTab === 'sdlt') {
+    b.innerHTML = sdlBodyHTML();
+    sdlUpdate();
   } else if (calcTab === 'aff') {
     b.innerHTML = affHTML();
     affUpdate();
@@ -77,7 +87,7 @@ function stdHTML() {
     ['=', '=', 'eq']
   ];
   return (
-    '<div class="calc stdwrap" id="stdMain"><div class="stdscr"><div class="stdhist" id="stdHist"></div><div class="stdnum" id="stdDisp" aria-live="polite">0</div></div>' +
+    '<div class="stdlay"><div class="calc stdwrap" id="stdMain"><div class="stdscr"><div class="stdhist" id="stdHist"></div><div class="stdnum" id="stdDisp" aria-live="polite">0</div></div>' +
     '<div class="stdkeys">' +
     keys
       .map(function (k) {
@@ -92,8 +102,63 @@ function stdHTML() {
         );
       })
       .join('') +
-    '</div><p class="muted stdtip">You can also type the numbers and signs on your keyboard.</p></div>'
+    '</div><p class="muted stdtip">You can also type the numbers and signs on your keyboard.</p></div>' +
+    '<aside class="stdlog" aria-label="Your calculations from the last 7 days"><div class="stdlogh"><b>Last 7 days</b> <button type="button" class="btn ghost sm" id="stdLogClear">Clear</button></div><div id="stdLog"></div></aside></div>'
   );
+}
+/* the last 7 days of sums, kept on this device only */
+var STD_LOG_KEY = 'msd_stdlog';
+function stdLogGet() {
+  try {
+    var a = JSON.parse(localStorage.getItem(STD_LOG_KEY) || '[]'),
+      from = Date.now() - 7 * 864e5;
+    return Array.isArray(a)
+      ? a.filter(function (x) {
+          return x && x.t > from && typeof x.e === 'string' && typeof x.r === 'string';
+        })
+      : [];
+  } catch (x) {
+    return [];
+  }
+}
+function stdLogPut(a) {
+  try {
+    localStorage.setItem(STD_LOG_KEY, JSON.stringify(a.slice(0, 300)));
+  } catch (x) {
+    /* private window: the list just will not be kept */
+  }
+}
+function stdLogAdd(e, r) {
+  var a = stdLogGet();
+  a.unshift({ t: Date.now(), e: e, r: r });
+  stdLogPut(a);
+  stdLogShow();
+}
+function stdLogShow() {
+  var b = $('#stdLog');
+  if (!b) return;
+  var a = stdLogGet(),
+    day = '',
+    h = '';
+  a.forEach(function (x) {
+    var d = new Date(x.t),
+      dl = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+    if (dl !== day) {
+      day = dl;
+      h += '<div class="stdlogd">' + esc(dl) + '</div>';
+    }
+    h +=
+      '<div class="stdlogr"><span class="muted">' +
+      esc(d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })) +
+      '</span><span class="stdloge">' +
+      esc(x.e) +
+      ' =</span><b>' +
+      esc(x.r) +
+      '</b></div>';
+  });
+  b.innerHTML = h || '<p class="muted">Your sums will appear here, and stay for 7 days on this device.</p>';
+  var c = $('#stdLogClear');
+  if (c) c.hidden = !a.length;
 }
 function stdShow() {
   var d = $('#stdDisp'),
@@ -153,9 +218,11 @@ function stdPress(k) {
         stdShow();
         return;
       }
-      s.hist = stdFmt(s.acc) + ' ' + stdSign(s.op) + ' ' + stdFmt(cur) + (k === '=' ? ' =' : '');
+      var ex = stdFmt(s.acc) + ' ' + stdSign(s.op) + ' ' + stdFmt(cur);
+      s.hist = ex + (k === '=' ? ' =' : '');
       s.acc = r;
       s.cur = String(parseFloat(r.toPrecision(12)));
+      stdLogAdd(ex, stdFmt(s.cur));
     } else if (!s.op) s.acc = cur;
     if (k === '=') {
       s.op = '';
@@ -313,6 +380,12 @@ document.addEventListener('click', function (e) {
     calcTab = t.getAttribute('data-calctab');
     calcBodyShow();
   } else stdPress(t.getAttribute('data-std'));
+});
+document.addEventListener('click', function (e) {
+  if (e.target && e.target.closest && e.target.closest('#stdLogClear')) {
+    stdLogPut([]);
+    stdLogShow();
+  }
 });
 /* keyboard for the standard calculator, only while it is on screen and no box is being typed in */
 document.addEventListener('keydown', function (e) {
