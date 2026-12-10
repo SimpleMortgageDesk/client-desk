@@ -1503,8 +1503,8 @@ td.cnocol,th.cnoh{display:none}
 .lentbl tr:last-child td{border-bottom:0}
 .lenn{min-width:170px;font-weight:600}
 .lenn{padding:4px 8px!important}
-.lenb{--h:160;display:block;padding:11px 14px;border-radius:10px;background:hsl(var(--h) 55% 91%);color:#0A5A43;text-decoration:none;font-weight:600}
-.lenb:hover,.lenb:focus-visible{background:hsl(var(--h) 55% 84%)}
+.lenb{--h:160;display:block;padding:11px 14px;border-radius:10px;background:hsl(var(--h) 60% 96%);color:#0A5A43;text-decoration:none;font-weight:600}
+.lenb:hover,.lenb:focus-visible{background:hsl(var(--h) 55% 92%)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lenb{background:hsl(var(--h) 28% 24%)}:root:not([data-theme="light"]) .lenb:hover{background:hsl(var(--h) 30% 30%)}}
 :root[data-theme="dark"] .lenb{background:hsl(var(--h) 28% 24%)}
 :root[data-theme="dark"] .lenb:hover{background:hsl(var(--h) 30% 30%)}
