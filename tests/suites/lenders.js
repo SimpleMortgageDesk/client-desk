@@ -21,6 +21,11 @@ for(const [mode,o] of [['desk',{viewport:{width:1300,height:1000}}],['touch',{..
  await p.fill('#lenQ','');await p.waitForTimeout(250);await p.fill('#lenQ','barclays');await p.waitForTimeout(250);
  const kept=await p.evaluate(()=>({u:document.querySelector('input[data-lenlogin="Barclays"][data-f="u"]').value,p:document.querySelector('input[data-lenlogin="Barclays"][data-f="p"]').value,t:document.querySelector('input[data-lenlogin="Barclays"][data-f="p"]').type}));
  ok(mode+': a user name and password are kept, and the password stays hidden',kept.u==='test.user'&&kept.p==='Secret123'&&kept.t==='password',JSON.stringify(kept));
+ for(const [f,v] of [['bn','Jo Banker'],['bp','07700 900123'],['be','jo@example.com']]){await p.fill('input[data-lenlogin="Barclays"][data-f="'+f+'"]',v);await p.evaluate(f=>document.querySelector('input[data-lenlogin="Barclays"][data-f="'+f+'"]').dispatchEvent(new Event('change',{bubbles:true})),f)}
+ await p.fill('#lenQ','');await p.waitForTimeout(200);await p.fill('#lenQ','barclays');await p.waitForTimeout(200);
+ const bd=await p.evaluate(()=>['bn','bp','be'].map(f=>document.querySelector('input[data-lenlogin="Barclays"][data-f="'+f+'"]').value));
+ ok(mode+': BDM name, phone and email are kept for a lender',JSON.stringify(bd)===JSON.stringify(['Jo Banker','07700 900123','jo@example.com']),JSON.stringify(bd));
+ ok(mode+': the page has BDM name, BDM phone no and BDM email columns',await p.evaluate(()=>['BDM name','BDM phone no','BDM email','User name','Password'].every(h=>[...document.querySelectorAll('.lentbl th')].some(x=>x.textContent===h))));
  await p.evaluate(()=>document.querySelector('[data-lenshow]').click());
  ok(mode+': Show reveals the password',await p.evaluate(()=>document.querySelector('input[data-f="p"]').type==='text'));
  await p.fill('#lenQ','');await p.waitForTimeout(200);

@@ -157,11 +157,29 @@ function lenShell() {
   lenEdit = false;
   return (
     '<div class="calcwrap lenwrap"><div class="calchead"><h1>Lenders</h1>' +
-    '<p class="muted">Tap a lender\'s name to open its broker site in a new tab. You can keep your own user name and password for each one here, so they are always to hand.</p></div>' +
+    '<p class="muted">Tap a lender\'s name to open its broker site in a new tab. You can keep your BDM\'s name, phone and email, and your own user name and password, for each one here.</p></div>' +
     '<label class="f">Find a lender<input id="lenQ" type="search" autocomplete="off" placeholder="Type part of a name" aria-label="Find a lender"></label>' +
     '<div class="lentools"><button type="button" class="btn ghost sm" id="lenEditBtn"></button></div>' +
     '<div id="lenForm"></div><div id="lenList"></div>' +
     '<p class="muted lennote">Your user names and passwords are saved with the rest of your records, in your own cloud storage, and nowhere else. Do not use this on a shared computer.</p></div>'
+  );
+}
+/* a box for one of the details kept against a lender */
+function lenBox(nm, f, type, val, what) {
+  return (
+    '<td><input class="leni" type="' +
+    type +
+    '" data-lenlogin="' +
+    nm +
+    '" data-f="' +
+    f +
+    '" value="' +
+    esc(val || '') +
+    '" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="' +
+    what +
+    ' for ' +
+    nm +
+    '"></td>'
   );
 }
 function lenRows() {
@@ -188,7 +206,7 @@ function lenUpdate() {
     out = '';
   if (rows.length) {
     out =
-      '<div class="lentblw"><table class="lentbl"><thead><tr><th>Lender</th><th>User name</th><th>Password</th>' +
+      '<div class="lentblw"><table class="lentbl"><thead><tr><th>Lender</th><th>BDM name</th><th>BDM phone no</th><th>BDM email</th><th>User name</th><th>Password</th>' +
       (lenEdit ? '<th><span class="sr">Remove</span></th>' : '') +
       '</tr></thead><tbody>';
     rows.forEach(function (l) {
@@ -206,6 +224,9 @@ function lenUpdate() {
         '</a>' +
         (l.own ? ' <small class="muted">(yours)</small>' : '') +
         '</td>' +
+        lenBox(nm, 'bn', 'text', lg.bn, 'BDM name') +
+        lenBox(nm, 'bp', 'tel', lg.bp, 'BDM phone no') +
+        lenBox(nm, 'be', 'email', lg.be, 'BDM email') +
         '<td><input class="leni" type="text" data-lenlogin="' +
         nm +
         '" data-f="u" value="' +
@@ -289,16 +310,16 @@ function lenAddOne() {
 document.addEventListener('input', function (e) {
   if (e.target && e.target.id === 'lenQ') lenUpdate();
 });
-/* a user name or password is saved as soon as the box is left */
+/* anything typed in a row (BDM details, user name, password) is saved as soon as the box is left */
 document.addEventListener('change', function (e) {
   var t = e.target;
   if (!t || !t.getAttribute || !t.hasAttribute('data-lenlogin')) return;
   var nm = t.getAttribute('data-lenlogin'),
-    f = t.getAttribute('data-f') === 'p' ? 'p' : 'u',
+    f = /^(u|p|bn|bp|be)$/.test(t.getAttribute('data-f')) ? t.getAttribute('data-f') : 'u',
     m = lenMine(),
     lg = Object.assign({}, m.login[nm] || {});
   lg[f] = t.value;
-  if (!lg.u && !lg.p) delete m.login[nm];
+  if (!lg.u && !lg.p && !lg.bn && !lg.bp && !lg.be) delete m.login[nm];
   else m.login[nm] = lg;
   lenSave(m);
   toast('Saved');
