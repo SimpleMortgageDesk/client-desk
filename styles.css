@@ -1502,8 +1502,12 @@ td.cnocol,th.cnoh{display:none}
 .lentbl td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .lentbl tr:last-child td{border-bottom:0}
 .lenn{min-width:170px;font-weight:600}
-.lenb{display:inline-block;padding:6px 14px;border:1px solid #BFE3D2;border-radius:8px;background:#E3F4EC;color:#0A5A43;text-decoration:none;font-weight:600}
-.lenb:hover,.lenb:focus-visible{background:#D3EEE1}
+.lenn{padding:0!important}
+.lenb{--h:160;display:block;padding:13px 12px;background:hsl(var(--h) 55% 91%);color:var(--ink);text-decoration:none;font-weight:600;border-bottom:1px solid #fff}
+.lenb:hover,.lenb:focus-visible{background:hsl(var(--h) 55% 84%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lenb{background:hsl(var(--h) 28% 24%)}:root:not([data-theme="light"]) .lenb:hover{background:hsl(var(--h) 30% 30%)}}
+:root[data-theme="dark"] .lenb{background:hsl(var(--h) 28% 24%)}
+:root[data-theme="dark"] .lenb:hover{background:hsl(var(--h) 30% 30%)}
 .leni{width:100%;min-width:130px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit}
 .lenpw{white-space:nowrap}
 .lenpw .leni{width:calc(100% - 56px)}

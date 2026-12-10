@@ -146,6 +146,13 @@ function lenUrl(v) {
 function lenHref(u) {
   return /^https?:\/\//i.test(u) ? u : 'https://' + u;
 }
+/* each lender gets its own mild colour, always the same one for the same name */
+function lenHue(n) {
+  var h = 0,
+    hues = [150, 30, 350, 215, 265, 48, 182, 200, 322, 88];
+  for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 9973;
+  return hues[h % hues.length];
+}
 function lenShell() {
   lenEdit = false;
   return (
@@ -188,7 +195,9 @@ function lenUpdate() {
       var lg = m.login[l.n] || {},
         nm = esc(l.n);
       out +=
-        '<tr><td class="lenn"><a class="lenb" href="' +
+        '<tr><td class="lenn"><a class="lenb" style="--h:' +
+        lenHue(l.n) +
+        '" href="' +
         esc(lenHref(l.u)) +
         '" target="_blank" rel="noopener noreferrer" title="Open ' +
         nm +
