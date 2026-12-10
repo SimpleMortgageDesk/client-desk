@@ -355,6 +355,52 @@ const { chromium, devices } = require('playwright');
       [...document.querySelectorAll('[data-v]')].some((x) => x.innerText.trim() === 'Lenders')
     ))
   );
+  for (const [w, h] of [
+    [1600, 850],
+    [1280, 800],
+    [1024, 768],
+    [820, 1100]
+  ]) {
+    const pw = await (
+      await b.newContext({ serviceWorkers: 'block', viewport: { width: w, height: h } })
+    ).newPage();
+    await pw.goto('http://localhost:8766/?test=mortgage');
+    await pw.waitForTimeout(2200);
+    await pw.evaluate(() => {
+      const m = document.getElementById('mnuBtn');
+      if (m && m.getClientRects().length) m.click();
+    });
+    await pw.waitForTimeout(250);
+    await pw.evaluate(() => {
+      [...document.querySelectorAll('[data-v]')]
+        .find((x) => x.innerText.trim() === 'Lenders' && x.getClientRects().length)
+        .click();
+    });
+    await pw.waitForTimeout(500);
+    for (const tab of ['len', 'prot']) {
+      await pw.click('[data-lentab="' + tab + '"]');
+      await pw.waitForTimeout(250);
+      const fit = await pw.evaluate(() => {
+        const t = document.querySelector('.lentblw');
+        return {
+          over: t.scrollWidth - t.clientWidth,
+          page: document.documentElement.scrollWidth - innerWidth,
+          tw: t.clientWidth,
+          pw: t.parentElement.clientWidth
+        };
+      });
+      ok(
+        'at ' +
+          w +
+          'px wide the ' +
+          tab +
+          ' table fits the screen with no sideways scrolling and uses the full width',
+        fit.over <= 1 && fit.page <= 1 && fit.tw >= fit.pw - 4,
+        JSON.stringify(fit)
+      );
+    }
+    await pw.close();
+  }
   await b.close();
   console.log(R.filter((x) => !x).length + ' failed of ' + R.length);
 })();
