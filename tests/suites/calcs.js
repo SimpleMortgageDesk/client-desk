@@ -37,6 +37,27 @@ for(const [mode,o] of [['desk',{viewport:{width:1280,height:900}}],['touch',{...
  ok(mode+': affordability: a lower test rate lets the income multiple limit it',/£337,500/.test(await p.evaluate(()=>document.getElementById('affOut').innerText))&&/multiple/i.test(await p.evaluate(()=>document.getElementById('affOut').innerText)));
  await p.fill('#afI1','');await p.fill('#afI2','');await p.waitForTimeout(250);
  ok(mode+': affordability: no income gives a prompt, not a number',/Enter the income/.test(await p.evaluate(()=>document.getElementById('affOut').innerText)));
+ await p.fill('#afI1','45000');await p.fill('#afI2','30000');await p.fill('#afStress','7.5');await p.fill('#afChild','0');await p.fill('#afDebt','0');await p.waitForTimeout(200);
+ ok(mode+': compare lenders starts empty, nothing pre-filled',await p.evaluate(()=>!document.querySelector('.afctbl')&&/No lenders added yet/.test(document.getElementById('affCmp').innerText)));
+ await p.selectOption('#afcPick','Barclays');await p.click('#afcAdd');await p.waitForTimeout(200);
+ ok(mode+': a lender can be added, and with no rules of its own it follows the rules above',await p.evaluate(()=>{const c=document.querySelector('[data-afb="Barclays"]');return !!c&&/£29\d,\d00/.test(c.textContent)}),await p.evaluate(()=>document.getElementById('affCmp').innerText.slice(0,300)));
+ await p.fill('input[data-afr="Barclays"][data-f="m"]','3');await p.evaluate(()=>document.querySelector('input[data-afr="Barclays"][data-f="m"]').dispatchEvent(new Event('change',{bubbles:true})));await p.waitForTimeout(250);
+ ok(mode+': the lender\'s own income multiple is used (3 x £75,000 = £225,000)',await p.evaluate(()=>document.querySelector('[data-afb="Barclays"]').textContent==='£225,000'));
+ await p.fill('input[data-afr="Barclays"][data-f="ac"]','javascript:alert(1)');await p.evaluate(()=>document.querySelector('input[data-afr="Barclays"][data-f="ac"]').dispatchEvent(new Event('change',{bubbles:true})));await p.waitForTimeout(200);
+ ok(mode+': an unsafe link is refused',await p.evaluate(()=>!document.querySelector('.afco')));
+ await p.fill('input[data-afr="Barclays"][data-f="ac"]','example.com/afford');await p.evaluate(()=>document.querySelector('input[data-afr="Barclays"][data-f="ac"]').dispatchEvent(new Event('change',{bubbles:true})));await p.waitForTimeout(200);
+ ok(mode+': a pasted link gets an Open button that opens in a new tab',await p.evaluate(()=>{const a=document.querySelector('.afco');return !!a&&a.href==='https://example.com/afford'&&a.target==='_blank'&&/noopener/.test(a.rel)}));
+ await p.fill('#afI1','60000');await p.waitForTimeout(200);
+ ok(mode+': changing the income updates every lender',await p.evaluate(()=>document.querySelector('[data-afb="Barclays"]').textContent==='£270,000'));
+ await p.click('[data-calctab="pay"]');await p.click('[data-calctab="aff"]');await p.waitForTimeout(200);
+ ok(mode+': the lender and its rules are remembered',await p.evaluate(()=>document.querySelector('input[data-afr="Barclays"][data-f="m"]').value==='3'));
+ await p.evaluate(()=>document.querySelector('[data-afcdel="Barclays"]').click());await p.waitForTimeout(150);
+ ok(mode+': a lender can be removed',await p.evaluate(()=>!document.querySelector('[data-afb="Barclays"]')));
+ if(mode==='desk'){await p.setViewportSize({width:1500,height:900});await p.waitForTimeout(250);
+  ok('desk: on a wide screen the answer sits beside the boxes',await p.evaluate(()=>{const a=document.querySelector('#affMain .calcin').getBoundingClientRect(),o=document.getElementById('affOut').getBoundingClientRect();return o.left>=a.right-2&&Math.abs(o.top-a.top)<40}));
+  for(const [t,sel] of [['pay','#calcMain'],['sdlt','#sdMain'],['aff','#affMain']]){await p.click('[data-calctab="'+t+'"]');await p.waitForTimeout(200);
+   ok('desk: the '+t+' calculator uses the screen width',await p.evaluate(s=>document.querySelector(s).getBoundingClientRect().width>900,sel));}
+  await p.setViewportSize({width:1300,height:1000});}
  ok(mode+': no sideways scrolling',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  ok(mode+': no script errors',er.length===0,er.join('|'));
 }

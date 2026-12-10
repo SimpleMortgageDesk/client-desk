@@ -526,7 +526,15 @@ document.addEventListener('click', function (e) {
   if (!e.target || !e.target.closest || !e.target.closest('#lenSaveCopy')) return;
   var m = lenMine(),
     blob = new Blob(
-      [JSON.stringify({ kind: 'lenders-copy', v: 1, lenders: lenClean(m), prot: lenClean(m.prot) })],
+      [
+        JSON.stringify({
+          kind: 'lenders-copy',
+          v: 1,
+          lenders: lenClean(m),
+          prot: lenClean(m.prot),
+          afford: affClean(affRulesGet())
+        })
+      ],
       {
         type: 'application/json'
       }
@@ -563,6 +571,12 @@ document.addEventListener('change', function (e) {
     lenMerge(m, lenClean(d.lenders));
     lenMerge(m.prot, lenClean(d.prot));
     lenSave(m);
+    var ar = Object.assign({}, affRulesGet()),
+      af = affClean(d.afford);
+    Object.keys(af).forEach(function (k) {
+      ar[k] = Object.assign({}, ar[k] || {}, af[k]);
+    });
+    affRulesPut(ar);
     f.value = '';
     lenUpdate();
     lenCopyMsg('Loaded. Anything you had typed is kept unless the copy has something for the same box.');

@@ -300,9 +300,20 @@ const { chromium, devices } = require('playwright');
         js.lenders.login.Barclays.nt === 'Agency no: 99 | via portal' &&
         js.lenders.add.some((a) => a[0] === 'No Site Lender')
     );
+    ok(
+      mode + ': Save a copy also holds the rules kept for comparing lenders',
+      js.afford && typeof js.afford === 'object'
+    );
+    await p.evaluate(() => {
+      BIZ = Object.assign({}, BIZ, { afford: { Aldermore: { m: '4', s: '', y: '', p: '', ac: '' } } });
+    });
     const imp = {
       kind: 'lenders-copy',
       v: 1,
+      afford: {
+        Barclays: { m: '5', s: '6', y: '', p: '', ac: 'example.com/x' },
+        Bad: { m: '999', s: '', y: '', p: '', ac: 'javascript:alert(1)' }
+      },
       lenders: {
         add: [['Loaded Test Lender', '']],
         gone: [],
@@ -326,6 +337,19 @@ const { chromium, devices } = require('playwright');
           document.querySelector('input[data-lenlogin="Loaded Test Lender"][data-f="u"]').value === 'u1' &&
           document.querySelector('input[data-lenlogin="Barclays"][data-f="nt"]').value ===
             'Agency no: 99 | via portal'
+        );
+      })
+    );
+    ok(
+      mode + ': Load a copy adds the comparison rules, cleaned, and keeps the ones already there',
+      await p.evaluate(() => {
+        const a = BIZ.afford;
+        return (
+          a.Aldermore.m === '4' &&
+          a.Barclays.m === '5' &&
+          a.Barclays.ac === 'https://example.com/x' &&
+          a.Bad.m === '' &&
+          a.Bad.ac === ''
         );
       })
     );

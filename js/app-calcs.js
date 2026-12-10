@@ -45,6 +45,7 @@ function calcBodyShow() {
   } else if (calcTab === 'aff') {
     b.innerHTML = affHTML();
     affUpdate();
+    affCmpShow();
   } else {
     b.innerHTML = calcPayHTML();
     calcUpdate();
@@ -297,8 +298,206 @@ function affHTML() {
     num('afStress', 'Test rate (% a year)', '7.5', '0.01') +
     num('afTerm', 'Term (years)', '25', '1') +
     num('afPct', 'Most of gross income the mortgage can take (%)', '35', '1') +
-    '</div></div><div id="affOut"></div></div>'
+    '</div></div><div id="affOut"></div><div id="affCmp"></div></div>'
   );
+}
+/* ---- compare lenders: each lender's own rules, kept by the adviser, and a link to the lender's own calculator ---- */
+function affRulesGet() {
+  var a = (BIZ || {}).afford;
+  return a && typeof a === 'object' ? a : {};
+}
+function affRulesPut(o) {
+  var nb = Object.assign({}, BIZ, { afford: o });
+  BIZ = nb;
+  if (typeof setCol !== 'undefined' && setCol)
+    write('set-biz', function () {
+      return setCol.doc('business').set(nb);
+    });
+}
+function affRuleNum(v, max) {
+  var x = parseFloat(v);
+  return isNaN(x) || x < 0 || x > max ? '' : String(x);
+}
+function affClean(o) {
+  var r = {};
+  o = o && typeof o === 'object' ? o : {};
+  Object.keys(o)
+    .slice(0, 600)
+    .forEach(function (k) {
+      var d = o[k] && typeof o[k] === 'object' ? o[k] : {},
+        c = {
+          m: affRuleNum(d.m, 20),
+          s: affRuleNum(d.s, 30),
+          y: affRuleNum(d.y, 60),
+          p: affRuleNum(d.p, 100),
+          ac: typeof d.ac === 'string' ? lenUrl(d.ac.slice(0, 300)) : ''
+        };
+      if (k.trim() && k.length <= 60) r[k.trim()] = c;
+    });
+  return r;
+}
+function affCmpHTML() {
+  var rules = affRulesGet(),
+    names = Object.keys(rules).sort(),
+    free = LENDERS.map(function (l) {
+      return l[0];
+    }).filter(function (n) {
+      return !rules[n];
+    });
+  function box(n, f, v, ph, w) {
+    return (
+      '<input class="afci" type="number" step="any" min="0" inputmode="decimal" data-afr="' +
+      esc(n) +
+      '" data-f="' +
+      f +
+      '" value="' +
+      esc(v || '') +
+      '" placeholder="' +
+      esc(ph) +
+      '" aria-label="' +
+      w +
+      ' for ' +
+      esc(n) +
+      '">'
+    );
+  }
+  return (
+    '<div class="calcbox afcmp"><h3 class="afh">Compare lenders</h3>' +
+    '<p class="muted">Add a lender and type in its own rules from its published criteria, then the box shows what it would lend on the figures above. A box left empty uses the rule in "The lender\'s rules". Paste the link to the lender\'s own affordability calculator to open it in one click. Nothing is filled in for you, because each lender sets and changes its own rules.</p>' +
+    '<div class="afcadd"><select id="afcPick" aria-label="Lender to add">' +
+    free
+      .map(function (n) {
+        return '<option>' + esc(n) + '</option>';
+      })
+      .join('') +
+    '</select> <button type="button" class="btn ghost sm" id="afcAdd">Add lender</button></div>' +
+    (names.length
+      ? '<div class="tw" tabindex="0" role="region" aria-label="Table: lender rules"><table class="afctbl"><thead><tr><th>Lender</th><th>Times income</th><th>Test rate %</th><th>Term (years)</th><th>Most of income %</th><th>Could borrow</th><th>Lender\'s own calculator</th><th></th></tr></thead><tbody>' +
+        names
+          .map(function (n) {
+            var d = rules[n],
+              href = d.ac ? lenHref(d.ac) : '';
+            return (
+              '<tr><td class="afcn"><b>' +
+              esc(n) +
+              '</b></td><td>' +
+              box(n, 'm', d.m, 'as above', 'Times income') +
+              '</td><td>' +
+              box(n, 's', d.s, 'as above', 'Test rate') +
+              '</td><td>' +
+              box(n, 'y', d.y, 'as above', 'Term') +
+              '</td><td>' +
+              box(n, 'p', d.p, 'as above', 'Most of income') +
+              '</td><td class="afcb" data-afb="' +
+              esc(n) +
+              '"></td><td><input class="afci afcl" type="text" data-afr="' +
+              esc(n) +
+              '" data-f="ac" value="' +
+              esc(d.ac || '') +
+              '" placeholder="paste link" aria-label="Link to the calculator for ' +
+              esc(n) +
+              '">' +
+              (href
+                ? ' <a class="afco" href="' +
+                  esc(href) +
+                  '" target="_blank" rel="noopener noreferrer">Open</a>'
+                : '') +
+              '</td><td><button type="button" class="lendel" data-afcdel="' +
+              esc(n) +
+              '" aria-label="Remove ' +
+              esc(n) +
+              '">×</button></td></tr>'
+            );
+          })
+          .join('') +
+        '</tbody></table></div>'
+      : '<p class="muted">No lenders added yet.</p>') +
+    '<p class="muted" style="font-size:12px;margin:10px 0 0">An estimate from the rules you typed in, not the lender\'s decision. Check it with the lender before relying on it.</p></div>'
+  );
+}
+function affCmpShow() {
+  var c = $('#affCmp');
+  if (!c) return;
+  c.innerHTML = affCmpHTML();
+  affCmpNums();
+}
+function affCmpNums() {
+  var inc = affNum('afI1') + affNum('afI2') + affNum('afOth'),
+    spend = affNum('afDebt') + affNum('afChild') + affNum('afOthC'),
+    rules = affRulesGet();
+  Array.prototype.forEach.call(document.querySelectorAll('[data-afb]'), function (td) {
+    var d = rules[td.getAttribute('data-afb')] || {};
+    if (!(inc > 0)) {
+      td.textContent = '–';
+      return;
+    }
+    var b = affBorrow(
+      inc,
+      spend,
+      d.m ? parseFloat(d.m) : affNum('afMult'),
+      d.s ? parseFloat(d.s) : affNum('afStress'),
+      d.y ? parseFloat(d.y) : affNum('afTerm'),
+      d.p ? parseFloat(d.p) : affNum('afPct')
+    );
+    td.textContent = affMoney(b.shown);
+  });
+}
+document.addEventListener('click', function (e) {
+  var t = e.target && e.target.closest ? e.target.closest('#afcAdd, [data-afcdel]') : null;
+  if (!t) return;
+  var r = Object.assign({}, affRulesGet());
+  if (t.id === 'afcAdd') {
+    var p = $('#afcPick');
+    if (!p || !p.value) return;
+    r[p.value] = { m: '', s: '', y: '', p: '', ac: '' };
+  } else delete r[t.getAttribute('data-afcdel')];
+  affRulesPut(r);
+  affCmpShow();
+});
+document.addEventListener('change', function (e) {
+  var t = e.target;
+  if (!t || !t.getAttribute || !t.getAttribute('data-afr')) return;
+  var n = t.getAttribute('data-afr'),
+    f = t.getAttribute('data-f'),
+    r = Object.assign({}, affRulesGet()),
+    d = Object.assign({ m: '', s: '', y: '', p: '', ac: '' }, r[n] || {});
+  if (f === 'ac') {
+    d.ac = t.value.trim() ? lenUrl(t.value) : '';
+    if (t.value.trim() && !d.ac) toast('That is not a web address');
+  } else d[f] = affRuleNum(t.value, { m: 20, s: 30, y: 60, p: 100 }[f]);
+  r[n] = d;
+  affRulesPut(r);
+  /* update the row where it stands: drawing the table again while a box is being left can fail */
+  t.value = f === 'ac' ? d.ac : d[f];
+  if (f === 'ac') {
+    var cell = t.parentNode,
+      old = cell.querySelector('.afco');
+    if (old) cell.removeChild(old);
+    if (d.ac) {
+      var a = document.createElement('a');
+      a.className = 'afco';
+      a.href = lenHref(d.ac);
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = 'Open';
+      cell.appendChild(document.createTextNode(' '));
+      cell.appendChild(a);
+    }
+  } else affCmpNums();
+});
+/* the most one set of rules lets them borrow: the income multiple, or what the test rate leaves room for, whichever is smaller */
+function affBorrow(inc, spend, mult, st, yrs, pct) {
+  var n = Math.max(1, Math.round(yrs)) * 12,
+    byMult = inc * mult,
+    room = (inc / 12) * (pct / 100) - spend,
+    r = st / 1200,
+    byTest = room > 0 ? (r === 0 ? room * n : (room * (1 - Math.pow(1 + r, -n))) / r) : 0;
+  return {
+    byMult: byMult,
+    room: room,
+    byTest: byTest,
+    shown: Math.floor(Math.max(0, Math.min(byMult, byTest)) / 100) * 100
+  };
 }
 function affUpdate() {
   var out = $('#affOut');
@@ -317,12 +516,11 @@ function affUpdate() {
     spend = affNum('afDebt') + affNum('afChild') + affNum('afOthC'),
     dep = affNum('afDep'),
     n = yrs * 12,
-    byMult = inc * mult,
-    room = (inc / 12) * (pct / 100) - spend,
-    r = st / 1200,
-    byTest = room > 0 ? (r === 0 ? room * n : (room * (1 - Math.pow(1 + r, -n))) / r) : 0,
-    best = Math.max(0, Math.min(byMult, byTest)),
-    shown = Math.floor(best / 100) * 100,
+    bw = affBorrow(inc, spend, mult, st, yrs, pct),
+    byMult = bw.byMult,
+    room = bw.room,
+    byTest = bw.byTest,
+    shown = bw.shown,
     why =
       byTest < byMult
         ? 'The test rate of ' + st + '% is what limits it.'
@@ -371,7 +569,10 @@ function affUpdate() {
     '<p class="muted" style="font-size:12px;margin:10px 0">A guide only. Every lender has its own rules, so the lender\'s own calculator and decision come first.</p>';
 }
 document.addEventListener('input', function (e) {
-  if (e.target && /^af[A-Z]/.test(e.target.id || '')) affUpdate();
+  if (e.target && /^af[A-Z]/.test(e.target.id || '')) {
+    affUpdate();
+    affCmpNums();
+  }
 });
 document.addEventListener('click', function (e) {
   var t = e.target && e.target.closest ? e.target.closest('[data-calctab], [data-std]') : null;
