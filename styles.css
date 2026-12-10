@@ -1545,7 +1545,6 @@ td.cnocol,th.cnoh{display:none}
 /* on a laptop-width screen the top menu has seven or more tabs: tighten them so none is hidden behind the search box */
 @media (min-width:1000px) and (max-width:1439px){header.top nav button{font-size:15px;padding:10px 11px}.top .in>#nav{max-width:calc(100vw - 500px)}}
 .lenload{cursor:pointer}
-.lenb0{cursor:default}
 span.lenb{display:block}
 
 .afcmp{margin-top:16px}
