@@ -536,5 +536,10 @@
   "name": "tabtips",
   "file": "tabtips.js",
   "kind": "browser"
+ },
+ {
+  "name": "lenders",
+  "file": "lenders.js",
+  "kind": "browser"
  }
 ]

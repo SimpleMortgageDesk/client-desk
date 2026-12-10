@@ -47,6 +47,7 @@ function renderNav() {
       ['reminders', 'Reminders'],
       ['calculator', 'Mortgage Calculator'],
       ['sdlt', 'Stamp duty'],
+      ['lenders', 'Lenders'],
       ['appointments', 'Calendar'],
       ['notebook', 'Notebook'],
       ['birthdays', 'Birthdays'],
@@ -102,6 +103,7 @@ function renderNav() {
     invoices: 1,
     calculator: 1,
     sdlt: 1,
+    lenders: 1,
     notebook: 1,
     birthdays: 1,
     marketing: 1,
@@ -115,6 +117,7 @@ function renderNav() {
     tools.appointments = 1;
     tools.calculator = 0;
     tools.sdlt = 0;
+    tools.lenders = 0;
   }
   if (T.calTab) tools.tasks = 1;
   if (T.calTab && tdAnch === 'tasks') {
@@ -371,6 +374,7 @@ function toolItems0(l) {
       !(i[0] === 'appointments' && T.tenancyMode) &&
       !(i[0] === 'calculator' && !T.calculator) &&
       !(i[0] === 'sdlt' && T.id !== 'mortgage') &&
+      !(i[0] === 'lenders' && T.id !== 'mortgage') &&
       !(i[0] === 'birthdays' && !T.dob) &&
       !(T.hideTabs && T.hideTabs.indexOf(i[0]) > -1)
     );
@@ -722,6 +726,7 @@ function render() {
   }
   if (
     (view === 'sdlt' && T.id !== 'mortgage') ||
+    (view === 'lenders' && T.id !== 'mortgage') ||
     (view === 'calculator' && !T.calculator) ||
     (view === 'birthdays' && !T.dob)
   )
@@ -772,6 +777,11 @@ function render() {
     if (!$('#sdMain') || !v.contains($('#sdMain'))) {
       v.innerHTML = sdlShell();
       sdlUpdate();
+    }
+  } else if (view === 'lenders') {
+    if (!$('#lenList') || !v.contains($('#lenList'))) {
+      v.innerHTML = lenShell();
+      lenUpdate();
     }
   } else if (view === 'calculator') {
     if (!$('#calcMain') || !v.contains($('#calcMain'))) {
@@ -862,6 +872,7 @@ function tabTip(v) {
           ? 'Quick tax calculations for a client: VAT, sole trader and company director.'
           : 'Work out monthly mortgage payments for different amounts, rates and terms.',
       sdlt: 'Work out the stamp duty on a property purchase.',
+      lenders: "One tap to a lender's own website.",
       notebook: 'Your own notes, not linked to any client.',
       birthdays: 'See whose birthday is coming up and send a message with one tap.',
       marketing: 'Messages and contact lists for keeping in touch with your clients.',

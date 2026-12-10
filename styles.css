@@ -1493,3 +1493,7 @@ td.cnocol,th.cnoh{display:none}
 .cem{color:var(--ink);text-decoration:none;font-size:12.5px;white-space:nowrap}
 .cem:hover{text-decoration:underline}
 .caseswrap .tw tbody td:first-child,.caseswrap .tw thead th:first-child{min-width:150px}
+.lenh{margin:18px 0 8px;font-size:15px}
+.lenbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.lenb{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card,#fff);color:inherit;text-decoration:none;font-size:14px}
+.lenb:hover,.lenb:focus-visible{border-color:var(--brand,#12805F);background:#eaf6f1}
