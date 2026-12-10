@@ -54,7 +54,9 @@ for(const [mode,o] of [['desk',{viewport:{width:1280,height:900}}],['touch',{...
  await p.evaluate(()=>document.querySelector('[data-afcdel="Barclays"]').click());await p.waitForTimeout(150);
  ok(mode+': a lender can be removed',await p.evaluate(()=>!document.querySelector('[data-afb="Barclays"]')));
  if(mode==='desk'){await p.setViewportSize({width:1500,height:900});await p.waitForTimeout(250);
-  ok('desk: on a wide screen the answer sits beside the boxes',await p.evaluate(()=>{const a=document.querySelector('#affMain .calcin').getBoundingClientRect(),o=document.getElementById('affOut').getBoundingClientRect();return o.left>=a.right-2&&Math.abs(o.top-a.top)<40}));
+  await p.selectOption('#afcPick','Barclays');await p.click('#afcAdd');await p.fill('input[data-afr="Barclays"][data-f="ac"]','https://www.example.com/a-long-link-to-a-calculator');await p.evaluate(()=>document.querySelector('input[data-afr="Barclays"][data-f="ac"]').dispatchEvent(new Event('change',{bubbles:true})));await p.waitForTimeout(250);
+  ok('desk: on a wide screen the boxes run across the page, then Compare lenders, then the answer at the bottom',await p.evaluate(()=>{const a=document.querySelector('#affMain .calcin').getBoundingClientRect(),c=document.getElementById('affCmp').getBoundingClientRect(),o=document.getElementById('affOut').getBoundingClientRect(),f=[...document.querySelectorAll('#afI1,#afDebt,#afDep')].map(e=>e.getBoundingClientRect().top);return c.top>=a.bottom-2&&o.top>=c.bottom-2&&Math.max(...f)-Math.min(...f)<40&&a.width>900}));
+  ok('desk: the lender table fits its column with no sideways scrolling',await p.evaluate(()=>{const w=document.querySelector('#affCmp .tw');return !w||w.scrollWidth<=w.clientWidth+1}));
   for(const [t,sel] of [['pay','#calcMain'],['sdlt','#sdMain'],['aff','#affMain']]){await p.click('[data-calctab="'+t+'"]');await p.waitForTimeout(200);
    ok('desk: the '+t+' calculator uses the screen width',await p.evaluate(s=>document.querySelector(s).getBoundingClientRect().width>900,sel));}
   await p.setViewportSize({width:1300,height:1000});}

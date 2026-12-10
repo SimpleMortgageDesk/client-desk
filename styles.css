@@ -1383,7 +1383,7 @@ body.side-on #app>#calBar,body.side-on #app>#rmBar{grid-column:2;min-width:0}
 .calcact .btn{min-height:46px;padding:10px 22px}
 .calcwrap .cbig{font-size:30px}
 .calcwrap .calcres{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-@media (min-width:1100px){.calcwrap #calcMain.calc,.calcwrap #affMain.calc,.calcwrap #sdMain.calc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px;align-items:start}.calcwrap #affCmp{grid-column:1/-1}.calcwrap .calcin{margin-bottom:0}}
+@media (min-width:1100px){.calcwrap #calcMain.calc,.calcwrap #affMain.calc,.calcwrap #sdMain.calc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px;align-items:start}.calcwrap #affMain.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:"in" "cmp" "out"}.calcwrap #affMain>.calcin{grid-area:in}.calcwrap #affMain>#affCmp{grid-area:cmp}.calcwrap #affMain>#affOut{grid-area:out}.calcwrap #affCmp .afcmp{margin-top:0}.calcwrap #affCmp .afctbl{min-width:0;table-layout:fixed}.calcwrap #affCmp .afctbl th{white-space:normal}.calcwrap #affCmp .afctbl th:nth-child(1){width:24%}.calcwrap #affCmp .afctbl th:nth-child(n+2):nth-child(-n+5){width:11%}.calcwrap #affCmp .afctbl th:nth-child(6){width:13%}.calcwrap #affCmp .afctbl th:nth-child(7){width:46px}.calcwrap #affCmp .afci{min-width:0}.calcwrap #affCmp .afcl{min-width:0;width:calc(100% - 50px)}.calcwrap #affCmp .afci{min-width:48px;padding:7px 6px}.calcwrap #affCmp .afcl{min-width:130px}.calcwrap #affCmp .afcl{min-width:120px}.calcwrap .calcin{margin-bottom:0}}
 @media (max-width:520px){.calcgrid{grid-template-columns:1fr}.calcwrap .cbig{font-size:26px}}
 .calcwrap .calcrise{overflow-x:auto}
 .calcwrap .calcrise table{width:100%;min-width:0;font-size:13px}
@@ -1551,10 +1551,16 @@ span.lenb{display:block}
 .afcmp{margin-top:16px}
 .afcadd{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .afcadd select{min-width:220px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
-.afctbl{width:100%;min-width:760px;border-collapse:collapse;font-size:14px}
-.afctbl th{text-align:left;padding:8px 8px;font-size:12px;color:var(--muted);background:#F3F8F6;border-bottom:1px solid var(--line);white-space:nowrap}
-.afctbl td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.afctbl{width:100%;min-width:600px;border-collapse:collapse;font-size:14px}
+.afctbl th{text-align:left;padding:8px 6px;font-size:12px;color:var(--muted);background:#F3F8F6;border-bottom:1px solid var(--line)}
+.afctbl td{padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 .afci{width:100%;min-width:72px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit}
-.afcl{min-width:170px;width:calc(100% - 56px)}
+.afcl{min-width:150px;width:calc(100% - 52px);margin-top:6px}
 .afcb{font-weight:700;white-space:nowrap}
 .afco{font-weight:600;color:#0A5A43;margin-left:6px}
+
+.afsecs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:4px 22px}
+.afsec .calcgrid{grid-template-columns:1fr}
+.afsec .afh{margin:14px 0 0}
+.afrules{grid-column:1/-1}
+.afrules .calcgrid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}

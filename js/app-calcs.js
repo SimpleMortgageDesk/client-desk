@@ -276,8 +276,8 @@ function affHTML() {
     );
   }
   return (
-    '<div class="calc affwrap" id="affMain"><div class="calcin">' +
-    '<h3 class="afh">Income a year</h3><div class="calcgrid">' +
+    '<div class="calc affwrap" id="affMain"><div class="calcin"><div class="afsecs">' +
+    '<div class="afsec"><h3 class="afh">Income a year</h3><div class="calcgrid">' +
     money('afI1', 'Applicant 1 salary', 'e.g. 45000') +
     money('afI2', 'Applicant 2 salary', 'e.g. 30000', '(optional)') +
     money(
@@ -286,19 +286,19 @@ function affHTML() {
       'e.g. 5000',
       "(bonus, overtime, rent, after the lender's share)"
     ) +
-    '</div><h3 class="afh">Spending each month</h3><div class="calcgrid">' +
+    '</div></div><div class="afsec"><h3 class="afh">Spending each month</h3><div class="calcgrid">' +
     money('afDebt', 'Loans, cards and car finance', 'e.g. 250') +
     money('afChild', 'Childcare', 'e.g. 400') +
     money('afOthC', 'Other regular commitments', 'e.g. 0') +
-    '</div><h3 class="afh">Deposit</h3><div class="calcgrid">' +
+    '</div></div><div class="afsec"><h3 class="afh">Deposit</h3><div class="calcgrid">' +
     money('afDep', 'Deposit', 'e.g. 40000', '(optional, to show the most they could buy)') +
-    '</div><h3 class="afh">The lender\'s rules <span class="muted">(change these to match the lender)</span></h3><div class="calcgrid">' +
+    '</div></div><div class="afsec afrules"><h3 class="afh">The lender\'s rules <span class="muted">(change these to match the lender)</span></h3><div class="calcgrid">' +
     num('afMult', 'Most they lend, times income', '4.5', '0.05') +
     num('afRate', 'Interest rate (% a year)', '4.5', '0.01') +
     num('afStress', 'Test rate (% a year)', '7.5', '0.01') +
     num('afTerm', 'Term (years)', '25', '1') +
     num('afPct', 'Most of gross income the mortgage can take (%)', '35', '1') +
-    '</div></div><div id="affOut"></div><div id="affCmp"></div></div>'
+    '</div></div></div></div><div id="affCmp"></div><div id="affOut"></div></div>'
   );
 }
 /* ---- compare lenders: each lender's own rules, kept by the adviser, and a link to the lender's own calculator ---- */
@@ -372,7 +372,7 @@ function affCmpHTML() {
       .join('') +
     '</select> <button type="button" class="btn ghost sm" id="afcAdd">Add lender</button></div>' +
     (names.length
-      ? '<div class="tw" tabindex="0" role="region" aria-label="Table: lender rules"><table class="afctbl"><thead><tr><th>Lender</th><th>Times income</th><th>Test rate %</th><th>Term (years)</th><th>Most of income %</th><th>Could borrow</th><th>Lender\'s own calculator</th><th></th></tr></thead><tbody>' +
+      ? '<div class="tw" tabindex="0" role="region" aria-label="Table: lender rules"><table class="afctbl"><thead><tr><th>Lender and its calculator link</th><th>Times income</th><th>Test rate %</th><th>Term (years)</th><th>Most of income %</th><th>Could borrow</th><th></th></tr></thead><tbody>' +
         names
           .map(function (n) {
             var d = rules[n],
@@ -380,17 +380,7 @@ function affCmpHTML() {
             return (
               '<tr><td class="afcn"><b>' +
               esc(n) +
-              '</b></td><td>' +
-              box(n, 'm', d.m, 'as above', 'Times income') +
-              '</td><td>' +
-              box(n, 's', d.s, 'as above', 'Test rate') +
-              '</td><td>' +
-              box(n, 'y', d.y, 'as above', 'Term') +
-              '</td><td>' +
-              box(n, 'p', d.p, 'as above', 'Most of income') +
-              '</td><td class="afcb" data-afb="' +
-              esc(n) +
-              '"></td><td><input class="afci afcl" type="text" data-afr="' +
+              '</b><br><input class="afci afcl" type="text" data-afr="' +
               esc(n) +
               '" data-f="ac" value="' +
               esc(d.ac || '') +
@@ -402,7 +392,17 @@ function affCmpHTML() {
                   esc(href) +
                   '" target="_blank" rel="noopener noreferrer">Open</a>'
                 : '') +
-              '</td><td><button type="button" class="lendel" data-afcdel="' +
+              '</td><td>' +
+              box(n, 'm', d.m, 'same', 'Times income') +
+              '</td><td>' +
+              box(n, 's', d.s, 'same', 'Test rate') +
+              '</td><td>' +
+              box(n, 'y', d.y, 'same', 'Term') +
+              '</td><td>' +
+              box(n, 'p', d.p, 'same', 'Most of income') +
+              '</td><td class="afcb" data-afb="' +
+              esc(n) +
+              '"></td><td><button type="button" class="lendel" data-afcdel="' +
               esc(n) +
               '" aria-label="Remove ' +
               esc(n) +
