@@ -150,7 +150,7 @@ function lenShell() {
   lenEdit = false;
   return (
     '<div class="calcwrap lenwrap"><div class="calchead"><h1>Lenders</h1>' +
-    '<p class="muted">Open a lender\'s broker site in a new tab. You can keep your own user name and password for each one here, so they are always to hand.</p></div>' +
+    '<p class="muted">Tap a lender\'s name to open its broker site in a new tab. You can keep your own user name and password for each one here, so they are always to hand.</p></div>' +
     '<label class="f">Find a lender<input id="lenQ" type="search" autocomplete="off" placeholder="Type part of a name" aria-label="Find a lender"></label>' +
     '<div class="lentools"><button type="button" class="btn ghost sm" id="lenEditBtn"></button></div>' +
     '<div id="lenForm"></div><div id="lenList"></div>' +
@@ -181,21 +181,22 @@ function lenUpdate() {
     out = '';
   if (rows.length) {
     out =
-      '<div class="lentblw"><table class="lentbl"><thead><tr><th>Lender</th><th>Website</th><th>User name</th><th>Password</th>' +
+      '<div class="lentblw"><table class="lentbl"><thead><tr><th>Lender</th><th>User name</th><th>Password</th>' +
       (lenEdit ? '<th><span class="sr">Remove</span></th>' : '') +
       '</tr></thead><tbody>';
     rows.forEach(function (l) {
       var lg = m.login[l.n] || {},
         nm = esc(l.n);
       out +=
-        '<tr><td class="lenn">' +
-        nm +
-        (l.own ? ' <small class="muted">(yours)</small>' : '') +
-        '</td><td><a class="lenb" href="' +
+        '<tr><td class="lenn"><a class="lenb" href="' +
         esc(lenHref(l.u)) +
-        '" target="_blank" rel="noopener noreferrer" aria-label="Open ' +
+        '" target="_blank" rel="noopener noreferrer" title="Open ' +
         nm +
-        ' in a new tab">Open</a></td>' +
+        ' in a new tab">' +
+        nm +
+        '</a>' +
+        (l.own ? ' <small class="muted">(yours)</small>' : '') +
+        '</td>' +
         '<td><input class="leni" type="text" data-lenlogin="' +
         nm +
         '" data-f="u" value="' +

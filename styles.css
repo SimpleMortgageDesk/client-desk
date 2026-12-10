@@ -1502,8 +1502,8 @@ td.cnocol,th.cnoh{display:none}
 .lentbl td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .lentbl tr:last-child td{border-bottom:0}
 .lenn{min-width:170px;font-weight:600}
-.lenb{display:inline-block;padding:6px 14px;border:1px solid #BFE3D2;border-radius:8px;background:#E3F4EC;color:#0A5A43;text-decoration:none;font-weight:600}
-.lenb:hover,.lenb:focus-visible{background:#D3EEE1}
+.lenb{color:#0A5A43;font-weight:600;text-decoration:none}
+.lenb:hover,.lenb:focus-visible{text-decoration:underline}.lenb::after{content:' \2197';font-size:12px;color:#5C6C78}
 .leni{width:100%;min-width:130px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit}
 .lenpw{white-space:nowrap}
 .lenpw .leni{width:calc(100% - 56px)}
