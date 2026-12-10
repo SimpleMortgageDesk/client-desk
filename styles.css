@@ -1509,6 +1509,7 @@ td.cnocol,th.cnoh{display:none}
 :root[data-theme="dark"] .lenb{background:hsl(var(--h) 28% 24%)}
 :root[data-theme="dark"] .lenb:hover{background:hsl(var(--h) 30% 30%)}
 .leni{width:100%;min-width:130px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit}
+@media (max-width:759px){.lentbl td:nth-child(2) .leni{min-width:200px}.lentbl td:nth-child(3) .leni{min-width:170px}.lentbl td:nth-child(4) .leni{min-width:290px}.lentbl td:nth-child(5) .leni{min-width:210px}.lentbl td:nth-child(6) .leni{min-width:190px}.lentbl td:nth-child(7) .leni{min-width:320px}.lentbl td.lenn{position:sticky;left:0;z-index:1;background:#fff;width:132px;min-width:132px;box-shadow:2px 0 0 var(--line)}.lentbl td.lenn .lenb{padding:8px 10px;font-size:13px;line-height:1.25}.lentbl th:first-child{position:sticky;left:0;z-index:3}}
 .lenpw{white-space:nowrap}
 .lenpw .leni{width:calc(100% - 56px)}
 @media (min-width:760px){.lentbl{table-layout:fixed;min-width:0}.lentbl .leni{min-width:0}.lentbl th:nth-child(1){width:16%}.lentbl th:nth-child(2){width:11%}.lentbl th:nth-child(3){width:11%}.lentbl th:nth-child(4){width:16%}.lentbl th:nth-child(5){width:13%}.lentbl th:nth-child(6){width:15%}.lentbl th:nth-child(7){width:18%}.lentbl th:nth-child(8){width:46px}.lentbl td,.lentbl th{padding-left:6px;padding-right:6px}.lenn{min-width:0}.lentbl th{white-space:normal}.lenpw{white-space:nowrap}.lenpw .leni{width:calc(100% - 52px)}.lenb{overflow-wrap:break-word}}
