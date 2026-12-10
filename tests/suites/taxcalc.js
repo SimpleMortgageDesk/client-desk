@@ -61,5 +61,5 @@ for(const id of ['landlord','mortgage','gas']){const p=await (await b.newContext
  await p.goto('http://localhost:8766/?test='+id);await p.waitForTimeout(2300);
  ok(id+': no Tax Calculator',await p.evaluate(()=>![...document.querySelectorAll('button,a')].some(x=>/Tax Calculator/.test(x.innerText))));
  await p.evaluate(()=>{if(T.calculator){view='calculator';render()}});await p.waitForTimeout(400);
- ok(id+': its own calculator still works',await p.evaluate(()=>!T.calculator||/Mortgage calculator/i.test(document.body.innerText)),'');await p.close()}
+ ok(id+': its own calculator still works',await p.evaluate(()=>!T.calculator||/Payment calculator/i.test(document.body.innerText)),'');await p.close()}
 console.log(R.filter(x=>!x).length+' failed of '+R.length);await b.close()})();

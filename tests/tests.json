@@ -541,5 +541,10 @@
   "name": "lenders",
   "file": "lenders.js",
   "kind": "browser"
+ },
+ {
+  "name": "calcs",
+  "file": "calcs.js",
+  "kind": "browser"
  }
 ]

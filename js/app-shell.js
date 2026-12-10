@@ -28,7 +28,7 @@ function renderNav() {
           ['tasks', T.tenancyMode ? 'Calendar' : 'Tasks'],
           ['reminders', 'Reminders'],
           ['invoices', 'Quotes & invoices'],
-          ['calculator', 'Mortgage Calculator'],
+          ['calculator', 'Calculators'],
           ['notebook', 'Notebook'],
           ['birthdays', 'Birthdays'],
           ['marketing', 'Marketing']
@@ -45,7 +45,7 @@ function renderNav() {
       ['cases', 'All ' + NS()],
       ['tasks', 'To Do'],
       ['reminders', 'Reminders'],
-      ['calculator', 'Mortgage Calculator'],
+      ['calculator', 'Calculators'],
       ['sdlt', 'Stamp duty'],
       ['lenders', 'Lenders'],
       ['appointments', 'Calendar'],
@@ -391,8 +391,15 @@ function calcShell() {
   if (T.calcKind === 'tax') return taxCalcShell();
   calcWho = '';
   return (
-    '<div class="calcwrap"><div class="calchead"><h1>Mortgage calculator</h1>' +
-    '<p class="muted">Work out the monthly payment for repayment and interest only. Pick a case to fill the figures in, or just type them.</p></div>' +
+    '<div class="calcwrap"><div class="calchead"><h1>Calculators</h1>' +
+    '<p class="muted">A standard calculator, mortgage payments, and how much a client could borrow.</p></div>' +
+    calcTabsBar() +
+    '<div id="calcBody"></div></div>'
+  );
+}
+/* the mortgage payment calculator: it is one of the tabs on the Calculators page */
+function calcPayHTML() {
+  return (
     '<div id="calcMain" class="calc"><div class="calcin">' +
     '<label class="f">Fill from a case <span class="muted">(optional)</span><input id="calcQ" type="search" autocomplete="off" placeholder="Search by name, client number or address" aria-label="Search for a case to fill in the figures"></label>' +
     '<div id="calcRes" class="calcpick" aria-live="polite"></div>' +
@@ -401,7 +408,7 @@ function calcShell() {
     '<label class="f">Interest rate (% a year)<input id="calcRate" type="number" step="any" inputmode="decimal" placeholder="e.g. 4.5"></label>' +
     '<label class="f">Term (years)<input id="calcYrs" type="number" step="1" inputmode="numeric" placeholder="e.g. 25"></label>' +
     '<label class="f">Extra months <span class="muted">(optional)</span><input id="calcMon" type="number" step="1" min="0" max="11" inputmode="numeric" placeholder="0"></label>' +
-    '</div></div><div id="calcOut"></div></div></div>'
+    '</div></div><div id="calcOut"></div></div>'
   );
 }
 var calcWho = '';
@@ -784,9 +791,11 @@ function render() {
       lenUpdate();
     }
   } else if (view === 'calculator') {
-    if (!$('#calcMain') || !v.contains($('#calcMain'))) {
+    var cmk = T.calcKind === 'tax' ? '#calcMain' : '#calcBody';
+    if (!$(cmk) || !v.contains($(cmk))) {
       v.innerHTML = calcShell();
-      calcUpdate();
+      if (T.calcKind === 'tax') calcUpdate();
+      else calcBodyShow();
     }
   } else if (view === 'marketing') {
     var mr = $('#mkRoot');
@@ -870,7 +879,7 @@ function tabTip(v) {
       calculator:
         T.calcKind === 'tax'
           ? 'Quick tax calculations for a client: VAT, sole trader and company director.'
-          : 'Work out monthly mortgage payments for different amounts, rates and terms.',
+          : 'A standard calculator, mortgage payments for different amounts, rates and terms, and how much a client could borrow.',
       sdlt: 'Work out the stamp duty on a property purchase.',
       lenders: "One tap to a lender's own website.",
       notebook: 'Your own notes, not linked to any client.',
