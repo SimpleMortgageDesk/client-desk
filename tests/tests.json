@@ -546,5 +546,10 @@
   "name": "calcs",
   "file": "calcs.js",
   "kind": "browser"
+ },
+ {
+  "name": "swupdate",
+  "file": "swupdate.js",
+  "kind": "browser"
  }
 ]

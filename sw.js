@@ -87,11 +87,34 @@ function save(c, req, res) {
     );
   });
 }
+/* an earlier saved copy of a file with exactly this address (the address carries a code taken from the file's content, so
+   the content is certain to be the same) */
+function earlier(caches_, url) {
+  return caches_.reduce(function (p, c) {
+    return p.then(function (hit) {
+      return hit || c.match(url);
+    });
+  }, Promise.resolve(null));
+}
 self.addEventListener('install', function (e) {
   e.waitUntil(
-    caches
-      .open(CACHE)
-      .then(function (c) {
+    Promise.all([
+      caches.open(CACHE),
+      caches.keys().then(function (ks) {
+        return Promise.all(
+          ks
+            .filter(function (k) {
+              return k !== CACHE;
+            })
+            .map(function (k) {
+              return caches.open(k);
+            })
+        );
+      })
+    ])
+      .then(function (both) {
+        var c = both[0],
+          old = both[1];
         /* the start page names each script and style file with its current ?v= code: keep those exact copies, so the
            very next visit can use them without asking the server */
         return fetch('index.html', { cache: 'reload' })
@@ -109,12 +132,21 @@ self.addEventListener('install', function (e) {
             });
             return Promise.all(
               FILES.map(function (f) {
-                var full = ver[keyOf(f)],
-                  req = new Request(full || f, { cache: 'reload' });
-                return fetch(req).then(function (res) {
-                  if (!res.ok) throw new Error(f + ' ' + res.status);
-                  if (full) c.put(full, res.clone());
-                  return save(c, req, res);
+                var full = ver[keyOf(f)];
+                /* a file that has not changed since the last release is copied from the old saved copies, and a file
+                   the page has just downloaded is taken from the browser's own copy: only new files cross the network */
+                function fetchIt() {
+                  var req = new Request(full || f, { cache: full ? 'default' : 'reload' });
+                  return fetch(req).then(function (res) {
+                    if (!res.ok) throw new Error(f + ' ' + res.status);
+                    if (full) c.put(full, res.clone());
+                    return save(c, req, res);
+                  });
+                }
+                if (!full) return fetchIt();
+                return earlier(old, full).then(function (hit) {
+                  if (!hit) return fetchIt();
+                  return Promise.all([c.put(full, hit.clone()), c.put(keyOf(full), hit.clone())]);
                 });
               })
             );
