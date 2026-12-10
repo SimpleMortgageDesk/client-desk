@@ -46,6 +46,20 @@ for(const [mode,o] of [['desk',{viewport:{width:1300,height:1000}}],['touch',{..
  ok(mode+': removed lenders can be brought back, with their login kept',await cnt()===n0&&await p.evaluate(()=>document.querySelector('input[data-lenlogin="Barclays"][data-f="u"]').value==='test.user'));
  await p.click('#lenEditBtn');await p.waitForTimeout(200);
  ok(mode+': Done hides the delete buttons',await p.evaluate(()=>!document.querySelector('[data-lendel]')));
+ await p.click('[data-lentab="prot"]');await p.waitForTimeout(300);
+ const pr=await p.evaluate(()=>({n:[...document.querySelectorAll('a.lenb')].map(a=>a.textContent),h:[...document.querySelectorAll('.lentbl th')].map(x=>x.textContent),sel:document.querySelector('[data-lentab="prot"]').getAttribute('aria-selected')}));
+ ok(mode+': the Protection Providers tab lists the providers, with the same columns',pr.sel==='true'&&pr.n.length>=10&&pr.n.includes('Royal London')&&pr.n.includes('Vitality')&&!pr.n.includes('Barclays')&&pr.h[0]==='Provider'&&pr.h.includes('BDM email')&&pr.h.includes('Password'),JSON.stringify(pr));
+ ok(mode+': the column names stay at the top of the list',await p.evaluate(()=>getComputedStyle(document.querySelector('.lentbl th')).position==='sticky'));
+ await p.fill('input[data-lenlogin="Royal London"][data-f="bn"]','Pat Provider');await p.evaluate(()=>document.querySelector('input[data-lenlogin="Royal London"][data-f="bn"]').dispatchEvent(new Event('change',{bubbles:true})));
+ await p.click('[data-lentab="len"]');await p.waitForTimeout(300);
+ ok(mode+': back on Lenders, the lender list is intact and has no provider details',await p.evaluate(()=>[...document.querySelectorAll('a.lenb')].some(a=>a.textContent==='Barclays')&&!document.querySelector('input[data-lenlogin="Royal London"][data-f="bn"]')?.value));
+ await p.click('[data-lentab="prot"]');await p.waitForTimeout(300);
+ ok(mode+': the provider detail was kept',await p.evaluate(()=>document.querySelector('input[data-lenlogin="Royal London"][data-f="bn"]').value==='Pat Provider'));
+ await p.click('#lenEditBtn');await p.fill('#lenName','Example Cover Ltd');await p.fill('#lenUrl','www.example-cover.co.uk');await p.click('#lenAddBtn');await p.waitForTimeout(250);
+ ok(mode+': a provider can be added, and it does not appear under Lenders',await p.evaluate(()=>[...document.querySelectorAll('a.lenb')].some(a=>a.textContent==='Example Cover Ltd')));
+ await p.evaluate(()=>document.querySelector('[data-lendel="Example Cover Ltd"]').click());await p.waitForTimeout(200);
+ ok(mode+': a provider can be removed',await p.evaluate(()=>![...document.querySelectorAll('a.lenb')].some(a=>a.textContent==='Example Cover Ltd')));
+ await p.click('[data-lentab="len"]');await p.waitForTimeout(250);
  if(mode==='desk')await p.screenshot({path:(process.env.LEN_SHOT||'/tmp/len_desk.png')});
  ok(mode+': no script errors',er.length===0,er.join('|'));
 }

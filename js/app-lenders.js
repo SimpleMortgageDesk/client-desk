@@ -117,16 +117,55 @@ var LENDERS = [
   ['West One', 'www.westoneloans.co.uk/'],
   ['Zephyr Homeloans', 'zephyrhomeloans.co.uk/']
 ];
+/* protection providers (life cover, critical illness, income protection): [name, web address] */
+var PROVIDERS = [
+  ['Aviva', 'connect.avivab2b.co.uk/'],
+  ['Canada Life', 'www.canadalife.co.uk/adviser-support/'],
+  ['Cirencester Friendly Society', 'www.cirencesterfriendly.co.uk/'],
+  ['Guardian', 'www.guardianfs.co.uk/'],
+  ['Holloway Friendly Society', 'www.hollowayfriendly.co.uk/'],
+  ['Legal & General', 'www.legalandgeneral.com/adviser/'],
+  ['LV=', 'www.lv.com/'],
+  ['Royal London', 'adviser.royallondon.com/'],
+  ['Scottish Friendly', 'www.scottishfriendly.co.uk/'],
+  ['Scottish Widows', 'www.scottishwidows.co.uk/'],
+  ['Shepherds Friendly', 'www.shepherdsfriendly.co.uk/'],
+  ['The Exeter', 'www.the-exeter.com/'],
+  ['Vitality', 'www.vitality.co.uk/'],
+  ['Wesleyan', 'www.wesleyan.co.uk/'],
+  ['Zurich', 'adviser.zurich.co.uk/']
+];
+var lenTab = 'len',
+  LEN_TABS = [
+    ['len', 'Lenders'],
+    ['prot', 'Protection Providers']
+  ];
 var lenEdit = false;
 /* the adviser's own changes live in the business settings: lenders they added, built-in ones they removed,
    and the user name and password they keep for each lender's broker site */
-function lenMine() {
-  var m = (BIZ || {}).lenders || {};
+function lenPart(m) {
+  m = m && typeof m === 'object' ? m : {};
   return {
     add: Array.isArray(m.add) ? m.add : [],
     gone: Array.isArray(m.gone) ? m.gone : [],
     login: m.login && typeof m.login === 'object' ? m.login : {}
   };
+}
+function lenMine() {
+  var m = (BIZ || {}).lenders || {},
+    r = lenPart(m);
+  r.prot = lenPart(m.prot);
+  return r;
+}
+/* the part of the saved data for the tab on screen: the lenders, or the protection providers */
+function lenSet(m) {
+  return lenTab === 'prot' ? m.prot : m;
+}
+function lenList() {
+  return lenTab === 'prot' ? PROVIDERS : LENDERS;
+}
+function lenWord() {
+  return lenTab === 'prot' ? 'provider' : 'lender';
 }
 function lenSave(m) {
   var nb = Object.assign({}, BIZ, { lenders: m });
@@ -154,14 +193,41 @@ function lenHue(n) {
   return hues[h % hues.length];
 }
 function lenShell() {
+  lenTab = 'len';
   lenEdit = false;
   return (
-    '<div class="calcwrap lenwrap"><div class="calchead"><h1>Lenders</h1>' +
-    '<p class="muted">Tap a lender\'s name to open its broker site in a new tab. You can keep your BDM\'s name, phone and email, and your own user name and password, for each one here.</p></div>' +
-    '<label class="f">Find a lender<input id="lenQ" type="search" autocomplete="off" placeholder="Type part of a name" aria-label="Find a lender"></label>' +
+    '<div class="calcwrap lenwrap"><div class="calchead"><h1>Lenders and Protection Providers</h1></div>' +
+    '<div class="calctabs" role="tablist" aria-label="Lenders and Protection Providers">' +
+    LEN_TABS.map(function (t) {
+      return (
+        '<button type="button" role="tab" data-lentab="' +
+        t[0] +
+        '" aria-selected="' +
+        (lenTab === t[0]) +
+        '">' +
+        t[1] +
+        '</button>'
+      );
+    }).join('') +
+    '</div><div id="lenBody">' +
+    lenBodyHTML() +
+    '</div></div>'
+  );
+}
+function lenBodyHTML() {
+  var w = lenWord();
+  return (
+    '<p class="muted">Tap a ' +
+    w +
+    "'s name to open its broker site in a new tab. You can keep your BDM's name, phone and email, and your own user name and password, for each one here.</p>" +
+    '<label class="f">Find a ' +
+    w +
+    '<input id="lenQ" type="search" autocomplete="off" placeholder="Type part of a name" aria-label="Find a ' +
+    w +
+    '"></label>' +
     '<div class="lentools"><button type="button" class="btn ghost sm" id="lenEditBtn"></button></div>' +
     '<div id="lenForm"></div><div id="lenList"></div>' +
-    '<p class="muted lennote">Your user names and passwords are saved with the rest of your records, in your own cloud storage, and nowhere else. Do not use this on a shared computer.</p></div>'
+    '<p class="muted lennote">Your user names and passwords are saved with the rest of your records, in your own cloud storage, and nowhere else. Do not use this on a shared computer.</p>'
   );
 }
 /* a box for one of the details kept against a lender */
@@ -184,12 +250,15 @@ function lenBox(nm, f, type, val, what) {
 }
 function lenRows() {
   var m = lenMine(),
-    rows = LENDERS.filter(function (l) {
-      return m.gone.indexOf(l[0]) < 0;
-    }).map(function (l) {
-      return { n: l[0], u: l[1], own: false };
-    });
-  m.add.forEach(function (l) {
+    st = lenSet(m),
+    rows = lenList()
+      .filter(function (l) {
+        return st.gone.indexOf(l[0]) < 0;
+      })
+      .map(function (l) {
+        return { n: l[0], u: l[1], own: false };
+      });
+  st.add.forEach(function (l) {
     rows.push({ n: l[0], u: l[1], own: true });
   });
   rows.sort(function (a, b) {
@@ -199,14 +268,17 @@ function lenRows() {
 }
 function lenUpdate() {
   var q = (($('#lenQ') || {}).value || '').trim().toLowerCase(),
-    m = lenMine(),
+    m = lenSet(lenMine()),
+    w = lenWord(),
     rows = lenRows().filter(function (l) {
       return !q || l.n.toLowerCase().indexOf(q) > -1;
     }),
     out = '';
   if (rows.length) {
     out =
-      '<div class="lentblw"><table class="lentbl"><thead><tr><th>Lender</th><th>BDM name</th><th>BDM phone no</th><th>BDM email</th><th>User name</th><th>Password</th>' +
+      '<div class="lentblw"><table class="lentbl"><thead><tr><th>' +
+      (lenTab === 'prot' ? 'Provider' : 'Lender') +
+      '</th><th>BDM name</th><th>BDM phone no</th><th>BDM email</th><th>User name</th><th>Password</th>' +
       (lenEdit ? '<th><span class="sr">Remove</span></th>' : '') +
       '</tr></thead><tbody>';
     rows.forEach(function (l) {
@@ -258,25 +330,30 @@ function lenUpdate() {
     });
     out += '</tbody></table></div>';
   }
-  $('#lenList').innerHTML = out || '<p class="muted">No lender matches that.</p>';
+  $('#lenList').innerHTML = out || '<p class="muted">No ' + w + ' matches that.</p>';
   var eb = $('#lenEditBtn');
-  if (eb) eb.textContent = lenEdit ? 'Done' : 'Add or remove lenders';
+  if (eb) eb.textContent = lenEdit ? 'Done' : 'Add or remove ' + w + 's';
   var f = $('#lenForm');
   if (f) {
     if (!lenEdit) f.innerHTML = '';
     else {
       if (!f.querySelector('#lenName'))
         f.innerHTML =
-          '<div class="lenadd"><label class="f">Lender name<input id="lenName" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Example Building Society"></label>' +
+          '<div class="lenadd"><label class="f">' +
+          (lenTab === 'prot' ? 'Provider' : 'Lender') +
+          ' name<input id="lenName" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Example Building Society"></label>' +
           '<label class="f">Website address<input id="lenUrl" type="text" maxlength="300" autocomplete="off" inputmode="url" placeholder="e.g. www.example.co.uk/brokers"></label>' +
-          '<div><button type="button" class="btn pri sm" id="lenAddBtn">Add lender</button> <span id="lenMsg" class="muted" role="status"></span></div>' +
+          '<div><button type="button" class="btn pri sm" id="lenAddBtn">Add ' +
+          w +
+          '</button> <span id="lenMsg" class="muted" role="status"></span></div>' +
           '<div id="lenGone"></div></div>';
       var g = f.querySelector('#lenGone');
       if (g)
         g.innerHTML = m.gone.length
           ? '<p><button type="button" class="btn ghost sm" id="lenRestore">Bring back the ' +
             m.gone.length +
-            ' lender' +
+            ' ' +
+            w +
             (m.gone.length === 1 ? '' : 's') +
             ' I removed</button></p>'
           : '';
@@ -290,9 +367,10 @@ function lenAddOne() {
   function say(t) {
     if (msg) msg.textContent = t;
   }
-  if (!n) return say('Type the lender name.');
+  if (!n) return say('Type the ' + lenWord() + ' name.');
   if (!u) return say('That website address does not look right.');
-  var m = lenMine();
+  var all = lenMine(),
+    m = lenSet(all);
   if (
     lenRows().some(function (l) {
       return l.n.toLowerCase() === n.toLowerCase();
@@ -300,7 +378,7 @@ function lenAddOne() {
   )
     return say(n + ' is already in the list.');
   m.add.push([n, u]);
-  lenSave(m);
+  lenSave(all);
   $('#lenName').value = '';
   $('#lenUrl').value = '';
   say(n + ' added.');
@@ -316,18 +394,19 @@ document.addEventListener('change', function (e) {
   if (!t || !t.getAttribute || !t.hasAttribute('data-lenlogin')) return;
   var nm = t.getAttribute('data-lenlogin'),
     f = /^(u|p|bn|bp|be)$/.test(t.getAttribute('data-f')) ? t.getAttribute('data-f') : 'u',
-    m = lenMine(),
+    all = lenMine(),
+    m = lenSet(all),
     lg = Object.assign({}, m.login[nm] || {});
   lg[f] = t.value;
   if (!lg.u && !lg.p && !lg.bn && !lg.bp && !lg.be) delete m.login[nm];
   else m.login[nm] = lg;
-  lenSave(m);
+  lenSave(all);
   toast('Saved');
 });
 document.addEventListener('click', function (e) {
   var t =
     e.target && e.target.closest
-      ? e.target.closest('#lenEditBtn, #lenAddBtn, #lenRestore, [data-lendel], [data-lenshow]')
+      ? e.target.closest('#lenEditBtn, #lenAddBtn, #lenRestore, [data-lendel], [data-lenshow], [data-lentab]')
       : null;
   if (!t) return;
   if (t.hasAttribute('data-lenshow')) {
@@ -337,26 +416,35 @@ document.addEventListener('click', function (e) {
       pi.type = show ? 'text' : 'password';
       t.textContent = show ? 'Hide' : 'Show';
     }
+  } else if (t.hasAttribute('data-lentab')) {
+    lenTab = t.getAttribute('data-lentab');
+    lenEdit = false;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lentab]'), function (x) {
+      x.setAttribute('aria-selected', String(x.getAttribute('data-lentab') === lenTab));
+    });
+    $('#lenBody').innerHTML = lenBodyHTML();
+    lenUpdate();
   } else if (t.id === 'lenEditBtn') {
     lenEdit = !lenEdit;
     lenUpdate();
   } else if (t.id === 'lenAddBtn') lenAddOne();
   else if (t.id === 'lenRestore') {
-    var m = lenMine();
-    m.gone = [];
-    lenSave(m);
+    var am = lenMine();
+    lenSet(am).gone = [];
+    lenSave(am);
     lenUpdate();
-    toast('Lenders brought back');
+    toast('Brought back');
   } else {
     var nm = t.getAttribute('data-lendel'),
-      mm = lenMine();
+      am2 = lenMine(),
+      mm = lenSet(am2);
     if (t.getAttribute('data-lenown') === '1') {
       mm.add = mm.add.filter(function (l) {
         return l[0] !== nm;
       });
       delete mm.login[nm];
     } else if (mm.gone.indexOf(nm) < 0) mm.gone.push(nm);
-    lenSave(mm);
+    lenSave(am2);
     lenUpdate();
     toast(nm + ' removed');
   }
