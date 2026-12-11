@@ -18,6 +18,12 @@ const dec=decodeURIComponent((w.u[0]||'').split('text=')[1]||'');
 ok(mode+': WhatsApp opens to the right number with the greeting and no name; marked sent',/wa\.me\/447000000011/.test(w.u[0]||'')&&/^Eid Mubarak! /.test(dec)&&!/Ali|Khan|ALI/i.test(dec)&&w.sent,(w.u[0]||'')+' '+dec);
 await p.click('[data-eidocc="adha"]');await p.waitForTimeout(300);
 ok(mode+': switching to Eid al-Adha changes the message and the sent mark is separate',await p.evaluate(()=>/Eid al-Adha Mubarak!/.test(document.querySelector('#eidMsg').value)&&!document.querySelector('#eidList .bdc.sent')));
+await p.click('[data-eidocc="ny"]');await p.waitForTimeout(300);
+const ny=await p.evaluate(()=>document.querySelector('#eidMsg').value);
+await p.click('[data-eidalt]');await p.waitForTimeout(200);
+const ny2=await p.evaluate(()=>document.querySelector('#eidMsg').value);
+ok(mode+': Happy New Year has a message with no name, and Another message changes it',/^Happy New Year/.test(ny)&&!/\{name\}/.test(ny)&&ny2!==ny&&/New Year/.test(ny2),ny+' | '+ny2);
+ok(mode+': tab is called Greetings',await p.evaluate(()=>document.querySelector('[data-mktab="eid"]').textContent==='Greetings'));
 ok(mode+': no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth));
 ok(mode+': no script errors',er.length===0,er.join('|'));
 await ctx.close()}

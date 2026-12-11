@@ -25,13 +25,13 @@ function mkShell() {
     (mkTab === 'messages' ? ' on' : '') +
     '" data-mktab="messages">Messages</button><button type="button" class="mktab' +
     (mkTab === 'eid' ? ' on' : '') +
-    '" data-mktab="eid">Eid greetings</button></div>';
+    '" data-mktab="eid">Greetings</button></div>';
   var head =
     '<div class="pagehead"><h1>Marketing</h1><span class="muted">' +
     (mkTab === 'messages'
       ? 'Messages to send to your contacts'
       : mkTab === 'eid'
-        ? 'Send an Eid greeting to everyone with a phone number'
+        ? 'Send a greeting to everyone with a phone number'
         : 'Contacts for your marketing') +
     '</span></div>';
   if (mkTab === 'eid') return '<div id="mkRoot" data-tab="eid">' + head + tabs + eidShell() + '</div>';
@@ -834,8 +834,17 @@ var eidOcc = 'fitr',
   eidAud = { mk: true, cl: true };
 var EID_MSGS = {
   fitr: 'Eid Mubarak! 🌙 Wishing you and your family a joyful and blessed Eid. May Allah accept your fasting, prayers and good deeds, forgive us, and fill your home with peace, happiness and barakah. Taqabbal Allahu minna wa minkum. Ameen.',
+  ny: 'Happy New Year! 🎆 Wishing you and your family a healthy, happy and peaceful year ahead. Thank you for your trust and support this year.',
   adha: 'Eid al-Adha Mubarak! 🌙 Wishing you and your family a blessed Eid. May Allah accept your sacrifices, prayers and good deeds, and bless you with good health, peace and happiness. Taqabbal Allahu minna wa minkum. Ameen.'
 };
+var EID_NY = [
+  'Happy New Year! 🎆 Wishing you and your family a healthy, happy and peaceful year ahead. Thank you for your trust and support this year.',
+  'Happy New Year! ✨ May the year ahead bring you good health, happiness and lots of good news. Thank you for being a valued client, and all the best for the year to come.',
+  'Wishing you a very Happy New Year! 🥂 May this year bring you and your loved ones peace, prosperity and plenty of reasons to smile.',
+  'Happy New Year to you and your family! 🌟 Thank you for a wonderful year. Wishing you health, happiness and success in the months ahead.',
+  'Season’s greetings and a Happy New Year! 🎉 I hope the year ahead is full of good things for you and your family. Thank you for your support.'
+];
+var eidAlt = 0;
 function eidLs(k, v) {
   try {
     if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null');
@@ -889,7 +898,7 @@ function eidPeople() {
 }
 function eidShell() {
   return (
-    '<div class="mknote">Choose the Eid, check the message, then tap <b>WhatsApp</b> next to each person. WhatsApp opens with the greeting filled in and ready to send. Eid dates depend on the moon, so choose the one that is coming up. Messages are sent one at a time, by you, and only to people with a phone number.</div>' +
+    '<div class="mknote">Choose the occasion, check the message, then tap <b>WhatsApp</b> next to each person. WhatsApp opens with the greeting filled in and ready to send. Eid dates depend on the moon, so choose the one that is coming up. Messages are sent one at a time, by you, and only to people with a phone number.</div>' +
     '<div class="mkbar"><button type="button" class="btn' +
     (eidOcc === 'fitr' ? '' : ' ghost') +
     '" data-eidocc="fitr" aria-pressed="' +
@@ -898,10 +907,18 @@ function eidShell() {
     (eidOcc === 'adha' ? '' : ' ghost') +
     '" data-eidocc="adha" aria-pressed="' +
     (eidOcc === 'adha') +
-    '">Eid al-Adha</button></div>' +
+    '">Eid al-Adha</button><button type="button" class="btn' +
+    (eidOcc === 'ny' ? '' : ' ghost') +
+    '" data-eidocc="ny" aria-pressed="' +
+    (eidOcc === 'ny') +
+    '">Happy New Year</button></div>' +
     '<label class="f">Message (the same for everyone, no names. Your sign-off from My profile is added at the end)<textarea id="eidMsg" rows="6"></textarea></label>' +
-    '<div class="mkbar"><button type="button" class="btn ghost sm" data-eidreset="1">Use the standard message</button><label class="bdchk"><input type="checkbox" data-eidaud="cl"> Clients</label><label class="bdchk"><input type="checkbox" data-eidaud="mk"> Marketing contacts</label></div>' +
-    '<div class="mkbar"><input id="eidQ" type="search" placeholder="Search by name or number" aria-label="Search Eid greetings" value="' +
+    '<div class="mkbar"><button type="button" class="btn ghost sm" data-eidreset="1">Use the standard message</button>' +
+    (eidOcc === 'ny'
+      ? '<button type="button" class="btn ghost sm" data-eidalt="1">Another message</button>'
+      : '') +
+    '<label class="bdchk"><input type="checkbox" data-eidaud="cl"> Clients</label><label class="bdchk"><input type="checkbox" data-eidaud="mk"> Marketing contacts</label></div>' +
+    '<div class="mkbar"><input id="eidQ" type="search" placeholder="Search by name or number" aria-label="Search greetings" value="' +
     esc(eidQuery) +
     '"><span id="eidCount" class="muted"></span></div><div id="eidList"></div>'
   );
@@ -983,13 +1000,24 @@ function eidAct(t, e) {
   var v = g('data-eidocc');
   if (v) {
     eidOcc = v;
-    render();
+    var root = $('#mkRoot');
+    if (root) root.outerHTML = mkShell();
+    eidRender();
     return true;
   }
   if (g('data-eidreset') !== null) {
     eidLs('cd.eid.msg.' + eidOcc, null);
     var ta = $('#eidMsg');
     if (ta) ta.value = EID_MSGS[eidOcc];
+    return true;
+  }
+  if (g('data-eidalt') !== null) {
+    eidAlt = (eidAlt + 1) % EID_NY.length;
+    var tb = $('#eidMsg');
+    if (tb) {
+      tb.value = EID_NY[eidAlt];
+      eidLs('cd.eid.msg.ny', tb.value === EID_MSGS.ny ? null : tb.value);
+    }
     return true;
   }
   v = g('data-eidsend');
