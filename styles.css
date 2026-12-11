@@ -109,6 +109,11 @@ td.r,th.r{text-align:right}
 .dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:var(--bar);border-bottom:1px solid var(--line);padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 12px 16px}
 .dh h2{font-size:20px;letter-spacing:-.01em}
 .dh h2#dTitle{background:var(--accent-soft);color:var(--ink);padding:4px 14px;border-radius:10px;display:inline-block;max-width:100%;overflow-wrap:anywhere}
+#drawer .app{--ac:var(--accent);background:color-mix(in srgb,var(--ac) 20%,var(--surface));border-color:color-mix(in srgb,var(--ac) 60%,var(--surface))}
+#drawer #apps .app:nth-child(4n+2){--ac:color-mix(in srgb,var(--accent) 20%,#0e7490)}
+#drawer #apps .app:nth-child(4n+3){--ac:color-mix(in srgb,var(--accent) 25%,#9bb520)}
+#drawer #apps .app:nth-child(4n+4){--ac:color-mix(in srgb,var(--accent) 25%,#4b7f9c)}
+#drawer .app input,#drawer .app select,#drawer .app textarea{background:var(--surface)}
 .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .strip{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:8px}
 .strip div{display:flex;flex-direction:column}
