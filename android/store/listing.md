@@ -53,6 +53,7 @@ Questions? support@mysimpledesk.co.uk
 First release of the MySimpleDesk Android app.
 
 ## Graphics to upload
+All in the `android/store/graphics/` folder (invented sample data only):
 - App icon: icon-512.png (512 x 512)
 - Feature graphic: feature-graphic-1024x500.png (1024 x 500)
 - Phone screenshots (at least 2, up to 8): phone-1 to phone-6 (1080 x 1920)
