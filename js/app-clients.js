@@ -512,7 +512,6 @@ function openDrawer(id, draft) {
       T.id === 'mortgage' ? { repayment: 'repayment' } : {},
       draft || {}
     );
-  if (!id) colOpen[(T.sections[0].title || '').toLowerCase()] = true;
   var d = $('#drawer');
   d.hidden = false;
   d.innerHTML =
@@ -648,10 +647,8 @@ function openDrawer(id, draft) {
   if (T.tenancyMode) {
     colOpen[(T.sections[0].title || '').toLowerCase()] = 1;
     colOpen['property documents'] = true;
-  } else colOpen[(T.sections[0].title || '').toLowerCase()] = true;
-  /* a mortgage adviser's existing case keeps Applicants folded away (it stays open on a new case) */
-  if (T.id === 'mortgage' && !id) colOpen.applicants = true;
-  if (id && tdClientOn()) colOpen['tasks and to do'] = true;
+  } else
+    colOpen.applicants = true; /* only the personal details start open; every other section is folded away until it is needed */
   lkOpen = false;
   curLinks = ((c && c.links) || []).map(function (l) {
     return { id: l.id, cid: l.cid, rel: l.rel };
