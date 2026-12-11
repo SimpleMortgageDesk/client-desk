@@ -46,6 +46,15 @@ document.addEventListener('change', function (e) {
     if (f2) trSet(f2, { done: t.checked });
     return;
   }
+  if (t.matches('[data-eidchk]')) {
+    eidMark(t.getAttribute('data-eidchk'), t.checked);
+    return;
+  }
+  if (t.matches('[data-eidaud]')) {
+    eidAud[t.getAttribute('data-eidaud')] = t.checked;
+    eidRender();
+    return;
+  }
   if (t.matches('[data-bdchk]')) {
     var cp2 = bdFind(t.getAttribute('data-bdchk'));
     if (cp2) bdSetSent(cp2, t.checked);
@@ -190,6 +199,15 @@ document.addEventListener('input', function (e) {
   if (t.id === 'mkQ') {
     mkQuery = t.value;
     mkList();
+    return;
+  }
+  if (t.id === 'eidQ') {
+    eidQuery = t.value;
+    eidRender();
+    return;
+  }
+  if (t.id === 'eidMsg') {
+    eidLs('cd.eid.msg.' + eidOcc, t.value === EID_MSGS[eidOcc] ? null : t.value);
     return;
   }
   if (t.id === 'trQ') {

@@ -16,7 +16,7 @@ function evClickMarketing(e, t) {
     render();
     return true;
   }
-  if (mkMsgAct(t)) return true;
+  if (mkMsgAct(t) || eidAct(t, e)) return true;
   if (t.closest && t.closest('[data-mkadd]')) {
     mkOpen(null);
     return true;

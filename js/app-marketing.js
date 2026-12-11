@@ -23,11 +23,18 @@ function mkShell() {
     (mkTab === 'contacts' ? ' on' : '') +
     '" data-mktab="contacts">Contacts</button><button type="button" class="mktab' +
     (mkTab === 'messages' ? ' on' : '') +
-    '" data-mktab="messages">Messages</button></div>';
+    '" data-mktab="messages">Messages</button><button type="button" class="mktab' +
+    (mkTab === 'eid' ? ' on' : '') +
+    '" data-mktab="eid">Eid greetings</button></div>';
   var head =
     '<div class="pagehead"><h1>Marketing</h1><span class="muted">' +
-    (mkTab === 'messages' ? 'Messages to send to your contacts' : 'Contacts for your marketing') +
+    (mkTab === 'messages'
+      ? 'Messages to send to your contacts'
+      : mkTab === 'eid'
+        ? 'Send an Eid greeting to everyone with a phone number'
+        : 'Contacts for your marketing') +
     '</span></div>';
+  if (mkTab === 'eid') return '<div id="mkRoot" data-tab="eid">' + head + tabs + eidShell() + '</div>';
   if (mkTab === 'messages')
     return '<div id="mkRoot" data-tab="messages">' + head + tabs + '<div id="mkMsgs"></div></div>';
   return (
@@ -134,6 +141,10 @@ function mkTplOpts() {
       .join('');
 }
 function mkList() {
+  if (mkTab === 'eid') {
+    eidRender();
+    return;
+  }
   if (mkTab === 'messages') {
     mkMsgs();
     return;
@@ -815,6 +826,195 @@ function mkMsgAct(t) {
     return true;
   }
   return false;
+}
+
+/* ---------- Eid greetings: everyone with a phone number, from the marketing contacts and from your clients ---------- */
+var eidOcc = 'fitr',
+  eidQuery = '',
+  eidAud = { mk: true, cl: true };
+var EID_MSGS = {
+  fitr: 'Eid Mubarak! 🌙 Wishing you and your family a joyful and blessed Eid. May Allah accept your fasting, prayers and good deeds, forgive us, and fill your home with peace, happiness and barakah. Taqabbal Allahu minna wa minkum. Ameen.',
+  adha: 'Eid al-Adha Mubarak! 🌙 Wishing you and your family a blessed Eid. May Allah accept your sacrifices, prayers and good deeds, and bless you with good health, peace and happiness. Taqabbal Allahu minna wa minkum. Ameen.'
+};
+function eidLs(k, v) {
+  try {
+    if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null');
+    if (v === null) localStorage.removeItem(k);
+    else localStorage.setItem(k, JSON.stringify(v));
+  } catch (e) {}
+  return null;
+}
+function eidText() {
+  var t = eidLs('cd.eid.msg.' + eidOcc);
+  return typeof t === 'string' && t ? t : EID_MSGS[eidOcc];
+}
+function eidFill(t) {
+  var sg = bdSig(true).trim(),
+    m = String(t || '').replace(/ ?\{name\}/g, '');
+  return sg ? m + '\n\n' + sg : m;
+}
+function eidSentKey(intl) {
+  return TODAY.getFullYear() + '|' + eidOcc + '|' + intl;
+}
+function eidPeople() {
+  var seen = {},
+    out = [],
+    hidden = 0;
+  var add = function (name, phone, kind, consent) {
+    var intl = bdIntl(phone);
+    if (!intl || seen[intl]) return;
+    if (kind === 'mk') {
+      if (consent === 'no') {
+        hidden++;
+        return;
+      }
+    }
+    seen[intl] = 1;
+    out.push({ name: String(name || '').trim(), phone: String(phone).trim(), intl: intl, kind: kind });
+  };
+  if (eidAud.cl)
+    cases.forEach(function (c) {
+      (c.applicants || []).forEach(function (a) {
+        add(a.name, a.phone, 'cl');
+      });
+    });
+  if (eidAud.mk)
+    mkItems.forEach(function (c) {
+      add(c.name, c.phone, 'mk', c.consent || 'unknown');
+    });
+  out.sort(function (a, b) {
+    return (a.name || '￿').localeCompare(b.name || '￿');
+  });
+  return { list: out, hidden: hidden };
+}
+function eidShell() {
+  return (
+    '<div class="mknote">Choose the Eid, check the message, then tap <b>WhatsApp</b> next to each person. WhatsApp opens with the greeting filled in and ready to send. Eid dates depend on the moon, so choose the one that is coming up. Messages are sent one at a time, by you, and only to people with a phone number.</div>' +
+    '<div class="mkbar"><button type="button" class="btn' +
+    (eidOcc === 'fitr' ? '' : ' ghost') +
+    '" data-eidocc="fitr" aria-pressed="' +
+    (eidOcc === 'fitr') +
+    '">Eid al-Fitr</button><button type="button" class="btn' +
+    (eidOcc === 'adha' ? '' : ' ghost') +
+    '" data-eidocc="adha" aria-pressed="' +
+    (eidOcc === 'adha') +
+    '">Eid al-Adha</button></div>' +
+    '<label class="f">Message (the same for everyone, no names. Your sign-off from My profile is added at the end)<textarea id="eidMsg" rows="6"></textarea></label>' +
+    '<div class="mkbar"><button type="button" class="btn ghost sm" data-eidreset="1">Use the standard message</button><label class="bdchk"><input type="checkbox" data-eidaud="cl"> Clients</label><label class="bdchk"><input type="checkbox" data-eidaud="mk"> Marketing contacts</label></div>' +
+    '<div class="mkbar"><input id="eidQ" type="search" placeholder="Search by name or number" aria-label="Search Eid greetings" value="' +
+    esc(eidQuery) +
+    '"><span id="eidCount" class="muted"></span></div><div id="eidList"></div>'
+  );
+}
+function eidRender() {
+  var box = $('#eidList');
+  if (!box) return;
+  var ta = $('#eidMsg');
+  if (ta && document.activeElement !== ta) ta.value = eidText();
+  document.querySelectorAll('[data-eidaud]').forEach(function (c) {
+    c.checked = !!eidAud[c.getAttribute('data-eidaud')];
+  });
+  var r = eidPeople(),
+    q = eidQuery.trim().toLowerCase(),
+    sent = eidLs('cd.eid.sent') || {},
+    items = r.list.filter(function (p) {
+      return (
+        !q ||
+        p.name.toLowerCase().indexOf(q) > -1 ||
+        p.phone.replace(/\s/g, '').indexOf(q.replace(/\s/g, '')) > -1
+      );
+    }),
+    nSent = items.filter(function (p) {
+      return sent[eidSentKey(p.intl)];
+    }).length;
+  $('#eidCount').textContent = items.length + ' with a phone number · ' + nSent + ' sent';
+  var h = items
+    .map(function (p) {
+      var k = eidSentKey(p.intl),
+        done = sent[k];
+      return (
+        '<div class="bdc' +
+        (done ? ' sent' : '') +
+        '"><div class="bdh"><div><b>' +
+        esc(p.name || 'No name') +
+        '</b>' +
+        (done ? '<span class="bdok">✓ Sent ' + esc(shortStamp(done)) + '</span>' : '') +
+        '</div><div class="muted" style="font-size:12px">' +
+        (p.kind === 'cl' ? 'Client' : 'Marketing contact') +
+        ' · ' +
+        esc(p.phone) +
+        '</div></div><div class="add" style="margin-top:6px"><button type="button" class="btn bdwa" data-eidsend="' +
+        esc(p.intl) +
+        '">Send on WhatsApp</button><label class="bdchk"><input type="checkbox" data-eidchk="' +
+        esc(p.intl) +
+        '"' +
+        (done ? ' checked' : '') +
+        '> Sent</label></div></div>'
+      );
+    })
+    .join('');
+  if (!items.length)
+    h =
+      '<div class="empty">' +
+      (r.list.length
+        ? 'No one matches your search.'
+        : 'No one with a phone number yet. Add phone numbers to your clients or marketing contacts and they will appear here.') +
+      '</div>';
+  if (r.hidden)
+    h +=
+      '<p class="muted" style="margin-top:12px">' +
+      r.hidden +
+      ' marketing contact' +
+      (r.hidden === 1 ? ' is' : 's are') +
+      ' left out because they asked not to receive messages (opted out).</p>';
+  box.innerHTML = h;
+}
+function eidFindName(intl) {
+  var p = eidPeople().list.filter(function (x) {
+    return x.intl === intl;
+  })[0];
+  return p || null;
+}
+function eidAct(t, e) {
+  var g = function (a) {
+    var el = t.closest && t.closest('[' + a + ']');
+    return el ? el.getAttribute(a) : null;
+  };
+  var v = g('data-eidocc');
+  if (v) {
+    eidOcc = v;
+    render();
+    return true;
+  }
+  if (g('data-eidreset') !== null) {
+    eidLs('cd.eid.msg.' + eidOcc, null);
+    var ta = $('#eidMsg');
+    if (ta) ta.value = EID_MSGS[eidOcc];
+    return true;
+  }
+  v = g('data-eidsend');
+  if (v) {
+    var p = eidFindName(v);
+    if (!p) return true;
+    waGo(
+      'https://wa.me/' +
+        p.intl +
+        '?text=' +
+        encodeURIComponent(eidFill(($('#eidMsg') || {}).value || eidText()))
+    );
+    eidMark(p.intl, true);
+    toast('WhatsApp opened for ' + (bdFirst(p.name) || p.phone));
+    return true;
+  }
+  return false;
+}
+function eidMark(intl, on) {
+  var s = eidLs('cd.eid.sent') || {},
+    k = eidSentKey(intl);
+  if (on) s[k] = Date.now();
+  else delete s[k];
+  eidLs('cd.eid.sent', s);
+  eidRender();
 }
 
 /* ---------- birthdays ---------- */

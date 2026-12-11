@@ -561,5 +561,10 @@
   "name": "sitecalcs",
   "file": "sitecalcs.js",
   "kind": "browser"
+ },
+ {
+  "name": "eid",
+  "file": "eid.js",
+  "kind": "browser"
  }
 ]
