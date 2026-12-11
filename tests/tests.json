@@ -551,5 +551,10 @@
   "name": "swupdate",
   "file": "swupdate.js",
   "kind": "browser"
+ },
+ {
+  "name": "dayroll",
+  "file": "dayroll.js",
+  "kind": "browser"
  }
 ]

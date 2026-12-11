@@ -1,0 +1,23 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const R=[];const ok=(n,c,d)=>{R.push(!!c);console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(d||'')))};
+const c=await b.newContext({viewport:{width:1280,height:800},serviceWorkers:'block'});const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.clock.install({time:new Date('2026-12-11T10:00:00')});
+await p.goto('http://localhost:8766/?test=gas');await p.waitForTimeout(2300);
+const st=()=>p.evaluate(()=>({today:iso(TODAY),txt:document.querySelector('#view').innerText}));
+let s=await st();
+ok('dayroll: the app starts on the right day',s.today==='2026-12-11',s.today);
+ok('dayroll: the Today list names that day',/Friday 11 December/.test(s.txt),s.txt.slice(0,200));
+await p.clock.fastForward('52:00:00');
+await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+await p.waitForTimeout(600);
+s=await st();
+ok('dayroll: an app left open moves on to the new day when it is used again',s.today==='2026-12-13',s.today);
+ok('dayroll: the Today list now names the new day (not the old one)',/Sunday 13 December/.test(s.txt)&&!/Friday 11 December/.test(s.txt),s.txt.slice(0,260));
+/* it must not redraw the page while someone is typing in a record */
+await p.evaluate(()=>{view='cases';render();openDrawer(cases[0].id)});await p.waitForTimeout(600);
+await p.fill('#drawer [data-a="name"]','Typing in progress');
+await p.clock.fastForward('26:00:00');
+await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await p.waitForTimeout(500);
+ok('dayroll: an open record is not wiped while it is being edited',await p.evaluate(()=>document.querySelector('#drawer [data-a="name"]')&&document.querySelector('#drawer [data-a="name"]').value==='Typing in progress'));
+ok('dayroll: no script errors',er.length===0,er.join('|'));
+console.log(R.filter(x=>!x).length+' failed of '+R.length);await b.close()})();
