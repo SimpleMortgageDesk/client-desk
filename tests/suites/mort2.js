@@ -14,11 +14,11 @@ await p.selectOption('#apps .app [data-a=resStatus]','owner');await p.waitForTim
 ok('choosing Owner shows the mortgage question again; the saved details are kept',await p.evaluate(()=>!document.querySelector('#apps .app .resown').hidden&&document.querySelector('#apps .app [data-a=resLender]').value==='Sample Building Society'));
 await p.click('#backBtn');await p.waitForTimeout(600);
 // main residence table
-await p.fill('#q','Sample');await p.waitForTimeout(600);
+await p.fill('#q','Sample');await p.press('#q','Enter');await p.waitForTimeout(600);
 const res=await p.evaluate(()=>{const h=document.querySelector('.resprops');return h?h.innerText.replace(/\s+/g,' '):''});
 ok('searching shows a Main residence table with the mortgage details',/Main residence/.test(res)&&/Sample Building Society/.test(res)&&/Repayment/.test(res)&&/4.1%/.test(res)&&/£150,000/.test(res)&&/Joint names/.test(res),res.slice(0,300));
 // directors' personal properties
-await p.fill('#q','01234567');await p.waitForTimeout(600);
+await p.fill('#q','01234567');await p.press('#q','Enter');await p.waitForTimeout(600);
 const dp=await p.evaluate(()=>{const h=document.querySelector('.dirprops');return h?h.innerText.replace(/\s+/g,' '):''});
 ok("searching a company shows the directors' own properties, with the joint one under 'with someone else'",/Properties the directors of Sample Holdings Ltd hold personally/.test(dp)&&/D\. Director/.test(dp)&&/Owned by a director with someone else.*1/.test(dp)&&/6 Sample Close/.test(dp),dp.slice(0,400));
 await p.fill('#q','');await p.waitForTimeout(400);

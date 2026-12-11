@@ -1199,6 +1199,21 @@ function dueCount() {
 }
 
 /* ---------- filtering ---------- */
+/* phone numbers are matched by their digits, so spaces, dashes, brackets, a leading 0 and +44 all find the same number */
+function phoneDigits(x) {
+  var d = String(x || '').replace(/\D/g, '');
+  if (d.indexOf('44') === 0 && d.length >= 11) return d.slice(2);
+  return d.charAt(0) === '0' ? d.slice(1) : d;
+}
+function phoneHit(q, phones) {
+  q = String(q || '').trim();
+  if (!/^[\d\s+()\-.]+$/.test(q)) return false;
+  var qd = phoneDigits(q);
+  if (qd.length < 3) return false;
+  return phones.some(function (p) {
+    return phoneDigits(p).indexOf(qd) > -1;
+  });
+}
 function visible() {
   var q = query.trim().toLowerCase();
   return cases.filter(function (c) {
@@ -1227,6 +1242,14 @@ function visible() {
       )
       .join(' ')
       .toLowerCase();
-    return hay.indexOf(q) > -1;
+    return (
+      hay.indexOf(q) > -1 ||
+      phoneHit(
+        q,
+        (c.applicants || []).map(function (a) {
+          return a.phone;
+        })
+      )
+    );
   });
 }

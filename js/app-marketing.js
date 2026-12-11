@@ -77,7 +77,7 @@ function mkFiltered() {
           (c.notes || '')
         )
           .toLowerCase()
-          .indexOf(q) >= 0
+          .indexOf(q) >= 0 || phoneHit(q, [c.phone])
       );
     })
     .sort(function (a, b) {
@@ -935,11 +935,7 @@ function eidRender() {
     q = eidQuery.trim().toLowerCase(),
     sent = eidLs('cd.eid.sent') || {},
     items = r.list.filter(function (p) {
-      return (
-        !q ||
-        p.name.toLowerCase().indexOf(q) > -1 ||
-        p.phone.replace(/\s/g, '').indexOf(q.replace(/\s/g, '')) > -1
-      );
+      return !q || p.name.toLowerCase().indexOf(q) > -1 || phoneHit(q, [p.phone]);
     }),
     nSent = items.filter(function (p) {
       return sent[eidSentKey(p.intl)];

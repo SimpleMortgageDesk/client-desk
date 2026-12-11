@@ -566,5 +566,10 @@
   "name": "eid",
   "file": "eid.js",
   "kind": "browser"
+ },
+ {
+  "name": "search",
+  "file": "search.js",
+  "kind": "browser"
  }
 ]

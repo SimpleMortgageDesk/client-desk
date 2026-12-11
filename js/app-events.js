@@ -196,14 +196,9 @@ document.addEventListener('input', function (e) {
     return;
   }
   if (t.id === 'calcAmt' || t.id === 'calcYrs' || t.id === 'calcMon' || t.id === 'calcRate') calcUpdate();
-  if (t.id === 'mkQ') {
-    mkQuery = t.value;
-    mkList();
-    return;
-  }
-  if (t.id === 'eidQ') {
-    eidQuery = t.value;
-    eidRender();
+  if (SEARCH_BOXES[t.id]) {
+    /* the list changes when Enter is pressed (or the box is cleared), not on every key */
+    if (!t.value.trim()) searchApply(t);
     return;
   }
   if (t.id === 'eidMsg') {
@@ -221,18 +216,35 @@ document.addEventListener('input', function (e) {
     nbQuery = t.value;
     nbList();
   }
+});
+var SEARCH_BOXES = { q: 1, mkQ: 1, clQ: 1, eidQ: 1 };
+function searchApply(t) {
   if (t.id === 'q') {
     query = t.value;
     render();
-  }
-  if (t.id === 'clQ') {
+  } else if (t.id === 'mkQ') {
+    mkQuery = t.value;
+    mkList();
+  } else if (t.id === 'clQ') {
     clQuery = t.value;
     clRender();
+  } else if (t.id === 'eidQ') {
+    eidQuery = t.value;
+    eidRender();
   }
+}
+/* the search key on a phone keyboard, Enter, and the cross that clears the box */
+document.addEventListener('search', function (e) {
+  if (SEARCH_BOXES[e.target.id]) searchApply(e.target);
 });
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape' && !$('#drawer').hidden) closeDrawer();
   else if (e.key === 'Escape' && trayOpen) closeTray();
+  if (e.key === 'Enter' && SEARCH_BOXES[e.target.id]) {
+    e.preventDefault();
+    searchApply(e.target);
+    return;
+  }
   if (e.key === 'Enter' && e.target.id === 'tkText') {
     e.preventDefault();
     $('#tkAdd').click();

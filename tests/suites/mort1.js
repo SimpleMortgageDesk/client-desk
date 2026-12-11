@@ -21,7 +21,7 @@ await p.click('[data-btab="personal"]');await p.waitForTimeout(300);
 ok('switching to Personal hides company fields and restores wording',await p.evaluate(()=>document.querySelector('.spvf').hidden&&/Applicant 1/.test(document.querySelector('#apps .app .top2 span').textContent)&&/Applicants/.test(document.getElementById('dirLegend').textContent)));
 await p.click('#backBtn');await p.waitForTimeout(500);
 // search by company number
-await p.fill('#q','01234567');await p.waitForTimeout(500);
+await p.fill('#q','01234567');await p.press('#q','Enter');await p.waitForTimeout(500);
 ok('search finds a company by its number',await p.evaluate(()=>document.querySelectorAll('tbody tr.stc').length>=1));
 ok('no script errors',er.length===0,er.join('|'));
 await b.close();console.log(R.filter(x=>!x).length+' failed of '+R.length)})()

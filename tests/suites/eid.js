@@ -10,7 +10,7 @@ const t1=await p.evaluate(()=>({tab:!!document.querySelector('[data-mktab="eid"]
 const cl=t1.rows.filter(x=>/ALI KHAN|Invented Yes|Dup/.test(x));
 ok(mode+': Eid greetings tab shows, message has no name placeholder',t1.tab&&/Eid Mubarak!/.test(t1.msg)&&!/\{name\}/.test(t1.msg),t1.msg);
 ok(mode+': lists only people with a phone number, no duplicates, only the opted-out contact left out',t1.rows.length===3&&t1.rows.includes('MR ALI KHAN')&&t1.rows.includes('Invented Yes')&&t1.rows.includes('Invented Unknown')&&!t1.rows.includes('Invented No')&&/left out/.test(t1.txt),JSON.stringify(t1.rows));
-await p.fill('#eidQ','ali');await p.waitForTimeout(200);
+await p.fill('#eidQ','ali');await p.press('#eidQ','Enter');await p.waitForTimeout(200);
 ok(mode+': search narrows the list',await p.evaluate(()=>document.querySelectorAll('#eidList .bdc').length)===1);
 await p.click('[data-eidsend]');await p.waitForTimeout(3000);
 const w=await p.evaluate(()=>({u:window.__wa.slice(),sent:document.querySelector('#eidList .bdc.sent')!==null}));

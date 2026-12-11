@@ -96,7 +96,11 @@ function clRender() {
   var all = clPeople(),
     q = clQuery.trim().toLowerCase();
   var l = all.filter(function (p) {
-    return !q || [p.name, p.phone, p.email, p.address, p.cno].join(' ').toLowerCase().indexOf(q) > -1;
+    return (
+      !q ||
+      [p.name, p.phone, p.email, p.address, p.cno].join(' ').toLowerCase().indexOf(q) > -1 ||
+      phoneHit(q, [p.phone])
+    );
   });
   l.sort(function (a, b) {
     if (clSort === 'recent') return b.last - a.last;

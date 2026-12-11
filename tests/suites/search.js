@@ -1,0 +1,35 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const R=[];const ok=(n,c,d)=>{R.push(!!c);console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(d||'')))};
+for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:375,height:700}]]){
+const ctx=await b.newContext({viewport:vp,serviceWorkers:'block'});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('http://localhost:8766/?test=mortgage');await p.waitForTimeout(2500);
+await p.evaluate(()=>{cases.forEach(c=>(c.applicants||[]).forEach(a=>a.phone=''));cases[0].applicants=[{name:'SEARCH ONE',phone:'07000 000011'}];cases[1].applicants=[{name:'SEARCH TWO',phone:'+44 7000-000022'}];mkItems=[{id:'s1',name:'Contact One',phone:'07000 000033',consent:'yes'},{id:'s2',name:'Contact Two',phone:'+447000000044',consent:'yes'}];view='cases';render()});
+await p.waitForTimeout(300);
+const rows=()=>p.evaluate(()=>[...document.querySelectorAll('#list .case,#list tr,#list .card,#list [data-open]')].length);
+const names=()=>p.evaluate(()=>document.querySelector('#view').innerText);
+const all=await names();
+await p.click('#q');await p.keyboard.type('07000000011',{delay:20});await p.waitForTimeout(300);
+const typing=await names();
+ok(mode+': typing in the cases search does not filter until Enter',typing===all&&/SEARCH TWO/.test(typing));
+await p.keyboard.press('Enter');await p.waitForTimeout(300);
+const a=await names();
+ok(mode+': Enter finds the case by phone typed without spaces',/SEARCH ONE/.test(a)&&!/SEARCH TWO/.test(a),a.slice(0,200));
+await p.fill('#q','');await p.keyboard.press('Enter');await p.waitForTimeout(200);
+await p.fill('#q','+44 7000 000022');await p.keyboard.press('Enter');await p.waitForTimeout(300);
+const a2=await names();
+ok(mode+': +44 with spaces finds a number saved as +44 7000-000022',/SEARCH TWO/.test(a2)&&!/SEARCH ONE/.test(a2));
+await p.fill('#q','');await p.waitForTimeout(300);
+ok(mode+': clearing the box shows everyone again straight away',/SEARCH ONE/.test(await names())&&/SEARCH TWO/.test(await names()));
+await p.evaluate(()=>{view='marketing';mkTab='contacts';render()});await p.waitForTimeout(400);
+await p.click('#mkQ');await p.keyboard.type('07000000033',{delay:20});await p.waitForTimeout(300);
+const m1=await p.evaluate(()=>document.querySelector('#mkList').innerText);
+ok(mode+': marketing search does not filter while typing',/Contact One/.test(m1)&&/Contact Two/.test(m1));
+await p.keyboard.press('Enter');await p.waitForTimeout(300);
+const m2=await p.evaluate(()=>document.querySelector('#mkList').innerText);
+ok(mode+': marketing finds a number saved with a space when typed without',/Contact One/.test(m2)&&!/Contact Two/.test(m2));
+await p.fill('#mkQ','07000 000044');await p.keyboard.press('Enter');await p.waitForTimeout(300);
+const m3=await p.evaluate(()=>document.querySelector('#mkList').innerText);
+ok(mode+': marketing finds a +44 number from a 0 number',/Contact Two/.test(m3)&&!/Contact One/.test(m3));
+ok(mode+': no script errors',er.length===0,er.join('|'));
+await ctx.close()}
+console.log(R.filter(x=>!x).length+' failed of '+R.length);await b.close()})();
