@@ -41,6 +41,8 @@ header .wrap{display:flex;align-items:center;gap:18px;height:64px}
 nav.links{display:flex;gap:22px;margin-left:12px}
 nav.links a{color:var(--muted);text-decoration:none;font-size:15px}
 nav.links a:hover{color:var(--ink)}
+nav.links a.ft{background:#FFC857;color:#1B2A35;font-weight:700;padding:5px 14px;border-radius:999px;box-shadow:0 0 0 3px #FFC85744}
+nav.links a.ft:hover{background:#FFB627;color:#1B2A35}
 header .acts{margin-left:auto;display:flex;gap:10px}
 /* trust bar: the main promise, straight under the menu */
 .trustbar{background:#EEF8F3;color:#0A4A38;font-size:15px;border-bottom:1px solid #D5EBE1}
@@ -218,7 +220,7 @@ footer .r{margin-left:auto}
 <header>
   <div class="wrap">
     <a class="brand" href="/home"><svg class="brandlogo" width="26" height="26" viewBox="0 0 80 80" aria-hidden="true"><rect x="6" y="14" width="68" height="56" rx="8" fill="#0A6B50"/><rect x="28" y="6" width="24" height="14" rx="4" fill="none" stroke="#0A6B50" stroke-width="6"/><rect x="18" y="34" width="44" height="6" rx="3" fill="#fff"/><rect x="18" y="48" width="30" height="6" rx="3" fill="#9fd8c0"/></svg><span data-brand><span class="bn-my">My</span><span class="bn-simple">Simple</span><span class="bn-desk">Desk</span></span></a>
-    <nav class="links" aria-label="Page sections"><a href="/calculators/">Free tools</a><a href="#help">What it keeps track of</a><a href="/home#privacy">Your data</a><a href="#faq">Questions</a></nav>
+    <nav class="links" aria-label="Page sections"><a class="ft" href="/calculators/">Free tools</a><a href="#help">What it keeps track of</a><a href="/home#privacy">Your data</a><a href="#faq">Questions</a></nav>
     <div class="acts">
       <a class="btn sec sm" href="/?p=login">Log in</a>
       <a class="btn pri sm" href="/?p=register&trade=builder">Register</a>

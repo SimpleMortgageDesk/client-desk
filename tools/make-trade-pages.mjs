@@ -23,7 +23,7 @@ const header = cut('<header>', '</header>')
   .replace('href="#top"', 'href="/home"')
   .replace(
     /<nav class="links"[\s\S]*?<\/nav>/,
-    '<nav class="links" aria-label="Page sections"><a href="/calculators/">Free tools</a><a href="#help">What it keeps track of</a><a href="/home#privacy">Your data</a><a href="#faq">Questions</a></nav>'
+    '<nav class="links" aria-label="Page sections"><a class="ft" href="/calculators/">Free tools</a><a href="#help">What it keeps track of</a><a href="/home#privacy">Your data</a><a href="#faq">Questions</a></nav>'
   )
   .replace(/href="\.\/\?p=/g, 'href="/?p=');
 const trust = cut('<div class="trustbar"', '</div>\n</div>').replace(

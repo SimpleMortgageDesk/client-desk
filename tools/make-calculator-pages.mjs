@@ -21,7 +21,7 @@ const icons = home
   .replace('href="manifest.webmanifest"', 'href="/manifest.webmanifest"')
   .replace('href="apple-touch-icon.png', 'href="/apple-touch-icon.png');
 const NAV =
-  '<nav class="links" aria-label="Free tools"><a href="/calculators/">Free tools</a><a href="/calculators/stamp-duty">Stamp duty</a><a href="/calculators/mortgage-payment">Mortgage payment</a><a href="/calculators/take-home-pay">Take-home pay</a></nav>';
+  '<nav class="links" aria-label="Free tools"><a class="ft" href="/calculators/">Free tools</a><a href="/calculators/stamp-duty">Stamp duty</a><a href="/calculators/mortgage-payment">Mortgage payment</a><a href="/calculators/take-home-pay">Take-home pay</a></nav>';
 const header = cut('<header>', '</header>')
   .replace('href="#top"', 'href="/home"')
   .replace(/<nav class="links"[\s\S]*?<\/nav>/, NAV)
