@@ -556,5 +556,10 @@
   "name": "dayroll",
   "file": "dayroll.js",
   "kind": "browser"
+ },
+ {
+  "name": "sitecalcs",
+  "file": "sitecalcs.js",
+  "kind": "browser"
  }
 ]

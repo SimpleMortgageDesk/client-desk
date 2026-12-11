@@ -209,13 +209,16 @@ footer .r{margin-left:auto}
 .pick{margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px;color:var(--muted)}
 .pick a{padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-weight:600;text-decoration:none}
 .pick a:hover{border-color:var(--acc);color:var(--acc)}
+.pick b{font-size:17px;color:var(--ink)}
+.pick a.top{padding:11px 20px;font-size:16.5px;font-weight:700;background:#E3F4EC;border-color:#BFE3D2;color:#0A5A43;box-shadow:none}
+.pick a.top:hover{background:#D3EDE1;color:#0A5A43}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
     <a class="brand" href="/home"><svg class="brandlogo" width="26" height="26" viewBox="0 0 80 80" aria-hidden="true"><rect x="6" y="14" width="68" height="56" rx="8" fill="#0A6B50"/><rect x="28" y="6" width="24" height="14" rx="4" fill="none" stroke="#0A6B50" stroke-width="6"/><rect x="18" y="34" width="44" height="6" rx="3" fill="#fff"/><rect x="18" y="48" width="30" height="6" rx="3" fill="#9fd8c0"/></svg><span data-brand><span class="bn-my">My</span><span class="bn-simple">Simple</span><span class="bn-desk">Desk</span></span></a>
-    <nav class="links" aria-label="Page sections"><a href="#help">What it keeps track of</a><a href="/home#privacy">Your data</a><a href="#faq">Questions</a></nav>
+    <nav class="links" aria-label="Page sections"><a href="/calculators/">Free tools</a><a href="#help">What it keeps track of</a><a href="/home#privacy">Your data</a><a href="#faq">Questions</a></nav>
     <div class="acts">
       <a class="btn sec sm" href="/?p=login">Log in</a>
       <a class="btn pri sm" href="/?p=register&trade=general">Register</a>
@@ -302,6 +305,7 @@ footer .r{margin-left:auto}
     <span>&copy; <span id="yr">2026</span> <span data-owner>MySimpleDesk</span></span>
     <a href="/about">About</a>
     <a href="/download">Download</a>
+    <a href="/calculators/">Free tools</a>
     <a href="/support">Support</a>
     <a href="/security">Data protection</a>
     <a href="/terms">Terms</a>
@@ -333,6 +337,6 @@ footer .r{margin-left:auto}
   /* already signed in on this device: go straight to the app */
   try { if (localStorage.getItem('cd.tok2')) document.querySelectorAll('a[href^="/?p="]').forEach(function (a) { a.href = '/'; }); } catch (e) {}
 })();
-
+</script>
 </body>
 </html>

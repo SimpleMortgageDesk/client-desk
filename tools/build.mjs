@@ -30,7 +30,7 @@ try {
 }
 
 /* what the website consists of */
-const FOLDERS = ['admin', '.well-known', 'lib', 'js', 'for', 'media', 'screenshots'];
+const FOLDERS = ['admin', '.well-known', 'lib', 'js', 'for', 'calculators', 'media', 'screenshots'];
 const FILES = [
   'index.html',
   'home.html',
