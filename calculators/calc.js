@@ -526,7 +526,7 @@ function syncCountry() {
 /* Save as PDF: the browser's own print window, which has a Save as PDF choice. A summary of the figures typed in is shown on the printout only. */
 function printSummary() {
   var rows = [];
-  document.querySelectorAll('form.cbox [id]').forEach(function (el) {
+  document.querySelectorAll('form.fields [id]').forEach(function (el) {
     if (!/^(INPUT|SELECT)$/.test(el.tagName) || el.type === 'hidden') return;
     var lab = document.querySelector('label[for="' + el.id + '"]');
     if (!lab || lab.offsetParent === null) return;

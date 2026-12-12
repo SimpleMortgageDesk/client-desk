@@ -234,9 +234,9 @@ footer .r{margin-left:auto}
   <p class="crumbs"><a href="/home">MySimpleDesk</a> &rsaquo; <a href="/calculators/">Free tools</a></p>
   <h1>Take-home pay calculator</h1>
   <p class="lead">See what you keep after income tax, National Insurance and pension in the 2026/27 tax year, if you are employed or self-employed. Free, and nothing you type leaves your device.</p>
-  <div class="cgrid">
-    <form class="cbox" aria-label="Take-home pay calculator">
-      <h2>Your figures</h2>
+  <section class="cbox cfig" style="--cols:3" aria-label="Take-home pay calculator">
+    <h2 class="chead">Your figures</h2>
+    <form class="fields" aria-label="Take-home pay calculator">
 <label for="kind">You are<select id="kind"><option value="emp">Employed</option><option value="self">Self-employed (sole trader)</option></select></label>
 <label for="gross">Yearly pay before tax<span class="ig"><i>£</i><input id="gross" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 40000" autocomplete="off"></span><span class="hint">For self-employed people, your yearly profit after business expenses.</span></label>
 <label for="pen"><span id="penLbl">Pension contribution (% of pay)</span><input id="pen" type="number" step="any" min="0" max="100" inputmode="decimal" placeholder="0" autocomplete="off"></label>
@@ -246,10 +246,10 @@ footer .r{margin-left:auto}
 <div id="sacRow"><label for="sac">How is the pension paid?<select id="sac"><option value="net">Taken from pay before tax (net pay)</option><option value="sac">Salary sacrifice</option></select></label></div>
 <span class="fine">For England, Wales and Northern Ireland. Scotland has different income tax bands, so the result there would differ.</span>
     </form>
-    <div class="rescol"><div class="cbox res" id="out" aria-live="polite"></div>
+    <div class="rescol"><div class="res" id="out" aria-live="polite"></div>
     <div class="pdfbar"><button type="button" class="btn ghost" id="savepdf">Save as PDF</button><span class="muted">Opens your print window. Choose “Save as PDF” there.</span></div>
     <div id="printsum" class="printonly"></div></div>
-  </div>
+  </section>
   <div class="cinfo">
 <h2>What comes off your pay</h2>
 <table><thead><tr><th>Tax year 2026/27</th><th>Amount</th></tr></thead><tbody><tr><td>Personal allowance (tax-free)</td><td>£12,570</td></tr><tr><td>Basic rate 20%</td><td>on the next £37,700</td></tr><tr><td>Higher rate 40%</td><td>up to £125,140</td></tr><tr><td>Additional rate 45%</td><td>over £125,140</td></tr><tr><td>Employee National Insurance</td><td>8% from £12,570 to £50,270, then 2%</td></tr><tr><td>Self-employed Class 4 National Insurance</td><td>6% from £12,570 to £50,270, then 2%</td></tr></tbody></table>

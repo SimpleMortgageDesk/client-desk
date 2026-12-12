@@ -45,8 +45,8 @@ const PAGES = [
     desc: 'Work out the stamp duty (SDLT), Scottish LBTT or Welsh LTT on a home: home movers, first-time buyers, second homes and buy to let, and non-UK residents. Free, nothing to sign up for.',
     h1: 'Stamp duty calculator',
     lead: 'Work out the tax on a home in England, Northern Ireland, Scotland or Wales: stamp duty (SDLT), Scottish LBTT or Welsh LTT. See how it is worked out, slice by slice. Free, and nothing you type leaves your device.',
-    form: `<label for="country">Where is the property?<select id="country"><option value="eng">England or Northern Ireland</option><option value="sco">Scotland</option><option value="wal">Wales</option></select></label>
-<label for="price">Purchase price<span class="ig"><i>£</i><input id="price" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 350000" autocomplete="off"></span></label>
+    form: `<label for="price">Purchase price<span class="ig"><i>£</i><input id="price" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 350000" autocomplete="off"></span></label>
+<label for="country">Where is the property?<select id="country"><option value="eng">England or Northern Ireland</option><option value="sco">Scotland</option><option value="wal">Wales</option></select></label>
 <label for="type">Who is buying?<select id="type"><option value="std">Moving home (the only home you own)</option><option value="ftb">First-time buyer</option><option value="extra">Additional property (second home or buy to let)</option><option value="company">A company buying a home</option></select></label>
 <label class="chk" id="nonresrow" for="nonres"><input id="nonres" type="checkbox"> The buyer is not resident in the UK (England and Northern Ireland only)</label>`,
     info: `<h2>How stamp duty is worked out</h2>
@@ -223,15 +223,15 @@ ${header}
   <p class="crumbs"><a href="/home">MySimpleDesk</a> &rsaquo; <a href="/calculators/">Free tools</a></p>
   <h1>${p.h1}</h1>
   <p class="lead">${p.lead}</p>
-  <div class="cgrid">
-    <form class="cbox" aria-label="${esc(p.name)}">
-      <h2>Your figures</h2>
+  <section class="cbox cfig" style="--cols:${{ stamp: 3, mortgage: 4, pay: 3 }[p.key]}" aria-label="${esc(p.name)}">
+    <h2 class="chead">Your figures</h2>
+    <form class="fields" aria-label="${esc(p.name)}">
 ${p.form}
     </form>
-    <div class="rescol"><div class="cbox res" id="out" aria-live="polite"></div>
+    <div class="rescol"><div class="res" id="out" aria-live="polite"></div>
     <div class="pdfbar"><button type="button" class="btn ghost" id="savepdf">Save as PDF</button><span class="muted">Opens your print window. Choose “Save as PDF” there.</span></div>
     <div id="printsum" class="printonly"></div></div>
-  </div>
+  </section>
   <div class="cinfo">
 ${p.info}
     <p class="fine">Rates last checked on <span id="checked">${CHECKED}</span>. This calculator is a guide to help you plan and is not tax, legal or financial advice. Rates change, so check the figures with GOV.UK or a qualified adviser before you rely on them.</p>

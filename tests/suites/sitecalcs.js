@@ -72,10 +72,10 @@ for(const [mode,vp] of [['computer',{width:1280,height:800}],['phone',{width:375
  const a3=await p.evaluate(()=>({out:document.querySelector('#out').innerText,nr:document.querySelector('#nonresrow').offsetParent!==null,sw:document.documentElement.scrollWidth<=document.documentElement.clientWidth}));
  await p.selectOption('#country','eng');await p.selectOption('#type','std');await p.waitForTimeout(150);
  const a4=await p.evaluate(()=>({out:document.querySelector('#out').innerText,nr:document.querySelector('#nonresrow').offsetParent!==null}));
- ok('sitecalcs: stamp duty page '+mode+': Scotland shows LBTT £8,350.00 and hides the non-UK box',/LBTT to pay/.test(a.out)&&/£8,350\.00/.test(a.out)&&!a.nr,a.out.slice(0,80));
+ ok('sitecalcs: stamp duty page '+mode+': Scotland shows LBTT £8,350.00 and hides the non-UK box',/LBTT to pay/i.test(a.out)&&/£8,350\.00/.test(a.out)&&!a.nr,a.out.slice(0,80));
  ok('sitecalcs: stamp duty page '+mode+': Scotland extra home shows the 8% supplement row and £36,350.00',/Additional Dwelling Supplement/.test(a2)&&/£36,350\.00/.test(a2));
- ok('sitecalcs: stamp duty page '+mode+': Wales first-time buyer is told there is no relief, no sideways scroll',/LTT to pay/.test(a3.out)&&/no first-time buyer relief/.test(a3.out)&&!a3.nr&&a3.sw);
- ok('sitecalcs: stamp duty page '+mode+': back to England shows £7,500.00 and the non-UK box',/Stamp duty to pay/.test(a4.out)&&/£7,500\.00/.test(a4.out)&&a4.nr);
+ ok('sitecalcs: stamp duty page '+mode+': Wales first-time buyer is told there is no relief, no sideways scroll',/LTT to pay/i.test(a3.out)&&/no first-time buyer relief/.test(a3.out)&&!a3.nr&&a3.sw);
+ ok('sitecalcs: stamp duty page '+mode+': back to England shows £7,500.00 and the non-UK box',/Stamp duty to pay/i.test(a4.out)&&/£7,500\.00/.test(a4.out)&&a4.nr);
  ok('sitecalcs: stamp duty page '+mode+': Scotland/Wales no script errors',er.length===0,er.join('|'));
  await c.close()}
 /* 3. the trade pages' own footer script now runs too */

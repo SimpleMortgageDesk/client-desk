@@ -33,7 +33,7 @@ for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:375
  ok(mode+': Save as PDF opens the print window with a summary of the figures entered',sm.pr===1&&/45000/.test(sm.t)&&/Plan 2/.test(sm.t)&&/1257L/i.test(sm.t)&&/Rates checked/.test(sm.t),JSON.stringify(sm));
  if(mode==='computer'){
   await p.emulateMedia({media:'print'});await p.waitForTimeout(150);
-  const pv=await p.evaluate(()=>({form:getComputedStyle(document.querySelector('form.cbox')).display,hdr:getComputedStyle(document.querySelector('header')).display,sum:getComputedStyle(document.querySelector('#printsum')).display,btn:getComputedStyle(document.querySelector('.pdfbar')).display}));
+  const pv=await p.evaluate(()=>({form:getComputedStyle(document.querySelector('form.fields')).display,hdr:getComputedStyle(document.querySelector('header')).display,sum:getComputedStyle(document.querySelector('#printsum')).display,btn:getComputedStyle(document.querySelector('.pdfbar')).display}));
   ok('calcextras: the printout hides the form, menu and button and shows the summary',pv.form==='none'&&pv.hdr==='none'&&pv.sum==='block'&&pv.btn==='none',JSON.stringify(pv));
   const pdf=await p.pdf({format:'A4'});ok('calcextras: a real PDF can be made from the page',pdf.slice(0,4).toString()==='%PDF'&&pdf.length>5000,pdf.length);
   await p.emulateMedia({media:'screen'});

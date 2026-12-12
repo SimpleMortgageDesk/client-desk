@@ -25,7 +25,7 @@
 .big span{color:var(--muted);font-weight:600}
 .big b{font-size:clamp(34px,5vw,48px);letter-spacing:-1px;color:var(--acc);line-height:1.1}
 .sub{color:var(--muted);margin:0 0 14px}
-.sub b{color:var(--ink)}
+.sub b{color:var(--ink);margin-left:6px}
 .res .tw{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:12px}
 .res table{width:100%;border-collapse:collapse;font-size:15px;min-width:0}
 .res th,.res td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)}
@@ -76,7 +76,7 @@
 .cbox input[aria-invalid=true]{border-color:#A3261F}
 .printonly{display:none}
 @media print{
-  header,footer,nav,.crumbs,.lead,.calcpage h1,form.cbox,.pdfbar,.cinfo,.stamp,.more,.faq,.skip{display:none!important}
+  header,footer,nav,.crumbs,.lead,.calcpage h1,form.fields,.chead,.pdfbar,.cinfo,.stamp,.more,.faq,.skip{display:none!important}
   body{background:#fff!important}
   .cgrid{display:block}
   .cbox{box-shadow:none!important;border:0!important;padding:0!important}
@@ -92,3 +92,40 @@
   .big b{color:#0A6B50}
   a{text-decoration:none;color:inherit}
 }
+
+/* one centred card: a solid heading, the fields side by side, then the result */
+.cfig{max-width:1000px;margin:0 auto 26px;padding-top:0;overflow:hidden}
+.cfig .chead{margin:0 -22px 20px;padding:14px 22px;background:var(--acc);color:#fff;font-size:20px;letter-spacing:-.2px}
+.cfig .fields{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:0 20px;align-items:start}
+.cfig .fields>.chk,.cfig .fields>.fine,.cfig .fields>#sacRow{grid-column:1/-1}
+.cfig .fields>.row2{display:contents}
+.cfig .res{border-top:2px solid var(--line);margin-top:6px;padding-top:18px;min-height:150px}
+.cfig .rescol{margin-top:4px}
+@media print{.cfig{max-width:none;margin:0}.cfig .res{border:0;padding:0}}
+.cbox input[type=text]::placeholder{text-transform:none}
+@media (max-width:560px){.cfig .res table{font-size:13px}.cfig .res th,.cfig .res td{padding:8px 6px}}
+/* a tighter, neatly aligned result */
+.cfig .big{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:baseline;column-gap:8px;row-gap:2px;margin:0 0 4px}
+.cfig .big>span:first-child{grid-column:1/-1;font-size:12.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.cfig .big b{font-size:clamp(26px,3.2vw,34px);letter-spacing:-.5px;line-height:1.15}
+.cfig .big>span:last-child:not(:first-child){font-size:14px;font-weight:600;color:var(--muted)}
+.cfig .sub{display:flex;flex-wrap:wrap;gap:4px 8px;margin:0 0 12px;font-size:14.5px}
+.cfig .sub b{margin-left:0}
+.cfig .res .tw{max-width:780px;margin:10px 0}
+.cfig .res table{font-size:14px}
+.cfig .res th{font-size:12px;padding:8px 12px}
+.cfig .res td{padding:8px 12px}
+.cfig .res .note{font-size:13.5px;margin:6px 0;max-width:780px}
+.cfig .card2{padding:14px 16px}
+.cfig .card2 .big b{font-size:clamp(24px,2.8vw,30px)}
+.cfig .card2 h3{margin:0 0 6px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+.cfig .card2 p{margin:4px 0;font-size:14px}
+@media (max-width:900px){.cfig .fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.cfig .fields{grid-template-columns:minmax(0,1fr)}}
+/* the result sits on a soft theme tint, apart from the white fields above it */
+.cfig .rescol{margin:8px -22px -22px;padding:6px 22px 22px;background:linear-gradient(180deg,#E6F4EC,#EDF7F2);border-top:2px solid #BFE0CF}
+.cfig .res{border-top:0;margin-top:0;padding-top:14px}
+.cfig .res .tw,.cfig .card2{background:#fff}
+.cfig .res .big b{color:#0A6B50}
+.cfig .rescol .pdfbar .btn{background:#fff}
+@media print{.cfig .rescol{margin:0;padding:0;background:none;border:0}}
