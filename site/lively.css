@@ -23,9 +23,10 @@ header.scrolled{box-shadow:0 8px 22px rgba(10,60,45,.09)}
 .rvb:not(.in){opacity:0;transform:translateY(18px)}
 .rvb.in{animation:pop .6s ease-out backwards}
 /* picture tiles */
-.ico{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;margin-bottom:6px;background:color-mix(in srgb,var(--tc,#0A6B50) 14%,#fff);transition:transform .3s}
-.ico svg{width:36px;height:36px;fill:none;stroke:var(--tc,#0A6B50);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.ico.lg{width:78px;height:78px;border-radius:24px}.ico.lg svg{width:48px;height:48px}
+.ico{width:88px;height:88px;border-radius:26px;display:grid;place-items:center;margin-bottom:6px;background:color-mix(in srgb,var(--tc,#0A6B50) 14%,#fff);transition:transform .3s}
+.ico svg{width:54px;height:54px;fill:none;stroke:var(--tc,#0A6B50);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ico.lg{width:112px;height:112px;border-radius:32px}.ico.lg svg{width:70px;height:70px}
+@media (max-width:560px){.ico{width:72px;height:72px;border-radius:22px}.ico svg{width:44px;height:44px}.ico.lg{width:92px;height:92px;border-radius:28px}.ico.lg svg{width:58px;height:58px}}
 .card:hover .ico{transform:translateY(-3px) rotate(-5deg) scale(1.06)}
 .ico .draw{stroke-dasharray:30;stroke-dashoffset:0}
 .card:hover .ico .draw{animation:drawin .7s ease-out}
