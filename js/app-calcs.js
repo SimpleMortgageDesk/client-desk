@@ -298,7 +298,8 @@ function affHTML() {
     num('afStress', 'Test rate (% a year)', '7.5', '0.01') +
     num('afTerm', 'Term (years)', '25', '1') +
     num('afPct', 'Most of gross income the mortgage can take (%)', '35', '1') +
-    '</div></div></div></div><div id="affCmp"></div><div id="affOut"></div></div>'
+    '</div></div></div></div><div id="affCmp"></div><div id="affOut"></div></div>' +
+    calcDomBtns('aff')
   );
 }
 /* ---- compare lenders: each lender's own rules, kept by the adviser, and a link to the lender's own calculator ---- */

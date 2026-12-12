@@ -576,5 +576,10 @@
   "name": "calcextras",
   "file": "calcextras.js",
   "kind": "browser"
+ },
+ {
+  "name": "calcpdf",
+  "file": "calcpdf.js",
+  "kind": "browser"
  }
 ]

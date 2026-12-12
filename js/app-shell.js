@@ -640,6 +640,192 @@ document.addEventListener('click', function (e) {
     $('#calcQ').focus();
   } else calcSave(b.id === 'calcShare' ? 'share' : '');
 });
+
+/* Save as PDF for the other calculators (stamp duty, affordability, tax): the figures on the screen are written out as they are shown */
+function calcDomBtns(kind) {
+  var share = false;
+  try {
+    share = !!(
+      navigator.canShare &&
+      navigator.canShare({ files: [new File(['x'], 'a.pdf', { type: 'application/pdf' })] })
+    );
+  } catch (e) {}
+  return (
+    '<div class="calcact"><button type="button" class="btn" data-calcdom="' +
+    kind +
+    '">Save as PDF</button>' +
+    (share
+      ? '<button type="button" class="btn ghost" data-calcdom="' + kind + '" data-how="share">Share</button>'
+      : '') +
+    '</div>'
+  );
+}
+function calcDomSpec(kind) {
+  if (kind === 'sdlt')
+    return {
+      title: 'STAMP DUTY ILLUSTRATION',
+      file: 'Stamp-duty-illustration.pdf',
+      inputs: '#sdMain .calcin',
+      out: '#sdOut'
+    };
+  if (kind === 'aff')
+    return {
+      title: 'AFFORDABILITY ILLUSTRATION',
+      file: 'Affordability-illustration.pdf',
+      inputs: '#calcBody .calcin',
+      out: '#affOut'
+    };
+  var o = { vat: '#tcVatOut', sole: '#tcTaxOut', dir: '#tcDirOut' }[tcTab];
+  return {
+    title: { vat: 'VAT CALCULATION', sole: 'SOLE TRADER TAX ESTIMATE', dir: 'DIRECTOR TAX ESTIMATE' }[tcTab],
+    file: 'Tax-estimate.pdf',
+    inputs: '#tcBody',
+    out: o
+  };
+}
+function calcDomBytes(sp, inRoot, outRoot) {
+  var P = new Pdf(),
+    G = [0.35, 0.41, 0.47],
+    A = [0.18, 0.29, 0.25],
+    lh = 0,
+    y;
+  if (okLogo(BIZ.logo) && BIZ.logoW) {
+    var sc = Math.min(170 / BIZ.logoW, 70 / BIZ.logoH);
+    P.image(BIZ.logo, BIZ.logoW, BIZ.logoH, 40, 40, BIZ.logoW * sc, BIZ.logoH * sc);
+    lh = BIZ.logoH * sc;
+  }
+  P.t(555, 40, sp.title, 20, true, 'r', A);
+  P.t(555, 68, 'Prepared ' + fd(iso(TODAY)), 9, false, 'r', G);
+  y = Math.max(40 + lh, 90) + 16;
+  var room = function (h) {
+    if (y + h > 842 - 60) {
+      P.page();
+      y = 40;
+    }
+  };
+  var txt = function (e) {
+    return (e.textContent || '').replace(/\s+/g, ' ').trim();
+  };
+  P.line(40, y, 555);
+  y += 14;
+  P.t(40, y, 'The figures entered', 11, true);
+  y += 20;
+  inRoot.querySelectorAll('label').forEach(function (lb) {
+    var c = lb.querySelector('input,select'),
+      v;
+    if (!c || lb.offsetParent === null) return;
+    if (c.type === 'checkbox') v = c.checked ? 'Yes' : '';
+    else if (c.tagName === 'SELECT') v = c.selectedOptions[0] ? c.selectedOptions[0].text : '';
+    else v = c.value;
+    if (c.type === 'search' || v === '' || v == null) return;
+    var cl = lb.cloneNode(true);
+    cl.querySelectorAll('input,select,.ig,.muted,button').forEach(function (n) {
+      n.remove();
+    });
+    var name = txt(cl) || (c.type === 'checkbox' ? txt(lb) : '');
+    if (!name) return;
+    if (c.type === 'number' && /^-?[\d.]+$/.test(v) && c.closest('.ig')) v = gbp2(parseFloat(v));
+    var ln = wrapT(name, 300, 10);
+    room(ln.length * 13 + 6);
+    ln.forEach(function (l, i) {
+      P.t(40, y + i * 13, l, 10, false, 'l', G);
+    });
+    P.t(555, y, v, 10, true, 'r');
+    y += ln.length * 13 + 5;
+  });
+  y += 8;
+  P.line(40, y, 555);
+  y += 14;
+  var box = function (b) {
+    var t = b.querySelector('.ct'),
+      big = b.querySelector('.cbig'),
+      rows = [].slice.call(b.querySelectorAll('.crow'));
+    room(60);
+    if (t) {
+      P.t(40, y, txt(t).toUpperCase(), 9, true, 'l', G);
+      y += 15;
+    }
+    if (big) {
+      P.t(40, y, txt(big), 20, true, 'l', A);
+      y += 30;
+    }
+    rows.forEach(function (r) {
+      var sp2 = r.querySelector('span'),
+        bb = r.querySelector('b:last-child'),
+        ln = wrapT(sp2 ? txt(sp2) : '', 360, 10);
+      room(ln.length * 13 + 6);
+      ln.forEach(function (l, i) {
+        P.t(40, y + i * 13, l, 10, false, 'l', G);
+      });
+      if (bb && txt(bb)) P.t(555, y, txt(bb), 10, true, 'r');
+      y += ln.length * 13 + 5;
+    });
+    y += 10;
+  };
+  var table = function (tb) {
+    var heads = [].slice.call(tb.querySelectorAll('thead th')).map(txt),
+      n = Math.max(heads.length, 1),
+      xs = [];
+    for (var i = 0; i < n; i++) xs.push(40 + (i * 515) / n);
+    room(40);
+    heads.forEach(function (h, i) {
+      P.t(i === 0 ? xs[i] : xs[i] + 30, y, h, 9, true, 'l', G);
+    });
+    y += 8;
+    P.line(40, y + 6, 555);
+    y += 14;
+    tb.querySelectorAll('tbody tr').forEach(function (tr) {
+      var cs = [].slice.call(tr.children),
+        bold = !!tr.querySelector('b');
+      room(18);
+      var xx = 40;
+      if (cs.length === 1 || (cs.length === 2 && n > 2)) {
+        P.t(40, y, txt(cs[0]), 10, bold);
+        if (cs[1]) P.t(555, y, txt(cs[1]), 10, bold, 'r');
+      } else if (cs.length < n) {
+        P.t(40, y, txt(cs[0]), 10, bold);
+        P.t(555, y, txt(cs[cs.length - 1]), 10, bold, 'r');
+      } else
+        cs.forEach(function (c, i) {
+          P.t(i === 0 ? xs[i] : xs[i] + 30, y, txt(c), 10, bold);
+        });
+      y += 18;
+    });
+    y += 8;
+  };
+  [].slice.call(outRoot.children).forEach(function (e) {
+    if (e.classList.contains('calcres'))
+      e.querySelectorAll('.calcbox').forEach(function (b) {
+        box(b);
+      });
+    else if (e.classList.contains('calcbox')) box(e);
+    else if (e.querySelector && e.querySelector('table')) table(e.querySelector('table'));
+    else if (e.tagName === 'P' && txt(e)) {
+      var ln = wrapT(txt(e), 515, 8);
+      room(ln.length * 11 + 6);
+      ln.forEach(function (l) {
+        P.t(40, y, l, 8, false, 'l', G);
+        y += 11;
+      });
+      y += 4;
+    }
+  });
+  return P.bytes(bizFooter());
+}
+function calcDomSave(kind, how) {
+  var sp = calcDomSpec(kind),
+    ir = $(sp.inputs),
+    or = sp.out ? $(sp.out) : null;
+  if (!ir || !or || !or.querySelector('.calcbox,table')) {
+    toast('Fill in the figures first');
+    return;
+  }
+  fileOut(calcDomBytes(sp, ir, or), sp.file, how);
+}
+document.addEventListener('click', function (e) {
+  var b = e.target && e.target.closest && e.target.closest('[data-calcdom]');
+  if (b) calcDomSave(b.getAttribute('data-calcdom'), b.getAttribute('data-how') || '');
+});
 function calcUpdate() {
   if (T.calcKind === 'tax') {
     taxCalcUpdate();

@@ -50,7 +50,8 @@ function sdlBodyHTML() {
     '<option value="company">A company buying a residential property</option>' +
     '</select></label></div>' +
     '<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px"><input type="checkbox" id="sdNR"> Buyer is not resident in the UK (adds 2%)</label>' +
-    '</div><div id="sdOut"></div></div>'
+    '</div><div id="sdOut"></div></div>' +
+    calcDomBtns('sdlt')
   );
 }
 function sdlUpdate() {

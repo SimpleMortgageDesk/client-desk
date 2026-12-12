@@ -400,7 +400,7 @@ function tcBody() {
       ' all the ways a director can be more tax efficient</button><div id="tcTips">' +
       (tcTips ? tcTipsHTML() : '') +
       '</div></div>';
-  b.innerHTML = tcTab === 'vat' ? vat : tcTab === 'sole' ? sole : dir;
+  b.innerHTML = (tcTab === 'vat' ? vat : tcTab === 'sole' ? sole : dir) + calcDomBtns('tax');
   taxCalcUpdate();
 }
 function tcTipsHTML() {

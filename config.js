@@ -21,7 +21,7 @@ window.MD_CONFIG = {
      Change to true once the Google app is published. */
   googleLive: true,
   tenant: 'consumers',
-  ownerName: 'MySimpleDesk',
+  ownerName: 'MySimpleDesk Ltd (company number 17632644, registered in England and Wales)',
   ownerEmail: 'support@mysimpledesk.co.uk',
   signupUrl: '/api/signup',
   /* where landlords pay by standing order after the free year, shown in the app's end-of-free-year notice.
