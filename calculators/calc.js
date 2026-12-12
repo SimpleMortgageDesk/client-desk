@@ -61,6 +61,8 @@ var RATES = {
   add: 125140,
   taper: 100000,
   rates: [0.2, 0.4, 0.45],
+  /* student loan: yearly pay above the threshold, 9% (6% for a postgraduate loan) */
+  sl: { p1: [26900, 9], p2: [29385, 9], p4: [33795, 9], p5: [25000, 9], pg: [21000, 6] },
   niLo: 12570,
   niHi: 50270,
   eeNI: [0.08, 0.02],
@@ -337,6 +339,69 @@ function incomeTax(income, pa0) {
   });
   return { tax: tax, pa: pa };
 }
+/* a tax code: returns { ok, kind, allow, note } or { ok:false, msg }. Only the codes people really see are accepted. */
+function parseCode(raw) {
+  var c = String(raw || '')
+    .replace(/\s+/g, '')
+    .toUpperCase();
+  if (!c) return { ok: true, kind: 'none' };
+  var m = /^([SC])?(.*?)(W1|M1|X)?$/.exec(c),
+    pre = m[1] || '',
+    core = m[2],
+    suf = m[3] || '';
+  if (/^(BR|D0|D1)$/.test(core) && !suf) {
+    if (pre === 'S')
+      return {
+        ok: false,
+        msg: 'Scottish codes (starting with S) need Scottish tax bands, which this calculator does not have yet.'
+      };
+    return { ok: true, kind: core, code: c };
+  }
+  if (c === 'NT') return { ok: true, kind: 'NT', code: c };
+  var n = /^(\d{1,4})[LMNT]$/.exec(core),
+    k = /^K(\d{1,4})$/.exec(core);
+  if (!n && !k)
+    return {
+      ok: false,
+      msg: 'That is not a valid tax code. Examples: 1257L, K475, BR, D0, D1, NT or 0T.'
+    };
+  if (pre === 'S')
+    return {
+      ok: false,
+      msg: 'Scottish codes (starting with S) need Scottish tax bands, which this calculator does not have yet.'
+    };
+  if (n) return { ok: true, kind: 'allow', allow: +n[1] * 10, code: c };
+  return { ok: true, kind: 'K', extra: +k[1] * 10, code: c };
+}
+function taxByCode(income, cd) {
+  if (cd.kind === 'NT') return { tax: 0, pa: 0 };
+  if (cd.kind === 'BR' || cd.kind === 'D0' || cd.kind === 'D1')
+    return { tax: (income * { BR: 20, D0: 40, D1: 45 }[cd.kind]) / 100, pa: 0 };
+  var it = incomeTaxFixed(income + (cd.kind === 'K' ? cd.extra : 0), cd.kind === 'K' ? 0 : cd.allow);
+  return { tax: it.tax, pa: it.pa };
+}
+/* the same bands as incomeTax, with the allowance set by the code instead of reduced above 100,000 */
+function incomeTaxFixed(income, pa) {
+  var t = Math.max(0, income - pa),
+    bands = [
+      [0, RATES.basic],
+      [RATES.basic, RATES.add],
+      [RATES.add, Infinity]
+    ],
+    tax = 0;
+  bands.forEach(function (b, i) {
+    tax += Math.max(0, Math.min(t, b[1]) - b[0]) * RATES.rates[i];
+  });
+  return { tax: tax, pa: pa };
+}
+function studentLoan(pay, plan, pg) {
+  var tot = 0;
+  [plan, pg ? 'pg' : ''].forEach(function (k) {
+    var r = RATES.sl[k];
+    if (r) tot += Math.max(0, Math.floor(pay - r[0])) * (r[1] / 100);
+  });
+  return tot;
+}
 function classOne(s) {
   return (
     Math.max(0, Math.min(s, RATES.niHi) - RATES.niLo) * RATES.eeNI[0] +
@@ -350,7 +415,8 @@ function classFour(p) {
   );
 }
 /* kind: 'emp' (employed) or 'self'; pen: pension as a percentage of pay; sac: true when it is a salary sacrifice */
-function takeHome(gross, kind, penPct, sac) {
+function takeHome(gross, kind, penPct, sac, opt) {
+  opt = opt || {};
   var pen = (gross * Math.max(0, Math.min(100, penPct || 0))) / 100,
     taxable,
     ni;
@@ -361,14 +427,16 @@ function takeHome(gross, kind, penPct, sac) {
     taxable = Math.max(0, gross - pen);
     ni = classOne(sac ? gross - pen : gross);
   }
-  var it = incomeTax(taxable, RATES.pa);
+  var it = opt.code && opt.code.kind !== 'none' ? taxByCode(taxable, opt.code) : incomeTax(taxable, RATES.pa),
+    sl = studentLoan(kind === 'self' ? gross : sac ? gross - pen : gross, opt.plan, opt.pg);
   return {
+    sl: sl,
     gross: gross,
     pension: pen,
     tax: it.tax,
     ni: ni,
     pa: it.pa,
-    net: gross - pen - it.tax - ni
+    net: gross - pen - it.tax - ni - sl
   };
 }
 function runPay() {
@@ -376,10 +444,22 @@ function runPay() {
     g = num('#gross'),
     kind = $('#kind').value,
     pp = num('#pen') || 0,
-    sac = $('#sac').value === 'sac';
+    sac = $('#sac').value === 'sac',
+    cd = parseCode(($('#code') || {}).value),
+    plan = ($('#loan') || {}).value || '',
+    pg = !!($('#pgl') || {}).checked,
+    cm = $('#codeMsg');
   $('#sacRow').hidden = kind === 'self';
+  if (cm) {
+    cm.textContent = cd.ok ? '' : cd.msg;
+    $('#code').setAttribute('aria-invalid', cd.ok ? 'false' : 'true');
+  }
   $('#penLbl').textContent =
     kind === 'self' ? 'Pension contribution (% of profit)' : 'Pension contribution (% of pay)';
+  if (!cd.ok) {
+    out.innerHTML = '<p class="empty">Check the tax code. ' + esc(cd.msg) + '</p>';
+    return;
+  }
   if (!(g > 0)) {
     out.innerHTML = '<p class="empty">Enter your yearly pay and your take-home pay appears here.</p>';
     return;
@@ -389,7 +469,7 @@ function runPay() {
       '<p class="empty">Check the figures: pay must be a sensible yearly amount and the pension between 0% and 100%.</p>';
     return;
   }
-  var r = takeHome(g, kind, pp, sac),
+  var r = takeHome(g, kind, pp, sac, { code: cd, plan: plan, pg: pg }),
     row = function (l, v, b) {
       return (
         '<tr' +
@@ -418,6 +498,7 @@ function runPay() {
     (r.pension ? row('Pension', -r.pension) : '') +
     row('Income tax', -r.tax) +
     row(kind === 'self' ? 'Class 4 National Insurance' : 'National Insurance', -r.ni) +
+    (r.sl ? row('Student loan', -r.sl) : '') +
     row('Take-home pay', r.net, true) +
     '</tbody></table></div>' +
     '<p class="note">You keep <b>' +
@@ -425,13 +506,15 @@ function runPay() {
     '%</b> of what you earn. Tax and National Insurance take <b>' +
     (((r.tax + r.ni) / r.gross) * 100).toFixed(1) +
     '%</b>.' +
-    (r.pa < RATES.pa
+    (cd.kind === 'none' && r.pa < RATES.pa
       ? ' Your personal allowance is reduced to ' + gbp0(r.pa) + ' because you earn over £100,000.'
       : '') +
     '</p>' +
     '<p class="note">Based on the ' +
     esc(RATES.taxYear) +
-    ' tax year, a standard tax code (1257L) and no other income. For England, Wales and Northern Ireland. Scotland has different income tax bands.</p>';
+    ' tax year, ' +
+    (cd.kind === 'none' ? 'a standard tax code (1257L)' : 'tax code ' + esc(cd.code)) +
+    ' and no other income. For England, Wales and Northern Ireland. Scotland has different income tax bands.</p>';
 }
 
 /* ---------- start ---------- */
@@ -440,12 +523,61 @@ function syncCountry() {
     row = $('#nonresrow');
   if (c && row) row.style.display = c.value !== 'eng' ? 'none' : '';
 }
+/* Save as PDF: the browser's own print window, which has a Save as PDF choice. A summary of the figures typed in is shown on the printout only. */
+function printSummary() {
+  var rows = [];
+  document.querySelectorAll('form.cbox [id]').forEach(function (el) {
+    if (!/^(INPUT|SELECT)$/.test(el.tagName) || el.type === 'hidden') return;
+    var lab = document.querySelector('label[for="' + el.id + '"]');
+    if (!lab || lab.offsetParent === null) return;
+    var name = lab.cloneNode(true);
+    name.querySelectorAll('input,select,span.hint,span.ig,option').forEach(function (n) {
+      n.remove();
+    });
+    var v =
+      el.type === 'checkbox'
+        ? el.checked
+          ? 'Yes'
+          : 'No'
+        : el.tagName === 'SELECT'
+          ? el.selectedOptions[0].text
+          : el.value;
+    if (v === '') return;
+    rows.push('<tr><td>' + esc(name.textContent.trim()) + '</td><td>' + esc(v) + '</td></tr>');
+  });
+  var box = $('#printsum');
+  if (box)
+    box.innerHTML =
+      '<h2>MySimpleDesk: ' +
+      esc((document.querySelector('h1') || {}).textContent || 'Calculator') +
+      '</h2><p>Worked out on ' +
+      new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) +
+      '. A guide only, not tax, legal or financial advice. Rates checked ' +
+      esc(RATES.checked) +
+      '.</p><h3>The figures you entered</h3><table>' +
+      rows.join('') +
+      '</table>';
+}
+function savePdf() {
+  printSummary();
+  var old = document.title;
+  document.title = (document.querySelector('h1') || {}).textContent + ' result';
+  var back = function () {
+    document.title = old;
+    window.removeEventListener('afterprint', back);
+  };
+  window.addEventListener('afterprint', back);
+  window.print();
+}
 function start() {
   var which = document.body.getAttribute('data-calc'),
     run = { stamp: runStamp, mortgage: runMortgage, pay: runPay }[which];
   if (!run) return;
   document.addEventListener('submit', function (e) {
     e.preventDefault();
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('#savepdf')) savePdf();
   });
   document.addEventListener('input', run);
   document.addEventListener('change', function () {
@@ -461,6 +593,7 @@ if (typeof document !== 'undefined' && document.body) start();
 /* used by the tests */
 if (typeof window !== 'undefined')
   window.SITECALC = {
+    parseCode: parseCode,
     sdBands: sdBands,
     sdTotal: sdTotal,
     mPay: mPay,

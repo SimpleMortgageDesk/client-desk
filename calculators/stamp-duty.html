@@ -241,7 +241,9 @@ footer .r{margin-left:auto}
 <label for="type">Who is buying?<select id="type"><option value="std">Moving home (the only home you own)</option><option value="ftb">First-time buyer</option><option value="extra">Additional property (second home or buy to let)</option><option value="company">A company buying a home</option></select></label>
 <label class="chk" id="nonresrow" for="nonres"><input id="nonres" type="checkbox"> The buyer is not resident in the UK (England and Northern Ireland only)</label>
     </form>
-    <div class="cbox res" id="out" aria-live="polite"></div>
+    <div class="rescol"><div class="cbox res" id="out" aria-live="polite"></div>
+    <div class="pdfbar"><button type="button" class="btn ghost" id="savepdf">Save as PDF</button><span class="muted">Opens your print window. Choose “Save as PDF” there.</span></div>
+    <div id="printsum" class="printonly"></div></div>
   </div>
   <div class="cinfo">
 <h2>How stamp duty is worked out</h2>

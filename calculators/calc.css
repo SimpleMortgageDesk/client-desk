@@ -66,3 +66,29 @@
 .toolcard p{margin:0;color:var(--muted)}
 .toolcard h2,.toolcard span{color:color-mix(in srgb,var(--tc) 78%,#000)}
 .toolcard span{margin-top:auto;font-weight:700}
+
+.rescol{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.pdfbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pdfbar .muted{font-size:13px}
+.cbox .err{display:block;color:#A3261F;font-weight:600;font-size:13.5px;margin-top:4px}
+.cbox .err:empty{display:none}
+.cbox input[type=text]{display:block;width:100%;max-width:100%;margin-top:6px;padding:12px;border:1.5px solid #C9D6D0;border-radius:10px;font:500 17px var(--font);background:#fff;color:inherit;text-transform:uppercase}
+.cbox input[aria-invalid=true]{border-color:#A3261F}
+.printonly{display:none}
+@media print{
+  header,footer,nav,.crumbs,.lead,.calcpage h1,form.cbox,.pdfbar,.cinfo,.stamp,.more,.faq,.skip{display:none!important}
+  body{background:#fff!important}
+  .cgrid{display:block}
+  .cbox{box-shadow:none!important;border:0!important;padding:0!important}
+  .rescol{display:flex;flex-direction:column}
+  .printonly{display:block;margin-bottom:16px;order:-1}
+  .printonly h2{font-size:20px;margin:0 0 4px}
+  .printonly h3{font-size:15px;margin:14px 0 6px}
+  .printonly p{margin:0;color:#444;font-size:13px}
+  .printonly table{border-collapse:collapse;width:100%;font-size:14px}
+  .printonly td{border-bottom:1px solid #ddd;padding:5px 4px}
+  .printonly td:last-child{text-align:right;font-weight:600}
+  .res .tw{overflow:visible;border:1px solid #ccc}
+  .big b{color:#0A6B50}
+  a{text-decoration:none;color:inherit}
+}

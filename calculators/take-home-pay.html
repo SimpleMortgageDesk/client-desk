@@ -239,17 +239,22 @@ footer .r{margin-left:auto}
 <label for="kind">You are<select id="kind"><option value="emp">Employed</option><option value="self">Self-employed (sole trader)</option></select></label>
 <label for="gross">Yearly pay before tax<span class="ig"><i>£</i><input id="gross" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 40000" autocomplete="off"></span><span class="hint">For self-employed people, your yearly profit after business expenses.</span></label>
 <label for="pen"><span id="penLbl">Pension contribution (% of pay)</span><input id="pen" type="number" step="any" min="0" max="100" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+<label for="code">Tax code (optional)<input id="code" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. 1257L" aria-describedby="codeMsg"><span class="hint">Leave empty to use the standard code, 1257L. It is on your payslip.</span><span id="codeMsg" class="err" role="alert"></span></label>
+<label for="loan">Student loan<select id="loan"><option value="">No student loan</option><option value="p1">Plan 1</option><option value="p2">Plan 2</option><option value="p4">Plan 4 (Scotland)</option><option value="p5">Plan 5</option></select></label>
+<label class="chk" for="pgl"><input id="pgl" type="checkbox"> I also have a postgraduate loan</label>
 <div id="sacRow"><label for="sac">How is the pension paid?<select id="sac"><option value="net">Taken from pay before tax (net pay)</option><option value="sac">Salary sacrifice</option></select></label></div>
 <span class="fine">For England, Wales and Northern Ireland. Scotland has different income tax bands, so the result there would differ.</span>
     </form>
-    <div class="cbox res" id="out" aria-live="polite"></div>
+    <div class="rescol"><div class="cbox res" id="out" aria-live="polite"></div>
+    <div class="pdfbar"><button type="button" class="btn ghost" id="savepdf">Save as PDF</button><span class="muted">Opens your print window. Choose “Save as PDF” there.</span></div>
+    <div id="printsum" class="printonly"></div></div>
   </div>
   <div class="cinfo">
 <h2>What comes off your pay</h2>
 <table><thead><tr><th>Tax year 2026/27</th><th>Amount</th></tr></thead><tbody><tr><td>Personal allowance (tax-free)</td><td>£12,570</td></tr><tr><td>Basic rate 20%</td><td>on the next £37,700</td></tr><tr><td>Higher rate 40%</td><td>up to £125,140</td></tr><tr><td>Additional rate 45%</td><td>over £125,140</td></tr><tr><td>Employee National Insurance</td><td>8% from £12,570 to £50,270, then 2%</td></tr><tr><td>Self-employed Class 4 National Insurance</td><td>6% from £12,570 to £50,270, then 2%</td></tr></tbody></table>
 <p>The personal allowance is reduced by £1 for every £2 of income over £100,000, and is gone completely at £125,140. That is why earning between £100,000 and £125,140 is taxed at an effective rate of about 60%.</p>
 <h2>What this calculator leaves out</h2>
-<ul><li>Student loan repayments, other income such as savings, dividends or rent, benefits in kind, a different tax code and Scottish income tax bands.</li><li>For the self-employed: Class 2 National Insurance (no longer charged for most people), and payments on account.</li></ul>
+<ul><li>Other income such as savings, dividends or rent, benefits in kind, Scottish income tax bands.</li><li>For the self-employed: Class 2 National Insurance (no longer charged for most people), and payments on account.</li></ul>
     <p class="fine">Rates last checked on <span id="checked">11 December 2026</span>. This calculator is a guide to help you plan and is not tax, legal or financial advice. Rates change, so check the figures with GOV.UK or a qualified adviser before you rely on them.</p>
     <h2>Questions</h2>
     <div class="faq">

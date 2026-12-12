@@ -240,7 +240,9 @@ footer .r{margin-left:auto}
 <label for="rate">Interest rate (% a year)<input id="rate" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 4.5" autocomplete="off"></label>
 <div class="row2"><label for="years">Term: years<input id="years" type="number" step="1" min="0" inputmode="numeric" placeholder="e.g. 25" autocomplete="off"></label><label for="months">and months<input id="months" type="number" step="1" min="0" inputmode="numeric" placeholder="0" autocomplete="off"></label></div>
     </form>
-    <div class="cbox res" id="out" aria-live="polite"></div>
+    <div class="rescol"><div class="cbox res" id="out" aria-live="polite"></div>
+    <div class="pdfbar"><button type="button" class="btn ghost" id="savepdf">Save as PDF</button><span class="muted">Opens your print window. Choose “Save as PDF” there.</span></div>
+    <div id="printsum" class="printonly"></div></div>
   </div>
   <div class="cinfo">
 <h2>Repayment or interest only?</h2>

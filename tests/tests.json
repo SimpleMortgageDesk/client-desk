@@ -571,5 +571,10 @@
   "name": "search",
   "file": "search.js",
   "kind": "browser"
+ },
+ {
+  "name": "calcextras",
+  "file": "calcextras.js",
+  "kind": "browser"
  }
 ]
