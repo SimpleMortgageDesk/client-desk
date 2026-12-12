@@ -213,6 +213,7 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 <script type="application/ld+json">${ld}</script>
 ${configTag}
 ${style}
+<link rel="stylesheet" href="/site/lively.css?v=1">
 <link rel="stylesheet" href="/calculators/calc.css?v=202612111200">
 </head>
 <body data-calc="${p.key}">
@@ -246,6 +247,7 @@ ${p.faqs.map(([q, a]) => `      <details><summary>${esc(q)}</summary><p>${esc(a)
 ${footer}
 ${script}</script>
 <script src="/calculators/calc.js?v=202612111200"></script>
+<script src="/site/lively.js?v=1" defer></script>
 </body>
 </html>
 `;
@@ -312,6 +314,7 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 <script type="application/ld+json">${ld}</script>
 ${configTag}
 ${style}
+<link rel="stylesheet" href="/site/lively.css?v=1">
 <link rel="stylesheet" href="/calculators/calc.css?v=202612111200">
 </head>
 <body>
@@ -330,6 +333,7 @@ ${header}
 </main>
 ${footer}
 ${script}</script>
+<script src="/site/lively.js?v=1" defer></script>
 </body>
 </html>
 `;

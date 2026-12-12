@@ -129,6 +129,7 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 ${ld({ '@context': 'https://schema.org', '@graph': graph })}
 ${configTag}
 ${style}
+<link rel="stylesheet" href="/site/lively.css?v=1">
 </head>
 <body>
 ${header.replace('href="/?p=register"', `href="/?p=register&trade=${t.tid}"`)}
@@ -195,6 +196,7 @@ ${faqHtml(faqs)}
 </main>
 ${footer}
 ${script}</script>
+<script src="/site/lively.js?v=1" defer></script>
 </body>
 </html>
 `;
