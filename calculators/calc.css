@@ -136,3 +136,7 @@ nav.links a,header .acts .btn{white-space:nowrap}
   nav.links{order:3;flex:1 1 100%;margin:0;gap:18px;overflow-x:auto;padding:4px 0 9px;scrollbar-width:none}
   nav.links::-webkit-scrollbar{display:none}
 }
+
+.ratesnote{margin:-6px 0 16px;padding:11px 14px;border-radius:10px;background:#FFF3CF;border:1px solid #E8C45A;color:#6B4A00;font-weight:600;font-size:14.5px}
+.ratesnote[hidden]{display:none}
+@media print{.ratesnote{display:none!important}}

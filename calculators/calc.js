@@ -4,7 +4,10 @@
    These figures are the same as the ones inside the app (js/app-sdlt.js and js/app-taxcalc.js): tests/suites/sitecalcs.js checks that
    the two stay identical, so when a rate changes, change it in both places and run that test. */
 var RATES = {
-  checked: '11 December 2026',
+  checked: '12 December 2026',
+  /* the rates below were checked on this date (yyyy-mm-dd) and the income tax year they cover ends on validTo; after either, the pages say so */
+  checkedISO: '2026-12-12',
+  validTo: '2027-04-05',
   /* stamp duty land tax, England and Northern Ireland, purchases completing on or after 1 April 2025 */
   sd: {
     std: [
@@ -589,6 +592,32 @@ function savePdf() {
   window.addEventListener('afterprint', back);
   window.print();
 }
+/* a plain notice when the rates may be out of date, so the page never quietly shows old figures */
+function staleNotice() {
+  var el = $('#ratesnote'),
+    which = document.body.getAttribute('data-calc'),
+    now = new Date(),
+    iso =
+      now.getFullYear() +
+      '-' +
+      ('0' + (now.getMonth() + 1)).slice(-2) +
+      '-' +
+      ('0' + now.getDate()).slice(-2),
+    msg = '';
+  if (!el) return;
+  if (which === 'pay' && iso > RATES.validTo)
+    msg =
+      'These figures are for the ' +
+      RATES.taxYear +
+      ' tax year, which has ended. The new tax year’s rates are being updated, so check GOV.UK before you rely on this.';
+  else if (which === 'stamp' && (now - new Date(RATES.checkedISO)) / 864e5 > 200)
+    msg =
+      'These rates were last checked on ' +
+      RATES.checked +
+      '. Please check GOV.UK, Revenue Scotland or the Welsh Revenue Authority before you rely on them.';
+  el.textContent = msg;
+  el.hidden = !msg;
+}
 function start() {
   var which = document.body.getAttribute('data-calc'),
     run = { stamp: runStamp, mortgage: runMortgage, pay: runPay }[which];
@@ -604,6 +633,7 @@ function start() {
     syncCountry();
     run();
   });
+  staleNotice();
   syncCountry();
   var chk = $('#checked');
   if (chk) chk.textContent = RATES.checked;

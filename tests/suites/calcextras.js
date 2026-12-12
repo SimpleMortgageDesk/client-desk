@@ -47,4 +47,10 @@ for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:375
  }
  ok(mode+': no script errors',er.length===0,er.join('|'));
  await ctx.close()}
+/* the out-of-date notice: nothing now, a notice once the tax year has ended or the rates are over 200 days old */
+for(const [when,page,want] of [['2026-12-20T10:00:00','income-tax',false],['2027-04-20T10:00:00','income-tax',true],['2026-12-20T10:00:00','stamp-duty',false],['2027-05-01T10:00:00','stamp-duty',false],['2027-08-01T10:00:00','stamp-duty',true]]){
+ const c=await b.newContext({serviceWorkers:'block'});const p=await c.newPage();await p.clock.install({time:new Date(when)});
+ await p.goto(BASE+'/calculators/'+page+'.html');await p.waitForTimeout(400);
+ const n=await p.evaluate(()=>{const e=document.querySelector('#ratesnote');return {vis:!!e&&!e.hidden&&e.offsetParent!==null,t:e?e.textContent:''}});
+ ok('calcextras: out-of-date notice on '+page+' at '+when.slice(0,10)+(want?' is shown':' is not shown'),n.vis===want&&(!want||/(ended|last checked)/.test(n.t)),JSON.stringify(n));await c.close()}
 console.log(R.filter(x=>!x).length+' failed of '+R.length);await b.close()})();

@@ -3,7 +3,7 @@
    The sitemap is written by tools/make-trade-pages.mjs (it lists these pages too). */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const SITE = 'https://mysimpledesk.co.uk';
-const CHECKED = '11 December 2026';
+const CHECKED = '12 December 2026';
 const home = readFileSync('home.html', 'utf8');
 const cut = (a, b, from = 0) => {
   const i = home.indexOf(a, from);
@@ -225,6 +225,7 @@ ${header}
   <p class="lead">${p.lead}</p>
   <section class="cbox cfig" style="--cols:${{ stamp: 3, mortgage: 4, pay: 3 }[p.key]}" aria-label="${esc(p.name)}">
     <h2 class="chead">Your figures</h2>
+    <p id="ratesnote" class="ratesnote" role="status" hidden></p>
     <form class="fields" aria-label="${esc(p.name)}">
 ${p.form}
     </form>

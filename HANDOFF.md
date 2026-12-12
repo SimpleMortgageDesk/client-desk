@@ -1,4 +1,4 @@
-# MySimpleDesk – handoff (build LATEST347)
+# MySimpleDesk – handoff (build LATEST348)
 
 Live: https://mysimpledesk.co.uk · Repo: `SimpleMortgageDesk/client-desk` (old name `simplemortgagedesk/client-desk` still redirects; update the git remote when convenient) · Push to `main` auto-deploys (Cloudflare Pages + Functions + D1).
 
@@ -121,3 +121,10 @@ Pipeline removed for every trade (nav item, board page, drag-between-stages code
 - MYSIMPLEDESK LTD, company number 17632644, private limited by shares, registered in England and Wales. Public record: find-and-update.company-information.service.gov.uk/company/17632644
 - The website shows the name and number (config.js `ownerName`, used by the footer, privacy, terms and about pages). The registered office address is deliberately not on the website yet. UK law expects a company website to show it (name, number, place of registration and registered office), so add it, or move the registered office to a service address first, before launch.
 - To do: D-U-N-S number (free) for the Google Play and Apple developer accounts; ICO registration; business bank account; HMRC Corporation Tax letter (keep the tax reference safe); app store listings in the company's name.
+
+## Rates and the automatic check
+- The figures are typed into the code, so they do not update themselves. They live in: `calculators/calc.js` (the `RATES` block: website stamp duty for England, Scotland and Wales, income tax, National Insurance, student loan), `js/app-sdlt.js` (the app's stamp duty) and `js/app-taxcalc.js` (the app's Tax Calculator). `tests/suites/sitecalcs.js` fails if the website and the app disagree.
+- Official sources: GOV.UK (income-tax-rates, stamp-duty-land-tax/residential-property-rates, repaying-your-student-loan/when-you-start-repaying, national insurance rates), Revenue Scotland (LBTT residential rates), Welsh Government (LTT rates and bands; its site refuses automated requests, so it is read through web search, never by pretending to be a browser).
+- Last checked against those sources on 12 December 2026 (all matched).
+- Safety net on the pages: `#ratesnote` shows a notice when the income tax year has ended (`RATES.validTo`) or the stamp duty rates were last checked over 200 days ago (`RATES.checkedISO`).
+- A weekly scheduled task (Mondays) checks the official pages and, only for changes already in force and confirmed by an official source, updates the code, runs the full tests, publishes and sends a summary. If anything is unclear or a test fails it changes nothing and reports. Change or stop it from the scheduled tasks list.
