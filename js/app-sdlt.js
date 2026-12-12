@@ -94,7 +94,7 @@ function sdlUpdate() {
     '</div></div><div class="calcbox"><div class="ct">Share of the price</div><div class="cbig">' +
     ((tot / price) * 100).toFixed(2) +
     '%</div></div></div>' +
-    '<div class="tw" style="margin-top:14px" tabindex="0" role="region" aria-label="Table: how the stamp duty is worked out"><table><thead><tr><th>Slice of the price</th><th>Amount in the slice</th><th>Rate</th><th>Stamp duty</th></tr></thead><tbody>' +
+    '<div class="tw" style="margin-top:14px" tabindex="0" role="region" aria-label="Table: how the stamp duty is worked out"><table><thead><tr><th>Slice of the price</th><th>Working</th><th>Stamp duty</th></tr></thead><tbody>' +
     rows
       .map(function (r) {
         return (
@@ -104,7 +104,7 @@ function sdlUpdate() {
           sdMoney(r.to) +
           '</td><td>' +
           sdMoney(r.amt) +
-          '</td><td>' +
+          ' × ' +
           r.rate +
           '%</td><td>' +
           gbp2(r.tax) +
@@ -112,9 +112,29 @@ function sdlUpdate() {
         );
       })
       .join('') +
-    '<tr><td colspan="3"><b>Total (rounded down to the pound)</b></td><td><b>' +
+    '<tr><td colspan="2"><b>Total (rounded down to the pound)</b></td><td><b>' +
     gbp2(tot) +
     '</b></td></tr></tbody></table></div>' +
+    '<p class="muted" style="font-size:13px;margin:8px 0"><b>Adding it up:</b> ' +
+    rows
+      .map(function (r) {
+        return gbp2(r.tax);
+      })
+      .join(' + ') +
+    ' = ' +
+    gbp2(
+      rows.reduce(function (t, r) {
+        return t + r.tax;
+      }, 0)
+    ) +
+    (Math.abs(
+      rows.reduce(function (t, r) {
+        return t + r.tax;
+      }, 0) - tot
+    ) > 0.004
+      ? ', rounded down to ' + gbp2(tot)
+      : '') +
+    '</p>' +
     notes
       .map(function (n) {
         return '<p class="muted" style="font-size:13px;margin:8px 0">' + esc(n) + '</p>';

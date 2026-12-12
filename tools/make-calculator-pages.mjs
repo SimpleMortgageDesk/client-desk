@@ -21,7 +21,7 @@ const icons = home
   .replace('href="manifest.webmanifest"', 'href="/manifest.webmanifest"')
   .replace('href="apple-touch-icon.png', 'href="/apple-touch-icon.png');
 const NAV =
-  '<nav class="links" aria-label="Free tools"><a class="ft" href="/calculators/">Free tools</a><a href="/calculators/stamp-duty">Stamp duty</a><a href="/calculators/mortgage-payment">Mortgage payment</a><a href="/calculators/take-home-pay">Take-home pay</a></nav>';
+  '<nav class="links" aria-label="Free tools"><a class="ft" href="/calculators/">Free tools</a><a href="/calculators/stamp-duty">Stamp duty calculator</a><a href="/calculators/mortgage-payment">Mortgage payment calculator</a><a href="/calculators/income-tax">Income tax calculator</a></nav>';
 const header = cut('<header>', '</header>')
   .replace('href="#top"', 'href="/home"')
   .replace(/<nav class="links"[\s\S]*?<\/nav>/, NAV)
@@ -47,7 +47,7 @@ const PAGES = [
     lead: 'Work out the tax on a home in England, Northern Ireland, Scotland or Wales: stamp duty (SDLT), Scottish LBTT or Welsh LTT. See how it is worked out, slice by slice. Free, and nothing you type leaves your device.',
     form: `<label for="price">Purchase price<span class="ig"><i>£</i><input id="price" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 350000" autocomplete="off"></span></label>
 <label for="country">Where is the property?<select id="country"><option value="eng">England or Northern Ireland</option><option value="sco">Scotland</option><option value="wal">Wales</option></select></label>
-<label for="type">Who is buying?<select id="type"><option value="std">Moving home (the only home you own)</option><option value="ftb">First-time buyer</option><option value="extra">Additional property (second home or buy to let)</option><option value="company">A company buying a home</option></select></label>
+<label for="type">Who is buying?<select id="type"><option value="ftb">First-time buyer</option><option value="std">Moving home (the only home you own)</option><option value="extra">Additional property (second home or buy to let)</option><option value="company">A company buying a home</option></select></label>
 <label class="chk" id="nonresrow" for="nonres"><input id="nonres" type="checkbox"> The buyer is not resident in the UK (England and Northern Ireland only)</label>`,
     info: `<h2>How stamp duty is worked out</h2>
 <p>Stamp duty land tax is charged on <b>slices</b> of the price, not on the whole price. Each slice has its own rate, and you add them up. These are the rates for homes bought in England and Northern Ireland, completing on or after 1 April 2025.</p>
@@ -116,13 +116,13 @@ const PAGES = [
     cta: 'Advising clients on mortgages? Keep clients, cases and key dates in one place.'
   },
   {
-    slug: 'take-home-pay',
+    slug: 'income-tax',
     key: 'pay',
-    name: 'Take-home pay calculator',
-    title: 'Take-home pay calculator 2026/27: tax and National Insurance | MySimpleDesk',
-    desc: 'Work out your take-home pay for 2026/27 after income tax, National Insurance and pension, employed or self-employed. Free, nothing to sign up for.',
-    h1: 'Take-home pay calculator',
-    lead: 'See what you keep after income tax, National Insurance and pension in the 2026/27 tax year, if you are employed or self-employed. Free, and nothing you type leaves your device.',
+    name: 'Income tax calculator',
+    title: 'Income tax calculator 2026/27: tax, National Insurance and take-home pay | MySimpleDesk',
+    desc: 'Work out your income tax and National Insurance for 2026/27, with an optional tax code and student loan, and see your take-home pay, employed or self-employed. Free, nothing to sign up for.',
+    h1: 'Income tax calculator',
+    lead: 'Work out your income tax and National Insurance for the 2026/27 tax year, and see what you keep after pension and any student loan, if you are employed or self-employed. Free, and nothing you type leaves your device.',
     form: `<label for="kind">You are<select id="kind"><option value="emp">Employed</option><option value="self">Self-employed (sole trader)</option></select></label>
 <label for="gross">Yearly pay before tax<span class="ig"><i>£</i><input id="gross" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 40000" autocomplete="off"></span><span class="hint">For self-employed people, your yearly profit after business expenses.</span></label>
 <label for="pen"><span id="penLbl">Pension contribution (% of pay)</span><input id="pen" type="number" step="any" min="0" max="100" inputmode="decimal" placeholder="0" autocomplete="off"></label>
@@ -258,16 +258,16 @@ ${script}</script>
 /* the "Free tools" page: a short list of the calculators */
 {
   const url = SITE + '/calculators/';
-  const title = 'Free tools: stamp duty, mortgage payment and take-home pay calculators | MySimpleDesk';
+  const title = 'Free tools: stamp duty, mortgage payment and income tax calculators | MySimpleDesk';
   const desc =
-    'Free calculators for stamp duty, mortgage payments and take-home pay. Nothing to sign up for, and nothing you type leaves your device.';
+    'Free calculators for stamp duty, mortgage payments and income tax and take-home pay. Nothing to sign up for, and nothing you type leaves your device.';
   const blurbs = {
     'stamp-duty':
       'How much stamp duty you pay on a home in England, Northern Ireland, Scotland or Wales, for home movers, first-time buyers, second homes and companies.',
     'mortgage-payment':
       'Your monthly payment on a repayment or interest-only mortgage, and what it would be if the rate rose.',
-    'take-home-pay':
-      'What you keep after income tax, National Insurance and pension in 2026/27, employed or self-employed.'
+    'income-tax':
+      'Your income tax, National Insurance, student loan and what you keep after pension in 2026/27, employed or self-employed.'
   };
   const ld = JSON.stringify({
     '@context': 'https://schema.org',

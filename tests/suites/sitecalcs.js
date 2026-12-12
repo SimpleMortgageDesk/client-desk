@@ -21,9 +21,9 @@ const TB=await site.evaluate(inc=>inc.map(g=>{const pen=g*0.05;return {t:SITECAL
 ok('sitecalcs: income tax and National Insurance on the website match the app for '+incomes.length+' incomes',JSON.stringify(TA)===JSON.stringify(TB),JSON.stringify(TA.map((x,i)=>x.t===TB[i].t&&x.e===TB[i].e&&x.s===TB[i].s&&x.tp===TB[i].tp)));
 ok('sitecalcs: known figures (350,000 home mover 7,500; 45,000 pay keeps 34,119.60 with 5% pension)',await site.evaluate(()=>SITECALC.sdTotal(SITECALC.sdBands(350000,'std',false))===7500&&Math.abs(SITECALC.takeHome(45000,'emp',5,false).net-34119.6)<0.01));
 /* 2. each page works on a computer and a phone */
-const pages={'stamp-duty':{fill:async p=>{await p.fill('#price','350000')},expect:/£7,500\.00/,edge:async p=>{for(const v of ['0','-5','1e12','99999999999999999999']){await p.fill('#price',v)}}},
+const pages={'stamp-duty':{fill:async p=>{await p.selectOption('#type','std');await p.fill('#price','350000')},expect:/£7,500\.00/,edge:async p=>{for(const v of ['0','-5','1e12','99999999999999999999']){await p.fill('#price',v)}}},
  'mortgage-payment':{fill:async p=>{await p.fill('#amt','250000');await p.fill('#rate','4.5');await p.fill('#years','25')},expect:/£1,389\.58/,edge:async p=>{for(const [a,r,y] of [['0','4','25'],['250000','0','25'],['250000','4.5','0'],['1e12','4.5','25'],['250000','1000','25'],['250000','4.5','1000']]){await p.fill('#amt',a);await p.fill('#rate',r);await p.fill('#years',y)}}},
- 'take-home-pay':{fill:async p=>{await p.fill('#gross','45000');await p.fill('#pen','5')},expect:/£2,843\.30/,edge:async p=>{for(const v of ['0','-1','1e12','100000','125140','200000']){await p.fill('#gross',v)}await p.fill('#gross','50000');await p.fill('#pen','500');await p.selectOption('#kind','self')}}};
+ 'income-tax':{fill:async p=>{await p.fill('#gross','45000');await p.fill('#pen','5')},expect:/£2,843\.30/,edge:async p=>{for(const v of ['0','-1','1e12','100000','125140','200000']){await p.fill('#gross',v)}await p.fill('#gross','50000');await p.fill('#pen','500');await p.selectOption('#kind','self')}}};
 for(const [slug,pg] of Object.entries(pages))for(const [mode,o] of [['desk',{viewport:{width:1280,height:900}}],['phone',{...devices['iPhone SE']}]]){
  const c=await b.newContext({serviceWorkers:'block',...o});const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/cloudflare|Failed to load resource/.test(m.text()))er.push(m.text())});
  await p.goto(BASE+'/calculators/'+slug+'.html');await p.waitForTimeout(600);
@@ -63,7 +63,7 @@ ok('sitecalcs: Wales LTT figures (350,000: 7,500; no first-time relief; higher r
 for(const [mode,vp] of [['computer',{width:1280,height:800}],['phone',{width:375,height:667}]]){
  const c=await b.newContext({serviceWorkers:'block',viewport:vp});const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
  await p.goto(BASE+'/calculators/stamp-duty.html');await p.waitForTimeout(400);
- await p.fill('#price','350000');
+ await p.selectOption('#type','std');await p.fill('#price','350000');
  await p.selectOption('#country','sco');await p.waitForTimeout(150);
  const a=await p.evaluate(()=>({out:document.querySelector('#out').innerText,nr:document.querySelector('#nonresrow').offsetParent!==null}));
  await p.selectOption('#type','extra');await p.waitForTimeout(150);

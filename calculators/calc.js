@@ -1,5 +1,5 @@
 'use strict';
-/* The free calculators on the website (stamp duty, mortgage payment, take-home pay). Everything is worked out in the visitor's browser:
+/* The free calculators on the website (stamp duty, mortgage payment, income tax). Everything is worked out in the visitor's browser:
    nothing typed here is sent anywhere. The rates are all in the RATES block at the top, so a new Budget is one small edit here.
    These figures are the same as the ones inside the app (js/app-sdlt.js and js/app-taxcalc.js): tests/suites/sitecalcs.js checks that
    the two stay identical, so when a rate changes, change it in both places and run that test. */
@@ -219,7 +219,7 @@ function runStamp() {
     '</b></div><div class="sub"><span>Share of the price</span><b>' +
     ((tot / price) * 100).toFixed(2) +
     '%</b></div>' +
-    '<div class="tw" tabindex="0" role="region" aria-label="How the tax is worked out"><table><thead><tr><th>Slice of the price</th><th>In the slice</th><th>Rate</th><th>Tax</th></tr></thead><tbody>' +
+    '<div class="tw" tabindex="0" role="region" aria-label="How the tax is worked out"><table><thead><tr><th>Slice of the price</th><th>Working</th><th>Tax</th></tr></thead><tbody>' +
     rows
       .map(function (r) {
         return (
@@ -227,7 +227,7 @@ function runStamp() {
           (r.ads ? 'Additional Dwelling Supplement, whole price' : gbp0(r.from) + ' to ' + gbp0(r.to)) +
           '</td><td>' +
           gbp0(r.amt) +
-          '</td><td>' +
+          ' × ' +
           r.rate +
           '%</td><td>' +
           gbp(r.tax) +
@@ -235,9 +235,29 @@ function runStamp() {
         );
       })
       .join('') +
-    '<tr class="tot"><td colspan="3">Total (rounded down to the pound)</td><td>' +
+    '<tr class="tot"><td colspan="2">Total (rounded down to the pound)</td><td>' +
     gbp(tot) +
     '</td></tr></tbody></table></div>' +
+    '<p class="note sum"><b>Adding it up:</b> ' +
+    rows
+      .map(function (r) {
+        return gbp(r.tax);
+      })
+      .join(' + ') +
+    ' = ' +
+    gbp(
+      rows.reduce(function (t, r) {
+        return t + r.tax;
+      }, 0)
+    ) +
+    (Math.abs(
+      rows.reduce(function (t, r) {
+        return t + r.tax;
+      }, 0) - tot
+    ) > 0.004
+      ? ', rounded down to ' + gbp(tot)
+      : '') +
+    '</p>' +
     notes
       .map(function (n) {
         return '<p class="note">' + esc(n) + '</p>';
@@ -322,7 +342,7 @@ function runMortgage() {
     '<p class="note">Payments are worked out with the rate compounded monthly. A lender may calculate slightly differently, so treat the figures as a guide, not a quote.</p>';
 }
 
-/* ---------- take-home pay ---------- */
+/* ---------- income tax and take-home pay ---------- */
 /* income tax on one slice of income (all income is non-savings, non-dividend) */
 function incomeTax(income, pa0) {
   var ani = income,

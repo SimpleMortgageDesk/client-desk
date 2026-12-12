@@ -254,7 +254,7 @@ const urls = [
   '/calculators/',
   '/calculators/stamp-duty',
   '/calculators/mortgage-payment',
-  '/calculators/take-home-pay',
+  '/calculators/income-tax',
   '/about',
   '/download',
   '/support',

@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const R=[];const ok=(n,c,d)=>{R.push(!!c);console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(d||'')))};
 const BASE='http://localhost:8766';
-const ctx0=await b.newContext({serviceWorkers:'block'});const s=await ctx0.newPage();await s.goto(BASE+'/calculators/take-home-pay.html');await s.waitForTimeout(400);
+const ctx0=await b.newContext({serviceWorkers:'block'});const s=await ctx0.newPage();await s.goto(BASE+'/calculators/income-tax.html');await s.waitForTimeout(400);
 const f=await s.evaluate(()=>{const C=SITECALC,P=C.parseCode,th=(g,k,pc,sac,o)=>C.takeHome(g,k,pc,sac,o);
  return{def:th(45000,'emp',5,false).net,c1257:th(45000,'emp',5,false,{code:P('1257L')}).net,
  sl2:th(45000,'emp',0,false,{code:P(''),plan:'p2'}).sl,pg:th(45000,'emp',0,false,{code:P(''),pg:true}).sl,both:th(45000,'emp',0,false,{code:P(''),plan:'p1',pg:true}).sl,
@@ -14,7 +14,7 @@ ok('calcextras: invalid codes are refused and valid ones accepted',f.bad.every(x
 for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:375,height:700}]]){
  const ctx=await b.newContext({viewport:vp,serviceWorkers:'block'});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
  await p.addInitScript(()=>{window.__pr=0;window.print=()=>{window.__pr++}});
- await p.goto(BASE+'/calculators/take-home-pay.html');await p.waitForTimeout(400);
+ await p.goto(BASE+'/calculators/income-tax.html');await p.waitForTimeout(400);
  await p.fill('#gross','45000');await p.waitForTimeout(150);
  const base=await p.evaluate(()=>document.querySelector('#out').innerText);
  await p.fill('#code','abc');await p.waitForTimeout(150);
