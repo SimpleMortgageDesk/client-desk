@@ -37,6 +37,10 @@ header.scrolled{box-shadow:0 8px 22px rgba(10,60,45,.09)}
 @keyframes dot{50%{transform:scale(1.5)}}
 .flow .arrow{animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(5px)}}
+/* a picture of how the data moves */
+.dataviz{display:block;width:100%;max-width:380px;margin:18px 0 0}
+.dataviz .flowline{stroke-dasharray:6 9;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-15}}
 /* tap-to-try checklist */
 .tryit{display:flex;flex-wrap:wrap;align-items:center;gap:22px 34px;margin:6px 0 26px;padding:22px;border:1px solid #CFE5DB;border-radius:18px;background:linear-gradient(135deg,#F2FAF6,#EAF6FB)}
 .tryit .tr-text{flex:1 1 240px;min-width:0}
@@ -60,7 +64,7 @@ header.scrolled{box-shadow:0 8px 22px rgba(10,60,45,.09)}
 /* the legal pages and other plain pages */
 .legal h2,main h2{position:relative}
 @media (prefers-reduced-motion:reduce){
-  .hero:before,.hero:after,.hero .btn.pri,.final .btn.pri,.ico .pulse,.flow .arrow{animation:none}
+  .hero:before,.hero:after,.hero .btn.pri,.final .btn.pri,.ico .pulse,.flow .arrow,.dataviz .flowline{animation:none}
   .rv:not(.in)>*,.rvb:not(.in){opacity:1;transform:none}
   .rv.in>*,.rvb.in{animation:none}
   .card,.feat,.step,.ico,.tr-row{transition:none}
