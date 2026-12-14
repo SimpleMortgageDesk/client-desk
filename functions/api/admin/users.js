@@ -8,7 +8,7 @@
    Protected twice: Cloudflare Access must cover /admin* and /api/admin*, and this code checks Access's signed
    token itself. Settings > Variables: ACCESS_TEAM (e.g. yourteam.cloudflareaccess.com) and ACCESS_AUD (the
    Application Audience tag from the Access application). Optional ADMIN_EMAILS: comma-separated allowed emails. */
-import { ensureTable, giveNumber } from '../signup.js';
+import { ensureTable, giveNumber, sendOwner, logNotify } from '../signup.js';
 
 const json = (o, s) =>
   new Response(JSON.stringify(o), {
@@ -107,6 +107,25 @@ export async function onRequest({ request, env }) {
       .bind(cut)
       .run();
   } catch (e) {}
+  /* are the "new user" emails set up, and what happened the last times they were sent? (no keys or addresses in full) */
+  const mu = new URL(request.url);
+  if (request.method === 'GET' && mu.searchParams.get('mailcheck') === '1') {
+    const own = String(env.OWNER_EMAIL || ''),
+      masked = own ? own.replace(/^(.).*(@.*)$/, '$1***$2') : '';
+    let log = [];
+    try {
+      log =
+        (await env.DB.prepare('SELECT at, kind, ok, status, note FROM notify_log ORDER BY id DESC LIMIT 10').all())
+          .results || [];
+    } catch (e) {}
+    return json({
+      owner_email_set: !!own,
+      owner_email: masked,
+      resend_key_set: !!env.RESEND_API_KEY,
+      from: env.MAIL_FROM || 'MySimpleDesk <support@mysimpledesk.co.uk>',
+      log
+    });
+  }
   if (request.method === 'GET') {
     const none = await env.DB.prepare(
       'SELECT email FROM users WHERE user_no IS NULL AND deleted_at IS NULL ORDER BY COALESCE(signed_up, first_seen) ASC'
@@ -147,6 +166,16 @@ export async function onRequest({ request, env }) {
       .bind(email, new Date().toISOString())
       .run();
     return json({ deleted: email });
+  }
+  if (request.method === 'POST' && mu.searchParams.get('testmail') === '1') {
+    const r = await sendOwner(
+      env,
+      'Test: registration emails work',
+      '<p>This is a test from the admin page. If you can read it, the "New user" emails will reach you here.</p>',
+      'This is a test from the admin page. If you can read it, the "New user" emails will reach you here.'
+    );
+    await logNotify(env.DB, 'test', r);
+    return json(r);
   }
   if (request.method === 'POST') {
     const u = new URL(request.url),

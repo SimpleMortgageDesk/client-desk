@@ -31,6 +31,11 @@ th{background:#FAFBFB;font-size:12.5px;color:var(--muted);position:sticky;top:0}
 <div class="wrap">
   <header><h1>Users</h1><span class="who" id="who"></span><nav class="tabs" aria-label="Admin"><a class="tab on" href="./" aria-current="page">Users</a><a class="tab out" id="lo" href="/cdn-cgi/access/logout">Log out</a></nav></header>
   <div class="stats" id="stats"></div>
+  <details class="mailbox" id="mailbox" style="margin:0 0 12px;padding:10px 14px;border:1px solid #c9d2d6;border-radius:10px;background:#fff"><summary style="cursor:pointer;font-weight:600">Registration emails: are they reaching you?</summary>
+    <p class="note" style="margin:8px 0">This checks the settings behind the "New user" email and sends you a test, with the real reason if it is refused.</p>
+    <button type="button" id="mcCheck" style="padding:8px 14px;border-radius:8px;border:1px solid #0A6B50;background:#0A6B50;color:#fff;font:inherit;cursor:pointer">Check and send a test email</button>
+    <div id="mcOut" role="status" style="margin-top:10px;font-size:14px;line-height:1.5"></div>
+  </details>
   <div class="bar"><input type="search" id="q" placeholder="Search user no, name, email, mobile or business" aria-label="Search users"><select id="pf" aria-label="Show payment status" style="padding:9px 10px;border-radius:8px;border:1px solid #c9d2d6;font:inherit"><option value="">All payment statuses</option><option value="trial">Trial</option><option value="paid">Paid</option><option value="due">Due</option></select><button class="pri" id="csv">Download CSV</button><button id="reload">Refresh</button></div>
   <div id="out"><div class="msg">Loading…</div></div>
   <p class="note">Only account holders' own details are kept here. Tenants', clients' and properties' details never come to this list. Delete someone here if they ask you to remove their details. Suspend stops someone using the app until you restore them; it does not touch the records in their own OneDrive. Payment starts as Trial for everyone; change it to Paid or Due yourself. Someone marked Paid no longer sees the end-of-free-year notice.</p>
@@ -150,6 +155,31 @@ th{background:#FAFBFB;font-size:12.5px;color:var(--muted);position:sticky;top:0}
   if (prevAct && Date.now() - prevAct >= IDLE) { logOut(); return; }
   mark();
   load();
+
+  function mcWords(r) {
+    var n = r.note || '';
+    if (r.ok) return 'Sent. Look in the inbox of the address shown above, and in Spam the first time.';
+    if (/RESEND_API_KEY is not set/.test(n)) return 'The Resend key is not set. In Cloudflare Pages, Settings, Variables and secrets, add RESEND_API_KEY.';
+    if (/OWNER_EMAIL is not set/.test(n)) return 'The address to send to is not set. In Cloudflare Pages, Settings, Variables and secrets, add OWNER_EMAIL with the address you want the emails sent to, then redeploy.';
+    if (/not verified|domain/i.test(n)) return 'Resend refused it because the sending domain is not verified. In Resend, open Domains and verify mysimpledesk.co.uk (add the DNS records it shows). Resend said: ' + n;
+    if (r.status === 401 || /api key/i.test(n)) return 'Resend did not accept the key. Check RESEND_API_KEY in Cloudflare Pages, and that it has permission to send. Resend said: ' + n;
+    return 'It was not sent' + (r.status ? ' (Resend answered ' + r.status + ')' : '') + '. ' + n;
+  }
+  function mcRun() {
+    var out = $('mcOut'), b = $('mcCheck');
+    b.disabled = true; out.textContent = 'Checking…';
+    fetch('../api/admin/users?mailcheck=1', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      var h = '<div>Send to: <b>' + (j.owner_email_set ? esc(j.owner_email) : 'NOT SET') + '</b></div><div>Resend key: <b>' + (j.resend_key_set ? 'set' : 'NOT SET') + '</b></div><div>Sent from: <b>' + esc(j.from) + '</b></div>';
+      return fetch('../api/admin/users?testmail=1', { method: 'POST', credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (t) {
+        h += '<div style="margin:8px 0;padding:8px 10px;border-radius:8px;background:' + (t.ok ? '#D3EFE0' : '#FDECEA') + '"><b>Test: ' + (t.ok ? 'sent' : 'not sent') + '.</b> ' + esc(mcWords(t)) + '</div>';
+        return fetch('../api/admin/users?mailcheck=1', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j2) {
+          if (j2.log && j2.log.length) h += '<div class="note">Last results: ' + j2.log.map(function (l) { return esc(day(l.at) + ' ' + l.kind + ': ' + (l.ok ? 'sent' : 'not sent' + (l.note ? ' (' + l.note + ')' : ''))); }).join('; ') + '</div>';
+          out.innerHTML = h;
+        });
+      });
+    }).catch(function () { out.textContent = 'Could not run the check. Are you still signed in?'; }).then(function () { b.disabled = false; });
+  }
+  if ($('mcCheck')) $('mcCheck').addEventListener('click', mcRun);
 })();
 </script>
 </body>

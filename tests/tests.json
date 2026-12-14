@@ -622,5 +622,16 @@
   "name": "dobopt",
   "file": "dobopt.js",
   "kind": "browser"
+ },
+ {
+  "name": "srv-mailcheck",
+  "file": "mailcheck.mjs",
+  "kind": "server",
+  "timeout": 120
+ },
+ {
+  "name": "admail",
+  "file": "admail.js",
+  "kind": "browser"
  }
 ]

@@ -1,4 +1,4 @@
-# MySimpleDesk – handoff (build LATEST352)
+# MySimpleDesk – handoff (build LATEST353)
 
 Live: https://mysimpledesk.co.uk · Repo: `SimpleMortgageDesk/client-desk` (old name `simplemortgagedesk/client-desk` still redirects; update the git remote when convenient) · Push to `main` auto-deploys (Cloudflare Pages + Functions + D1).
 
@@ -138,3 +138,7 @@ Pipeline removed for every trade (nav item, board page, drag-between-stages code
 ## Travel or parcel agent (hidden sample trade) and optional date of birth
 - `T.travel` in trades.js ("Travel or parcel agent": bookings, flights, packages, parcels and cargo). It is listed in `RETIRED` so it is NOT offered at registration or in the trade picker; it opens at `/?test=travel` (sample data in testdata.js) and for accounts with All trades switched on. To launch it: remove `travel` from `RETIRED`, add a page to tools/trade-content.mjs, then run node tools/make-trade-pages.mjs. Test: tests/suites/travel.js.
 - A Date of birth box is now on every trade's customer form (marked optional where the trade does not need it). The Birthdays page shows for trades that need dates of birth, and for any other trade once a date of birth has been saved (`dobAny()` in js/app-shell.js). Test: tests/suites/dobopt.js.
+
+## Registration email check (admin page)
+- The "New user" email to the owner needs two Cloudflare Pages variables: `OWNER_EMAIL` (where it goes) and `RESEND_API_KEY`. It is sent from `support@mysimpledesk.co.uk` through Resend, whose Domains page must show mysimpledesk.co.uk as Verified. Set `OWNER_EMAIL` on 14 Dec 2026 after the email had silently not been sent.
+- The admin page has a section "Registration emails: are they reaching you?" (`functions/api/admin/users.js`, `?mailcheck=1` and `?testmail=1`). It shows where the email goes (mostly hidden), whether the key is set, sends a real test email and says the reason in plain words if Resend refuses it. The server keeps the last 20 results in the `notify_log` table (no personal details). Tests: tests/server/mailcheck.mjs, tests/suites/admail.js.

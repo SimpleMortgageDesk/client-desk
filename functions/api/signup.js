@@ -219,10 +219,63 @@ const say = (t, s) =>
     }
   });
 
+/* sends one email to the owner through Resend and says what happened, so a refusal (for example an unverified sending domain) is not silent */
+export async function sendOwner(env, subject, html, text) {
+  if (!env.RESEND_API_KEY) return { ok: false, status: 0, note: 'RESEND_API_KEY is not set' };
+  if (!env.OWNER_EMAIL) return { ok: false, status: 0, note: 'OWNER_EMAIL is not set' };
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: env.MAIL_FROM || 'MySimpleDesk <support@mysimpledesk.co.uk>',
+        to: [env.OWNER_EMAIL],
+        subject,
+        html,
+        text
+      }),
+      signal: AbortSignal.timeout(4000)
+    });
+    let note = '';
+    if (!res.ok) {
+      try {
+        const j = await res.json();
+        note = String(j.message || j.error || j.name || '').slice(0, 300);
+      } catch (e) {}
+    }
+    return { ok: res.ok, status: res.status, note };
+  } catch (e) {
+    return {
+      ok: false,
+      status: 0,
+      note: 'Could not reach Resend: ' + String((e && e.message) || e).slice(0, 120)
+    };
+  }
+}
+/* the last few results are kept (no personal details) so the admin page can say why an email did not arrive */
+export async function logNotify(db, kind, r) {
+  try {
+    await db
+      .prepare(
+        'CREATE TABLE IF NOT EXISTS notify_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, kind TEXT, ok INTEGER, status INTEGER, note TEXT)'
+      )
+      .run();
+    await db
+      .prepare('INSERT INTO notify_log (at, kind, ok, status, note) VALUES (?1, ?2, ?3, ?4, ?5)')
+      .bind(new Date().toISOString(), kind, r.ok ? 1 : 0, r.status || 0, r.note || '')
+      .run();
+    await db
+      .prepare('DELETE FROM notify_log WHERE id NOT IN (SELECT id FROM notify_log ORDER BY id DESC LIMIT 20)')
+      .run();
+  } catch (e) {}
+}
 /* an email to the owner when someone registers, or registers again after deleting their account.
    Needs OWNER_EMAIL (where to send it) and RESEND_API_KEY; MAIL_FROM is optional. Without them nothing is sent. */
 async function tellOwner(env, kind, d, userNo) {
-  if (!env.RESEND_API_KEY || !env.OWNER_EMAIL) return;
+  if (!env.RESEND_API_KEY || !env.OWNER_EMAIL) {
+    await logNotify(env.DB, kind === 'again' ? 'returning' : 'new', await sendOwner(env, '', '', ''));
+    return;
+  }
   const esc = (s) =>
     String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const rows = [
@@ -254,21 +307,13 @@ async function tellOwner(env, kind, d, userNo) {
       )
       .join('') +
     '</table></div>';
-  try {
-    await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: env.MAIL_FROM || 'MySimpleDesk <support@mysimpledesk.co.uk>',
-        to: [env.OWNER_EMAIL],
-        subject:
-          (kind === 'again' ? 'Returning user: ' : 'New user: ') + (clean(d.name, 60) || clean(d.email, 60)),
-        html,
-        text: title + '\n' + rows.map((r) => r[0] + ': ' + r[1]).join('\n')
-      }),
-      signal: AbortSignal.timeout(4000)
-    });
-  } catch (e) {}
+  const r = await sendOwner(
+    env,
+    (kind === 'again' ? 'Returning user: ' : 'New user: ') + (clean(d.name, 60) || clean(d.email, 60)),
+    html,
+    title + '\n' + rows.map((x) => x[0] + ': ' + x[1]).join('\n')
+  );
+  await logNotify(env.DB, kind === 'again' ? 'returning' : 'new', r);
 }
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return say('sign-up list not set up', 503);
