@@ -371,13 +371,24 @@ function toolItems0(l) {
       !(i[0] === 'appointments' && T.tenancyMode) &&
       !(i[0] === 'calculator' && !T.calculator) &&
       !(i[0] === 'lenders' && T.id !== 'mortgage') &&
-      !(i[0] === 'birthdays' && !T.dob) &&
+      !(i[0] === 'birthdays' && !dobAny()) &&
       !(T.hideTabs && T.hideTabs.indexOf(i[0]) > -1)
     );
   });
 }
 function gbp2(n) {
   return '£' + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+/* the Birthdays page is there for trades that ask for a date of birth, and for any trade once someone's date of birth has been saved (it is an optional box for everyone) */
+function dobAny() {
+  return (
+    !!T.dob ||
+    (typeof cases !== 'undefined' ? cases : []).some(function (c) {
+      return (c.applicants || []).some(function (a) {
+        return !!a.dob;
+      });
+    })
+  );
 }
 function calcPay(P, rate, n) {
   var r = rate / 1200;
@@ -916,7 +927,7 @@ function render() {
   if (
     (view === 'lenders' && T.id !== 'mortgage') ||
     (view === 'calculator' && !T.calculator) ||
-    (view === 'birthdays' && !T.dob)
+    (view === 'birthdays' && !dobAny())
   )
     view = 'tasks';
   if (T.hideTabs && T.hideTabs.indexOf(view) > -1) view = T.landing || 'tasks';
@@ -1866,15 +1877,13 @@ function appRow(a, i) {
           : '') +
         '</div>'
       : '') +
-    (T.dob || a.dob
-      ? '<label class="f">Date of birth' +
-        (T.dob ? '' : ' (optional)') +
-        '<input data-a="dob" type="date" value="' +
-        esc(a.dob) +
-        '">' +
-        (T.id === 'mortgage' ? ageTag(a.dob) : '') +
-        '</label>'
-      : '') +
+    '<label class="f">Date of birth' +
+    (T.dob ? '' : ' (optional)') +
+    '<input data-a="dob" type="date" value="' +
+    esc(a.dob) +
+    '">' +
+    (T.id === 'mortgage' ? ageTag(a.dob) : '') +
+    '</label>' +
     '<label class="f">Phone<input data-a="phone" type="tel" value="' +
     esc(a.phone) +
     '"><span class="pl">' +

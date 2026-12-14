@@ -1823,6 +1823,151 @@
     msgs: tradeMsgs('next appointment')
   };
 
+  T.travel = {
+    short: 'Travel agent',
+    flatPrice: '£1.99',
+    jobDocs: true,
+    docRoot: 'Bookings',
+    docHint: 'Upload or photograph itineraries, tickets, invoices and receipts. Photos are saved as one PDF.',
+    label: 'Travel or parcel agent',
+    noun: ['Booking', 'Bookings'],
+    person: ['Customer', 'Customers'],
+    peopleTitle: 'Customers',
+    dob: false,
+    stages: [
+      { id: 'enquiry', label: 'Enquiry' },
+      { id: 'quoted', label: 'Quoted' },
+      { id: 'deposit', label: 'Deposit paid' },
+      { id: 'booked', label: 'Booked and ticketed' },
+      { id: 'travelled', label: 'Travelled or delivered' },
+      { id: 'closed', label: 'Closed' }
+    ],
+    defaultStage: 'enquiry',
+    doneStage: 'closed',
+    types: [
+      'Flight',
+      'Holiday or package',
+      'Group trip',
+      'Parcel or cargo',
+      'Visa or travel paperwork',
+      'Other'
+    ],
+    sections: [
+      {
+        id: 'trip',
+        title: 'Trip',
+        fields: [
+          { k: 'destination', l: 'Destination', t: 'text' },
+          { k: 'supplier', l: 'Airline or supplier', t: 'text' },
+          { k: 'travellers', l: 'Travellers (names as on the passports)', t: 'text', w: 1 },
+          { k: 'departDate', l: 'Departure date', t: 'date' },
+          { k: 'returnDate', l: 'Return date', t: 'date' },
+          { k: 'bookingRef', l: 'Booking reference', t: 'text' },
+          { k: 'ticketBy', l: 'Tickets must be issued by', t: 'date' },
+          { k: 'visaBy', l: 'Visa or travel permission needed by', t: 'date' },
+          {
+            k: 'passportExpiry',
+            l: 'Passport runs out (many countries need 6 months left after you return)',
+            t: 'date'
+          }
+        ]
+      },
+      {
+        id: 'parcel',
+        title: 'Parcel or cargo',
+        fields: [
+          { k: 'parcelRef', l: 'Tracking number', t: 'text' },
+          { k: 'parcelDue', l: 'Collection or delivery due', t: 'date' },
+          { k: 'sender', l: 'Sender (name and phone)', t: 'text' },
+          { k: 'receiver', l: 'Receiver (name, phone and town)', t: 'text', w: 1 },
+          { k: 'parcelSize', l: 'Weight or size', t: 'text' }
+        ]
+      },
+      {
+        id: 'billing',
+        title: 'Price, deposit and balance',
+        fields: [
+          { k: 'price', l: 'Total price', t: 'money' },
+          { k: 'deposit', l: 'Deposit', t: 'money' },
+          { k: 'depositPaid', l: 'Deposit paid on', t: 'date' },
+          { k: 'balanceDue', l: 'Balance due on', t: 'date' },
+          { k: 'paidDate', l: 'Paid in full on', t: 'date' }
+        ]
+      }
+    ],
+    reminders: [
+      { k: 'ticketBy', l: 'Issue the tickets', ref: 'bookingRef', refL: 'Ref' },
+      { k: 'balanceDue', l: 'Balance due', unless: ['paidDate'] },
+      { k: 'visaBy', l: 'Visa or travel permission needed' },
+      { k: 'departDate', l: 'Departure', ref: 'destination', refL: '' },
+      { k: 'parcelDue', l: 'Parcel due', ref: 'parcelRef', refL: 'Tracking' }
+    ],
+    value: { k: 'price', l: 'Bookings in progress' },
+    addr: 'destination',
+    sub: 'supplier',
+    subRef: 'bookingRef',
+    cols: [
+      ['type', 'Type'],
+      ['stage', 'Stage'],
+      ['departDate', 'Departs'],
+      ['price', 'Price'],
+      ['task', 'Next task due'],
+      ['review', 'Next key date'],
+      ['note', 'Latest note']
+    ],
+    strip: [
+      ['price', 'Price'],
+      ['departDate', 'Departs'],
+      ['next', 'Next key date']
+    ],
+    apptTypes: [
+      'Consultation',
+      'Quote',
+      'Collect documents',
+      'Ticket handover',
+      'Parcel drop-off',
+      'Follow-up',
+      'Other'
+    ],
+    apptSubject: 'Appointment',
+    taskHint: 'send the quote',
+    reviewWord: 'Key date',
+    dontRecord: 'Do not type card or bank details or passport numbers here.',
+    msgFoot: FOOT,
+    msgs: [
+      {
+        id: 'd1',
+        title: 'Booking confirmation',
+        subject: 'Your booking is confirmed',
+        text: 'Hello{name},\n\nYour booking is confirmed. I will send your tickets and itinerary as soon as they are issued. Please check every name matches the passport exactly, and let me know straight away if anything is wrong.\n\nThank you.\n\n{sig}\n\n{foot}'
+      },
+      {
+        id: 'd2',
+        title: 'Balance reminder',
+        subject: 'Your balance is due',
+        text: 'Hello{name},\n\nA friendly reminder that the balance for your booking is due soon. Please reply here once you have paid, or let me know if you would like to talk it through.\n\nThank you.\n\n{sig}\n\n{foot}'
+      },
+      {
+        id: 'd3',
+        title: 'Travel reminder',
+        subject: 'Your trip is coming up',
+        text: 'Hello{name},\n\nYour trip is coming up soon. Please check that your passport is valid and that you have any visa or travel permission you need, and arrive at the airport in good time. Message me if there is anything I can help with.\n\n{sig}\n\n{foot}'
+      },
+      {
+        id: 'd4',
+        title: 'Parcel update',
+        subject: 'Your parcel',
+        text: 'Hello{name},\n\nA quick update on your parcel. I will message you again when it has been collected or delivered. Please keep your receipt and tracking number safe.\n\nThank you.\n\n{sig}\n\n{foot}'
+      },
+      {
+        id: 'd5',
+        title: 'Ask for a review',
+        subject: 'How was your trip?',
+        text: 'Hello{name},\n\nI hope your trip went well. If you were happy with my service, a short review would help my small business a great deal. Thank you for choosing me.\n\n{sig}\n\n{foot}'
+      }
+    ]
+  };
+
   var ORDER = [
     'landlord',
     'gas',
@@ -1835,6 +1980,7 @@
     'accountant',
     'solicitor',
     'mortgage',
+    'travel',
     'general'
   ];
   ORDER.forEach(function (id) {
@@ -1888,7 +2034,7 @@
     })
   );
   /* plumber and electrician are now part of 'builder' (Home trades). Accounts already set up with them keep working; they are no longer offered. */
-  var RETIRED = { plumber: 'builder', electrician: 'builder' };
+  var RETIRED = { plumber: 'builder', electrician: 'builder', travel: 'general' };
   window.CD_TRADES = { order: ORDER, all: T, only: ONLY, open: OPEN, retired: RETIRED };
   window.CD_tradeOpen = isOpen;
   window.CD_tradeSet = function (id) {

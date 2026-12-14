@@ -612,5 +612,15 @@
   "name": "leave",
   "file": "leave.js",
   "kind": "browser"
+ },
+ {
+  "name": "travel",
+  "file": "travel.js",
+  "kind": "browser"
+ },
+ {
+  "name": "dobopt",
+  "file": "dobopt.js",
+  "kind": "browser"
  }
 ]

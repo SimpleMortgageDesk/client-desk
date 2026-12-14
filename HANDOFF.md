@@ -1,4 +1,4 @@
-# MySimpleDesk – handoff (build LATEST351)
+# MySimpleDesk – handoff (build LATEST352)
 
 Live: https://mysimpledesk.co.uk · Repo: `SimpleMortgageDesk/client-desk` (old name `simplemortgagedesk/client-desk` still redirects; update the git remote when convenient) · Push to `main` auto-deploys (Cloudflare Pages + Functions + D1).
 
@@ -134,3 +134,7 @@ Pipeline removed for every trade (nav item, board page, drag-between-stages code
 - App side: `js/app-dshare.js` (window, publishing the busy times, collecting bookings). Settings and the people list are in the owner's own synced settings (doc `diaryshare`). Server side: `functions/api/diary-share.js` (owner: add, revoke, publish, pull, ack), `diary-view.js` and `diary-book.js` (the member's page). Tables `dsh_members`, `dsh_snap`, `dsh_book` are created on first use.
 - Our server holds only busy times (date and two times), each person's link code and a hash of their 6-digit code, and bookings waiting to be collected (details locked in the member's browser with a key that is only in the owner's app and in the link after the #). Uncollected bookings are deleted after 30 days. Six wrong codes lock a link for 15 minutes.
 - Tests: tests/server/diary.mjs, tests/suites/diary.js, tests/suites/dshare.js. Note the older Documents feature uses `data-dsopen`/`#dsOv`; this feature uses `shd` names so they never clash.
+
+## Travel or parcel agent (hidden sample trade) and optional date of birth
+- `T.travel` in trades.js ("Travel or parcel agent": bookings, flights, packages, parcels and cargo). It is listed in `RETIRED` so it is NOT offered at registration or in the trade picker; it opens at `/?test=travel` (sample data in testdata.js) and for accounts with All trades switched on. To launch it: remove `travel` from `RETIRED`, add a page to tools/trade-content.mjs, then run node tools/make-trade-pages.mjs. Test: tests/suites/travel.js.
+- A Date of birth box is now on every trade's customer form (marked optional where the trade does not need it). The Birthdays page shows for trades that need dates of birth, and for any other trade once a date of birth has been saved (`dobAny()` in js/app-shell.js). Test: tests/suites/dobopt.js.

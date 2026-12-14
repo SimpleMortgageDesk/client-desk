@@ -169,6 +169,7 @@ window.CD_testData = function (kind, D, now) {
     kind !== 'gas' &&
     kind !== 'accountant' &&
     kind !== 'both' &&
+    kind !== 'travel' &&
     kind !== 'mortgage'
   ) {
     put('cases', 'k1', {
@@ -396,6 +397,66 @@ window.CD_testData = function (kind, D, now) {
       dur: 60,
       type: 'Year-end meeting',
       who: 'B. Test',
+      status: 'booked'
+    });
+  }
+  if (kind === 'travel') {
+    put('cases', 't1', {
+      clientNo: 'C001',
+      type: 'Flight',
+      stage: 'booked',
+      applicants: [{ name: 'A. Sample', phone: '07700900111', email: 'a.sample@example.com' }],
+      destination: 'Sample City',
+      supplier: 'Demo Airways',
+      travellers: 'A. Sample and family (4)',
+      departDate: D(32),
+      returnDate: D(46),
+      bookingRef: 'DEMO42',
+      ticketBy: D(5),
+      passportExpiry: D(400),
+      price: 2480,
+      deposit: 500,
+      depositPaid: D(-20),
+      balanceDue: D(12),
+      tasks: [{ id: 'k1', text: 'Send the e-tickets', due: D(2), done: false }],
+      notes: [{ id: 'n1', ts: now, text: 'Family of four. Wants seats together.' }]
+    });
+    put('cases', 't2', {
+      clientNo: 'C002',
+      type: 'Holiday or package',
+      stage: 'quoted',
+      applicants: [{ name: 'B. Test', phone: '07700900222' }],
+      destination: 'Example Island',
+      supplier: 'Test Holidays',
+      travellers: 'B. Test and partner (2)',
+      departDate: D(75),
+      returnDate: D(85),
+      visaBy: D(40),
+      price: 3150,
+      tasks: [],
+      notes: []
+    });
+    put('cases', 't3', {
+      clientNo: 'C003',
+      type: 'Parcel or cargo',
+      stage: 'deposit',
+      applicants: [{ name: 'C. Demo', phone: '07700900333' }],
+      destination: 'Demo Town',
+      parcelRef: 'PCL-0091',
+      parcelDue: D(4),
+      sender: 'C. Demo, 07700900333',
+      receiver: 'D. Receiver, Demo Town',
+      parcelSize: '20 kg box',
+      price: 85,
+      tasks: [],
+      notes: []
+    });
+    put('appointments', 't1', {
+      date: D(1),
+      time: '12:00',
+      dur: 30,
+      type: 'Ticket handover',
+      who: 'A. Sample',
       status: 'booked'
     });
   }
