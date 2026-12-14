@@ -4,6 +4,7 @@
 /* ---------- start ---------- */
 appReady = true;
 rcptStart();
+dsStart();
 render();
 claude.use('db').then(function (d) {
   db = d;
@@ -28,6 +29,16 @@ claude.use('db').then(function (d) {
       setTodo();
       if (view === 'todo' || (view === 'tasks' && $('#tdPanel'))) render();
       renderNav();
+    },
+    function () {}
+  );
+  setCol.onSnapshot(
+    function (s) {
+      var d = s.docs.filter(function (x) {
+        return x.id === 'diaryshare';
+      })[0];
+      dsCfg = d ? Object.assign(dsDefault(), d.data()) : null;
+      if (document.getElementById('shdOv') && !document.activeElement.closest('#shdOv')) dshDraw();
     },
     function () {}
   );
@@ -125,6 +136,7 @@ claude.use('db').then(function (d) {
         return Object.assign({ id: x.id }, x.data());
       });
       setAppts();
+      dsPublishSoon();
       if (view === 'appointments' && !$('#apOv')) render();
       if ((view === 'tasks' || view === 'todo') && !$('#apOv')) {
         var hc2 = $('#homeCal');
@@ -195,11 +207,13 @@ claude.use('db').then(function (d) {
       }
       if (openId) {
         var ae2 = document.activeElement;
-        if (!(
-          ae2 &&
-          (/^(ntText|prText|tkText|ntEdit)$/.test(ae2.id || '') ||
-            (ae2.closest && (ae2.closest('table.nt.xl') || ae2.closest('[data-tkbox]'))))
-        ))
+        if (
+          !(
+            ae2 &&
+            (/^(ntText|prText|tkText|ntEdit)$/.test(ae2.id || '') ||
+              (ae2.closest && (ae2.closest('table.nt.xl') || ae2.closest('[data-tkbox]'))))
+          )
+        )
           renderLive();
       }
     },

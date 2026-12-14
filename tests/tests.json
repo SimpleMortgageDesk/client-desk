@@ -586,5 +586,21 @@
   "name": "qsug",
   "file": "qsug.js",
   "kind": "browser"
+ },
+ {
+  "name": "srv-diary",
+  "file": "diary.mjs",
+  "kind": "server",
+  "timeout": 120
+ },
+ {
+  "name": "diary",
+  "file": "diary.js",
+  "kind": "browser"
+ },
+ {
+  "name": "dshare",
+  "file": "dshare.js",
+  "kind": "browser"
  }
 ]

@@ -55,6 +55,7 @@ var FILES = [
   'js/app-start.js',
   'js/app-nav.js',
   'js/app-rcpt.js',
+  'js/app-dshare.js',
   'js/app-account.js',
   'js/app-backup.js',
   'js/app-profile.js',

@@ -43,6 +43,8 @@ const FILES = [
   'try.html',
   'receipts.html',
   'receipts.js',
+  'diary.html',
+  'diary.js',
   '404.html',
   'config.js',
   'trades.js',

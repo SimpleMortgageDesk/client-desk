@@ -1578,3 +1578,21 @@ span.lenb{display:block}
 .qsug button:hover,.qsug button.on{background:var(--accent-soft)}
 .qsug .qall{font-weight:700;color:var(--accent);border-top:1px solid var(--line);border-radius:0 0 8px 8px;margin-top:2px}
 .qsug .qnone{padding:12px;color:var(--muted);font-size:14px}
+/* Share your diary */
+.shdov{position:fixed;inset:0;z-index:270;background:rgba(8,14,18,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.shdbox{background:var(--surface);color:var(--ink);width:min(680px,100%);max-height:92vh;overflow:auto;border-radius:16px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.shdhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.shdhead h2{margin:0;font-size:21px}
+.shdbox h3{margin:16px 0 6px;font-size:16px}
+.shdrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 0}
+.shdday{display:flex;align-items:center;gap:8px;min-width:130px;margin:0;font-weight:600}
+.shdrow input[type=time]{width:auto;padding:7px 9px}
+.shdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.shdmem{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:9px 0;border-top:1px solid var(--line)}
+.shdmem .shdact{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.shdadd{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.shdadd input{flex:1 1 200px}
+.shdnew{margin-top:14px;padding:14px;border:2px solid var(--accent);border-radius:12px;background:var(--accent-soft)}
+.shdcode{font-size:34px;font-weight:800;letter-spacing:.3em;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.shdnew textarea{width:100%;font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit;margin-bottom:10px}
+.shdnew .shdact{display:flex;gap:8px;flex-wrap:wrap}

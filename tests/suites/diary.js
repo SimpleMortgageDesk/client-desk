@@ -1,0 +1,44 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const R=[];const ok=(n,c,d)=>{R.push(!!c);console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(d||'')))};
+const BASE='http://localhost:8766';
+const iso=d=>d.toISOString().slice(0,10);
+const today=iso(new Date()),tmr=iso(new Date(Date.now()+864e5));
+const KEY='AAAAAAAAAAAAAAAAAAAAAA',TOK='abcdefghjk23';
+const hours={};for(let w=0;w<7;w++)hours[w]=[540,720];
+const view={label:'Sam',biz:'Test Mortgages',tz:'Europe/London',slot:30,notice:0,horizon:28,hours,today,nowMin:0,busy:[{d:tmr,s:570,e:600}]};
+for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:375,height:700}]]){
+ const ctx=await b.newContext({viewport:vp,serviceWorkers:'block'});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+ const calls=[];let wrong=0;
+ await p.route('**/api/diary-view',async r=>{const j=JSON.parse(r.request().postData());calls.push(['view',j]);if(j.pin!=='123456'){wrong++;return r.fulfill({status:403,contentType:'application/json',body:'{"error":"wrong code"}'})}r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(view)})});
+ await p.route('**/api/diary-book',async r=>{const j=JSON.parse(r.request().postData());calls.push(['book',j]);if(j.s===540&&j.d===tmr)return r.fulfill({status:409,contentType:'application/json',body:'{"error":"taken"}'});r.fulfill({status:200,contentType:'application/json',body:'{"ok":true,"id":"x"}'})});
+ await p.goto(BASE+'/diary.html');await p.waitForTimeout(300);
+ ok(mode+': a link with no code says it is not complete',await p.evaluate(()=>!document.querySelector('#bad').hidden&&document.querySelector('#gate').hidden));
+ await p.goto('about:blank');await p.goto(BASE+'/diary.html#t='+TOK+'&k='+KEY);await p.waitForTimeout(300);
+ ok(mode+': a good link asks for the 6-digit code first',await p.evaluate(()=>!document.querySelector('#gate').hidden&&document.querySelector('#diary').hidden));
+ await p.fill('#pin','000000');await p.click('#open');await p.waitForTimeout(300);
+ ok(mode+': a wrong code gives a clear message and no diary',await p.evaluate(()=>/not right/.test(document.querySelector('#gatemsg').innerText)&&document.querySelector('#diary').hidden));
+ await p.fill('#pin','123456');await p.click('#open');await p.waitForTimeout(400);
+ const s=await p.evaluate(()=>({biz:document.querySelector('#biz').textContent,hi:document.querySelector('#hi').textContent,slots:[...document.querySelectorAll('.slot')].length}));
+ const t2=await p.evaluate(d=>[...document.querySelectorAll('.slot')].filter(x=>x.dataset.d===d).map(x=>+x.dataset.s),tmr);
+ ok(mode+': the diary opens with the business name and a greeting',s.biz==='Test Mortgages'&&/Sam/.test(s.hi)&&s.slots>0,JSON.stringify(s));
+ ok(mode+': a busy time is not offered, free times either side are',!t2.includes(570)&&t2.includes(540)&&t2.includes(600),JSON.stringify(t2));
+ await p.click('.slot[data-d="'+tmr+'"][data-s="600"]');await p.waitForTimeout(200);
+ ok(mode+': tapping a time opens the booking form with lengths that fit',await p.evaluate(()=>!document.querySelector('#form').hidden&&document.querySelectorAll('#len option').length>=1&&/at 10:00/.test(document.querySelector('#when').textContent)));
+ await p.click('#book');await p.waitForTimeout(150);
+ ok(mode+': it asks who the appointment is with before booking',!calls.some(c=>c[0]==='book')&&/who the appointment is with/.test(await p.evaluate(()=>document.querySelector('#status').innerText)));
+ await p.fill('#who','Alice Smith');await p.fill('#ph','07000 000123');await p.fill('#note','Mortgage review');await p.click('#book');await p.waitForTimeout(500);
+ const bk=calls.filter(c=>c[0]==='book')[0];
+ ok(mode+': the booking is sent with the right date and times and a locked blob',!!bk&&bk[1].d===tmr&&bk[1].s===600&&bk[1].e===630&&/^[A-Za-z0-9_-]{20,}$/.test(bk[1].blob),JSON.stringify(bk));
+ ok(mode+': nothing readable about the client is sent',!!bk&&!JSON.stringify(bk).match(/Alice|Smith|07000|Mortgage review/));
+ ok(mode+': the page confirms the booking',/Booked/.test(await p.evaluate(()=>document.querySelector('#status').innerText)));
+ // the blob opens with the key, and only with the key
+ const opened=await p.evaluate(async([blob,key])=>{const u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};const raw=u(blob);const k=await crypto.subtle.importKey('raw',u(key),'AES-GCM',false,['decrypt']);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},k,raw.slice(12));return JSON.parse(new TextDecoder().decode(pt))},[bk[1].blob,KEY]);
+ ok(mode+': the owner key opens the details',opened.w==='Alice Smith'&&opened.p==='07000 000123'&&opened.n==='Mortgage review'&&opened.by==='Sam',JSON.stringify(opened));
+ const wr=await p.evaluate(async([blob])=>{const u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};const raw=u(blob);const k=await crypto.subtle.importKey('raw',new Uint8Array(16).fill(7),'AES-GCM',false,['decrypt']);try{await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},k,raw.slice(12));return 'opened'}catch(e){return 'refused'}},[bk[1].blob]);
+ ok(mode+': a different key cannot open them',wr==='refused');
+ await p.click('.slot[data-d="'+tmr+'"][data-s="540"]');await p.fill('#who','Bob');await p.click('#book');await p.waitForTimeout(500);
+ ok(mode+': a time taken in the meantime is explained and the form closes',await p.evaluate(()=>/taken|no longer open/.test(document.querySelector('#status').innerText)&&document.querySelector('#form').hidden));
+ ok(mode+': no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth));
+ ok(mode+': no script errors',er.length===0,er.join('|'));
+ await ctx.close()}
+console.log(R.filter(x=>!x).length+' failed of '+R.length);await b.close()})();

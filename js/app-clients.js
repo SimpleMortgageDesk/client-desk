@@ -898,7 +898,7 @@ function apHTML(home) {
   var h =
     (home
       ? ''
-      : '<div class="pagehead"><h1>Appointments</h1><span class="muted">Book and track client appointments</span></div>') +
+      : '<div class="pagehead"><h1>Appointments</h1><span class="muted">Book and track client appointments</span><button type="button" class="btn ghost sm" data-shdopen="1" style="margin-left:auto">Share your diary</button></div>') +
     upTop +
     '<div class="apwrap"><div>';
   h +=

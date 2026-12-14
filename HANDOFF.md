@@ -1,4 +1,4 @@
-# MySimpleDesk – handoff (build LATEST349)
+# MySimpleDesk – handoff (build LATEST350)
 
 Live: https://mysimpledesk.co.uk · Repo: `SimpleMortgageDesk/client-desk` (old name `simplemortgagedesk/client-desk` still redirects; update the git remote when convenient) · Push to `main` auto-deploys (Cloudflare Pages + Functions + D1).
 
@@ -128,3 +128,9 @@ Pipeline removed for every trade (nav item, board page, drag-between-stages code
 - Last checked against those sources on 12 December 2026 (all matched).
 - Safety net on the pages: `#ratesnote` shows a notice when the income tax year has ended (`RATES.validTo`) or the stamp duty rates were last checked over 200 days ago (`RATES.checkedISO`).
 - A weekly scheduled task (Mondays) checks the official pages and, only for changes already in force and confirmed by an official source, updates the code, runs the full tests, publishes and sends a summary. If anything is unclear or a test fails it changes nothing and reports. Change or stop it from the scheduled tasks list.
+
+## Shared diary (Appointments > Share your diary)
+- The owner gives each person their own link and 6-digit code. The person opens `diary.html` (`diary.js`), sees free times only and books; the booking comes into the owner's diary (marked "Booked by") when the owner's app is open.
+- App side: `js/app-dshare.js` (window, publishing the busy times, collecting bookings). Settings and the people list are in the owner's own synced settings (doc `diaryshare`). Server side: `functions/api/diary-share.js` (owner: add, revoke, publish, pull, ack), `diary-view.js` and `diary-book.js` (the member's page). Tables `dsh_members`, `dsh_snap`, `dsh_book` are created on first use.
+- Our server holds only busy times (date and two times), each person's link code and a hash of their 6-digit code, and bookings waiting to be collected (details locked in the member's browser with a key that is only in the owner's app and in the link after the #). Uncollected bookings are deleted after 30 days. Six wrong codes lock a link for 15 minutes.
+- Tests: tests/server/diary.mjs, tests/suites/diary.js, tests/suites/dshare.js. Note the older Documents feature uses `data-dsopen`/`#dsOv`; this feature uses `shd` names so they never clash.
