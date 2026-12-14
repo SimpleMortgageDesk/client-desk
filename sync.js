@@ -3450,6 +3450,40 @@
       bkRunning = false;
     }
   }
+  /* a plain copy of everything for someone who is leaving (or who just wants one): one PDF with every record, its notes and tasks, or one CSV that opens in Excel.
+     The PDF can be locked with a password if they give one. Not saved anywhere but this device's Downloads. */
+  window.CD_saveCopy = async function (kind, pw) {
+    var all = bkCases();
+    if (!all.length) return { empty: true };
+    var d = new Date(),
+      pad = function (n) {
+        return ('0' + n).slice(-2);
+      },
+      day = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()),
+      stamp =
+        d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) +
+        ' ' +
+        pad(d.getHours()) +
+        ':' +
+        pad(d.getMinutes()),
+      pdf = kind === 'pdf',
+      bytes = pdf
+        ? bkPdf(all, stamp, String(pw || ''))
+        : new TextEncoder().encode('\ufeff' + bkCsv(all).replace(/^\ufeff/, '')),
+      name = APPF + '-' + TR().noun[1] + '-copy-' + day + (pdf ? '.pdf' : '.csv'),
+      blob = new Blob([bytes], { type: pdf ? 'application/pdf' : 'text/csv;charset=utf-8' }),
+      a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    await sleep(300);
+    a.remove();
+    setTimeout(function () {
+      URL.revokeObjectURL(a.href);
+    }, 20000);
+    return { ok: true, count: all.length, name: name };
+  };
   function bkTick() {
     var cfg = bkCfg();
     if (!cfg.auto || !bkPw() || !tok() || !Object.keys(mem.cases).length) return;
@@ -3742,6 +3776,27 @@
     if (/^(gmail|googlemail)\.[a-z.]+$/.test(d)) return 'google';
     if (/^(outlook|hotmail|live|msn|passport|windowslive)\.[a-z.]+$/.test(d)) return 'ms';
     return '';
+  }
+  /* the warning shown for an email address that is not Outlook, Hotmail, Live or Gmail, with the reason in plain words */
+  function badMailHtml(login) {
+    return (
+      '<div role="alert" style="margin:6px 0 10px;padding:12px 14px;border-radius:10px;background:#FFF4D6;border:1px solid #E5C76B;color:#4a3a00;font-size:14px;line-height:1.5">' +
+      '<div style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="font-size:22px;line-height:1.1">&#9888;&#65039;</span><div>' +
+      '<b>' +
+      (login
+        ? 'This is not an Outlook, Hotmail, Live or Gmail address.'
+        : 'This email address cannot be used here. Only a Microsoft (Outlook, Hotmail, Live) or Gmail address can.') +
+      '</b><p style="margin:6px 0">Why? ' +
+      esc(APPN) +
+      ' keeps your records in <b>your own</b> OneDrive or Google Drive, and signs you in with that account, so there is no new password to make and we never hold your records. ' +
+      'Only a Microsoft or a Gmail account comes with that storage. Other email providers (such as Yahoo or iCloud) and work or school addresses do not, so we could not keep your records safe.</p>' +
+      (login
+        ? '<p style="margin:6px 0">If you registered with a different address, type that one instead.</p>'
+        : '<p style="margin:6px 0 4px">Do not have one? A free account takes a minute, then come back and register with it:</p>' +
+          '<a href="https://signup.live.com/signup" target="_blank" rel="noopener" style="color:#0A6B50;font-weight:600">Create a free Outlook account</a> &middot; ' +
+          '<a href="https://accounts.google.com/signup" target="_blank" rel="noopener" style="color:#0A6B50;font-weight:600">Create a free Gmail account</a>') +
+      '</div></div></div>'
+    );
   }
   function signAside() {
     var gg = provOk().g;
@@ -4179,6 +4234,16 @@
     var lf = o.querySelector('#lgForm');
     if (lf) {
       var lm = o.querySelector('#lgMail');
+      /* an address that is not Outlook, Hotmail, Live or Gmail: say so while they type (it does not stop them, in case it is a Microsoft account made with that address) */
+      if (lm && lm.parentNode) {
+        var lw = document.createElement('div');
+        lw.id = 'lgBadMail';
+        lm.parentNode.parentNode.insertBefore(lw, lm.parentNode.nextSibling);
+        lm.addEventListener('input', function () {
+          var v = (lm.value || '').trim();
+          lw.innerHTML = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v) && !mailKind(v) ? badMailHtml(true) : '';
+        });
+      }
       try {
         if (lm && !lm.value) lm.focus();
       } catch (e) {}
@@ -4315,17 +4380,19 @@
               : 'Gmail sign-in is not switched on yet. Register with an Outlook or Hotmail address.';
           return;
         }
-        /* any other address: say what can be used, with a way to make one */
-        rpick.innerHTML =
-          '<div role="alert" style="margin:4px 0 10px;padding:12px 14px;border-radius:10px;background:#FFF4D6;border:1px solid #E5C76B;color:#4a3a00;font-size:14px;line-height:1.5"><b>You can only use this service with a Microsoft or Gmail account.</b> This address is not one of them. Do not have one? Make a free account in a minute, then come back and register with it:<br>' +
-          '<a href="https://signup.live.com/signup" target="_blank" rel="noopener" style="color:#0A6B50;font-weight:600">Create a free Outlook account</a> &middot; ' +
-          '<a href="https://accounts.google.com/signup" target="_blank" rel="noopener" style="color:#0A6B50;font-weight:600">Create a free Gmail account</a></div>';
+        /* any other address: say what can be used, and why, with a way to make one */
+        rpick.innerHTML = badMailHtml(false);
         rpick.style.display = '';
       });
       rem.addEventListener('input', function () {
         rmsg.textContent = '';
         rpick.innerHTML = '';
         rpick.style.display = 'none';
+        var v = (rem.value || '').trim();
+        if (/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v) && !mailKind(v)) {
+          rpick.innerHTML = badMailHtml(false);
+          rpick.style.display = '';
+        }
       });
       setTimeout(function () {
         try {
@@ -5853,13 +5920,32 @@
       '<div role="dialog" aria-labelledby="mdDelH" style="background:#fff;color:#101C26;width:min(520px,100%);max-height:92vh;overflow:auto;border-radius:12px;padding:22px 24px;font:14.5px/1.45 system-ui,sans-serif;box-shadow:0 8px 30px rgba(16,28,38,.3)">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="mdDelH" style="margin:0;font-size:20px;color:#A3261F">Delete my account</h2><button type="button" class="btn ghost" data-d="close">Cancel</button></div>' +
       '<p style="margin:12px 0 6px">This will:</p><ul style="margin:0 0 12px;padding-left:20px"><li>remove your name, email and mobile from our list of account holders</li><li>remove your records and settings from this device and log you out</li></ul>' +
-      '<label style="display:flex;gap:9px;align-items:flex-start;margin:0 0 12px;padding:10px 12px;background:#F4F7F8;border-radius:8px"><input type="checkbox" id="mdDelFiles" style="margin-top:3px"><span><b>Also delete my records and documents from my ' +
+      '<div style="margin:0 0 12px;padding:12px 14px;border:2px solid #0A6B50;border-radius:10px;background:#EAF6F1"><b>Before you go: save a copy of everything</b>' +
+      '<p style="margin:6px 0 8px;font-size:13.5px;color:#2b3b47">One file with every client, their details, notes and tasks. Choose a PDF to read, or a CSV that opens in Excel. Keep it somewhere safe: it is not locked unless you add a password for the PDF.</p>' +
+      '<input id="mdSavePw" type="password" autocomplete="new-password" placeholder="Password for the PDF (optional, at least 8 characters)" aria-label="Password for the PDF, optional" style="display:block;width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #c9d3da;border-radius:6px;font-size:14px;margin-bottom:8px">' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-d="savepdf">Save as PDF</button><button type="button" class="btn ghost" data-d="savecsv">Save as CSV</button></div>' +
+      '<p id="mdSaveMsg" role="status" style="min-height:18px;margin:8px 0 0;font-size:13.5px;color:#0A6B50"></p></div>' +
+      '<p style="margin:0 0 12px;color:#58697A;font-size:13.5px">Your records and documents stay in your own ' +
       esc(w) +
-      '</b><br><span style="color:#58697A;font-size:13px">They move to your ' +
+      '. We never touch them, so they are still yours.</p>' +
+      '<details style="margin:0 0 14px;padding:10px 12px;background:#F4F7F8;border-radius:8px"><summary style="cursor:pointer;font-weight:600">How to delete records from your drive</summary>' +
+      '<p style="margin:8px 0 4px;color:#58697A;font-size:13.5px">We have no access to your ' +
       esc(w) +
-      ' ' +
+      ', so we cannot delete them for you. Save a copy first if you may need them. Then:</p><ol style="margin:4px 0 6px;padding-left:20px;font-size:13.5px">' +
+      (PROV === 'google'
+        ? '<li>Go to <b>drive.google.com</b> and sign in with the same Google account.</li><li>In <b>My Drive</b>, find the folder <b>' +
+          esc(gRootName(FOLDER() || '')) +
+          '</b>. If you cannot see it, look in <b>Shared with me</b> or search for ' +
+          esc(DRIVE) +
+          '.</li><li>Right-click the folder and choose <b>Move to bin</b>.</li><li>To remove it for good, open <b>Bin</b>, then choose the folder and <b>Delete forever</b>. Until then you can restore it for about 30 days.</li>'
+        : '<li>Go to <b>onedrive.live.com</b> and sign in with the same Microsoft account.</li><li>Open <b>My files</b>, then <b>Apps</b>, then <b>' +
+          esc(DRIVE) +
+          '</b>' +
+          (FOLDER() ? ', then the folder <b>' + esc(FOLDER()) + '</b>' : '') +
+          '.</li><li>Select the folder (tick its circle) and choose <b>Delete</b>.</li><li>To remove it for good, open the <b>Recycle bin</b>, select the folder and choose <b>Delete</b>. Until then you can restore it for about 30 days.</li>') +
+      '</ol><p style="margin:4px 0 0;color:#58697A;font-size:12.5px">Deleting the folder removes every client, note, document and setting for good once the ' +
       bin +
-      ' and can be restored from there for about 30 days. Leave this unticked to keep them.</span></span></label>' +
+      ' is emptied. You can still delete your account here first and delete the folder afterwards.</p></details>' +
       '<label style="display:block;margin:0 0 10px">Type <b>DELETE</b> to confirm<input id="mdDelTxt" autocomplete="off" style="display:block;width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #c9d3da;border-radius:6px;font-size:15px;margin-top:4px"></label>' +
       '<button type="button" class="btn" data-d="go" style="background:#A3261F;border-color:#A3261F;color:#fff">Delete my account</button>' +
       '<p id="mdDelMsg" role="alert" style="min-height:18px;margin:10px 0 0;color:#b3261e;font-size:13.5px"></p></div>';
@@ -5872,6 +5958,34 @@
         ov.remove();
         return;
       }
+      var dd = b.getAttribute('data-d');
+      if (dd === 'savepdf' || dd === 'savecsv') {
+        var sm = ov.querySelector('#mdSaveMsg'),
+          spw = (ov.querySelector('#mdSavePw').value || '').trim();
+        if (dd === 'savepdf' && spw && spw.length < 8) {
+          sm.style.color = '#b3261e';
+          sm.textContent = 'A password needs at least 8 characters, or leave it empty.';
+          return;
+        }
+        sm.style.color = '#0A6B50';
+        sm.textContent = 'Making your file…';
+        try {
+          var sr = await window.CD_saveCopy(dd === 'savepdf' ? 'pdf' : 'csv', spw);
+          sm.textContent = sr.empty
+            ? 'There are no records to save.'
+            : 'Saved ' +
+              sr.count +
+              ' record' +
+              (sr.count === 1 ? '' : 's') +
+              ' to your Downloads: ' +
+              sr.name +
+              (dd === 'savepdf' && spw ? '. You need your password to open it.' : '');
+        } catch (x) {
+          sm.style.color = '#b3261e';
+          sm.textContent = 'Could not make the file. Try again, or use Backup in the menu.';
+        }
+        return;
+      }
       if (String(ov.querySelector('#mdDelTxt').value).trim().toUpperCase() !== 'DELETE') {
         msg.textContent = 'Type DELETE in the box to confirm.';
         return;
@@ -5880,7 +5994,7 @@
         msg.textContent = 'You are offline. Connect to the internet, then try again.';
         return;
       }
-      var files = ov.querySelector('#mdDelFiles').checked;
+      var files = false;
       if (
         files &&
         !confirm(
@@ -6367,7 +6481,20 @@
   function vDetails(em) {
     var acc = (tok() || {}).account || {},
       TT = window.CD_TRADES || { order: [], all: {} },
-      showTrade = !(TT.only || !TT.order.length);
+      showTrade = !(TT.only || !TT.order.length),
+      defTrade = 'landlord';
+    /* a link such as /?trade=gas has that trade ticked already; otherwise Home owner / Landlord is the starting choice */
+    try {
+      var hint = localStorage.getItem('cd.tradehint') || '';
+      if (
+        hint &&
+        TT.all &&
+        TT.all[hint] &&
+        !(TT.retired || {})[hint] &&
+        (!window.CD_tradeOpen || window.CD_tradeOpen(hint))
+      )
+        defTrade = hint;
+    } catch (e) {}
     var ov = $('mdVerify');
     if (ov) ov.remove();
     ov = document.createElement('div');
@@ -6414,7 +6541,7 @@
                 '<option value="' +
                 id +
                 '"' +
-                (op ? (one ? ' selected' : '') : ' disabled') +
+                (op ? (one || id === defTrade ? ' selected' : '') : ' disabled') +
                 '>' +
                 esc(TT.all[id].label) +
                 (op ? '' : ' (coming soon)') +
@@ -6454,6 +6581,7 @@
       };
     var tsel = $('vdTrade'),
       llw = $('vdLLw');
+    if (tsel && llw && tsel.value && tsel.value !== 'landlord') llw.style.display = 'block';
     if (tsel)
       tsel.addEventListener('change', function () {
         llw.style.display = tsel.value && tsel.value !== 'landlord' ? 'block' : 'none';

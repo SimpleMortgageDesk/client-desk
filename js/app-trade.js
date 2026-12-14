@@ -204,7 +204,9 @@ function openTradePicker(first) {
   tpSel = first
     ? hint && A.all[hint] && A.order.indexOf(hint) > -1
       ? [hint]
-      : []
+      : !window.CD_tradeOpen || window.CD_tradeOpen('landlord')
+        ? ['landlord']
+        : []
     : TRADES.length
       ? TRADES.slice()
       : [T.id];

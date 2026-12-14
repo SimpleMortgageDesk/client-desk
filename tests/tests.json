@@ -602,5 +602,15 @@
   "name": "dshare",
   "file": "dshare.js",
   "kind": "browser"
+ },
+ {
+  "name": "badmail",
+  "file": "badmail.js",
+  "kind": "browser"
+ },
+ {
+  "name": "leave",
+  "file": "leave.js",
+  "kind": "browser"
  }
 ]

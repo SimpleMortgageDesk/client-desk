@@ -425,6 +425,7 @@ async function cdOpenAccount(C) {
             ''
           )
       ) +
+      '<div class="cds-out"><div><b>Save a copy of everything</b><span>One file with every client, their details, notes and tasks, for keeping or taking elsewhere. A PDF to read, or a CSV that opens in Excel.</span></div><span><button type="button" class="cds-btn" data-a="cpdf">PDF</button> <button type="button" class="cds-btn" data-a="ccsv">CSV</button></span></div>' +
       '<div class="cds-out"><div><b>Log out of this device</b><span>Removes your records from this device. They stay safe in your ' +
       SNAME() +
       '.</span></div><button type="button" class="cds-btn danger" data-a="out">Log out</button></div>' +
@@ -538,6 +539,11 @@ async function cdOpenAccount(C) {
     } else if (a === 'imp') {
       ov.remove();
       if (window.CD_import) window.CD_import();
+    } else if (a === 'cpdf' || a === 'ccsv') {
+      if (window.CD_saveCopy)
+        window.CD_saveCopy(a === 'cpdf' ? 'pdf' : 'csv', '').then(function (r) {
+          toast(r && r.empty ? 'There are no records to save.' : 'Saved to your Downloads');
+        });
     } else if (a === 'csvx') {
       if (window.CD_exportCsv) window.CD_exportCsv();
     } else if (a === 'inv') {
