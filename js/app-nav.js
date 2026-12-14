@@ -22,7 +22,7 @@ function navOverlay() {
     return (
       e.nodeType === 1 &&
       /^(DIV|DIALOG|SECTION|ASIDE)$/.test(e.tagName) &&
-      !/^(app|drawer|tray|toast|mdTest|mnuPanel|mdToast|cdGBar|syncBar|mdOffBar|resumeBar|mdTrial|cdUpd|mirAsk|mirPerm)$/.test(
+      !/^(app|drawer|tray|toast|qSug|mdTest|mnuPanel|mdToast|cdGBar|syncBar|mdOffBar|resumeBar|mdTrial|cdUpd|mirAsk|mirPerm)$/.test(
         e.id
       ) &&
       NAV_AUTH.indexOf(e.id) < 0 &&

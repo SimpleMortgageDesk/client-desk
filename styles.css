@@ -1569,3 +1569,12 @@ span.lenb{display:block}
 .afsec .afh{margin:14px 0 0}
 .afrules{grid-column:1/-1}
 .afrules .calcgrid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+
+/* suggestions under the top search box */
+.qsug{position:fixed;z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(10,40,30,.2);max-height:min(60vh,420px);overflow:auto;padding:4px}
+.qsug button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:9px 12px;font:inherit;color:inherit;cursor:pointer}
+.qsug button b{display:block;font-weight:700}
+.qsug button small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+.qsug button:hover,.qsug button.on{background:var(--accent-soft)}
+.qsug .qall{font-weight:700;color:var(--accent);border-top:1px solid var(--line);border-radius:0 0 8px 8px;margin-top:2px}
+.qsug .qnone{padding:12px;color:var(--muted);font-size:14px}

@@ -581,5 +581,10 @@
   "name": "calcpdf",
   "file": "calcpdf.js",
   "kind": "browser"
+ },
+ {
+  "name": "qsug",
+  "file": "qsug.js",
+  "kind": "browser"
  }
 ]

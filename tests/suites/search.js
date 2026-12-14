@@ -9,8 +9,9 @@ const rows=()=>p.evaluate(()=>[...document.querySelectorAll('#list .case,#list t
 const names=()=>p.evaluate(()=>document.querySelector('#view').innerText);
 const all=await names();
 await p.click('#q');await p.keyboard.type('07000000011',{delay:20});await p.waitForTimeout(300);
+await p.waitForTimeout(450);
 const typing=await names();
-ok(mode+': typing in the cases search does not filter until Enter',typing===all&&/SEARCH TWO/.test(typing));
+ok(mode+': typing in the cases search narrows the list by itself after a short pause',typing!==all&&/SEARCH ONE/.test(typing)&&!/SEARCH TWO/.test(typing),typing.slice(0,120));
 await p.keyboard.press('Enter');await p.waitForTimeout(300);
 const a=await names();
 ok(mode+': Enter finds the case by phone typed without spaces',/SEARCH ONE/.test(a)&&!/SEARCH TWO/.test(a),a.slice(0,200));

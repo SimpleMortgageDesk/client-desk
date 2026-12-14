@@ -1,0 +1,35 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const R=[];const ok=(n,c,d)=>{R.push(!!c);console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(d||'')))};
+for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:390,height:800}]]){
+ const ctx=await b.newContext({viewport:vp,serviceWorkers:'block'});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+ await p.goto('http://localhost:8766/?test=mortgage');await p.waitForTimeout(2500);
+ await p.evaluate(()=>{cases.forEach(c=>(c.applicants||[]).forEach(a=>a.phone=''));cases[0].applicants=[{name:'ZED MASUD',phone:'07000 000051'},{name:'ZARA MASUD',phone:''}];cases[1].applicants=[{name:'ALI OTHER',phone:'07000000052'}];view='cases';render()});await p.waitForTimeout(400);
+ const before=await p.evaluate(()=>document.querySelector('#view').innerText);
+ await p.click('#q');await p.keyboard.type('masu',{delay:40});await p.waitForTimeout(250);
+ const s=await p.evaluate(()=>({vis:!!document.querySelector('#qSug')&&!document.querySelector('#qSug').hidden,items:[...document.querySelectorAll('#qSug [data-qsug] b')].map(x=>x.textContent),list:document.querySelector('#view').innerText}));
+ ok(mode+': typing shows the matching applicants under the box',s.vis&&s.items.length===2&&s.items.includes('ZED MASUD')&&s.items.includes('ZARA MASUD'),JSON.stringify(s.items));
+ await p.waitForTimeout(500);
+ const live=await p.evaluate(()=>document.querySelector('#view').innerText);
+ ok(mode+': the page list changes by itself after a short pause, without pressing Enter',live!==before&&/MASUD/i.test(live)&&!/ALI OTHER/i.test(live),live.slice(0,80));
+ ok(mode+': the search box keeps its focus while the list changes',await p.evaluate(()=>document.activeElement&&document.activeElement.id==='q'));
+ await p.fill('#q','');await p.keyboard.type('zed',{delay:40});await p.waitForTimeout(200);
+ ok(mode+': the suggestions never get a Back button of their own',await p.evaluate(()=>!document.querySelector('#qSug .navback-in')&&!document.querySelector('#qSug .backbtn')));
+ ok(mode+': narrows as you keep typing',await p.evaluate(()=>[...document.querySelectorAll('#qSug [data-qsug] b')].map(x=>x.textContent).join())==='ZED MASUD');
+ await p.fill('#q','');await p.keyboard.type('07000 000052',{delay:20});await p.waitForTimeout(250);
+ ok(mode+': a phone number in a different layout finds the applicant',await p.evaluate(()=>[...document.querySelectorAll('#qSug [data-qsug] b')].map(x=>x.textContent).join())==='ALI OTHER');
+ await p.fill('#q','');await p.keyboard.type('zzzz',{delay:20});await p.waitForTimeout(200);
+ ok(mode+': says so when no one matches',/No one matches/.test(await p.evaluate(()=>document.querySelector('#qSug').innerText)));
+ await p.fill('#q','');await p.waitForTimeout(200);
+ ok(mode+': clearing the box closes the suggestions',await p.evaluate(()=>document.querySelector('#qSug').hidden));
+ await p.click('#q');await p.keyboard.type('masud',{delay:20});await p.waitForTimeout(200);await p.keyboard.press('Escape');
+ ok(mode+': Escape closes them',await p.evaluate(()=>document.querySelector('#qSug').hidden));
+ await p.keyboard.type('x',{delay:20});await p.keyboard.press('Backspace');await p.waitForTimeout(200);
+ await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');await p.waitForTimeout(600);
+ ok(mode+': arrow down then Enter opens that record',await p.evaluate(()=>!document.querySelector('#drawer').hidden&&/MASUD/i.test(document.querySelector('#drawer').innerText)));
+ await p.evaluate(()=>{closeDrawer&&closeDrawer()});await p.waitForTimeout(300);
+ await p.fill('#q','');await p.keyboard.type('masud',{delay:20});await p.waitForTimeout(150);await p.keyboard.press('Enter');await p.waitForTimeout(400);
+ const f=await p.evaluate(()=>({hidden:document.querySelector('#qSug').hidden,list:document.querySelector('#view').innerText}));
+ ok(mode+': Enter filters the page list and closes the suggestions',f.hidden&&/MASUD/i.test(f.list)&&!/ALI OTHER/i.test(f.list),f.list.slice(0,100));
+ ok(mode+': no script errors',er.length===0,er.join('|'));
+ await ctx.close()}
+console.log(R.filter(x=>!x).length+' failed of '+R.length);await b.close()})();

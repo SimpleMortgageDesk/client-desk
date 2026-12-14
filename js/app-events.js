@@ -199,6 +199,15 @@ document.addEventListener('input', function (e) {
   if (SEARCH_BOXES[t.id]) {
     /* the list changes when Enter is pressed (or the box is cleared), not on every key */
     if (!t.value.trim()) searchApply(t);
+    if (t.id === 'q') {
+      qSuggest();
+      /* the page list follows the typing after a short pause */
+      clearTimeout(qLive);
+      qLive = setTimeout(function () {
+        query = t.value;
+        render();
+      }, 250);
+    }
     return;
   }
   if (t.id === 'eidMsg') {
@@ -220,6 +229,8 @@ document.addEventListener('input', function (e) {
 var SEARCH_BOXES = { q: 1, mkQ: 1, clQ: 1, eidQ: 1 };
 function searchApply(t) {
   if (t.id === 'q') {
+    clearTimeout(qLive);
+    qSugClose();
     query = t.value;
     render();
   } else if (t.id === 'mkQ') {
@@ -240,6 +251,7 @@ document.addEventListener('search', function (e) {
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape' && !$('#drawer').hidden) closeDrawer();
   else if (e.key === 'Escape' && trayOpen) closeTray();
+  if (e.target.id === 'q' && qSugKey(e)) return;
   if (e.key === 'Enter' && SEARCH_BOXES[e.target.id]) {
     e.preventDefault();
     searchApply(e.target);
@@ -263,3 +275,145 @@ function autoChain(k, depth) {
     autoChain(f.k, depth + 1);
   });
 }
+
+/* the search box at the top suggests matching clients and applicants as you type; the list on the page still changes only when you press Enter */
+var qLive = null,
+  qSugList = [],
+  qSugSel = -1;
+function qSugClose() {
+  var d = $('#qSug');
+  if (d) d.hidden = true;
+  qSugSel = -1;
+}
+function qSuggest() {
+  var inp = $('#q'),
+    q = (inp ? inp.value : '').trim().toLowerCase();
+  if (!q) {
+    qSugClose();
+    return;
+  }
+  var out = [],
+    seen = {};
+  (cases || []).forEach(function (c) {
+    var label = names(c) || 'Unnamed',
+      sub = [STAGE_LABEL[stageOf(c)], c.lender || c.type].filter(Boolean).join(' · '),
+      hit = false;
+    (c.applicants || []).forEach(function (a) {
+      var nm = String(a.name || '').toLowerCase(),
+        rank =
+          nm.indexOf(q) === 0
+            ? 0
+            : nm.split(/\s+/).some(function (w) {
+                  return w.indexOf(q) === 0;
+                })
+              ? 1
+              : nm.indexOf(q) > -1
+                ? 2
+                : -1;
+      if (
+        rank < 0 &&
+        String(a.email || '')
+          .toLowerCase()
+          .indexOf(q) > -1
+      )
+        rank = 3;
+      if (rank < 0 && phoneHit(q, [a.phone])) rank = 3;
+      if (rank >= 0) {
+        hit = true;
+        var k = c.id + '|' + nm;
+        if (!seen[k]) {
+          seen[k] = 1;
+          out.push({
+            id: c.id,
+            name: a.name || label,
+            sub: [a.phone, sub].filter(Boolean).join(' · '),
+            rank: rank
+          });
+        }
+      }
+    });
+    if (!hit) {
+      var hay = [label, c.clientNo, c.companyName, c.companyNumber].join(' ').toLowerCase();
+      if (hay.indexOf(q) > -1) out.push({ id: c.id, name: label, sub: sub, rank: 4 });
+    }
+  });
+  out.sort(function (a, b) {
+    return a.rank - b.rank || String(a.name).localeCompare(String(b.name));
+  });
+  qSugList = out.slice(0, 8);
+  var d = $('#qSug');
+  if (!d) {
+    d = document.createElement('div');
+    d.id = 'qSug';
+    d.className = 'qsug';
+    d.setAttribute('role', 'listbox');
+    d.setAttribute('aria-label', 'Matching clients');
+    document.body.appendChild(d);
+  }
+  var r = inp.getBoundingClientRect(),
+    w = Math.min(Math.max(r.width, 320), window.innerWidth - 16);
+  d.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+  d.style.top = r.bottom + 4 + 'px';
+  d.style.width = w + 'px';
+  qSugSel = -1;
+  d.innerHTML = qSugList.length
+    ? qSugList
+        .map(function (m, i) {
+          return (
+            '<button type="button" role="option" id="qs' +
+            i +
+            '" data-open="' +
+            esc(m.id) +
+            '" data-qsug="' +
+            i +
+            '"><b>' +
+            esc(m.name) +
+            '</b><small>' +
+            esc(m.sub) +
+            '</small></button>'
+          );
+        })
+        .join('') +
+      (out.length > qSugList.length
+        ? '<button type="button" class="qall" data-qall="1">Show all ' +
+          out.length +
+          ' matches in the list</button>'
+        : '')
+    : '<div class="qnone">No one matches yet. Press Enter to search everything.</div>';
+  d.hidden = false;
+}
+function qSugKey(e) {
+  var d = $('#qSug');
+  if (!d || d.hidden) return false;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    qSugClose();
+    return true;
+  }
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && qSugList.length) {
+    e.preventDefault();
+    qSugSel = (qSugSel + (e.key === 'ArrowDown' ? 1 : -1) + qSugList.length) % qSugList.length;
+    [].forEach.call(d.querySelectorAll('[data-qsug]'), function (b, i) {
+      b.classList.toggle('on', i === qSugSel);
+      b.setAttribute('aria-selected', String(i === qSugSel));
+    });
+    return true;
+  }
+  if (e.key === 'Enter' && qSugSel >= 0) {
+    e.preventDefault();
+    var b = d.querySelector('[data-qsug="' + qSugSel + '"]');
+    qSugClose();
+    if (b) b.click();
+    return true;
+  }
+  return false;
+}
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  if (t.closest && t.closest('[data-qall]')) {
+    var i = $('#q');
+    if (i) searchApply(i);
+    return;
+  }
+  if (t.id !== 'q') qSugClose();
+});
