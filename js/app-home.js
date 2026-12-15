@@ -1097,10 +1097,14 @@ Pdf.prototype.bytes = function (footer) {
   return u;
 };
 function fileOut(bytes, name, how) {
-  var blob = new Blob([bytes], { type: 'application/pdf' });
+  var word = /\.docx$/i.test(name),
+    mime = word
+      ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      : 'application/pdf';
+  var blob = new Blob([bytes], { type: mime });
   if (how === 'share') {
     try {
-      var f = new File([blob], name, { type: 'application/pdf' });
+      var f = new File([blob], name, { type: mime });
       if (navigator.canShare && navigator.canShare({ files: [f] })) {
         navigator.share({ files: [f], title: name }).catch(function () {});
         return;
@@ -1118,7 +1122,12 @@ function fileOut(bytes, name, how) {
     URL.revokeObjectURL(a.href);
     a.remove();
   }, 4000);
-  toast('PDF saved as ' + name + (window.CD_DEMO ? '. (In the demo, downloads are blocked.)' : ''));
+  toast(
+    (word ? 'Word file' : 'PDF') +
+      ' saved as ' +
+      name +
+      (window.CD_DEMO ? '. (In the demo, downloads are blocked.)' : '')
+  );
 }
 function printHtml(html) {
   var p = $('#printArea');

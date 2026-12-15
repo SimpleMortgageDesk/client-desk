@@ -643,5 +643,15 @@
   "name": "bdnophone",
   "file": "bdnophone.js",
   "kind": "browser"
+ },
+ {
+  "name": "landreg",
+  "file": "landreg.js",
+  "kind": "browser"
+ },
+ {
+  "name": "tadocx",
+  "file": "tadocx.js",
+  "kind": "browser"
  }
 ]

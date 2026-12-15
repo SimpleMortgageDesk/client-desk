@@ -1642,6 +1642,19 @@
             o: ['', 'Not needed', 'HMO licence', 'Selective licence', 'Applied']
           },
           { k: 'licenceExpiry', l: 'Licence expires', t: 'date', doc: 'licence' },
+          {
+            k: 'regNation',
+            l: 'Landlord registration: where is the property?',
+            t: 'sel',
+            o: ['', 'England', 'Scotland', 'Wales', 'Northern Ireland']
+          },
+          { k: 'regNo', l: 'Landlord registration number', t: 'text' },
+          {
+            k: 'regExpiry',
+            l: 'Registration renewal due',
+            t: 'date',
+            doc: 'landlord registration certificate'
+          },
           { k: 'lastInspection', l: 'Last property inspection', t: 'date' }
         ]
       }
@@ -1699,6 +1712,7 @@
       { k: 'eicrDue', l: 'EICR due', lead: 2 },
       { k: 'epcExpiry', l: 'EPC expires', lead: 2 },
       { k: 'licenceExpiry', l: 'Licence expires', lead: 2 },
+      { k: 'regExpiry', l: 'Landlord registration renewal due', lead: 2 },
       { k: 'insuranceRenewal', l: 'Insurance renewal', lead: 2 },
       { k: 'btlFixedUntil', l: 'Mortgage deal ends', ref: 'btlLender', refL: '', lead: 4 }
     ],

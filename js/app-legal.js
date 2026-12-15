@@ -60,6 +60,55 @@ function closeOv(id) {
   var o = $('#' + id);
   if (o) o.remove();
 }
+/* Landlord registration: every nation of the UK has a register. The country comes from the property, or, when not chosen, from
+   a postcode area that belongs to one country only (areas that cross the border are left for the user to choose). */
+var REG_INFO = {
+  England: {
+    u: 'https://www.gov.uk/register-your-rental-property',
+    t: 'Register on GOV.UK',
+    note: 'The national register is opening region by region from December 2026. Check your region’s deadline on GOV.UK.'
+  },
+  Scotland: {
+    u: 'https://landlordregistrationscotland.gov.uk/',
+    t: 'Register with the Scottish Landlord Register',
+    note: 'Register with the council before letting, and renew every 3 years.'
+  },
+  Wales: {
+    u: 'https://rentsmart.gov.wales/en/home/',
+    t: 'Register with Rent Smart Wales',
+    note: 'Landlords must register and be licensed (or use a licensed agent) before letting. Renew every 5 years.'
+  },
+  'Northern Ireland': {
+    u: 'https://www.nidirect.gov.uk/articles/landlord-registration-scheme',
+    t: 'Landlord Registration Scheme (nidirect)',
+    note: 'Landlords must register with the council scheme.'
+  }
+};
+var EPC_LINK = {
+  Scotland: { u: 'https://www.scottishepcregister.org.uk/', t: 'Find or check an EPC (Scotland)' },
+  'Northern Ireland': { u: 'https://www.epcregisterni.gov.uk/', t: 'Find or check an EPC (Northern Ireland)' }
+};
+function epcLink(c) {
+  return (
+    EPC_LINK[regNation(c).n] || {
+      u: 'https://www.gov.uk/find-energy-certificate',
+      t: 'Find or check an EPC on GOV.UK'
+    }
+  );
+}
+function regNation(c) {
+  var n = String((c && c.regNation) || '');
+  if (n && REG_INFO[n]) return { n: n, guess: false };
+  var a = String((c && c.postcode) || '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .match(/^([A-Z]{1,2})[0-9]/);
+  a = a ? a[1] : '';
+  if (a === 'BT') return { n: 'Northern Ireland', guess: true };
+  if (/^(AB|DD|DG|EH|FK|G|HS|IV|KA|KW|KY|ML|PA|PH|ZE)$/.test(a)) return { n: 'Scotland', guess: true };
+  if (/^(CF|LD|LL|NP|SA)$/.test(a)) return { n: 'Wales', guess: true };
+  return { n: '', guess: false };
+}
 /* LATEST29 module */
 /* ---------- LATEST29: legal to let, repairs, Making Tax Digital check, rent statement, talk to an adviser ---------- */
 /* Legal to let (landlord): built from the dates already on the property and its current tenancies.
@@ -68,8 +117,8 @@ function lgItems(c) {
   var out = [],
     fk = '',
     fd0 = '',
-    add = function (l, st, note) {
-      out.push({ l: l, st: st, note: note || '', k: fk, doc: fd0 });
+    add = function (l, st, note, link) {
+      out.push({ l: l, st: st, note: note || '', k: fk, doc: fd0, link: link || null });
     },
     doc = function (k, d) {
       fk = k;
@@ -112,12 +161,18 @@ function lgItems(c) {
   var r = String(c.epcRating || ''),
     ex = fv(c, 'epcExpiry');
   if (!r)
-    add('Energy certificate (EPC)', 'warn', 'No rating recorded. An EPC rated E or above is needed to let.');
+    add(
+      'Energy certificate (EPC)',
+      'warn',
+      'No rating recorded. An EPC rated E or above is needed to let.',
+      epcLink(c)
+    );
   else if ('FG'.indexOf(r) > -1)
     add(
       'Energy certificate (EPC)',
       'bad',
-      'Rated ' + r + '. The minimum to let is E, unless an exemption is registered.'
+      'Rated ' + r + '. The minimum to let is E, unless an exemption is registered.',
+      epcLink(c)
     );
   else
     add(
@@ -129,7 +184,8 @@ function lgItems(c) {
           ? diff(ex) < 0
             ? '. Expired ' + fd(ex) + ': renew before the next tenancy'
             : '. Valid until ' + fd(ex)
-          : '')
+          : ''),
+      epcLink(c)
     );
   doc('alarmsChecked', 'alarm test record');
   add(
@@ -151,6 +207,33 @@ function lgItems(c) {
       le && diff(le) < 0 ? 'bad' : le && diff(le) <= 60 ? 'warn' : 'ok',
       le ? (diff(le) < 0 ? 'Expired ' + fd(le) : 'Expires ' + fd(le)) : 'Expiry date not recorded.'
     );
+  doc('regExpiry', 'landlord registration certificate');
+  var rg = regNation(c);
+  if (!rg.n)
+    add(
+      'Landlord registration',
+      'warn',
+      'Choose where the property is (under Certificates and safety) and the right register will show here.'
+    );
+  else {
+    var rl = REG_INFO[rg.n],
+      re = c.regExpiry,
+      rgl = { u: rl.u, t: rl.t };
+    if (c.regNo)
+      add(
+        'Landlord registration (' + rg.n + ')',
+        re && diff(re) < 0 ? 'bad' : re && diff(re) <= 60 ? 'warn' : 'ok',
+        'Number ' + c.regNo + (re ? (diff(re) < 0 ? '. Renewal was due ' : '. Renewal due ') + fd(re) : ''),
+        rgl
+      );
+    else
+      add(
+        'Landlord registration (' + rg.n + ')',
+        'warn',
+        'Not recorded' + (rg.guess ? ' (country taken from the postcode). ' : '. ') + rl.note,
+        rgl
+      );
+  }
   tnCurrent(c).forEach(function (tn) {
     var pre = ' · ' + (tnNames(tn) || 'current tenant'),
       who = pfClean(tnNames(tn), 40),
@@ -320,6 +403,13 @@ function lgInner(c) {
           '</b><span>' +
           esc(x.note) +
           '</span>' +
+          (x.link
+            ? '<a class="reglink" href="' +
+              esc(x.link.u) +
+              '" target="_blank" rel="noopener noreferrer">' +
+              esc(x.link.t) +
+              ' ↗</a>'
+            : '') +
           (x.k
             ? '<div class="pl" style="' +
               LG_DOC +
@@ -335,7 +425,7 @@ function lgInner(c) {
         );
       })
       .join('') +
-    '</ul><p class="muted" style="margin:8px 0 0;font-size:11.5px">A guide built from the dates you have entered, for England. It is not legal advice.</p>'
+    '</ul><p class="muted" style="margin:8px 0 0;font-size:11.5px">A guide built from the dates you have entered, mainly for England. It is not legal advice.</p>'
   );
 }
 function lgBox(c) {

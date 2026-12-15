@@ -290,7 +290,7 @@ function clLetRender(d) {
       (d.terms || []).map(clTermRow).join('') +
       '</div>' +
       '</div><div class="dcprev"><div class="muted" style="font-size:12px;margin-bottom:6px">Preview</div><div id="taPrev"></div></div></div>' +
-      '<div class="mkact dcact"><button type="button" class="btn" data-tasave="1">Save details</button><button type="button" class="btn ghost" data-tapdf="dl">Download PDF</button><button type="button" class="btn ghost" data-tapdf="share">Share</button><button type="button" class="btn ghost" data-taprint="1">Print</button></div>',
+      '<div class="mkact dcact"><button type="button" class="btn" data-tasave="1">Save details</button><button type="button" class="btn ghost" data-tapdf="dl">Download PDF</button><button type="button" class="btn ghost" data-tadocx="1">Download Word</button><button type="button" class="btn ghost" data-tapdf="share">Share</button><button type="button" class="btn ghost" data-taprint="1">Print</button></div>',
     true
   );
   taPreview();
@@ -622,6 +622,7 @@ function taDefaults(c, tn) {
     otherGrounds: '',
     gas: fv(c, 'gsrDate') ? 'yes' : '',
     improve: 'yes',
+    infoSheet: 'yes',
     supported: '',
     supportedWhy: '',
     extra: '',
@@ -747,7 +748,11 @@ function taRender(d) {
   overlay(
     'taOv',
     '<div class="dhd"><h2>Tenancy agreement</h2><button type="button" class="btn ghost" data-taclose="1">Close</button></div>' +
-      '<p class="dnote">This is a template to help you, not legal advice. It follows the GOV.UK guidance on the written information landlords in England must give tenants from 1 May 2026. Check it against the latest guidance, or ask a solicitor or landlord association, before you use it. It is for England only.</p>' +
+      '<p class="dnote">This is a template to help you, not legal advice. It follows the GOV.UK guidance on the written information landlords in England must give tenants from 1 May 2026, and you must give that information before the tenant signs or agrees the tenancy. Check it against the latest guidance, or ask a solicitor or landlord association, before you use it. It is for England only. Read the <a href="' +
+      TA_GUIDE_URL +
+      '" target="_blank" rel="noopener noreferrer">GOV.UK guide to the changes from 1 May 2026</a>. Existing tenants who already have a written agreement need the government’s <a href="' +
+      TA_SHEET_URL +
+      '" target="_blank" rel="noopener noreferrer">Renters’ Rights Act Information Sheet 2026</a> instead.</p>' +
       '<div class="dcgrid"><div class="dcform">' +
       '<h3 class="tah">1. Landlord and tenants</h3><div class="grid">' +
       a('landlords', 'Landlord name(s), one per line') +
@@ -810,15 +815,20 @@ function taRender(d) {
         ['1 month', '1 month'],
         ['4 weeks', '4 weeks']
       ]) +
-      '</div><div class="tacbs"><b>Grounds you may rely on that need telling the tenant now (leave unticked if unsure):</b>' +
-      cb('grounds', '4A', 'Ground 4A (student house shares)') +
-      cb('grounds', '18', 'Ground 18 (supported accommodation)') +
+      '</div><div class="tacbs"><b>Grounds you may rely on that must be told to the tenant in writing now (usually none for an ordinary let; leave unticked if unsure):</b>' +
+      TA_GROUNDS.map(function (g) {
+        return cb('grounds', g[0], 'Ground ' + g[0] + ' (' + g[1] + ')');
+      }).join('') +
       '</div><div class="grid">' +
-      i('otherGrounds', 'Any other prior-notice grounds (2ZA to 2ZD, 4, 5 to 5H)', 'Leave blank if none') +
+      i('otherGrounds', 'Anything else to tell the tenant about grounds', 'Leave blank if none') +
       '</div>' +
       '<h3 class="tah">7. Safety and the home</h3><div class="grid">' +
       s('gas', 'Is there a gas supply or gas appliance?', [
         ['yes', 'Yes'],
+        ['', 'No']
+      ]) +
+      s('infoSheet', 'Add the Renters’ Rights Act Information Sheet 2026 to the agreement?', [
+        ['yes', 'Yes (recommended)'],
         ['', 'No']
       ]) +
       s('improve', 'May the tenant make improvements with your permission?', [
@@ -843,10 +853,159 @@ function taRender(d) {
       ) +
       '</div>' +
       '</div><div class="dcprev"><div class="muted" style="font-size:12px;margin-bottom:6px">Preview</div><div id="taPrev"></div></div></div>' +
-      '<div class="mkact dcact"><button type="button" class="btn" data-tasave="1">Save details</button><button type="button" class="btn ghost" data-tapdf="dl">Download PDF</button><button type="button" class="btn ghost" data-tapdf="share">Share</button><button type="button" class="btn ghost" data-taprint="1">Print</button></div>',
+      '<div class="mkact dcact"><button type="button" class="btn" data-tasave="1">Save details</button><button type="button" class="btn ghost" data-tapdf="dl">Download PDF</button><button type="button" class="btn ghost" data-tadocx="1">Download Word</button><button type="button" class="btn ghost" data-tapdf="share">Share</button><button type="button" class="btn ghost" data-taprint="1">Print</button></div>',
     true
   );
   taPreview();
+}
+var TA_GUIDE_URL =
+  'https://www.gov.uk/guidance/renters-rights-act-overview-for-tenants#other-changes-from-1-may-2026';
+var TA_SHEET_URL = 'https://www.gov.uk/government/publications/the-renters-rights-act-information-sheet-2026';
+/* the grounds a private landlord must tell the tenant about in writing at the start (GOV.UK written information guidance) */
+var TA_GROUNDS = [
+  ['2ZA', 'where there is a superior lease'],
+  ['2ZB', 'where there is a superior lease'],
+  ['2ZC', 'where there is a superior lease'],
+  ['2ZD', 'where there is a superior lease'],
+  ['4', 'student occupation'],
+  ['4A', 'properties rented to students for occupation by new students'],
+  ['5', 'ministers of religion'],
+  ['5A', 'occupation by an agricultural worker'],
+  ['5B', 'occupation by a person who meets employment requirements'],
+  ['5C', 'end of employment by the landlord'],
+  ['5D', 'end of employment requirements'],
+  ['5E', 'occupation as supported accommodation'],
+  ['5F', 'dwelling-house occupied as supported accommodation'],
+  ['5G', 'tenancy granted for a homelessness duty'],
+  ['5H', 'occupation as stepping stone accommodation'],
+  ['18', 'supported accommodation']
+];
+function taGroundName(g) {
+  var m = TA_GROUNDS.filter(function (x) {
+    return x[0] === g;
+  })[0];
+  return 'Ground ' + g + (m ? ' (' + m[1] + ')' : '');
+}
+/* The government's Renters’ Rights Act Information Sheet 2026 (Ministry of Housing, Communities and Local Government), added to the agreement as an annex.
+   Reproduced from the published sheet under the Open Government Licence: tenants should check GOV.UK for the current version. */
+function taSheetBlocks() {
+  var B = [],
+    h = function (t) {
+      B.push({ h: t });
+    },
+    p = function (t) {
+      B.push({ p: t });
+    },
+    li = function (a) {
+      B.push({ li: a });
+    };
+  B.push({ title: 'The Renters’ Rights Act Information Sheet 2026' });
+  B.push({
+    sub:
+      'Ministry of Housing, Communities & Local Government. Copied here so the tenant has it with the agreement. It is a summary: the current version is at ' +
+      TA_SHEET_URL
+  });
+  p(
+    'From 1 May 2026, the Renters’ Rights Act 2025 will give tenants new rights and introduce new rules for private landlords. This information sheet explains how the new rules may affect your current tenancy.'
+  );
+  p(
+    'These changes only affect you if you are a tenant in the private rented sector with an assured or assured shorthold tenancy. If you live in social housing or you are a lodger, the new rules will not usually apply to you.'
+  );
+  p(
+    'These rules have been introduced by law. Your landlord cannot put anything into a tenancy agreement to change or disapply them.'
+  );
+  p(
+    'This document is only a summary of the changes. The new rules may change or impact your tenancy in a way not described below. The new rules apply to your tenancy automatically, even if your landlord does not update your tenancy agreement.'
+  );
+  p(
+    'If you do not have a written tenancy agreement or any written record of the tenancy’s terms, then your landlord must provide you with certain written information on or before 31 May 2026.'
+  );
+  h('If your landlord serves you a notice seeking possession before 1 May 2026');
+  p(
+    'The changes explained in this document may not apply to your tenancy on 1 May 2026 if your landlord serves a notice seeking possession under section 8 or section 21 of the Housing Act 1988 before 1 May 2026. If this happens, your landlord may still be able to take you to court to end your tenancy under the previous rules. You should seek advice if this happens to you.'
+  );
+  h('Changes to fixed terms');
+  p(
+    'You might have a fixed term tenancy. For example, your tenancy agreement may say the tenancy would last for 12 months. After 1 May 2026, it will not be possible for assured tenancy agreements to have a fixed term or a set end date. All tenancies will automatically become rolling tenancies from 1 May 2026 (sometimes known as ‘periodic tenancies’).'
+  );
+  p(
+    'Your tenancy will continue on a rolling basis. This will usually be monthly, unless your tenancy agreement sets out a shorter period, for example weekly or fortnightly. If your tenancy had an end date, it will no longer apply.'
+  );
+  p('Your tenancy will continue until:');
+  li([
+    'you and your landlord decide together to end the tenancy',
+    'you end your tenancy by giving notice',
+    'your landlord ends it, if they have a valid legal reason'
+  ]);
+  h('Change to the name of Assured Shorthold Tenancies');
+  p(
+    'Your tenancy agreement might call your tenancy an ‘Assured Shorthold Tenancy’. This is the name of the private rented tenancy system until 1 May 2026. Assured Shorthold Tenancies will be abolished on 1 May 2026. Any tenancy previously called an Assured Shorthold Tenancy will automatically become an Assured Periodic Tenancy instead. Your tenancy will not end because of this change.'
+  );
+  h('Increasing the rent');
+  p(
+    'Your tenancy agreement may contain rent review clauses. These are terms in the agreement that allow the landlord to increase the rent. Rent review clauses cannot be used for new rent increases after 1 May 2026. If you have a rent review clause in your current tenancy agreement, it will not apply after this date.'
+  );
+  p(
+    'Landlords must instead use the process in section 13 of the Housing Act 1988 for increasing the rent. This means they can only increase the rent once per year. They will need to give you written notice of the proposed rent increase at least 2 months before that increase would take effect, using a form called Form 4A.'
+  );
+  p(
+    'Any rent increase must be no higher than the open market rent. If you think the proposed increase is above market rate, you can challenge it at the First-tier Tribunal.'
+  );
+  h('If your landlord wants to end your tenancy');
+  p(
+    'Your tenancy agreement may say that your landlord can evict you without a reason. This was known as a section 21 eviction. Your landlord cannot give you a section 21 notice on or after 1 May 2026, even if your tenancy agreement says they can.'
+  );
+  p(
+    'Instead, your landlord will need a legal reason to evict you. These reasons are called grounds for possession. Below is a brief summary of some of the main reasons your landlord may legally seek to evict you. You can find full details of these and other grounds on GOV.UK.'
+  );
+  li([
+    'If you have not paid your rent on time',
+    'If you, others living with you, or visitors commit antisocial behaviour in or near the property',
+    'If you, or others living with you, do not care for the property properly',
+    'If your tenancy was for certain purposes, for example it was connected to your employment, or was for temporary or supported accommodation'
+  ]);
+  p('You cannot be required to leave under some grounds for the first 12 months of a tenancy. These are:');
+  li([
+    'if your landlord intends to sell the property',
+    'if your landlord or their family member wants to move into the property'
+  ]);
+  p(
+    'Your landlord will need to give you a section 8 notice of seeking possession, using 1 or more of the grounds for possession. A section 8 notice must state the date by which your landlord is asking you to leave. They must give you the required amount of time under each ground.'
+  );
+  p(
+    'If you have not left by the end of the notice period, your landlord will need to apply to court to get the property back. This is called applying for a possession order. At court, the landlord must provide evidence that they have a valid reason to evict you. You will have the opportunity to explain why you think your landlord does not have a legal reason to evict you, or why eviction is not reasonable under certain grounds.'
+  );
+  p(
+    'You can access free legal advice through the Housing Loss Prevention Advice Service (https://www.gov.uk/guidance/legal-aid-for-possession-proceedings) before going to court and on the day of the court hearing.'
+  );
+  h('If you want to end the tenancy');
+  p('You will be able to end the tenancy at any point by giving your landlord notice. This must be done:');
+  li([
+    'so the tenancy ends on a day when the rent is due or the day before the rent is due',
+    'in writing, for example, by letter or email'
+  ]);
+  p(
+    'You will need to give your landlord at least 2 months’ notice. You can agree a shorter notice period with the landlord in writing, as long as any other tenants named on the tenancy agreement also agree.'
+  );
+  h('Keeping a pet');
+  p(
+    'From 1 May 2026, you have the right to request to keep a pet. Your landlord cannot unreasonably refuse your request. If they refuse, they must inform you in writing, and should tell you the reason why. They will need to consider each request on a case-by-case basis. You can challenge the landlord’s decision in court.'
+  );
+  h('If you are a student who rents from a private landlord');
+  p(
+    'If you are a full-time student, your landlord may be able to evict you using possession ground 4A. They will be able to do this at the end of the academic year and must give you 4 months’ notice ending between 1 June and 30 September.'
+  );
+  p(
+    'Your landlord can only use this ground if they have previously given you written notice that they may use it. They must give this to you by 31 May 2026, in most cases. This information sheet does not count as that written notice.'
+  );
+  p(
+    'If your landlord wants to evict you at the end of the 2025/26 academic year, they can serve you a notice seeking possession between 1 May and 30 July 2026 (inclusive). They will need to give this to you with at least 2 months’ notice.'
+  );
+  h('Need more help?');
+  p(
+    'For detailed guidance, forms and links to free advice services, visit the private renting guidance pages on GOV.UK.'
+  );
+  return B;
 }
 function taRead() {
   var d = {};
@@ -960,7 +1119,10 @@ function taBlocks(d) {
     ['How to pay', d.rentHow]
   ]);
   p(
-    'Rent increases: if the landlord proposes a rent increase, the landlord will serve a notice on the tenant in accordance with section 13 of the Housing Act 1988.'
+    'Rent increases: if the landlord proposes a rent increase, the landlord will serve a notice on the tenant in accordance with section 13 of the Housing Act 1988. The rent can only be increased once a year, and not in the first 12 months of the tenancy. The landlord will use the official form (Form 4A) and give at least 2 months’ notice. The tenant can challenge a proposed increase that is above the market rent.'
+  );
+  p(
+    'Rent in advance: the landlord will not ask for, encourage or accept any rent before this agreement has been signed. After it has been signed, the tenant can be asked to pay no more than 1 month’s rent in advance.'
   );
   h('5. Bills');
   var bin = Object.keys(d.billsIn || {}),
@@ -993,7 +1155,7 @@ function taBlocks(d) {
   p(
     'The tenant may end this tenancy by giving the landlord at least ' +
       (d.tenantNotice || '2 months') +
-      '’ notice in writing. Any change to this notice period must be agreed in writing by all joint tenants, and it cannot be more than two months.'
+      '’ notice in writing (for example a letter, email or text), ending on the day the rent is due or the day before. The tenant must keep paying rent during the notice period. Any change to this notice period must be agreed in writing by all joint tenants, and it cannot be more than two months. If this agreement says nothing, the notice period is 2 months.'
   );
   h('8. The landlord ending the tenancy');
   p(
@@ -1003,9 +1165,7 @@ function taBlocks(d) {
     'The only exception is where the Secretary of State has given the landlord written notice that the tenant is disqualified from renting because of their immigration status. In that case the landlord may give notice under the relevant immigration legislation instead.'
   );
   var gr = Object.keys(d.grounds || {})
-    .map(function (g) {
-      return 'Ground ' + g;
-    })
+    .map(taGroundName)
     .concat(d.otherGrounds ? [d.otherGrounds] : []);
   if (gr.length)
     p(
@@ -1037,7 +1197,7 @@ function taBlocks(d) {
     );
   if (d.improve)
     p(
-      'Adaptations for disability: under section 190 of the Equality Act 2010, where a disabled person lives in the property as their only or main home, the landlord must not unreasonably refuse consent to an improvement that would help them use and enjoy it. "Disabled person" is defined in section 6 and "improvement" in section 190(9) of that Act.'
+      'Adaptations for disability: section 190 of the Equality Act 2010 says the landlord must not unreasonably withhold consent to a tenant’s request to make an improvement to the property if (a) a disabled person lives in, or intends to live in, the property as their only or main home, and (b) the improvement would, in relation to the disability, help that person enjoy the property as their only or main home. Section 190 does not apply if this agreement already includes terms that do a similar thing. The tenant can find the meaning of “disabled person” in section 6 of the Equality Act 2010 and of “improvement” in section 190(9) of that Act.'
     );
   h('10. Pets');
   p(
@@ -1078,7 +1238,18 @@ function taBlocks(d) {
   p(
     'The tenant may serve notices on the landlord at the address in section 1. The landlord may serve notices on the tenant at the property. Notices may also be sent by email where both sides have agreed to this in writing.'
   );
+  h('Guidance for the tenant');
+  p(
+    'GOV.UK explains the main changes from 1 May 2026 (rent in advance, pets, rental discrimination, rental bidding, rent increases and ending a tenancy) in its guide for tenants: ' +
+      TA_GUIDE_URL
+  );
+  p('The Renters’ Rights Act Information Sheet 2026 is published by the government at: ' + TA_SHEET_URL);
+  h('Important: this is a template');
+  p(
+    'This agreement was produced from a template. It is general information, not legal advice, and it is for a home in England only. The law and the official guidance change, so check it against the latest GOV.UK guidance, or ask a solicitor or a landlord association, before you rely on it. The landlord is responsible for making sure the agreement is right for this tenancy and that the required written information is given to the tenant before it is signed. The people who provide this template are not responsible for any loss that comes from using it.'
+  );
   B.push({ sig: { landlords: L.length ? L : ['Landlord'], tenants: Tn.length ? Tn : ['Tenant'] } });
+  if (d.infoSheet !== '') B = B.concat(taSheetBlocks());
   return B;
 }
 function taHtml(d) {
@@ -1249,6 +1420,221 @@ function taPdf(d) {
         .slice(0, 80) +
       ' · A template, not legal advice'
   );
+}
+/* Word (.docx): a plain zip (stored, no compression) holding the words in word/document.xml. Built from the same blocks as the PDF. */
+var TA_CRC = null;
+function taCrc(b) {
+  if (!TA_CRC) {
+    TA_CRC = [];
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      TA_CRC[n] = c >>> 0;
+    }
+  }
+  var r = 0xffffffff;
+  for (var i = 0; i < b.length; i++) r = TA_CRC[(r ^ b[i]) & 255] ^ (r >>> 8);
+  return (r ^ 0xffffffff) >>> 0;
+}
+function taZip(files) {
+  var enc = new TextEncoder(),
+    parts = [],
+    cen = [],
+    off = 0,
+    now = new Date(),
+    dt = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xffff,
+    dd = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xffff;
+  var w16 = function (a, v) {
+      a.push(v & 255, (v >> 8) & 255);
+    },
+    w32 = function (a, v) {
+      a.push(v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255);
+    };
+  files.forEach(function (f) {
+    var nm = enc.encode(f[0]),
+      data = enc.encode(f[1]),
+      crc = taCrc(data),
+      h = [],
+      c = [];
+    w32(h, 0x04034b50);
+    w16(h, 20);
+    w16(h, 0x0800);
+    w16(h, 0);
+    w16(h, dt);
+    w16(h, dd);
+    w32(h, crc);
+    w32(h, data.length);
+    w32(h, data.length);
+    w16(h, nm.length);
+    w16(h, 0);
+    w32(c, 0x02014b50);
+    w16(c, 20);
+    w16(c, 20);
+    w16(c, 0x0800);
+    w16(c, 0);
+    w16(c, dt);
+    w16(c, dd);
+    w32(c, crc);
+    w32(c, data.length);
+    w32(c, data.length);
+    w16(c, nm.length);
+    w16(c, 0);
+    w16(c, 0);
+    w16(c, 0);
+    w16(c, 0);
+    w32(c, 0);
+    w32(c, off);
+    parts.push(new Uint8Array(h), nm, data);
+    cen.push(new Uint8Array(c), nm);
+    off += h.length + nm.length + data.length;
+  });
+  var cl = 0;
+  cen.forEach(function (x) {
+    cl += x.length;
+  });
+  var e = [];
+  w32(e, 0x06054b50);
+  w16(e, 0);
+  w16(e, 0);
+  w16(e, files.length);
+  w16(e, files.length);
+  w32(e, cl);
+  w32(e, off);
+  w16(e, 0);
+  var all = parts.concat(cen, [new Uint8Array(e)]),
+    tot = 0;
+  all.forEach(function (x) {
+    tot += x.length;
+  });
+  var out = new Uint8Array(tot),
+    o = 0;
+  all.forEach(function (x) {
+    out.set(x, o);
+    o += x.length;
+  });
+  return out;
+}
+function taDocx(d) {
+  var x = function (t) {
+      return String(t == null ? '' : t)
+        .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    },
+    run = function (t, o) {
+      o = o || {};
+      return (
+        '<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/>' +
+        (o.b ? '<w:b/>' : '') +
+        (o.i ? '<w:i/>' : '') +
+        (o.c ? '<w:color w:val="' + o.c + '"/>' : '') +
+        '<w:sz w:val="' +
+        (o.z || 21) +
+        '"/></w:rPr><w:t xml:space="preserve">' +
+        x(t) +
+        '</w:t></w:r>'
+      );
+    },
+    para = function (t, o, sp, ind) {
+      o = o || {};
+      var parts = String(t == null ? '' : t).split('\n');
+      return (
+        '<w:p><w:pPr><w:spacing w:before="' +
+        (sp ? sp[0] : 0) +
+        '" w:after="' +
+        (sp ? sp[1] : 100) +
+        '"/>' +
+        (ind ? '<w:ind w:left="' + ind[0] + '" w:hanging="' + ind[1] + '"/>' : '') +
+        '</w:pPr>' +
+        parts
+          .map(function (l, i) {
+            return (i ? '<w:r><w:br/></w:r>' : '') + run(l, o);
+          })
+          .join('') +
+        '</w:p>'
+      );
+    },
+    cell = function (t, w, o) {
+      return (
+        '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/></w:tcPr>' + para(t, o, [40, 40]) + '</w:tc>'
+      );
+    };
+  var body = '';
+  taBlocks(d).forEach(function (b) {
+    if (b.title) body += para(b.title, { b: 1, z: 36, c: '2F4A40' }, [0, 120]);
+    else if (b.sub) body += para(b.sub, { i: 1, z: 18, c: '5A6770' }, [0, 160]);
+    else if (b.h) body += para(b.h, { b: 1, z: 24, c: '2F4A40' }, [200, 80]);
+    else if (b.p) body += para(b.p);
+    else if (b.li)
+      b.li.forEach(function (t) {
+        body += para('•\t' + t, {}, [0, 60], [500, 300]);
+      });
+    else if (b.kv)
+      body +=
+        '<w:tbl><w:tblPr><w:tblW w:w="9000" w:type="dxa"/><w:tblBorders>' +
+        ['top', 'left', 'bottom', 'right', 'insideH', 'insideV']
+          .map(function (k) {
+            return '<w:' + k + ' w:val="single" w:sz="4" w:color="BBBBBB"/>';
+          })
+          .join('') +
+        '</w:tblBorders></w:tblPr>' +
+        b.kv
+          .map(function (r) {
+            return '<w:tr>' + cell(r[0], 3200, { b: 1, z: 19 }) + cell(r[1], 5800) + '</w:tr>';
+          })
+          .join('') +
+        '</w:tbl>' +
+        para('', {}, [0, 60]);
+    else if (b.sig) {
+      body += para('Signatures', { b: 1, z: 24, c: '2F4A40' }, [200, 80]);
+      b.sig.landlords
+        .map(function (n) {
+          return 'Landlord: ' + n;
+        })
+        .concat(
+          b.sig.tenants.map(function (n) {
+            return 'Tenant: ' + n;
+          }),
+          (b.sig.guarantors || []).map(function (n) {
+            return 'Guarantor: ' + n;
+          })
+        )
+        .forEach(function (n) {
+          body +=
+            para(n, { b: 1 }, [160, 40]) +
+            para('Signed ______________________________     Date ______________', {}, [60, 60]);
+        });
+    }
+  });
+  body += para(
+    'Created with ' +
+      ((window.MD_CONFIG || {}).appName || 'MySimpleDesk') +
+      ' on ' +
+      fd(iso(TODAY)) +
+      '. A template, not legal advice.',
+    { i: 1, z: 17, c: '5A6770' },
+    [240, 0]
+  );
+  var NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  return taZip([
+    [
+      '[Content_Types].xml',
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'
+    ],
+    [
+      '_rels/.rels',
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'
+    ],
+    [
+      'word/document.xml',
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' +
+        NS +
+        '><w:body>' +
+        body +
+        '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>'
+    ]
+  ]);
 }
 function taPreview() {
   var d = taRead(),
@@ -1476,6 +1862,20 @@ document.addEventListener('click', function (e) {
           .slice(0, 40) +
         '.pdf',
       b.getAttribute('data-tapdf')
+    );
+    return;
+  }
+  if (t.closest('[data-tadocx]')) {
+    var tw = taSave(true);
+    fileOut(
+      taDocx(tw),
+      (tw.kind === 'company' ? 'Company-let-agreement-' : 'Tenancy-agreement-') +
+        String(tw.property || 'property')
+          .split(/[\n,]/)[0]
+          .replace(/[^A-Za-z0-9]+/g, '-')
+          .slice(0, 40) +
+        '.docx',
+      'dl'
     );
     return;
   }
