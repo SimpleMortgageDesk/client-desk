@@ -128,7 +128,20 @@ function evClickMarketing(e, t) {
     bdGen[gk] = gv.slice(gi + 1);
     delete bdDraft[gk];
     write('nb-bday-gender', function () {
-      return nbCol.doc('bday-gender').set({ map: bdGen, updatedAt: Date.now() });
+      return nbCol.doc('bday-gender').set({ map: bdGen, sty: bdSty, updatedAt: Date.now() });
+    });
+    bdRender();
+    return true;
+  }
+  var bst = t.closest && t.closest('[data-bdsty]');
+  if (bst) {
+    var sv = bst.getAttribute('data-bdsty'),
+      si = sv.lastIndexOf('|'),
+      sk = sv.slice(0, si);
+    bdSty[sk] = sv.slice(si + 1);
+    delete bdDraft[sk];
+    write('nb-bday-gender', function () {
+      return nbCol.doc('bday-gender').set({ map: bdGen, sty: bdSty, updatedAt: Date.now() });
     });
     bdRender();
     return true;

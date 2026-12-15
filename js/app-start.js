@@ -169,6 +169,7 @@ claude.use('db').then(function (d) {
         return x.id === 'bday-gender';
       })[0];
       bdGen = (gdoc && gdoc.map) || {};
+      bdSty = (gdoc && gdoc.sty) || {};
       nbAll = all.filter(function (x) {
         return x.id !== 'bday-template' && x.id !== 'bday-gender';
       });

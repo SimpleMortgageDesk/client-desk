@@ -633,5 +633,10 @@
   "name": "admail",
   "file": "admail.js",
   "kind": "browser"
+ },
+ {
+  "name": "bdname",
+  "file": "bdname.js",
+  "kind": "browser"
  }
 ]

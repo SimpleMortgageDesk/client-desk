@@ -1106,6 +1106,8 @@ function bdMuslim(nm) {
     });
 }
 var bdGen = {};
+/* how an Islamic greeting calls the person: 'bs' brother or sister (the usual), 'name' their first name, 'bsname' brother or sister and the name */
+var bdSty = {};
 var BD_FEM = {};
 'jerin thania shumaya husneara fatema-tuz nipa mitu ria rima shapla popy poly lucky happy nilufa nilufar rumana rumi shilpi lipi fatima fatema fatimah fatma aisha ayesha aysha ayisha khadija khadijah khodeja maryam mariam mary zainab zaynab zeinab sana sara sarah amina aminah asma halima hajra hina nadia nadiya nasreen nasrin nazia nazma nazneen parveen perveen rubina sabina shabana shahida shazia sultana yasmin yasmeen zahra zara rehana rukhsana razia rashida salma samira sania sobia sadia sonia tahira tasneem uzma farzana farida fouzia fozia jannat rahima rokeya ruksana rabia ruqayya ruqayyah sumaiya sumayya sumaya tahmina shamima shamsun shahnaz shahina shirin shiren sharmin sharmeen sultana jesmin jasmin laila laylah lubna madiha maheen mahnoor mehreen mehwish misbah naila nargis noreen nusrat rizwana robina roksana saima sajida shaheen sidra sumi tamanna tania tanzila umme uzma yasmina zakia zarina zubaida zeenat bushra anisa anika hafsa hafsah iqra insha kulsum kalsoom kauser kishwar maliha momina munira nafisa naseem nazira parvin rahena rehena ruma selina shakila shamim sharifa suraiya sultana tahera '
   .trim()
@@ -1158,6 +1160,33 @@ function bdGenBtns(p) {
     '|f" aria-pressed="' +
     (g === 'f') +
     '">Sister</button></span>'
+  );
+}
+/* three ways to call the person in an Islamic greeting, each shown with how it will read */
+function bdStyBtns(p) {
+  var g = bdGender(p),
+    word = g === 'm' ? 'Brother' : g === 'f' ? 'Sister' : '',
+    first = bdFirst(p.name),
+    cur = bdSty[p.key] || 'bs',
+    b = function (k, label) {
+      return (
+        '<button type="button" class="btn ghost bdgen" data-bdsty="' +
+        esc(p.key) +
+        '|' +
+        k +
+        '" aria-pressed="' +
+        (cur === k) +
+        '">' +
+        esc(label) +
+        '</button>'
+      );
+    };
+  return (
+    '<span class="bdgenw" role="group" aria-label="Write the greeting with">' +
+    b('bs', word || 'Brother or sister') +
+    b('name', first || 'Their name') +
+    b('bsname', (word || 'Brother or sister') + ' ' + (first || 'and name')) +
+    '</span>'
   );
 }
 var bdKind = {};
@@ -1272,7 +1301,17 @@ function bdMessage(p) {
   if (bdDraft[p.key] != null) return bdDraft[p.key];
   var isl = bdMode(p) === 'isl',
     g = isl ? bdGender(p) : '',
-    who = g === 'm' ? 'brother' : g === 'f' ? 'sister' : bdFirst(p.name),
+    word = g === 'm' ? 'Brother' : g === 'f' ? 'Sister' : '',
+    first = bdFirst(p.name),
+    sty = isl ? bdSty[p.key] || 'bs' : 'bs',
+    who =
+      sty === 'name'
+        ? first
+        : sty === 'bsname'
+          ? (word ? word + ' ' : '') + first
+          : word
+            ? word.toLowerCase()
+            : first,
     t = bdList(p)[bdPick(p)].replace(/\{name\}/g, who),
     sg = bdSig(isl).trim();
   if (isl && g === 'f') t = t.replace(/\bfeek\b/g, 'feeki');
@@ -1390,7 +1429,7 @@ function bdItem(p) {
     (intl
       ? '<button type="button" class="btn bdwa" data-bdsend="' + esc(p.key) + '">Send on WhatsApp</button>'
       : '<span class="muted" style="align-self:center;font-size:12px">Add a phone number to the case to send on WhatsApp.</span>') +
-    (isl ? bdGenBtns(p) : '') +
+    (isl ? bdGenBtns(p) + bdStyBtns(p) : '') +
     '<button type="button" class="btn ghost" data-bdcard="' +
     esc(p.key) +
     '" title="A short animated picture with confetti and balloons to send with the message">Animated card</button>' +
