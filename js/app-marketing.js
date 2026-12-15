@@ -1428,7 +1428,11 @@ function bdItem(p) {
     '</textarea><div class="add" style="margin-top:6px">' +
     (intl
       ? '<button type="button" class="btn bdwa" data-bdsend="' + esc(p.key) + '">Send on WhatsApp</button>'
-      : '<span class="muted" style="align-self:center;font-size:12px">Add a phone number to the case to send on WhatsApp.</span>') +
+      : '<button type="button" class="btn bdwa" disabled aria-disabled="true" title="Add a phone number first">Send on WhatsApp</button><button type="button" class="btn" data-bdaddph="' +
+        esc(c0.id) +
+        '" data-open="' +
+        esc(c0.id) +
+        '">Add phone number</button><span class="bdnoph">No phone number saved yet, so there is nothing to send to. Add one, or press Copy message.</span>') +
     (isl ? bdGenBtns(p) + bdStyBtns(p) : '') +
     '<button type="button" class="btn ghost" data-bdcard="' +
     esc(p.key) +
