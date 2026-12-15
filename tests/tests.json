@@ -653,5 +653,10 @@
   "name": "tadocx",
   "file": "tadocx.js",
   "kind": "browser"
+ },
+ {
+  "name": "dsbtn",
+  "file": "dsbtn.js",
+  "kind": "browser"
  }
 ]

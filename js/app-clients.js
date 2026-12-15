@@ -904,7 +904,11 @@ function apHTML(home) {
   h +=
     '<div class="aphead"><h2>' +
     first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) +
-    '</h2><button type="button" class="btn ghost sm" data-apmonth="-1" aria-label="Previous month">‹ Prev</button><button type="button" class="btn ghost sm" data-apmonth="0">Today</button><button type="button" class="btn ghost sm" data-apmonth="1" aria-label="Next month">Next ›</button><button type="button" class="btn" data-apnew="1" style="margin-left:auto">Book appointment</button></div>';
+    '</h2><button type="button" class="btn ghost sm" data-apmonth="-1" aria-label="Previous month">‹ Prev</button><button type="button" class="btn ghost sm" data-apmonth="0">Today</button><button type="button" class="btn ghost sm" data-apmonth="1" aria-label="Next month">Next ›</button>' +
+    (home
+      ? '<button type="button" class="btn ghost sm" data-shdopen="1" style="margin-left:auto">Share your diary</button><button type="button" class="btn" data-apnew="1">Book appointment</button>'
+      : '<button type="button" class="btn" data-apnew="1" style="margin-left:auto">Book appointment</button>') +
+    '</div>';
   if (home && (T.tenancyMode || T.calTab)) {
     var wl = apSorted(
       appts.filter(function (a) {
@@ -1036,7 +1040,7 @@ function apHome() {
       (T.tenancyMode
         ? '<button type="button" class="btn ghost sm" data-hmtog="1">Calendar view</button>'
         : '') +
-      '<button type="button" class="btn" data-apnew="1" style="margin-left:auto">Book appointment</button></div>',
+      '<button type="button" class="btn ghost sm" data-shdopen="1" style="margin-left:auto">Share your diary</button><button type="button" class="btn" data-apnew="1">Book appointment</button></div>',
     any = 0;
   for (var i = 0; i < 8; i++) {
     var di = addDays(tI, i),
