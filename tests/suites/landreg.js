@@ -15,12 +15,25 @@ const { chromium } = require('playwright');
   const item = (c) =>
     p.evaluate((c) => {
       const it = lgItems(c).find((x) => /Landlord registration/.test(x.l));
-      return it && { l: it.l, st: it.st, note: it.note, link: it.link && it.link.u };
+      return (
+        it && {
+          l: it.l,
+          st: it.st,
+          note: it.note,
+          link: it.link && (Array.isArray(it.link) ? it.link.map((l) => l.u).join(' ') : it.link.u)
+        }
+      );
     }, c);
   let r = await item({ postcode: '', regNation: '' });
   ok(
-    'no country yet: asks you to choose',
-    r && r.st === 'warn' && /Choose where/.test(r.note) && !r.link,
+    'no country yet: asks you to choose and shows all four register links',
+    r &&
+      r.st === 'warn' &&
+      /Choose where/.test(r.note) &&
+      /gov\.uk\/register-your-rental-property/.test(r.link) &&
+      /landlordregistrationscotland/.test(r.link) &&
+      /rentsmart/.test(r.link) &&
+      /nidirect/.test(r.link),
     JSON.stringify(r)
   );
   r = await item({ regNation: 'England' });
@@ -47,14 +60,41 @@ const { chromium } = require('playwright');
     r = await item({ postcode: pc });
     ok(
       'postcode ' + pc + ' gives ' + n,
-      r && r.l.indexOf(n) > -1 && /from the postcode/.test(r.note),
+      r && r.l.indexOf(n) > -1 && /guessed from the postcode/.test(r.note),
       JSON.stringify(r)
     );
   }
-  for (const pc of ['GL1 1AA', 'SW1A 1AA', 'SY1 1AA', 'TD15 1AA']) {
+  for (const [pc, n] of [
+    ['GL1 1AA', 'England'],
+    ['SW1A 1AA', 'England'],
+    ['AL1 3AB', 'England'],
+    ['SY20 8AA', 'England'],
+    ['TD5 7AA', 'Scotland'],
+    ['G12 8QQ', 'Scotland'],
+    ['CF10 1AA', 'Wales'],
+    ['BT1 1AA', 'Northern Ireland']
+  ]) {
     r = await item({ postcode: pc });
-    ok('postcode ' + pc + ' is not guessed', r && /Choose where/.test(r.note), JSON.stringify(r));
+    ok(
+      'postcode ' + pc + ' gives ' + n + ' with a "guessed, check it" warning',
+      r && r.l.indexOf(n) > -1 && /guessed from the postcode[\s\S]*wrong near a border/.test(r.note),
+      JSON.stringify(r)
+    );
   }
+  for (const pc of ['not a postcode', '', 'ZZ']) {
+    r = await item({ postcode: pc });
+    ok(
+      'postcode "' + pc + '" is not guessed: asks to choose',
+      r && /Choose where/.test(r.note),
+      JSON.stringify(r)
+    );
+  }
+  r = await item({ postcode: 'EH1 1AA', regNation: 'England' });
+  ok(
+    'a chosen country wins over the postcode guess',
+    r.l.indexOf('England') > -1 && !/guessed/.test(r.note),
+    JSON.stringify(r)
+  );
   r = await item({ regNation: 'England', regNo: 'RRP-123' });
   ok('number saved: in order', r.st === 'ok' && /RRP-123/.test(r.note), JSON.stringify(r));
   const past = await p.evaluate(() => {

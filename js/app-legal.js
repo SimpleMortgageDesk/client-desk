@@ -99,15 +99,20 @@ function epcLink(c) {
 function regNation(c) {
   var n = String((c && c.regNation) || '');
   if (n && REG_INFO[n]) return { n: n, guess: false };
-  var a = String((c && c.postcode) || '')
+  var m = String((c && c.postcode) || '')
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, '')
-    .match(/^([A-Z]{1,2})[0-9]/);
-  a = a ? a[1] : '';
-  if (a === 'BT') return { n: 'Northern Ireland', guess: true };
-  if (/^(AB|DD|DG|EH|FK|G|HS|IV|KA|KW|KY|ML|PA|PH|ZE)$/.test(a)) return { n: 'Scotland', guess: true };
-  if (/^(CF|LD|LL|NP|SA)$/.test(a)) return { n: 'Wales', guess: true };
-  return { n: '', guess: false };
+    .match(/^([A-Z]{1,2})[0-9]{1,2}[A-Z]?[0-9][A-Z]{2}$/);
+  if (!m) return { n: '', guess: false };
+  /* a simple guess from the postcode area. It can be wrong near a border, so the screen says so */
+  var a = m[1],
+    g = function (x) {
+      return { n: x, guess: true };
+    };
+  if (a === 'BT') return g('Northern Ireland');
+  if (/^(AB|DD|DG|EH|FK|G|HS|IV|KA|KW|KY|ML|PA|PH|TD|ZE)$/.test(a)) return g('Scotland');
+  if (/^(CF|LD|LL|NP|SA)$/.test(a)) return g('Wales');
+  return g('England');
 }
 /* LATEST29 module */
 /* ---------- LATEST29: legal to let, repairs, Making Tax Digital check, rent statement, talk to an adviser ---------- */
@@ -213,7 +218,10 @@ function lgItems(c) {
     add(
       'Landlord registration',
       'warn',
-      'Choose where the property is (under Certificates and safety) and the right register will show here.'
+      'Choose where the property is (under Certificates and safety) and only the right register will show. Until then, here are all four:',
+      ['England', 'Scotland', 'Wales', 'Northern Ireland'].map(function (n) {
+        return { u: REG_INFO[n].u, t: n + ': ' + REG_INFO[n].t };
+      })
     );
   else {
     var rl = REG_INFO[rg.n],
@@ -230,7 +238,13 @@ function lgItems(c) {
       add(
         'Landlord registration (' + rg.n + ')',
         'warn',
-        'Not recorded' + (rg.guess ? ' (country taken from the postcode). ' : '. ') + rl.note,
+        'Not recorded. ' +
+          (rg.guess
+            ? 'Country (' +
+              rg.n +
+              ') guessed from the postcode. This can be wrong near a border, so check it and choose the country under Certificates and safety. '
+            : '') +
+          rl.note,
         rgl
       );
   }
@@ -404,11 +418,17 @@ function lgInner(c) {
           esc(x.note) +
           '</span>' +
           (x.link
-            ? '<a class="reglink" href="' +
-              esc(x.link.u) +
-              '" target="_blank" rel="noopener noreferrer">' +
-              esc(x.link.t) +
-              ' ↗</a>'
+            ? (Array.isArray(x.link) ? x.link : [x.link])
+                .map(function (l) {
+                  return (
+                    '<a class="reglink" href="' +
+                    esc(l.u) +
+                    '" target="_blank" rel="noopener noreferrer">' +
+                    esc(l.t) +
+                    ' ↗</a>'
+                  );
+                })
+                .join('')
             : '') +
           (x.k
             ? '<div class="pl" style="' +
