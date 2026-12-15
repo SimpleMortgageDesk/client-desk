@@ -106,6 +106,7 @@ function renderNav() {
     birthdays: 1,
     marketing: 1,
     bookappt: 1,
+    sharediary: 1,
     gendocs: 1,
     acctset: 1,
     myhome: 1,
@@ -165,7 +166,8 @@ function renderNav() {
           ['tradesmen', 'My tradesmen'],
           ['gendocs', 'Reports and agreements'],
           ['notebook', 'Notebook'],
-          ['bookappt', 'Book appointment']
+          ['bookappt', 'Book appointment'],
+          ['sharediary', 'Share your diary']
         ]
           .concat([['acctset', 'Settings']])
           .concat(NAV_MQ && NAV_MQ.matches ? [['logout', 'Log out']] : [])
@@ -287,6 +289,7 @@ function phoneMenu() {
   if (T && T.tenancyMode) {
     if (!seen.notebook) rows.push({ v: 'notebook', h: 'Notebook', cur: view === 'notebook' });
     if (!seen.bookappt) rows.push({ v: 'bookappt', h: 'Book appointment', cur: false });
+    if (!seen.sharediary) rows.push({ v: 'sharediary', h: 'Share your diary', cur: false });
   }
   var cur = rows.filter(function (r) {
     return r.cur;
@@ -1075,6 +1078,7 @@ function tabTip(v) {
       tradesmen: 'The tradespeople you use for repairs and jobs.',
       gendocs: 'Make tenancy agreements and reports.',
       bookappt: 'Book an appointment.',
+      sharediary: 'Let people see when you are free and book a time with you.',
       readdoc: 'Read a document or a photo of one on this device.',
       acctset: 'Your details, business settings and security.',
       logout: 'Sign out of this device.'

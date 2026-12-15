@@ -24,10 +24,14 @@ function dsDefault() {
     key: '',
     slot: 30,
     notice: 2,
-    horizon: 28,
+    horizon: 92,
     hours: { 1: [540, 1020], 2: [540, 1020], 3: [540, 1020], 4: [540, 1020], 5: [540, 1020] },
     members: []
   };
+}
+/* people can look at least 3 months ahead: older settings that were shorter are lifted to 3 months */
+function dsHor(c) {
+  return Math.max(92, +c.horizon || 92);
 }
 function dsGet() {
   if (!dsCfg) dsCfg = dsDefault();
@@ -95,7 +99,7 @@ async function dsCall(body) {
 function dsSnap() {
   var c = dsGet(),
     t0 = iso(TODAY),
-    last = addDays(t0, c.horizon),
+    last = addDays(t0, dsHor(c)),
     busy = [];
   (typeof apAll !== 'undefined' ? apAll : []).forEach(function (a) {
     if ((a.status || 'booked') !== 'booked' || !a.date || a.date < t0 || a.date > last) return;
@@ -112,7 +116,7 @@ function dsSnap() {
     tz: tz,
     slot: c.slot,
     notice: c.notice,
-    horizon: c.horizon,
+    horizon: dsHor(c),
     hours: c.hours,
     busy: busy
   };
@@ -294,8 +298,8 @@ function dshDraw() {
       return v === 0 ? 'None' : v + (v === 1 ? ' hour' : ' hours') + ' ahead';
     }) +
     '</select></label><label class="f">How far ahead<select id="shdHorizon">' +
-    dsOpts([7, 14, 28, 42, 60], c.horizon, function (v) {
-      return v / 7 + (v === 7 ? ' week' : ' weeks');
+    dsOpts([92, 122, 183], dsHor(c), function (v) {
+      return Math.round(v / 30.5) + ' months';
     }) +
     '</select></label></div>' +
     '<h3>People who can book</h3><div id="shdMem">' +

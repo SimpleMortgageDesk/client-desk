@@ -230,6 +230,10 @@ function evClickNav(e) {
     apOpen(null, iso(TODAY));
     return true;
   }
+  if (nv && nv.dataset.v === 'sharediary') {
+    dsOpenWin();
+    return true;
+  }
   if (nv && nv.dataset.v === 'rcptnew') {
     rcptNewClient();
     return true;

@@ -994,6 +994,9 @@ function renderSide() {
       '>Notebook</button><button type="button" class="sbtn" title="' +
       esc(tabTip('bookappt')) +
       '" data-bookappt="1">Book appointment</button>' +
+      '<button type="button" class="sbtn" title="' +
+      esc(tabTip('sharediary')) +
+      '" data-shdopen="1">Share your diary</button>' +
       '<button type="button" class="sbtn acct" title="' +
       esc(tabTip('acctset')) +
       '" data-sideacct="1" style="margin:auto 0 6px">Settings</button><button type="button" class="sbtn logout" title="' +

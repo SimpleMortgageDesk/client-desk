@@ -41,9 +41,9 @@ const { chromium } = require('playwright');
             await p.waitForTimeout(500),
             '#homeCal [data-shdopen]')
           : '[data-shdopen]';
-        const n = await p.locator(t).count();
+        const n = await p.locator(t+':visible').count();
         if (n) {
-          await p.locator(t).first().click();
+          await p.locator(t+':visible').first().click();
           await p.waitForTimeout(400);
           ok(
             mode + ' ' + tr + ': pressing it opens the Share your diary window',

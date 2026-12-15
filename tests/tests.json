@@ -658,5 +658,10 @@
   "name": "dsbtn",
   "file": "dsbtn.js",
   "kind": "browser"
+ },
+ {
+  "name": "dsside",
+  "file": "dsside.js",
+  "kind": "browser"
  }
 ]

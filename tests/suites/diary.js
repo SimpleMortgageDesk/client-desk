@@ -20,6 +20,8 @@ for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:375
  await p.fill('#pin','123456');await p.click('#open');await p.waitForTimeout(400);
  const s=await p.evaluate(()=>({biz:document.querySelector('#biz').textContent,hi:document.querySelector('#hi').textContent,slots:[...document.querySelectorAll('.slot')].length}));
  const t2=await p.evaluate(d=>[...document.querySelectorAll('.slot')].filter(x=>x.dataset.d===d).map(x=>+x.dataset.s),tmr);
+ const bkd=await p.evaluate(()=>{const b=[...document.querySelectorAll('.slot.booked')];return {n:b.length,txt:b[0]&&b[0].innerText,dis:b[0]&&b[0].disabled,hasD:b[0]&&b[0].hasAttribute('data-d'),t:b[0]&&b[0].childNodes[0].textContent}});
+ ok(mode+': a time that is taken stays in the list, greyed out and marked Booked, and cannot be pressed',bkd.n===1&&/Booked/.test(bkd.txt)&&bkd.dis&&!bkd.hasD&&bkd.t==='09:30',JSON.stringify(bkd));
  ok(mode+': the diary opens with the business name and a greeting',s.biz==='Test Mortgages'&&/Sam/.test(s.hi)&&s.slots>0,JSON.stringify(s));
  ok(mode+': a busy time is not offered, free times either side are',!t2.includes(570)&&t2.includes(540)&&t2.includes(600),JSON.stringify(t2));
  await p.click('.slot[data-d="'+tmr+'"][data-s="600"]');await p.waitForTimeout(200);

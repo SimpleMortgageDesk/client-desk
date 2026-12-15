@@ -32,6 +32,9 @@ t('the 6-digit code is stored only as a hash',!JSON.stringify(d.prepare('SELECT 
 r=await share({action:'add',t:TOK,label:'Sam',pin:PIN},jwt({sub:'someone-else',preferred_username:'o@outlook.com'}));t('another owner cannot take over the same link',r.status===409);
 r=await view({t:TOK,pin:PIN});t('before the diary is published the member is told it is not ready',r.status===404);
 r=await share({action:'publish',snap},jwt({}));t('the owner publishes the busy times',r.status===200);
+r=await share({action:'publish',snap:{...snap,horizon:183}},jwt({}));t('a diary can be shared 6 months ahead',r.status===200&&JSON.parse(d.prepare('SELECT body FROM dsh_snap').get().body).horizon===183);
+r=await share({action:'publish',snap:{...snap,horizon:400}},jwt({}));t('more than 6 months is not accepted as asked',r.status===200&&JSON.parse(d.prepare('SELECT body FROM dsh_snap').get().body).horizon===92);
+r=await share({action:'publish',snap},jwt({}));
 r=await share({action:'publish',snap:{hours:'x'}},jwt({}));t('rubbish is cleaned, not stored raw',r.status===200);
 r=await share({action:'publish',snap},jwt({}));
 // ---- the member looks

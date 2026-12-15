@@ -20,7 +20,7 @@ import { ensureTables as rcptTables, json, clean, sameSite, who, hex } from './r
 export const CODE_RE = /^[a-z0-9]{8,40}$/;
 export const PER_OWNER_MEMBERS = 30,
   MAX_BUSY = 3000,
-  MAX_HORIZON = 60,
+  MAX_HORIZON = 186,
   KEEP_DAYS = 30,
   PER_OWNER_WAITING = 200,
   PIN_TRIES = 6,
@@ -100,7 +100,7 @@ export function cleanSnap(s) {
     tz,
     slot,
     notice: whole(+s.notice, 0, 168) ? +s.notice : 2,
-    horizon: whole(+s.horizon, 1, MAX_HORIZON) ? +s.horizon : 28,
+    horizon: whole(+s.horizon, 1, MAX_HORIZON) ? +s.horizon : 92,
     hours,
     busy
   };

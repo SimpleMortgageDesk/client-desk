@@ -92,8 +92,8 @@
     if (!h) return out;
     for (var s = h[0]; s + D.slot <= h[1]; s += D.slot) {
       if (d === D.today && s < D.nowMin + D.notice * 60) continue;
-      if (clash(d, s, s + D.slot)) continue;
-      out.push(s);
+      /* a time that is taken is still listed, greyed out and marked Booked, so the person can see the diary is busy then */
+      out.push({ s: s, booked: clash(d, s, s + D.slot) });
     }
     return out;
   }
@@ -121,7 +121,16 @@
         (st.length
           ? '<div class="slots">' +
             st
-              .map(function (s) {
+              .map(function (x) {
+                var s = x.s;
+                if (x.booked)
+                  return (
+                    '<button type="button" class="slot booked" disabled aria-label="' +
+                    hm(s) +
+                    ', booked">' +
+                    hm(s) +
+                    '<small>Booked</small></button>'
+                  );
                 return (
                   '<button type="button" class="slot" data-d="' +
                   d +
