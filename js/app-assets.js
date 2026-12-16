@@ -876,6 +876,7 @@ document.addEventListener('keydown', function (e) {
 /* ---------- My Records and Receipts: receipts and records the person photographs or uploads, each with a name. They go into
    their own OneDrive or Google Drive, in Records and Receipts › Receipts or Records. The app keeps only the list (name, date, link). ---------- */
 var mrItems = [],
+  mrEdit = null,
   mrFilter = 'all',
   mrKind = 'receipt',
   mrBusy = false,
@@ -962,6 +963,16 @@ function mrHtml() {
       ? '<ul class="mrlist">' +
         list
           .map(function (x) {
+            if (mrEdit === x.id)
+              return (
+                '<li class="mredit"><div class="mrmain"><label class="f" style="margin:0 0 8px">Name<input id="mrEdit" type="text" maxlength="80" autocomplete="off" value="' +
+                esc(x.name || '') +
+                '"></label><label class="f" style="margin:0">Notes<textarea id="mrNote" rows="3" maxlength="500" placeholder="For example: paid by card, for the boiler repair at 12 Oak Road">' +
+                esc(x.note || '') +
+                '</textarea></label></div><div class="mract"><button type="button" class="btn sm" data-mrsave="' +
+                esc(x.id) +
+                '">Save</button><button type="button" class="btn ghost sm" data-mrcancel="1">Cancel</button></div></li>'
+              );
             return (
               '<li><div class="mrmain"><b>' +
               esc(x.name || 'Untitled') +
@@ -970,13 +981,21 @@ function mrHtml() {
               ' · ' +
               esc(fd(x.date || iso(TODAY))) +
               (x.size ? ' · ' + mrSize(x.size) : '') +
-              '</span></div><div class="mract">' +
+              '</span>' +
+              (x.note
+                ? '<span class="mrnote">' + esc(x.note) + '</span>'
+                : '<button type="button" class="lnk mraddnote" data-mredit="' +
+                  esc(x.id) +
+                  '" data-mrfocus="note">+ Add a note</button>') +
+              '</div><div class="mract">' +
               (x.url
                 ? '<a class="btn ghost sm" href="' +
                   esc(x.url) +
                   '" target="_blank" rel="noopener noreferrer">Open</a>'
                 : '') +
-              '<button type="button" class="btn ghost sm" data-mrrm="' +
+              '<button type="button" class="btn ghost sm" data-mredit="' +
+              esc(x.id) +
+              '">Edit</button><button type="button" class="btn ghost sm" data-mrrm="' +
               esc(x.id) +
               '">Delete</button></div></li>'
             );
@@ -1136,10 +1155,82 @@ function mrPick(cam) {
   });
   inp.click();
 }
+/* edit what is saved: the notes live in the app's list; a new name also renames the file in the person's own storage (first, so the two always agree) */
+function mrSaveEdit(id, name, note) {
+  var it = mrItems.filter(function (x) {
+      return x.id === id;
+    })[0],
+    nm = String(name || '')
+      .trim()
+      .slice(0, 80),
+    nt = String(note || '')
+      .trim()
+      .slice(0, 500);
+  mrEdit = null;
+  if (!it) return Promise.resolve();
+  var keep = function (extra) {
+    mrSave(
+      mrItems.map(function (x) {
+        return x.id === id ? Object.assign({}, x, { note: nt }, extra || {}) : x;
+      })
+    );
+  };
+  if (!nm || nm === it.name) {
+    if (nt !== (it.note || '')) {
+      keep();
+      toast('Saved');
+    } else render();
+    return Promise.resolve();
+  }
+  if (!window.CD_files || !window.CD_files.can() || !window.CD_files.rename) {
+    toast('Could not reach your file storage to rename the file. Check you are online, then try again.');
+    render();
+    return Promise.resolve();
+  }
+  var ext = (/\.[A-Za-z0-9]{1,8}$/.exec(it.file || '') || [''])[0],
+    fname = (pfClean(nm, 100) || 'Document') + ext;
+  toast('Saving…', true);
+  return window.CD_files.rename(it.fid, fname).then(
+    function (res) {
+      keep({ name: nm, file: (res && res.name) || fname, url: (res && res.url) || it.url });
+      toast('Saved. Renamed to ' + nm);
+    },
+    function (e) {
+      toast(
+        e && e.status === 409
+          ? 'Another file in that folder already has that name. Choose a different name.'
+          : e && e.status === 404
+            ? 'That file is no longer in your storage, so it cannot be renamed.'
+            : dzErr(e)
+      );
+      render();
+    }
+  );
+}
 document.addEventListener('click', function (e) {
   var t = e.target;
   if (!t || !t.closest) return;
   var b;
+  if ((b = t.closest('[data-mredit]'))) {
+    mrEdit = b.getAttribute('data-mredit');
+    var wantNote = b.getAttribute('data-mrfocus') === 'note';
+    render();
+    var inp = $(wantNote ? '#mrNote' : '#mrEdit');
+    if (inp) {
+      inp.focus();
+      if (!wantNote) inp.select();
+    }
+    return;
+  }
+  if (t.closest('[data-mrcancel]')) {
+    mrEdit = null;
+    render();
+    return;
+  }
+  if ((b = t.closest('[data-mrsave]'))) {
+    mrSaveEdit(b.getAttribute('data-mrsave'), ($('#mrEdit') || {}).value, ($('#mrNote') || {}).value);
+    return;
+  }
   if (t.closest('[data-mrcam]')) {
     mrPick(true);
     return;
@@ -1195,6 +1286,16 @@ document.addEventListener('change', function (e) {
   if (e.target && e.target.id === 'mrKind') mrKind = e.target.value === 'record' ? 'record' : 'receipt';
 });
 document.addEventListener('keydown', function (e) {
+  if (e.target && (e.target.id === 'mrEdit' || e.target.id === 'mrNote')) {
+    if (e.key === 'Enter' && e.target.id === 'mrEdit') {
+      e.preventDefault();
+      mrSaveEdit(mrEdit, e.target.value, ($('#mrNote') || {}).value);
+    } else if (e.key === 'Escape') {
+      mrEdit = null;
+      render();
+    }
+    return;
+  }
   if (e.key === 'Enter' && e.target && e.target.id === 'mrName') {
     e.preventDefault();
     var b = document.querySelector('[data-mrnsave]');

@@ -703,5 +703,10 @@
   "name": "timetype",
   "file": "timetype.js",
   "kind": "browser"
+ },
+ {
+  "name": "myrecedit",
+  "file": "myrecedit.js",
+  "kind": "browser"
  }
 ]

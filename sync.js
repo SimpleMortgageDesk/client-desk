@@ -7190,6 +7190,28 @@
       if (!r.ok && r.status !== 404) throw httpErr(r);
       return true;
     },
+    /* renames one uploaded file in the person's OneDrive or Google Drive; returns {name, url} (the link can change when a file is renamed) */
+    rename: async function (id, name) {
+      if (window.CD_DEMO || !id) return { name: name, url: '' };
+      var r =
+        PROV === 'google'
+          ? await gfetch('/drive/v3/files/' + encodeURIComponent(id) + '?fields=id,name,webViewLink', {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name: name })
+            })
+          : await gfetch('/me/drive/items/' + encodeURIComponent(id), {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name: name })
+            });
+      if (!r.ok) throw httpErr(r);
+      var j = {};
+      try {
+        j = await r.json();
+      } catch (e) {}
+      return { name: j.name || name, url: j.webViewLink || j.webUrl || '' };
+    },
     /* uploads one file into the property folder, or into a sub-folder of it when `sub` is given (for example 'Receipts');
        returns {id, name, url, folder} where folder is always the property folder */
     upload: async function (folder, fname, file, sub, root) {

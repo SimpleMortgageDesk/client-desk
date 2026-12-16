@@ -1612,3 +1612,8 @@ span.lenb{display:block}
 /* the part of a time or date box you are typing in is highlighted, so you can see where the next key press goes */
 input[type=time]::-webkit-datetime-edit-hour-field:focus,input[type=time]::-webkit-datetime-edit-minute-field:focus,input[type=time]::-webkit-datetime-edit-ampm-field:focus,input[type=date]::-webkit-datetime-edit-day-field:focus,input[type=date]::-webkit-datetime-edit-month-field:focus,input[type=date]::-webkit-datetime-edit-year-field:focus{background:#087B50;color:#fff;border-radius:3px;outline:none}
 input[type=time],input[type=date]{caret-color:#087B50}
+
+.mrnote{display:block;margin-top:4px;font-size:13px;color:var(--ink,#1b2a33);white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(0,0,0,.035);border-radius:6px;padding:5px 8px}
+.mraddnote{font-size:12.5px;margin-top:3px;text-align:left;padding:0}
+.mredit .mrmain{flex:1 1 320px}
+.mredit textarea{width:100%;box-sizing:border-box}
