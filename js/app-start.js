@@ -121,14 +121,27 @@ claude.use('db').then(function (d) {
       renderNav();
     }
   });
-  (window.CD_firstPull || Promise.resolve()).then(function () {
-    if (tradeSeen) return;
-    if (window.CD_tradeChosen())
+  /* No saved trade was found: this is a brand-new account, so keep the trade chosen on this device (or ask). This is only decided once the
+     person's records were really read (CD_firstPullOk). If that read failed or was slow, "no saved trade" is a guess, and writing this
+     device's own choice over the saved one swapped people out of their real trade (a mortgage adviser became a landlord). */
+  function tradeAfterFirstPull() {
+    if (tradeSeen) return 'saved';
+    if (window.CD_tradeChosen()) {
       write('set-trade', function () {
         return setCol.doc('trade').set({ trade: T.id, trades: [T.id], main: T.id, updatedAt: Date.now() });
       });
-    else openTradePicker(true);
-  });
+      return 'wrote';
+    }
+    openTradePicker(true);
+    return 'asked';
+  }
+  window.CD_tradeCheck = {
+    run: tradeAfterFirstPull,
+    seen: function (v) {
+      tradeSeen = !!v;
+    }
+  };
+  (window.CD_firstPullOk || Promise.resolve()).then(tradeAfterFirstPull);
   mkCol.onSnapshot(function (s) {
     var d = s.docs.filter(function (x) {
       return x.id === 'contacts';

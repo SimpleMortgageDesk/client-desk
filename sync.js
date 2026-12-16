@@ -1292,9 +1292,14 @@
   }
   var pulling = false,
     firstPullDone = false;
-  var fpRes;
+  var fpRes, fpOk;
   window.CD_firstPull = new Promise(function (r) {
     fpRes = r;
+  });
+  /* this one is settled only when the records were really read from the person's storage (CD_firstPull is also settled when the
+     read failed or the folder was missing, so it cannot be used to decide that something is "not saved") */
+  window.CD_firstPullOk = new Promise(function (r) {
+    fpOk = r;
   });
   async function pull() {
     if (window.CD_TEST) return;
@@ -1407,6 +1412,7 @@
         firstPullDone = true;
         fpRes();
       }
+      fpOk();
       if (nRemote > 0) folderReadme();
       st.offline = false;
       st.err = '';

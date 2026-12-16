@@ -728,5 +728,10 @@
   "name": "sharedoc",
   "file": "sharedoc.js",
   "kind": "browser"
+ },
+ {
+  "name": "tradekeep",
+  "file": "tradekeep.js",
+  "kind": "browser"
  }
 ]
