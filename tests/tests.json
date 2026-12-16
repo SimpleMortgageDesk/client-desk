@@ -698,5 +698,10 @@
   "name": "scanbright",
   "file": "scanbright.js",
   "kind": "browser"
+ },
+ {
+  "name": "timetype",
+  "file": "timetype.js",
+  "kind": "browser"
  }
 ]

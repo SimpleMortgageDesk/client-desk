@@ -1608,3 +1608,7 @@ span.lenb{display:block}
 .mrlist li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--card,#fff);border:1px solid var(--line,#D4DBDF);border-radius:10px;padding:10px 12px}
 .mrmain{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 220px;overflow-wrap:anywhere}
 .mract{display:flex;gap:8px}
+
+/* the part of a time or date box you are typing in is highlighted, so you can see where the next key press goes */
+input[type=time]::-webkit-datetime-edit-hour-field:focus,input[type=time]::-webkit-datetime-edit-minute-field:focus,input[type=time]::-webkit-datetime-edit-ampm-field:focus,input[type=date]::-webkit-datetime-edit-day-field:focus,input[type=date]::-webkit-datetime-edit-month-field:focus,input[type=date]::-webkit-datetime-edit-year-field:focus{background:#087B50;color:#fff;border-radius:3px;outline:none}
+input[type=time],input[type=date]{caret-color:#087B50}

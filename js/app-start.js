@@ -38,7 +38,12 @@ claude.use('db').then(function (d) {
         return x.id === 'diaryshare';
       })[0];
       dsCfg = d ? Object.assign(dsDefault(), d.data()) : null;
-      if (document.getElementById('shdOv') && !document.activeElement.closest('#shdOv')) dshDraw();
+      if (
+        document.getElementById('shdOv') &&
+        !document.activeElement.closest('#shdOv') &&
+        Date.now() - dsTouched > 3000
+      )
+        dshDraw();
     },
     function () {}
   );

@@ -43,7 +43,18 @@ function dsActive() {
     return !m.revoked;
   });
 }
+var dsTouched = 0,
+  dsDirty = false;
+/* hours typed into a time box are kept in memory while the person types, and saved when they leave the box or close the window:
+   saving refreshes the whole app, and that was taking the cursor out of the box after a key press */
+function dsFlush() {
+  if (!dsDirty) return;
+  dsDirty = false;
+  dsSave();
+  dsPublishSoon();
+}
 function dsSave() {
+  dsTouched = Date.now();
   var c = JSON.parse(JSON.stringify(dsGet()));
   c.updatedAt = Date.now();
   return write('set-diaryshare', function () {
@@ -221,6 +232,7 @@ function dsStart() {
 }
 /* ---------- the "Share your diary" window ---------- */
 function dsClose() {
+  dsFlush();
   var o = document.getElementById('shdOv');
   if (o) o.remove();
 }
@@ -518,10 +530,17 @@ document.addEventListener('change', function (e) {
   var t = e.target,
     c = dsGet();
   if (!t || !t.closest || !t.closest('#shdOv')) return;
+  /* nothing here redraws the window: a redraw while someone is typing a time throws away the box they are typing in */
   var dd = t.getAttribute && t.getAttribute('data-shdday');
   if (dd !== null && dd !== undefined) {
     if (t.checked) c.hours[dd] = [540, 1020];
     else delete c.hours[dd];
+    var row = t.closest('.shdrow');
+    if (row)
+      row.querySelectorAll('input[type=time]').forEach(function (x, i) {
+        x.disabled = !t.checked;
+        x.value = dsHm(i ? 1020 : 540);
+      });
   } else if (t.getAttribute('data-shdfrom') !== null || t.getAttribute('data-shdto') !== null) {
     var k =
         t.getAttribute('data-shdfrom') !== null
@@ -530,14 +549,27 @@ document.addEventListener('change', function (e) {
       from = t.getAttribute('data-shdfrom') !== null,
       v = apMin(t.value),
       h = c.hours[k] || [540, 1020];
+    if (!t.value) return;
     if (from) h = [Math.min(v, h[1] - 15), h[1]];
     else h = [h[0], Math.max(v, h[0] + 15)];
     c.hours[k] = h;
+    dsDirty = true;
+    return;
   } else if (t.id === 'shdSlot') c.slot = +t.value;
   else if (t.id === 'shdNotice') c.notice = +t.value;
   else if (t.id === 'shdHorizon') c.horizon = +t.value;
   else return;
   dsSave();
-  dshDraw();
   dsPublishSoon();
+});
+/* when the person leaves a time box, show the time that was actually kept (an opening time after the closing time is moved back) */
+document.addEventListener('focusout', function (e) {
+  var t = e.target;
+  if (!t || !t.closest || !t.closest('#shdOv') || !t.getAttribute) return;
+  var f = t.getAttribute('data-shdfrom'),
+    to = t.getAttribute('data-shdto'),
+    k = f !== null ? f : to,
+    h = k !== null ? dsGet().hours[k] : null;
+  if (h) t.value = dsHm(f !== null ? h[0] : h[1]);
+  if (f !== null || to !== null) dsFlush();
 });
