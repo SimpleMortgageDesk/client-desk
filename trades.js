@@ -1843,7 +1843,7 @@
     jobDocs: true,
     docRoot: 'Bookings',
     docHint: 'Upload or photograph itineraries, tickets, invoices and receipts. Photos are saved as one PDF.',
-    label: 'Travel or parcel agent',
+    label: 'Travel agent',
     noun: ['Booking', 'Bookings'],
     person: ['Customer', 'Customers'],
     peopleTitle: 'Customers',
@@ -2048,7 +2048,7 @@
     })
   );
   /* plumber and electrician are now part of 'builder' (Home trades). Accounts already set up with them keep working; they are no longer offered. */
-  var RETIRED = { plumber: 'builder', electrician: 'builder', travel: 'general' };
+  var RETIRED = { plumber: 'builder', electrician: 'builder' };
   window.CD_TRADES = { order: ORDER, all: T, only: ONLY, open: OPEN, retired: RETIRED };
   window.CD_tradeOpen = isOpen;
   window.CD_tradeSet = function (id) {

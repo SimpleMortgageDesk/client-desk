@@ -876,6 +876,7 @@ document.addEventListener('keydown', function (e) {
 /* ---------- My Records and Receipts: receipts and records the person photographs or uploads, each with a name. They go into
    their own OneDrive or Google Drive, in Records and Receipts › Receipts or Records. The app keeps only the list (name, date, link). ---------- */
 var mrItems = [],
+  mrQuery = '',
   mrEdit = null,
   mrFilter = 'all',
   mrKind = 'receipt',
@@ -901,66 +902,21 @@ function mrDest(kind) {
   var w = (window.CD_files && window.CD_files.where && window.CD_files.where()) || 'your storage';
   return w + ' › ' + MR_ROOT + ' › ' + mrFolder(kind);
 }
-function mrHtml() {
-  var all = mrItems.slice().sort(function (a, b) {
-      return (b.at || 0) - (a.at || 0);
-    }),
-    n = {
-      all: all.length,
-      receipt: all.filter(function (x) {
-        return x.kind !== 'record';
-      }).length,
-      record: all.filter(function (x) {
-        return x.kind === 'record';
-      }).length
-    },
-    list = all.filter(function (x) {
-      return mrFilter === 'all' || (mrFilter === 'record') === (x.kind === 'record');
-    }),
-    w = (window.CD_files && window.CD_files.where && window.CD_files.where()) || 'your file storage',
-    flt = function (k, l) {
-      return (
-        '<button type="button" class="btn ' +
-        (mrFilter === k ? '' : 'ghost ') +
-        'sm" data-mrf="' +
-        k +
-        '"' +
-        (mrFilter === k ? ' aria-pressed="true"' : ' aria-pressed="false"') +
-        '>' +
-        l +
-        ' (' +
-        n[k] +
-        ')</button>'
-      );
-    };
-  return (
-    '<div class="pagehead"><h1>My Records and Receipts</h1><span class="muted">Photograph or upload a receipt or a record, and give it a name</span></div>' +
-    '<section class="mrbox"><div class="mradd"><label class="f">What is it?<select id="mrKind"><option value="receipt"' +
-    (mrKind === 'receipt' ? ' selected' : '') +
-    '>Receipt</option><option value="record"' +
-    (mrKind === 'record' ? ' selected' : '') +
-    '>Record</option></select></label>' +
-    (dzTouch() ? '<button type="button" class="btn" data-mrcam="1">Take photo</button>' : '') +
-    '<button type="button" class="btn' +
-    (dzTouch() ? ' ghost' : '') +
-    '" data-mrup="1">Upload a photo or file</button></div>' +
-    '<p class="muted" style="margin:10px 0 0;font-size:12.5px">Saved in your own ' +
-    esc(w) +
-    ', in <b>' +
-    esc(MR_ROOT) +
-    '</b>. We cannot see them. Photos are saved as a PDF. Files up to 50 MB.</p>' +
-    '<p style="margin:8px 0 0;padding:7px 9px;background:#FBEFD2;color:#6b4700;border-radius:7px;font-size:12px"><b>Do not delete, move or rename the ' +
-    esc(MR_ROOT) +
-    ' folder in your ' +
-    esc(w) +
-    '.</b> Your records are kept there, and deleting them removes them from the app.</p></section>' +
-    '<div class="mrflt">' +
-    flt('all', 'All') +
-    flt('receipt', 'Receipts') +
-    flt('record', 'Records') +
-    '</div>' +
-    (list.length
-      ? '<ul class="mrlist">' +
+/* the list itself (kept apart so typing in the search box can redraw just the list and keep the cursor where it is) */
+function mrMatch(x) {
+  var words = String(mrQuery || '')
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (!words.length) return true;
+  var t = (String(x.name || '') + ' ' + String(x.note || '')).toLowerCase();
+  return words.every(function (w) {
+    return t.indexOf(w) > -1;
+  });
+}
+function mrBody(all, list) {
+  return list.length
+    ? '<ul class="mrlist">' +
         list
           .map(function (x) {
             if (mrEdit === x.id)
@@ -1002,11 +958,84 @@ function mrHtml() {
           })
           .join('') +
         '</ul>'
-      : '<p class="muted" style="margin:14px 2px">' +
+    : '<p class="muted" style="margin:14px 2px">' +
         (all.length
-          ? 'Nothing in this list yet.'
+          ? mrQuery
+            ? 'No match for “' +
+              esc(mrQuery) +
+              '”. <button type="button" class="lnk" data-mrclear="1">Clear the search</button>'
+            : 'Nothing in this list yet.'
           : 'Nothing saved yet. Press Take photo or Upload to add your first one.') +
-        '</p>')
+        '</p>';
+}
+function mrHtml() {
+  var all = mrItems.slice().sort(function (a, b) {
+      return (b.at || 0) - (a.at || 0);
+    }),
+    n = {
+      all: all.length,
+      receipt: all.filter(function (x) {
+        return x.kind !== 'record';
+      }).length,
+      record: all.filter(function (x) {
+        return x.kind === 'record';
+      }).length
+    },
+    list = all
+      .filter(function (x) {
+        return mrFilter === 'all' || (mrFilter === 'record') === (x.kind === 'record');
+      })
+      .filter(mrMatch),
+    w = (window.CD_files && window.CD_files.where && window.CD_files.where()) || 'your file storage',
+    flt = function (k, l) {
+      return (
+        '<button type="button" class="btn ' +
+        (mrFilter === k ? '' : 'ghost ') +
+        'sm" data-mrf="' +
+        k +
+        '"' +
+        (mrFilter === k ? ' aria-pressed="true"' : ' aria-pressed="false"') +
+        '>' +
+        l +
+        ' (' +
+        n[k] +
+        ')</button>'
+      );
+    };
+  return (
+    '<div class="pagehead"><h1>My Records and Receipts</h1><span class="muted">Photograph or upload a receipt or a record, and give it a name</span></div>' +
+    '<section class="mrbox"><div class="mradd"><label class="f">What is it?<select id="mrKind"><option value="receipt"' +
+    (mrKind === 'receipt' ? ' selected' : '') +
+    '>Receipt</option><option value="record"' +
+    (mrKind === 'record' ? ' selected' : '') +
+    '>Record</option></select></label>' +
+    (dzTouch() ? '<button type="button" class="btn" data-mrcam="1">Take photo</button>' : '') +
+    '<button type="button" class="btn' +
+    (dzTouch() ? ' ghost' : '') +
+    '" data-mrup="1">Upload a photo or file</button></div>' +
+    '<p class="muted" style="margin:10px 0 0;font-size:12.5px">Saved in your own ' +
+    esc(w) +
+    ', in <b>' +
+    esc(MR_ROOT) +
+    '</b>. We cannot see them. Photos are saved as a PDF. Files up to 50 MB.</p>' +
+    '<p style="margin:8px 0 0;padding:7px 9px;background:#FBEFD2;color:#6b4700;border-radius:7px;font-size:12px"><b>Do not delete, move or rename the ' +
+    esc(MR_ROOT) +
+    ' folder in your ' +
+    esc(w) +
+    '.</b> Your records are kept there, and deleting them removes them from the app.</p></section>' +
+    (all.length
+      ? '<input id="mrQ" type="search" class="mrq" placeholder="Search by name or note" aria-label="Search your records and receipts" autocomplete="off" value="' +
+        esc(mrQuery) +
+        '">'
+      : '') +
+    '<div class="mrflt">' +
+    flt('all', 'All') +
+    flt('receipt', 'Receipts') +
+    flt('record', 'Records') +
+    '</div>' +
+    '<div id="mrListBox">' +
+    mrBody(all, list) +
+    '</div>'
   );
 }
 /* one file goes into the person's storage, then onto the list */
@@ -1222,6 +1251,13 @@ document.addEventListener('click', function (e) {
     }
     return;
   }
+  if (t.closest('[data-mrclear]')) {
+    mrQuery = '';
+    render();
+    var q = $('#mrQ');
+    if (q) q.focus();
+    return;
+  }
   if (t.closest('[data-mrcancel]')) {
     mrEdit = null;
     render();
@@ -1281,6 +1317,23 @@ document.addEventListener('click', function (e) {
       toast(delTell(r));
     });
   }
+});
+document.addEventListener('input', function (e) {
+  if (!e.target || e.target.id !== 'mrQ') return;
+  mrQuery = e.target.value;
+  var box = $('#mrListBox');
+  if (!box) return;
+  var all = mrItems.slice().sort(function (a, b) {
+    return (b.at || 0) - (a.at || 0);
+  });
+  box.innerHTML = mrBody(
+    all,
+    all
+      .filter(function (x) {
+        return mrFilter === 'all' || (mrFilter === 'record') === (x.kind === 'record');
+      })
+      .filter(mrMatch)
+  );
 });
 document.addEventListener('change', function (e) {
   if (e.target && e.target.id === 'mrKind') mrKind = e.target.value === 'record' ? 'record' : 'receipt';

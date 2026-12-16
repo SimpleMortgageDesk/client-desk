@@ -1617,3 +1617,5 @@ input[type=time],input[type=date]{caret-color:#087B50}
 .mraddnote{font-size:12.5px;margin-top:3px;text-align:left;padding:0}
 .mredit .mrmain{flex:1 1 320px}
 .mredit textarea{width:100%;box-sizing:border-box}
+.mrq{display:block;width:100%;box-sizing:border-box;margin:12px 0 0;padding:10px 12px;font-size:16px;border:1.5px solid var(--line,#D4DBDF);border-radius:10px;background:var(--card,#fff)}
+.mrq:focus{outline:none;border-color:#087B50}

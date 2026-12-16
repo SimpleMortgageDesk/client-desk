@@ -708,5 +708,15 @@
   "name": "myrecedit",
   "file": "myrecedit.js",
   "kind": "browser"
+ },
+ {
+  "name": "mrsearch",
+  "file": "mrsearch.js",
+  "kind": "browser"
+ },
+ {
+  "name": "sitetravel",
+  "file": "sitetravel.js",
+  "kind": "browser"
  }
 ]

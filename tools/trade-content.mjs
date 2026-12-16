@@ -3,7 +3,7 @@ export const TRADES = [
   {
     slug: 'landlords',
     tid: 'landlord',
-    slide: 'Landlords',
+    slide: 'Home owners and landlords',
     name: 'landlords',
     title: 'Landlord diary and task app',
     h1: 'Never miss a rent date, a gas safety certificate or a <em>tenancy renewal</em>.',
@@ -485,6 +485,65 @@ export const TRADES = [
       [
         'Where is client information kept?',
         'In a folder in your own OneDrive or Google Drive. We do not run a database of your matters and cannot read your records.'
+      ]
+    ]
+  },
+  {
+    slug: 'travel-agents',
+    tid: 'travel',
+    slide: 'Travel agents',
+    name: 'travel agents',
+    title: 'Travel agent booking, passport and visa reminder app',
+    h1: 'Never miss a <em>ticketing deadline</em>, a visa date or a final payment.',
+    lead: 'A simple booking list and diary for small travel agents. Flights, holidays, group trips, parcels and cargo, each with its dates and a reminder before every deadline.',
+    desc: 'A simple app for small travel agents: bookings from enquiry to travelled, ticketing deadlines, passport and visa reminders, deposits and balances, parcels and cargo, and tickets and invoices kept together. Saved in your own OneDrive or Google Drive. First year free.',
+    cards: [
+      [
+        'Bookings from enquiry to travelled',
+        [
+          'Enquiry, quoted, deposit paid, booked and ticketed, travelled, closed',
+          'See every booking and where it is'
+        ]
+      ],
+      [
+        'Deadlines you must not miss',
+        ['The date tickets must be issued by', 'A reminder before departure and before each balance is due']
+      ],
+      [
+        'Passports and visas',
+        [
+          'Travellers named as on their passports',
+          'Reminders for the date a visa or travel permission is needed, and when a passport runs out'
+        ]
+      ],
+      [
+        'Parcels and cargo too',
+        [
+          'Tracking number, sender and receiver, weight or size',
+          'A reminder for the collection or delivery date'
+        ]
+      ],
+      [
+        'Price, deposit and balance',
+        ['What was quoted, what is paid and what is still owed', 'Quotes and invoices when you need them']
+      ],
+      [
+        'Tickets and invoices together',
+        ['Photograph or upload itineraries, tickets and receipts', 'Saved as one PDF, in your own storage']
+      ]
+    ],
+    faqs: [
+      [
+        'Does it book flights or holidays?',
+        'No. It is a simple booking list and diary to make sure no deadline, document or payment is missed. You keep booking through your usual suppliers.'
+      ],
+      [
+        'Should I store passport numbers?',
+        'No. Record the names as they appear on the passport and the dates that matter, such as when a passport runs out. Do not type passport numbers or card details into the app.'
+      ],
+      [
+        'Where is customer information kept?',
+        'In a folder in your own OneDrive or Google Drive. We do not run a database of your customers and cannot read your records.'
       ]
     ]
   },
