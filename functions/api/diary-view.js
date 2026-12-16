@@ -15,11 +15,14 @@ export async function openLink(request, env, t, pin, now, scope) {
     return { r: json({ error: 'too many' }, 429) };
   t = clean(t, 40);
   pin = String(pin || '');
-  if (!CODE_RE.test(t) || !/^\d{6}$/.test(pin)) return { r: json({ error: 'wrong code' }, 403) };
+  if (!CODE_RE.test(t)) return { r: json({ error: 'wrong code' }, 403) };
   const m = await env.DB.prepare('SELECT * FROM dsh_members WHERE token = ?1').bind(t).first();
   if (!m || m.revoked) return { r: json({ error: 'wrong code' }, 403) };
+  /* a link made without a 6-digit code (pin_hash empty) opens with the private link alone */
+  const needPin = !!m.pin_hash;
+  if (needPin && !/^\d{6}$/.test(pin)) return { r: json({ error: 'wrong code' }, 403) };
   if (m.locked_until > now) return { r: json({ error: 'locked', until: m.locked_until }, 429) };
-  const ok = (await pinHash(m.salt, pin)) === m.pin_hash;
+  const ok = !needPin || (await pinHash(m.salt, pin)) === m.pin_hash;
   if (!ok) {
     const fails = (m.fails || 0) + 1;
     await env.DB.prepare('UPDATE dsh_members SET fails = ?1, locked_until = ?2 WHERE token = ?3')

@@ -752,9 +752,20 @@ function apWho(a) {
 }
 function apWhoHtml(a) {
   var c = apCase(a);
+  /* an appointment someone booked through the shared diary shows who booked it, as well as who it is with */
+  var by =
+    a.via === 'shared-diary' && a.bookedBy
+      ? ' <span class="apst apby">Booked online by ' + esc(a.bookedBy) + '</span>'
+      : '';
   return c
-    ? '<button type="button" class="lnk" data-open="' + c.id + '">' + esc(names(c)) + cno(c) + '</button>'
-    : esc(a.who || 'Unnamed') + ' <span class="apst">not yet a case</span>';
+    ? '<button type="button" class="lnk" data-open="' +
+        c.id +
+        '">' +
+        esc(names(c)) +
+        cno(c) +
+        '</button>' +
+        by
+    : esc(a.who || 'Unnamed') + ' <span class="apst">not yet a case</span>' + by;
 }
 function apLabel(c) {
   return names(c);

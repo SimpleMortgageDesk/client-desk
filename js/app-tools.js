@@ -1041,6 +1041,12 @@ function renderSide() {
     ' title="' +
     esc(tabTip('assets')) +
     '">My Properties and Cars</button>';
+  var recordsBtn =
+    '<button type="button" class="sbtn" data-v="myrecords"' +
+    (view === 'myrecords' ? ' aria-current="page"' : '') +
+    ' title="' +
+    esc(tabTip('myrecords')) +
+    '">My Records and Receipts</button>';
   var an2 = bizName() || profA().name || '',
     lm2 = (window.CD_loginMail && window.CD_loginMail()) || '';
   s.innerHTML =
@@ -1049,6 +1055,7 @@ function renderSide() {
     (lm2 ? '<span class="am">Logged in with<br><b>' + esc(lm2) + '</b></span>' : '') +
     '</div>' +
     (T.id === 'mortgage' ? '' : assetsBtn) +
+    recordsBtn +
     '<div class="sh"><b>Tools</b></div>' +
     items
       .map(function (i) {

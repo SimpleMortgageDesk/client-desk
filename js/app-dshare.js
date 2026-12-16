@@ -311,9 +311,11 @@ function dsMembers() {
         esc(fd(new Date(m.created).toISOString().slice(0, 10))) +
         '</span><span class="shdact"><button type="button" class="btn ghost sm" data-shdlink="' +
         esc(m.t) +
-        '">Link and new code</button><button type="button" class="btn ghost sm" data-shdoff="' +
+        '">' +
+        (m.code === false ? 'Show link' : 'Link and new code') +
+        '</button><button type="button" class="btn ghost sm" data-shdoff="' +
         esc(m.t) +
-        '">Switch off</button></span></div>'
+        '">Revoke access</button></span></div>'
       );
     })
     .join('');
@@ -345,9 +347,9 @@ function dshDraw() {
     '" style="flex:0 1 160px"><select id="shdDayK" aria-label="What happens on that day" style="flex:0 1 150px"><option value="x">Closed all day</option><option value="h">Own hours</option></select><input id="shdDayS" type="time" value="09:00" aria-label="Opens" style="flex:0 1 110px"><input id="shdDayE" type="time" value="17:00" aria-label="Closes" style="flex:0 1 110px"><button type="button" class="btn" data-shddayadd="1">Add day</button></div>' +
     '<h3>People who can book</h3><div id="shdMem">' +
     dsMembers() +
-    '</div><div class="shdadd"><input id="shdName" type="text" maxlength="40" placeholder="Their name, for example Sam" aria-label="Name of the person to give access to"><button type="button" class="btn" data-shdadd="1">Give access</button></div>' +
+    '</div><label class="tacb" style="margin-top:10px"><input type="checkbox" id="shdNeedCode"> Also ask for a 6-digit code (extra security). Not needed: the private link is enough.</label><div class="shdadd"><input id="shdName" type="text" maxlength="40" placeholder="Their name, for example Sam" aria-label="Name of the person to give access to"><button type="button" class="btn" data-shdadd="1">Give access</button></div>' +
     '<div id="shdShow"></div>' +
-    '<p class="muted" style="font-size:12.5px;margin-top:14px">Each person gets their own link and 6-digit code, so you can switch one off without affecting the others. They see only when you are busy or free, never who with. What they type about an appointment is locked on their device and only your app can open it. We cannot read it. A booking comes into this diary the next time the app is open.</p>';
+    '<p class="muted" style="font-size:12.5px;margin-top:14px">Each person gets their own private link, so you can revoke one person’s access without affecting the others. They see only when you are busy or free, never who with. What they type about an appointment is locked on their device and only your app can open it. We cannot read it. A booking comes into this diary the next time the app is open.</p>';
 }
 function dsOpenWin() {
   dsClose();
@@ -370,15 +372,18 @@ function dsReveal(m, pin) {
       m.label +
       ', here is the link to our diary: ' +
       link +
-      '\nYour code to open it is ' +
-      pin +
+      (pin ? '\nYour code to open it is ' + pin : '') +
       '\nYou can see when we are free and book appointments.';
   box.innerHTML =
     '<div class="shdnew"><b>Send this to ' +
     esc(m.label) +
-    '</b><p class="muted">The code is shown only now. If it is lost, make a new one.</p><div class="shdcode">' +
-    esc(pin) +
-    '</div><textarea id="shdMsg" readonly rows="4" aria-label="Message to send">' +
+    '</b>' +
+    (pin
+      ? '<p class="muted">The code is shown only now. If it is lost, make a new one.</p><div class="shdcode">' +
+        esc(pin) +
+        '</div>'
+      : '<p class="muted">No code is needed: the link opens the diary. Only send it to the person it is for. You can revoke their access at any time.</p>') +
+    '<textarea id="shdMsg" readonly rows="4" aria-label="Message to send">' +
     esc(text) +
     '</textarea><div class="shdact"><button type="button" class="btn" data-shdcopy="1">Copy message</button><a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=' +
     encodeURIComponent(text) +
@@ -388,7 +393,9 @@ function dsReveal(m, pin) {
 }
 async function dsAdd(name, m0) {
   var m = m0 || { t: rcptNew(), label: name, created: Date.now(), revoked: false },
-    pin = dsPin();
+    need = m0 ? m0.code !== false : !!(document.getElementById('shdNeedCode') || {}).checked,
+    pin = need ? dsPin() : '';
+  m.code = need;
   dsKey();
   var r = await dsCall({ action: 'add', t: m.t, label: m.label, pin: pin });
   if (!r.ok) {
@@ -474,18 +481,21 @@ document.addEventListener('click', function (e) {
     if (m2) {
       if (!off.classList.contains('armed')) {
         off.classList.add('armed');
-        off.textContent = 'Confirm: switch off ' + m2.label;
+        off.textContent = 'Confirm: revoke ' + m2.label + '’s access';
         return;
       }
       dsCall({ action: 'revoke', t: m2.t }).then(function (r) {
         if (!r.ok) {
-          toast('Could not switch that off. Check your connection and try again.');
+          toast('Could not revoke that. Check your connection and try again.');
           return;
         }
         m2.revoked = true;
         dsSave();
         dshDraw();
-        toast(m2.label + ' can no longer see or book the diary');
+        toast(
+          m2.label +
+            ' can no longer see or book your diary. Appointments they already booked stay in your diary.'
+        );
       });
     }
     return;

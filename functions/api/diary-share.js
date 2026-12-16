@@ -143,7 +143,8 @@ export async function onRequestPost({ request, env }) {
   if (a === 'add') {
     const t = clean(d.t, 40),
       pin = String(d.pin || '');
-    if (!CODE_RE.test(t) || !/^\d{6}$/.test(pin)) return json({ error: 'bad request' }, 400);
+    /* the 6-digit code is optional: with no code, the private link alone opens the diary */
+    if (!CODE_RE.test(t) || (pin !== '' && !/^\d{6}$/.test(pin))) return json({ error: 'bad request' }, 400);
     const row = await env.DB.prepare('SELECT owner FROM dsh_members WHERE token = ?1').bind(t).first();
     if (row && row.owner !== me.sub) return json({ error: 'taken' }, 409);
     if (!row) {
@@ -153,7 +154,7 @@ export async function onRequestPost({ request, env }) {
       if (n && n.n >= PER_OWNER_MEMBERS) return json({ error: 'too many people' }, 429);
     }
     const salt = await hex(me.sub + '|' + now + '|' + Math.random(), 16),
-      ph = await pinHash(salt, pin);
+      ph = pin === '' ? '' : await pinHash(salt, pin);
     if (row)
       await env.DB.prepare(
         'UPDATE dsh_members SET label = ?1, salt = ?2, pin_hash = ?3, revoked = 0, fails = 0, locked_until = 0 WHERE token = ?4'

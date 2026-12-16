@@ -14,7 +14,7 @@ for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:390
  ok(mode+': giving access without a name asks for the name',calls.filter(c=>c.action==='add').length===0);
  await p.fill('#shdName','Sam');await p.click('[data-shdadd]');await p.waitForTimeout(400);
  ok(mode+': in the demo, sharing is switched off and nothing is sent',calls.length===0&&/switched off in the demo/.test(await p.evaluate(()=>document.querySelector('#toast').textContent)));
- await p.evaluate(()=>{window.CD_DEMO=false;window.CD_idt=async()=>'x'.repeat(40)});await p.click('[data-shdadd]');await p.waitForTimeout(700);
+ await p.evaluate(()=>{window.CD_DEMO=false;window.CD_idt=async()=>'x'.repeat(40)});await p.check('#shdNeedCode');await p.click('[data-shdadd]');await p.waitForTimeout(700);
  const add=calls.filter(c=>c.action==='add')[0];
  ok(mode+': giving access sends a private code, the name and a 6-digit code to our server',!!add&&/^[a-z0-9]{12}$/.test(add.t)&&add.label==='Sam'&&/^\d{6}$/.test(add.pin),JSON.stringify(add));
  const shown=await p.evaluate(()=>({code:(document.querySelector('.shdcode')||{}).textContent,msg:(document.querySelector('#shdMsg')||{}).value,list:document.querySelector('#shdMem').innerText}));
@@ -30,6 +30,8 @@ for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:390
  await p.evaluate(()=>dsPull());await p.waitForTimeout(800);
  const ap=await p.evaluate(()=>apAll.filter(a=>a.id==='bk1')[0]||null);
  ok(mode+': a booking from the member becomes an appointment, marked who booked it',!!ap&&ap.who==='Alice Smith'&&ap.date===day&&ap.time==='10:00'&&ap.dur===60&&ap.bookedBy==='Sam'&&/Booked by Sam/.test(ap.notes)&&/07000 000123/.test(ap.notes),JSON.stringify(ap));
+ ok(mode+': the appointment shows the name of who booked it, as well as who it is with',await p.evaluate(a=>{const x=apAll.filter(y=>y.id==='bk1')[0];const h=apWhoHtml(x);return /Alice Smith/.test(h)&&/Booked online by Sam/.test(h)&&x.via==='shared-diary'},0));
+ ok(mode+': the button to take access away is called Revoke access',await p.evaluate(()=>/Revoke access/.test(document.querySelector('[data-shdoff]').textContent)));
  ok(mode+': then the app tells our server to delete it',calls.some(c=>c.action==='ack'&&c.ids.join()==='bk1'));
  // a booking that cannot be opened is left for later
  pullItems=[{id:'bk2',label:'Sam',d:day,s:700,e:730,blob:'QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo',created:Date.now()}];
@@ -44,7 +46,13 @@ for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:390
  await p.click('[data-shdoff]');await p.waitForTimeout(150);
  ok(mode+': switching someone off asks for a confirming press',!calls.some(c=>c.action==='revoke')&&/Confirm/.test(await p.evaluate(()=>document.querySelector('[data-shdoff]').textContent)));
  await p.click('[data-shdoff]');await p.waitForTimeout(500);
- ok(mode+': then their link is switched off on our server and removed from the list',calls.some(c=>c.action==='revoke'&&c.t===add.t)&&/No one has access yet/.test(await p.evaluate(()=>document.querySelector('#shdMem').innerText)));
+ ok(mode+': then their link is revoked on our server and removed from the list',calls.some(c=>c.action==='revoke'&&c.t===add.t)&&/No one has access yet/.test(await p.evaluate(()=>document.querySelector('#shdMem').innerText)));
+ // a person given access with no code: the private link alone is enough
+ ok(mode+': the extra code box is off by default',await p.evaluate(()=>document.querySelector('#shdNeedCode')&&!document.querySelector('#shdNeedCode').checked));
+ await p.fill('#shdName','Pat');await p.click('[data-shdadd]');await p.waitForTimeout(700);
+ const add2=calls.filter(c=>c.action==='add'&&c.label==='Pat')[0];
+ const sh2=await p.evaluate(()=>({code:!!document.querySelector('.shdcode'),msg:(document.querySelector('#shdMsg')||{}).value||'',list:document.querySelector('#shdMem').innerText}));
+ ok(mode+': with no code ticked, no code is made or sent, and the message has only the link',!!add2&&add2.pin===''&&!sh2.code&&/\/diary#t=/.test(sh2.msg)&&!/code/i.test(sh2.msg)&&/Pat/.test(sh2.list)&&/Show link/.test(sh2.list),JSON.stringify([add2,sh2]).slice(0,300));
  ok(mode+': no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth));
  await p.screenshot({path:process.env.DSHOT?process.env.DSHOT+'-'+mode+'.png':'/dev/null'}).catch(()=>{});
  ok(mode+': no script errors',er.length===0,er.join('|'));

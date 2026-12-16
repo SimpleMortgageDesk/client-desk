@@ -854,3 +854,332 @@ document.addEventListener('keydown', function (e) {
     }
   }
 });
+
+/* ---------- My Records and Receipts: receipts and records the person photographs or uploads, each with a name. They go into
+   their own OneDrive or Google Drive, in Records and Receipts › Receipts or Records. The app keeps only the list (name, date, link). ---------- */
+var mrItems = [],
+  mrFilter = 'all',
+  mrKind = 'receipt',
+  mrBusy = false,
+  mrPend = null;
+var MR_ROOT = 'Records and Receipts';
+function mrSave(items) {
+  mrItems = items;
+  if (typeof setCol !== 'undefined' && setCol)
+    write('set-myrecords', function () {
+      return setCol.doc('myrecords').set({ items: items, updatedAt: Date.now() });
+    });
+  if (view === 'myrecords' && !$('#mrNameOv') && !$('#scOv')) render();
+}
+function mrSize(n) {
+  n = +n || 0;
+  return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+}
+function mrFolder(kind) {
+  return kind === 'record' ? 'Records' : 'Receipts';
+}
+function mrDest(kind) {
+  var w = (window.CD_files && window.CD_files.where && window.CD_files.where()) || 'your storage';
+  return w + ' › ' + MR_ROOT + ' › ' + mrFolder(kind);
+}
+function mrHtml() {
+  var all = mrItems.slice().sort(function (a, b) {
+      return (b.at || 0) - (a.at || 0);
+    }),
+    n = {
+      all: all.length,
+      receipt: all.filter(function (x) {
+        return x.kind !== 'record';
+      }).length,
+      record: all.filter(function (x) {
+        return x.kind === 'record';
+      }).length
+    },
+    list = all.filter(function (x) {
+      return mrFilter === 'all' || (mrFilter === 'record') === (x.kind === 'record');
+    }),
+    w = (window.CD_files && window.CD_files.where && window.CD_files.where()) || 'your file storage',
+    flt = function (k, l) {
+      return (
+        '<button type="button" class="btn ' +
+        (mrFilter === k ? '' : 'ghost ') +
+        'sm" data-mrf="' +
+        k +
+        '"' +
+        (mrFilter === k ? ' aria-pressed="true"' : ' aria-pressed="false"') +
+        '>' +
+        l +
+        ' (' +
+        n[k] +
+        ')</button>'
+      );
+    };
+  return (
+    '<div class="pagehead"><h1>My Records and Receipts</h1><span class="muted">Photograph or upload a receipt or a record, and give it a name</span></div>' +
+    '<section class="mrbox"><div class="mradd"><label class="f">What is it?<select id="mrKind"><option value="receipt"' +
+    (mrKind === 'receipt' ? ' selected' : '') +
+    '>Receipt</option><option value="record"' +
+    (mrKind === 'record' ? ' selected' : '') +
+    '>Record</option></select></label>' +
+    (dzTouch() ? '<button type="button" class="btn" data-mrcam="1">Take photo</button>' : '') +
+    '<button type="button" class="btn' +
+    (dzTouch() ? ' ghost' : '') +
+    '" data-mrup="1">Upload a photo or file</button></div>' +
+    '<p class="muted" style="margin:10px 0 0;font-size:12.5px">Saved in your own ' +
+    esc(w) +
+    ', in <b>' +
+    esc(MR_ROOT) +
+    '</b>. We cannot see them. Photos are saved as a PDF. Files up to 50 MB.</p>' +
+    '<p style="margin:8px 0 0;padding:7px 9px;background:#FBEFD2;color:#6b4700;border-radius:7px;font-size:12px"><b>Do not delete, move or rename the ' +
+    esc(MR_ROOT) +
+    ' folder in your ' +
+    esc(w) +
+    '.</b> Your records are kept there, and deleting them removes them from the app.</p></section>' +
+    '<div class="mrflt">' +
+    flt('all', 'All') +
+    flt('receipt', 'Receipts') +
+    flt('record', 'Records') +
+    '</div>' +
+    (list.length
+      ? '<ul class="mrlist">' +
+        list
+          .map(function (x) {
+            return (
+              '<li><div class="mrmain"><b>' +
+              esc(x.name || 'Untitled') +
+              '</b><span class="muted">' +
+              (x.kind === 'record' ? 'Record' : 'Receipt') +
+              ' · ' +
+              esc(fd(x.date || iso(TODAY))) +
+              (x.size ? ' · ' + mrSize(x.size) : '') +
+              '</span></div><div class="mract">' +
+              (x.url
+                ? '<a class="btn ghost sm" href="' +
+                  esc(x.url) +
+                  '" target="_blank" rel="noopener noreferrer">Open</a>'
+                : '') +
+              '<button type="button" class="btn ghost sm" data-mrrm="' +
+              esc(x.id) +
+              '">Delete</button></div></li>'
+            );
+          })
+          .join('') +
+        '</ul>'
+      : '<p class="muted" style="margin:14px 2px">' +
+        (all.length
+          ? 'Nothing in this list yet.'
+          : 'Nothing saved yet. Press Take photo or Upload to add your first one.') +
+        '</p>')
+  );
+}
+/* one file goes into the person's storage, then onto the list */
+function mrUpload(file, name, kind, cam) {
+  if (mrBusy) {
+    toast('Still saving the last one. Try again in a moment.');
+    return Promise.resolve();
+  }
+  if (!window.CD_files || !window.CD_files.can()) {
+    toast('Could not reach your file storage. Check you are online, then try again.');
+    return Promise.resolve();
+  }
+  if (!file.size) {
+    toast('That file is empty.');
+    return Promise.resolve();
+  }
+  if (file.size > window.CD_files.max) {
+    toast('That file is over 50 MB. Choose a smaller file.');
+    return Promise.resolve();
+  }
+  kind = kind === 'record' ? 'record' : 'receipt';
+  var oext = (/\.[A-Za-z0-9]{1,8}$/.exec(file.name) || [''])[0].toLowerCase(),
+    shown =
+      String(name || '')
+        .trim()
+        .slice(0, 80) || (kind === 'record' ? 'Record ' : 'Receipt ') + fd(iso(TODAY)),
+    sent = null;
+  mrBusy = true;
+  toast('Saving ' + shown + '…', true);
+  return rcPrep(file)
+    .then(function (pp) {
+      var blob = pp.blob,
+        ext = pp.ext || oext,
+        d = new Date(),
+        z = function (n) {
+          return String(n).padStart(2, '0');
+        },
+        fname = (pfClean(shown, 100) || 'Document') + ext;
+      sent = blob;
+      if (
+        mrItems.some(function (x) {
+          return String(x.file || '').toLowerCase() === fname.toLowerCase() && x.kind === kind;
+        })
+      )
+        fname =
+          fname.slice(0, fname.length - ext.length) +
+          ' (added ' +
+          z(d.getHours()) +
+          z(d.getMinutes()) +
+          z(d.getSeconds()) +
+          ')' +
+          ext;
+      if (blob.size > window.CD_files.max) throw { big: true };
+      return window.CD_files.upload(mrFolder(kind), fname, blob, undefined, MR_ROOT);
+    })
+    .then(
+      function (res) {
+        mrBusy = false;
+        mrSave(
+          mrItems.concat([
+            {
+              id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+              name: shown,
+              kind: kind,
+              file: res.name,
+              url: res.url,
+              fid: res.id,
+              size: sent.size,
+              at: Date.now(),
+              date: iso(TODAY)
+            }
+          ])
+        );
+        toast('Saved: ' + shown);
+      },
+      function (e) {
+        mrBusy = false;
+        toast(e && e.big ? 'That file is over 50 MB. Choose a smaller file.' : dzErr(e));
+      }
+    );
+}
+/* a file that is not a photo (PDF, Word, ...) is named in a small window, then saved */
+function mrAsk(file, kind) {
+  mrPend = { file: file, kind: kind };
+  var base = String(file.name || '')
+    .replace(/\.[A-Za-z0-9]{1,8}$/, '')
+    .replace(/[_]+/g, ' ')
+    .slice(0, 80);
+  overlay(
+    'mrNameOv',
+    '<div class="dhd"><h2>Name this ' +
+      (kind === 'record' ? 'record' : 'receipt') +
+      '</h2></div><p class="scdest"><b>Will be saved to:</b> ' +
+      esc(mrDest(kind)) +
+      '</p><label class="f" style="margin:0 0 10px">Name<input id="mrName" type="text" maxlength="80" autocomplete="off" placeholder="For example: Boiler repair receipt" value="' +
+      esc(base) +
+      '"></label><div class="add" style="justify-content:flex-end;margin:6px 0 0"><button type="button" class="btn ghost" data-mrncancel="1">Cancel</button><button type="button" class="btn" data-mrnsave="1">Save</button></div>'
+  );
+  var i = $('#mrName');
+  if (i) {
+    i.focus();
+    i.select();
+  }
+}
+function mrPick(cam) {
+  if (!window.CD_files || !window.CD_files.can()) {
+    toast('Could not reach your file storage. Check you are online, then try again.');
+    return;
+  }
+  var kind = mrKind,
+    inp = document.createElement('input');
+  inp.type = 'file';
+  inp.id = 'mrFile';
+  inp.accept = cam
+    ? 'image/*'
+    : '.pdf,.jpg,.jpeg,.png,.heic,.webp,.doc,.docx,.xls,.xlsx,.txt,image/*,application/pdf';
+  if (cam) inp.setAttribute('capture', 'environment');
+  if (!cam) inp.multiple = true;
+  inp.style.display = 'none';
+  var old = $('#mrFile');
+  if (old) old.remove();
+  document.body.appendChild(inp);
+  inp.addEventListener('change', function () {
+    var files = [].slice.call(inp.files || []);
+    inp.remove();
+    if (!files.length) return;
+    var imgs = files.filter(scIsImg);
+    if (imgs.length) {
+      if (imgs.length < files.length)
+        toast('Only the photos were used. Upload a PDF or Word file on its own.');
+      scOpen({
+        files: imgs,
+        source: cam ? 'camera' : 'file',
+        dest: mrDest(kind),
+        ask: 'Name',
+        hint: 'For example: Boiler repair receipt',
+        done: function (f, th, named) {
+          mrUpload(f, named ? f.name.replace(/\.pdf$/i, '') : '', kind, cam);
+        },
+        fallback: function (f) {
+          mrAsk(f, kind);
+        }
+      });
+    } else if (files.length > 1) toast('Choose one PDF or Word file at a time.');
+    else mrAsk(files[0], kind);
+  });
+  inp.click();
+}
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var b;
+  if (t.closest('[data-mrcam]')) {
+    mrPick(true);
+    return;
+  }
+  if (t.closest('[data-mrup]')) {
+    mrPick(false);
+    return;
+  }
+  if ((b = t.closest('[data-mrf]'))) {
+    mrFilter = b.getAttribute('data-mrf');
+    render();
+    return;
+  }
+  if (t.closest('[data-mrncancel]')) {
+    mrPend = null;
+    closeOv('mrNameOv');
+    return;
+  }
+  if (t.closest('[data-mrnsave]')) {
+    var p = mrPend,
+      nm = ($('#mrName') || {}).value || '';
+    mrPend = null;
+    closeOv('mrNameOv');
+    if (p) mrUpload(p.file, nm, p.kind, false);
+    return;
+  }
+  if ((b = t.closest('[data-mrrm]'))) {
+    var id = b.getAttribute('data-mrrm'),
+      it = mrItems.filter(function (x) {
+        return x.id === id;
+      })[0];
+    if (!it) return;
+    if (!b.classList.contains('armed')) {
+      b.classList.add('armed');
+      b.textContent = 'Delete?';
+      return;
+    }
+    fileDelete(it.fid).then(function (r) {
+      if (r === 'offline' || r === 'fail') {
+        toast(delFailMsg(r));
+        return;
+      }
+      mrSave(
+        mrItems.filter(function (x) {
+          return x.id !== id;
+        })
+      );
+      toast(delTell(r));
+    });
+  }
+});
+document.addEventListener('change', function (e) {
+  if (e.target && e.target.id === 'mrKind') mrKind = e.target.value === 'record' ? 'record' : 'receipt';
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' && e.target && e.target.id === 'mrName') {
+    e.preventDefault();
+    var b = document.querySelector('[data-mrnsave]');
+    if (b) b.click();
+  }
+});

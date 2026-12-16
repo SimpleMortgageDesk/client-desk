@@ -293,6 +293,9 @@
           } catch (e) {}
         }
       });
+    } else if (T && K) {
+      /* a link made without a 6-digit code opens straight away; one that needs a code fails here and the code box stays */
+      load().catch(function () {});
     }
   } catch (e) {}
 })();

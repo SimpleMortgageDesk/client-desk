@@ -43,6 +43,16 @@ r=await view({t:TOK2,pin:PIN});t('an unknown link is refused the same way',r.sta
 r=await view({t:TOK,pin:PIN},{Origin:'https://evil.example'});t('another website cannot look',r.status===403);
 r=await view({t:TOK,pin:PIN});let j=await r.json();t('the right code shows the hours and busy times',r.status===200&&j.biz==='Test Mortgages'&&j.busy.some(b=>b.d===tmr&&b.s===600)&&j.label==='Sam'&&j.hours['1'][0]===540);
 t('only times are sent (no names or titles)',!JSON.stringify(j).match(/title|name|client|note/i));
+// ---- a link made without a 6-digit code opens with the private link alone
+const TOK3='qrstuvwxyz67';
+r=await share({action:'add',t:TOK3,label:'Pat',pin:''},jwt({}));t('the owner can give access with no code',r.status===200&&d.prepare('SELECT pin_hash FROM dsh_members WHERE token=?').get(TOK3).pin_hash==='');
+r=await share({action:'add',t:'qrstuvwxy678',label:'Bad',pin:'12'},jwt({}));t('a code that is not 6 digits is still refused',r.status===400);
+r=await view({t:TOK3});t('a link with no code opens without one',r.status===200);
+r=await view({t:TOK3,pin:'123456'});t('and still opens if a code is sent',r.status===200);
+r=await view({t:TOK});t('a link that needs a code is still refused without it',r.status===403);
+r=await view({t:'unknownlink12'});t('an unknown link is refused',r.status===403);
+r=await share({action:'revoke',t:TOK3},jwt({}));r=await view({t:TOK3});t('a revoked link with no code stops working',r.status===403);
+d.prepare('DELETE FROM dsh_members WHERE token=?').run(TOK3);
 // ---- days that differ from the usual week
 r=await share({action:'publish',snap:{...snap,days:{[day3]:[],[tmr]:[660,720],'junk':[],[far]:[700,600]}}},jwt({}));t('the owner publishes a closed day and a day with its own hours',r.status===200);
 r=await view({t:TOK,pin:PIN});j=await r.json();t('the member is sent the different days, and rubbish is dropped',r.status===200&&Array.isArray(j.days[day3])&&j.days[day3].length===0&&j.days[tmr][0]===660&&!('junk' in j.days)&&!(far in j.days),JSON.stringify(j.days));

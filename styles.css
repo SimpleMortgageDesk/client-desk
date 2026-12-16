@@ -288,6 +288,7 @@ table.nt th{font-weight:600;background:var(--surface2)}
 .aptm{min-width:52px;font-family:var(--mono);font-size:12px}.aptm b{display:block;font-size:14px}
 .apbody{flex:1;min-width:0;overflow-wrap:anywhere}.apact{display:flex;flex-direction:column;gap:4px}
 .apst{font-size:11px;padding:1px 6px;border-radius:9px;background:var(--line);margin-left:6px}
+.apby{background:#DDF1E7;color:#0a5a3a;font-weight:600}
 #apOv{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
 .apm{background:var(--surface);border:1px solid var(--line);border-radius:10px;width:100%;padding:16px}
 .apm h2{margin:0 0 10px;font-size:18px}
@@ -1599,3 +1600,11 @@ span.lenb{display:block}
 .shdcode{font-size:34px;font-weight:800;letter-spacing:.3em;margin:6px 0 10px;font-variant-numeric:tabular-nums}
 .shdnew textarea{width:100%;font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit;margin-bottom:10px}
 .shdnew .shdact{display:flex;gap:8px;flex-wrap:wrap}
+.mrbox{background:var(--card,#fff);border:1px solid var(--line,#D4DBDF);border-radius:12px;padding:14px;margin:10px 0}
+.mradd{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.mradd .f{margin:0;min-width:150px}
+.mrflt{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
+.mrlist{list-style:none;margin:6px 0;padding:0;display:grid;gap:8px}
+.mrlist li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--card,#fff);border:1px solid var(--line,#D4DBDF);border-radius:10px;padding:10px 12px}
+.mrmain{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 220px;overflow-wrap:anywhere}
+.mract{display:flex;gap:8px}

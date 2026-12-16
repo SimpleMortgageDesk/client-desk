@@ -50,7 +50,8 @@ function renderNav() {
       ['appointments', 'Calendar'],
       ['notebook', 'Notebook'],
       ['birthdays', 'Birthdays'],
-      ['marketing', 'Marketing']
+      ['marketing', 'Marketing'],
+      ['myrecords', 'My Records and Receipts']
     ];
   /* accountants and mortgage advisers: ask a new client for documents straight from the top menu */
   if (rcptOn(T.id) && !T.tenancyMode) {
@@ -94,9 +95,11 @@ function renderNav() {
     tdc = allTasks().filter(function (x) {
       return trBucket(x) === 'over';
     }).length;
-  if (!T.tenancyMode && !mgNav) items.unshift(['assets', 'My Properties and Cars']);
+  if (!T.tenancyMode && !mgNav)
+    items.unshift(['assets', 'My Properties and Cars'], ['myrecords', 'My Records and Receipts']);
   var tools = {
     assets: T.tenancyMode ? 0 : 1,
+    myrecords: T.tenancyMode ? 0 : 1,
     logout: 1,
     tradesmen: 1,
     invoices: 1,
@@ -139,7 +142,8 @@ function renderNav() {
         'notebook',
         'birthdays',
         'marketing',
-        'assets'
+        'assets',
+        'myrecords'
       ],
       rank = function (i) {
         var x = ORD.indexOf(i[0]);
@@ -158,6 +162,21 @@ function renderNav() {
       })
       .sort(function (a, b) {
         return rank(a) - rank(b);
+      });
+  }
+  /* landlords: To do, Reminders, My Properties and Cars, then My Records and Receipts */
+  if (T.tenancyMode) {
+    items = items.concat([['myrecords', 'My Records and Receipts']]);
+    var LRK = { todo: 0, reminders: 1, assets: 2, myrecords: 3, tasks: 4 };
+    items = items
+      .map(function (i, ix) {
+        return { i: i, r: i[0] in LRK ? LRK[i[0]] : 5, ix: ix };
+      })
+      .sort(function (a, b) {
+        return a.r - b.r || a.ix - b.ix;
+      })
+      .map(function (x) {
+        return x.i;
       });
   }
   if (T.tenancyMode)
@@ -1007,7 +1026,8 @@ function render() {
       bdTplRender();
     }
     bdRender();
-  } else if (view === 'appointments') v.innerHTML = apHTML();
+  } else if (view === 'myrecords') v.innerHTML = mrHtml();
+  else if (view === 'appointments') v.innerHTML = apHTML();
   else if (view === 'clients') {
     if (!$('#clList') || !v.contains($('#clList'))) v.innerHTML = clShell();
     clRender();
@@ -1088,6 +1108,7 @@ function tabTip(v) {
       tradesmen: 'The tradespeople you use for repairs and jobs.',
       gendocs: 'Make tenancy agreements and reports.',
       bookappt: 'Book an appointment.',
+      myrecords: 'Receipts and records you photograph or upload, each with a name, kept in your own storage.',
       sharediary: 'Let people see when you are free and book a time with you.',
       readdoc: 'Read a document or a photo of one on this device.',
       acctset: 'Your details, business settings and security.',

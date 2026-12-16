@@ -673,5 +673,15 @@
   "name": "calmerge",
   "file": "calmerge.js",
   "kind": "browser"
+ },
+ {
+  "name": "dnocode",
+  "file": "dnocode.js",
+  "kind": "browser"
+ },
+ {
+  "name": "myrecords",
+  "file": "myrecords.js",
+  "kind": "browser"
  }
 ]

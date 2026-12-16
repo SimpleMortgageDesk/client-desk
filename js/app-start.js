@@ -48,6 +48,11 @@ claude.use('db').then(function (d) {
         return x.id === 'cars';
       })[0];
       carItems = (d && d.data().items) || [];
+      var dr = s.docs.filter(function (x) {
+        return x.id === 'myrecords';
+      })[0];
+      mrItems = (dr && dr.data().items) || [];
+      if (view === 'myrecords' && !$('#mrNameOv') && !$('#scOv') && !mrBusy) render();
       if ((view === 'assets' || view === 'mycar') && !$('#carOv')) render();
       renderRem();
       renderSide();
