@@ -32,6 +32,7 @@ var FILES = [
   'js/app-agreements.js',
   'js/app-property.js',
   'js/app-rent.js',
+  'js/app-scan.js',
   'js/app-receipts.js',
   'js/app-leases.js',
   'js/app-assets.js',

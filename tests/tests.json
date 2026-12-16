@@ -683,5 +683,15 @@
   "name": "myrecords",
   "file": "myrecords.js",
   "kind": "browser"
+ },
+ {
+  "name": "livecam",
+  "file": "livecam.js",
+  "kind": "browser"
+ },
+ {
+  "name": "campages",
+  "file": "campages.js",
+  "kind": "browser"
  }
 ]

@@ -242,7 +242,8 @@
     list
       .reduce(function (chain, f) {
         return chain.then(function () {
-          return shrink(f).then(function (s) {
+          /* crop each photo to the document first (the photo itself when no clear document is found) */
+          return (window.scCropFile ? scCropFile(f) : Promise.resolve(f)).then(shrink).then(function (s) {
             shots.push(s);
           });
         });
@@ -263,6 +264,13 @@
   $('pick').addEventListener('change', function (e) {
     add(e.target.files);
     e.target.value = '';
+  });
+  /* Take a photo opens the live camera (a border round the document) where the phone allows it; otherwise the phone's own camera app */
+  $('camBtn').addEventListener('click', function (e) {
+    if (window.camOk && camOk()) {
+      e.preventDefault();
+      $('cam').click();
+    }
   });
   ['camBtn', 'pickBtn'].forEach(function (id) {
     $(id).addEventListener('keydown', function (e) {

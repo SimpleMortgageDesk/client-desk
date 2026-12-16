@@ -213,7 +213,25 @@ function dsPick(id, k, cam) {
   inp.addEventListener('change', function () {
     var f = inp.files && inp.files[0];
     inp.remove();
-    if (f) dsSend(id, k, f, cam);
+    if (!f) return;
+    /* a photo is scanned like every other photo in the app: cropped to the document and saved as one PDF, with a name */
+    if (scIsImg(f)) {
+      var sj = dsSubj(id),
+        w = (window.CD_files && window.CD_files.where && window.CD_files.where()) || 'your storage';
+      scOpen({
+        files: [f],
+        source: cam ? 'camera' : 'file',
+        dest: w + ' › ' + dsRoot(id) + ' › ' + (sj ? dsFolder(id, sj) : ''),
+        ask: k === 'other' ? 'Document name' : '',
+        hint: 'For example: Boiler service 2026',
+        done: function (pf, th, named) {
+          dsSend(id, k, pf, !named);
+        },
+        fallback: function (pf) {
+          dsSend(id, k, pf, cam);
+        }
+      });
+    } else dsSend(id, k, f, cam);
   });
   inp.click();
 }
