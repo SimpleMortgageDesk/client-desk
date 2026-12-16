@@ -125,7 +125,7 @@ function renderNav() {
   /* every other trade: the top menu is just Today, the main list and (where it has one) Appointments;
      everything else is in the tools menu (the side menu on a computer, the same Menu button on a phone) */
   if (!T.tenancyMode && !mgNav) {
-    var topKeep = { tasks: 1, cases: 1, appointments: 1, rcptnew: 1, calculator: T.calTab ? 1 : 0 },
+    var topKeep = { tasks: 1, cases: 1, rcptnew: 1, calculator: T.calTab ? 1 : 0 },
       ORD = [
         'tasks',
         'cases',
@@ -150,7 +150,11 @@ function renderNav() {
     });
     items = items
       .map(function (i) {
-        return i[0] === 'tasks' ? ['tasks', 'Today'] : i;
+        return i[0] === 'tasks'
+          ? ['tasks', 'Today']
+          : i[0] === 'appointments'
+            ? ['appointments', 'Calendar']
+            : i;
       })
       .sort(function (a, b) {
         return rank(a) - rank(b);
@@ -172,6 +176,12 @@ function renderNav() {
           .concat([['acctset', 'Settings']])
           .concat(NAV_MQ && NAV_MQ.matches ? [['logout', 'Log out']] : [])
       );
+  /* landlords on a computer: the Calendar is in the left menu only */
+  var calSide = T.tenancyMode && !(NAV_MQ && NAV_MQ.matches);
+  if (calSide)
+    items = items.filter(function (i) {
+      return i[0] !== 'tasks';
+    });
   var mk = function (list) {
     return list
       .map(function (i) {

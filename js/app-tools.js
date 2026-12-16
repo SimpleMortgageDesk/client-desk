@@ -992,6 +992,10 @@ function renderSide() {
       '" data-v="notebook"' +
       (view === 'notebook' ? ' aria-current="page"' : '') +
       '>Notebook</button><button type="button" class="sbtn" title="' +
+      esc(tabTip('tasks')) +
+      '" data-v="tasks"' +
+      (view === 'tasks' ? ' aria-current="page"' : '') +
+      '>Calendar</button><button type="button" class="sbtn" title="' +
       esc(tabTip('bookappt')) +
       '" data-bookappt="1">Book appointment</button>' +
       '<button type="button" class="sbtn" title="' +
@@ -1007,6 +1011,7 @@ function renderSide() {
   var items = toolItems(
     T.calTab
       ? [
+          ['appointments', 'Calendar'],
           ['invoices', 'Quotes & invoices'],
           ['notebook', 'Notebook'],
           ['birthdays', 'Birthdays'],
@@ -1020,6 +1025,7 @@ function renderSide() {
             ['marketing', 'Marketing']
           ]
         : [
+            ['appointments', 'Calendar'],
             ['todo', 'To do'],
             ['reminders', 'Reminders'],
             ['invoices', 'Quotes & invoices'],
@@ -1058,6 +1064,11 @@ function renderSide() {
             ? '<span class="badge" style="background:#fde4ee;color:#c2185b">' + bt + ' today</span>'
             : '') +
           (i[0] === 'todo' && tdDue() ? '<span class="badge">' + tdDue() + ' today</span>' : '') +
+          (i[0] === 'appointments' && apTodayN()
+            ? '<span class="badge" style="background:var(--accent-soft,#dbe9f8);color:var(--side-ink,var(--accent))">' +
+              apTodayN() +
+              ' today</span>'
+            : '') +
           '</button>'
         );
       })

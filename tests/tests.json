@@ -663,5 +663,15 @@
   "name": "dsside",
   "file": "dsside.js",
   "kind": "browser"
+ },
+ {
+  "name": "dsdays",
+  "file": "dsdays.js",
+  "kind": "browser"
+ },
+ {
+  "name": "calmerge",
+  "file": "calmerge.js",
+  "kind": "browser"
  }
 ]

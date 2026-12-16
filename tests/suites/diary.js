@@ -5,7 +5,8 @@ const iso=d=>d.toISOString().slice(0,10);
 const today=iso(new Date()),tmr=iso(new Date(Date.now()+864e5));
 const KEY='AAAAAAAAAAAAAAAAAAAAAA',TOK='abcdefghjk23';
 const hours={};for(let w=0;w<7;w++)hours[w]=[540,720];
-const view={label:'Sam',biz:'Test Mortgages',tz:'Europe/London',slot:30,notice:0,horizon:28,hours,today,nowMin:0,busy:[{d:tmr,s:570,e:600}]};
+const d3=iso(new Date(Date.now()+3*864e5)),d4=iso(new Date(Date.now()+4*864e5));
+const view={label:'Sam',biz:'Test Mortgages',tz:'Europe/London',slot:30,notice:0,horizon:28,hours,days:{[d3]:[],[d4]:[600,660]},today,nowMin:0,busy:[{d:tmr,s:570,e:600}]};
 for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:375,height:700}]]){
  const ctx=await b.newContext({viewport:vp,serviceWorkers:'block'});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
  const calls=[];let wrong=0;
@@ -22,6 +23,8 @@ for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:375
  const t2=await p.evaluate(d=>[...document.querySelectorAll('.slot')].filter(x=>x.dataset.d===d).map(x=>+x.dataset.s),tmr);
  const bkd=await p.evaluate(()=>{const b=[...document.querySelectorAll('.slot.booked')];return {n:b.length,txt:b[0]&&b[0].innerText,dis:b[0]&&b[0].disabled,hasD:b[0]&&b[0].hasAttribute('data-d'),t:b[0]&&b[0].childNodes[0].textContent}});
  ok(mode+': a time that is taken stays in the list, greyed out and marked Booked, and cannot be pressed',bkd.n===1&&/Booked/.test(bkd.txt)&&bkd.dis&&!bkd.hasD&&bkd.t==='09:30',JSON.stringify(bkd));
+ const dn=await p.evaluate(()=>{const ds=[...document.querySelectorAll('.day')];return {n:ds.length,closed:ds.map((x,i)=>/Closed/.test(x.innerText)?i:-1).filter(x=>x>=0),own:[...ds[4].querySelectorAll('.slot')].map(x=>x.innerText.replace(/\n.*/s,''))}});
+ ok(mode+': a day that is closed shows Closed, and a day with its own hours follows them',JSON.stringify(dn.closed)==='[3]'&&JSON.stringify(dn.own)==='["10:00","10:30"]',JSON.stringify(dn));
  ok(mode+': the diary opens with the business name and a greeting',s.biz==='Test Mortgages'&&/Sam/.test(s.hi)&&s.slots>0,JSON.stringify(s));
  ok(mode+': a busy time is not offered, free times either side are',!t2.includes(570)&&t2.includes(540)&&t2.includes(600),JSON.stringify(t2));
  await p.click('.slot[data-d="'+tmr+'"][data-s="600"]');await p.waitForTimeout(200);

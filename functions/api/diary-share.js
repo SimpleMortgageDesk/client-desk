@@ -88,6 +88,15 @@ export function cleanSnap(s) {
     if (b && isDate(b.d) && whole(b.s, 0, 1435) && whole(b.e, 5, 1440) && b.e > b.s)
       busy.push({ d: b.d, s: b.s, e: b.e });
   }
+  /* days that differ from the usual week: [] means closed all day, [from, to] means their own hours */
+  const days = {};
+  if (s.days && typeof s.days === 'object') {
+    for (const [d, v] of Object.entries(s.days).slice(0, 400)) {
+      if (!isDate(d) || !Array.isArray(v)) continue;
+      if (v.length === 0) days[d] = [];
+      else if (whole(v[0], 0, 1435) && whole(v[1], 5, 1440) && v[1] > v[0]) days[d] = [v[0], v[1]];
+    }
+  }
   const slot = [15, 20, 30, 45, 60, 90].includes(+s.slot) ? +s.slot : 30;
   let tz = clean(s.tz, 60);
   try {
@@ -102,6 +111,7 @@ export function cleanSnap(s) {
     notice: whole(+s.notice, 0, 168) ? +s.notice : 2,
     horizon: whole(+s.horizon, 1, MAX_HORIZON) ? +s.horizon : 92,
     hours,
+    days,
     busy
   };
 }

@@ -13,19 +13,19 @@ for(const [mode,o] of [['desk',{viewport:{width:1300,height:900}}],['phone',{...
   apCol.doc('x3').set({who:'Old untagged',type:'Visit',date:d,time:'15:00',dur:30,status:'booked',updatedAt:1,created:1})},[t0,t1]);
  await p.waitForFunction(()=>apAll.length>=4);await p.waitForTimeout(300);
  const n0=await names();
- ok(mode+': in '+t0+' its own and the old untagged appointment show',n0.includes('First trade client')&&n0.includes('Old untagged')&&!n0.includes('Second trade client'),JSON.stringify(n0));
+ ok(mode+': in '+t0+' the calendar is one: both trades\' appointments and the old untagged one show',n0.includes('First trade client')&&n0.includes('Old untagged')&&n0.includes('Second trade client'),JSON.stringify(n0));
  await p.evaluate(t=>switchTrade(t),t1);await p.waitForTimeout(700);
  const n1=await names();
- ok(mode+': in '+t1+' only its own shows',n1.includes('Second trade client')&&!n1.includes('First trade client')&&!n1.includes('Old untagged'),JSON.stringify(n1));
+ ok(mode+': in '+t1+' the same one calendar shows everything',n1.includes('Second trade client')&&n1.includes('First trade client')&&n1.includes('Old untagged'),JSON.stringify(n1));
  // the calendar page shows the same
  await p.evaluate(()=>{const b=[...document.querySelectorAll('[data-v="appointments"]')].find(x=>x.getClientRects().length);if(b)b.click();else{view='appointments';render()}});await p.waitForTimeout(600);
- ok(mode+': the calendar page of '+t1+' does not show the other trade\'s clients',await p.evaluate(()=>!/First trade client|Old untagged/.test(document.getElementById('view').innerText)));
+ ok(mode+': the calendar page of '+t1+' shows the other trade\'s clients too',await p.evaluate(()=>/First trade client/.test(document.getElementById('view').innerText)&&/Second trade client/.test(document.getElementById('view').innerText)));
  // a new booking is tagged with the trade it was made in and the diary still warns about a clash across trades
  await p.evaluate(()=>{const d=iso(new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()+3));window.__d=d});
  const clash=await p.evaluate(()=>{const d=window.__d;const x=apAll.filter(a=>a.date===d&&a.time==='10:00'&&(a.status||'booked')==='booked');return x.length});
  ok(mode+': every appointment is still in the one diary (apAll) for clash checks',clash===1);
  await p.evaluate(t=>switchTrade(t),t0);await p.waitForTimeout(700);
  const n2=await names();
- ok(mode+': back in '+t0+' the first trade\'s appointments return',n2.includes('First trade client')&&!n2.includes('Second trade client'),JSON.stringify(n2));
+ ok(mode+': back in '+t0+' everything is still there',n2.includes('First trade client')&&n2.includes('Second trade client'),JSON.stringify(n2));
  ok(mode+': no script errors',er.length===0,er.join('|'));await p.close()}
 console.log(R.filter(x=>!x).length+' failed of '+R.length);await b.close()})();

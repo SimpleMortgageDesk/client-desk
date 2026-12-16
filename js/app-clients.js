@@ -697,8 +697,9 @@ function currentCase() {
 }
 
 /* ---------- appointments ---------- */
-/* each trade has its own appointment calendar: an appointment belongs to the trade it was booked in, or to its record's trade,
-   and one with neither belongs to the main trade. apAll holds every appointment (they all share one Outlook calendar), appts the current trade's */
+/* one calendar for everything: a person with two trades sees the appointments of both in the same calendar (and the same
+   Outlook calendar). apAll holds every appointment; appts is the same list, kept as a separate name because the calendar code reads it.
+   An appointment still remembers the trade it was booked in (apTrade), which decides its types and wording. */
 function apTrade(a) {
   if (a.tr) return a.tr;
   var c =
@@ -709,9 +710,7 @@ function apTrade(a) {
   return c ? trOf(c) : MAIN_TRADE || T.id;
 }
 function setAppts() {
-  appts = apAll.filter(function (a) {
-    return apTrade(a) === T.id;
-  });
+  appts = apAll.slice();
 }
 var apCol = null,
   apAll = [],
@@ -898,7 +897,7 @@ function apHTML(home) {
   var h =
     (home
       ? ''
-      : '<div class="pagehead"><h1>Appointments</h1><span class="muted">Book and track client appointments</span><button type="button" class="btn ghost sm" data-shdopen="1" style="margin-left:auto">Share your diary</button></div>') +
+      : '<div class="pagehead"><h1>Appointments</h1><span class="muted">Book and track client appointments</span><button type="button" class="btn" data-shdopen="1" style="margin-left:auto">Share your diary</button></div>') +
     upTop +
     '<div class="apwrap"><div>';
   h +=
@@ -906,7 +905,7 @@ function apHTML(home) {
     first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) +
     '</h2><button type="button" class="btn ghost sm" data-apmonth="-1" aria-label="Previous month">‹ Prev</button><button type="button" class="btn ghost sm" data-apmonth="0">Today</button><button type="button" class="btn ghost sm" data-apmonth="1" aria-label="Next month">Next ›</button>' +
     (home
-      ? '<button type="button" class="btn ghost sm" data-shdopen="1" style="margin-left:auto">Share your diary</button><button type="button" class="btn" data-apnew="1">Book appointment</button>'
+      ? '<button type="button" class="btn" data-shdopen="1" style="margin-left:auto">Share your diary</button><button type="button" class="btn" data-apnew="1">Book appointment</button>'
       : '<button type="button" class="btn" data-apnew="1" style="margin-left:auto">Book appointment</button>') +
     '</div>';
   if (home && (T.tenancyMode || T.calTab)) {
@@ -1040,7 +1039,7 @@ function apHome() {
       (T.tenancyMode
         ? '<button type="button" class="btn ghost sm" data-hmtog="1">Calendar view</button>'
         : '') +
-      '<button type="button" class="btn ghost sm" data-shdopen="1" style="margin-left:auto">Share your diary</button><button type="button" class="btn" data-apnew="1">Book appointment</button></div>',
+      '<button type="button" class="btn" data-shdopen="1" style="margin-left:auto">Share your diary</button><button type="button" class="btn" data-apnew="1">Book appointment</button></div>',
     any = 0;
   for (var i = 0; i < 8; i++) {
     var di = addDays(tI, i),

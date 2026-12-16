@@ -85,9 +85,13 @@
     return { ok: r.ok, status: r.status, j: j };
   }
   /* the free start times of one day, from the opening hours, the busy times and the notice needed */
+  /* the opening hours of one date: a day that differs from the usual week (closed, or its own hours) wins over the weekday */
+  function hoursOf(d) {
+    if (D.days && Object.prototype.hasOwnProperty.call(D.days, d)) return D.days[d].length ? D.days[d] : null;
+    return D.hours[new Date(Date.parse(d + 'T00:00:00Z')).getUTCDay()];
+  }
   function freeStarts(d) {
-    var w = new Date(Date.parse(d + 'T00:00:00Z')).getUTCDay(),
-      h = D.hours[w],
+    var h = hoursOf(d),
       out = [];
     if (!h) return out;
     for (var s = h[0]; s + D.slot <= h[1]; s += D.slot) {
@@ -145,16 +149,14 @@
               })
               .join('') +
             '</div>'
-          : '<div class="none">' +
-            (D.hours[new Date(Date.parse(d + 'T00:00:00Z')).getUTCDay()] ? 'No free times' : 'Closed') +
-            '</div>') +
+          : '<div class="none">' + (hoursOf(d) ? 'No free times' : 'Closed') + '</div>') +
         '</div>';
     }
     $('days').innerHTML = html;
   }
   function chooseSlot(d, s) {
     pick = { d: d, s: s };
-    var h = D.hours[new Date(Date.parse(d + 'T00:00:00Z')).getUTCDay()],
+    var h = hoursOf(d),
       opts = '';
     for (var n = 1; n <= 4; n++) {
       var e = s + D.slot * n;

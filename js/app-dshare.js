@@ -25,6 +25,7 @@ function dsDefault() {
     slot: 30,
     notice: 2,
     horizon: 92,
+    days: {},
     hours: { 1: [540, 1020], 2: [540, 1020], 3: [540, 1020], 4: [540, 1020], 5: [540, 1020] },
     members: []
   };
@@ -118,6 +119,10 @@ function dsSnap() {
     notice: c.notice,
     horizon: dsHor(c),
     hours: c.hours,
+    days: Object.keys(c.days || {}).reduce(function (o, d) {
+      if (d >= t0 && d <= last) o[d] = c.days[d];
+      return o;
+    }, {}),
     busy: busy
   };
 }
@@ -263,6 +268,37 @@ function dsOpts(list, cur, fmt) {
     })
     .join('');
 }
+/* days that are different from the usual week: closed, or their own opening hours */
+function dsDayList() {
+  var c = dsGet(),
+    ks = Object.keys(c.days || {})
+      .filter(function (d) {
+        return d >= iso(TODAY);
+      })
+      .sort();
+  if (!ks.length) return '<p class="muted">None. Your usual week applies every day.</p>';
+  return ks
+    .map(function (d) {
+      var h = c.days[d];
+      return (
+        '<div class="shdmem"><b>' +
+        esc(
+          new Date(d + 'T12:00:00').toLocaleDateString('en-GB', {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric'
+          })
+        ) +
+        '</b><span class="muted">' +
+        (h && h.length ? 'open ' + dsHm(h[0]) + ' to ' + dsHm(h[1]) : 'closed all day') +
+        '</span><button type="button" class="btn ghost sm" data-shddayrm="' +
+        esc(d) +
+        '" style="margin-left:auto">Remove</button></div>'
+      );
+    })
+    .join('');
+}
 function dsMembers() {
   var l = dsActive();
   if (!l.length) return '<p class="muted">No one has access yet.</p>';
@@ -302,6 +338,11 @@ function dshDraw() {
       return Math.round(v / 30.5) + ' months';
     }) +
     '</select></label></div>' +
+    '<h3>Days that are different</h3><p class="muted">Close a day, or give it its own hours, without changing your usual week. For example a day off, or an early finish.</p><div id="shdDays">' +
+    dsDayList() +
+    '</div><div class="shdadd"><input id="shdDayD" type="date" aria-label="Date" min="' +
+    iso(TODAY) +
+    '" style="flex:0 1 160px"><select id="shdDayK" aria-label="What happens on that day" style="flex:0 1 150px"><option value="x">Closed all day</option><option value="h">Own hours</option></select><input id="shdDayS" type="time" value="09:00" aria-label="Opens" style="flex:0 1 110px"><input id="shdDayE" type="time" value="17:00" aria-label="Closes" style="flex:0 1 110px"><button type="button" class="btn" data-shddayadd="1">Add day</button></div>' +
     '<h3>People who can book</h3><div id="shdMem">' +
     dsMembers() +
     '</div><div class="shdadd"><input id="shdName" type="text" maxlength="40" placeholder="Their name, for example Sam" aria-label="Name of the person to give access to"><button type="button" class="btn" data-shdadd="1">Give access</button></div>' +
@@ -379,6 +420,34 @@ document.addEventListener('click', function (e) {
   }
   if (t.closest('[data-shdx]') || t.id === 'shdOv') {
     dsClose();
+    return;
+  }
+  if (t.closest('[data-shddayadd]')) {
+    var dv = (document.getElementById('shdDayD') || {}).value || '',
+      dk = (document.getElementById('shdDayK') || {}).value,
+      ds = apMin((document.getElementById('shdDayS') || {}).value),
+      de = apMin((document.getElementById('shdDayE') || {}).value);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dv) || dv < iso(TODAY)) {
+      toast('Pick the date first.');
+      return;
+    }
+    if (dk === 'h' && de < ds + 15) {
+      toast('The closing time must be after the opening time.');
+      return;
+    }
+    dsGet().days = dsGet().days || {};
+    dsGet().days[dv] = dk === 'h' ? [ds, de] : [];
+    dsSave();
+    dshDraw();
+    dsPublishSoon();
+    return;
+  }
+  var dr = t.closest('[data-shddayrm]');
+  if (dr) {
+    delete (dsGet().days || {})[dr.getAttribute('data-shddayrm')];
+    dsSave();
+    dshDraw();
+    dsPublishSoon();
     return;
   }
   var ad = t.closest('[data-shdadd]');

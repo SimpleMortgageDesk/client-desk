@@ -43,6 +43,15 @@ r=await view({t:TOK2,pin:PIN});t('an unknown link is refused the same way',r.sta
 r=await view({t:TOK,pin:PIN},{Origin:'https://evil.example'});t('another website cannot look',r.status===403);
 r=await view({t:TOK,pin:PIN});let j=await r.json();t('the right code shows the hours and busy times',r.status===200&&j.biz==='Test Mortgages'&&j.busy.some(b=>b.d===tmr&&b.s===600)&&j.label==='Sam'&&j.hours['1'][0]===540);
 t('only times are sent (no names or titles)',!JSON.stringify(j).match(/title|name|client|note/i));
+// ---- days that differ from the usual week
+r=await share({action:'publish',snap:{...snap,days:{[day3]:[],[tmr]:[660,720],'junk':[],[far]:[700,600]}}},jwt({}));t('the owner publishes a closed day and a day with its own hours',r.status===200);
+r=await view({t:TOK,pin:PIN});j=await r.json();t('the member is sent the different days, and rubbish is dropped',r.status===200&&Array.isArray(j.days[day3])&&j.days[day3].length===0&&j.days[tmr][0]===660&&!('junk' in j.days)&&!(far in j.days),JSON.stringify(j.days));
+const bk0=(o)=>book(Object.assign({t:TOK,pin:PIN,d:tmr,s:540,e:570,blob:BLOB},o));
+r=await bk0({d:day3,s:600,e:630});t('a closed day cannot be booked',r.status===409);
+r=await bk0({d:tmr,s:540,e:570});t('a time outside the day’s own hours cannot be booked',r.status===409);
+r=await bk0({d:tmr,s:660,e:690});j=await r.json();t('a time inside the day’s own hours can be booked',r.status===200&&j.ok);
+d.prepare('DELETE FROM dsh_book').run();
+r=await share({action:'publish',snap},jwt({}));t('the usual week is restored',r.status===200);
 // ---- the member books
 const bk=(o)=>book(Object.assign({t:TOK,pin:PIN,d:tmr,s:540,e:570,blob:BLOB},o));
 r=await bk({});j=await r.json();t('a free slot is booked',r.status===200&&j.ok&&d.prepare('SELECT COUNT(*) n FROM dsh_book').get().n===1);
@@ -74,7 +83,8 @@ const ids=j.items.map(x=>x.id);
 r=await share({action:'ack',ids:[ids[0]]},jwt({sub:'sub-2',preferred_username:'b@outlook.com'}));t('another owner cannot delete them',d.prepare('SELECT COUNT(*) n FROM dsh_book').get().n===2);
 r=await share({action:'ack',ids},jwt({}));t('once saved in the owner app they are deleted here',d.prepare('SELECT COUNT(*) n FROM dsh_book').get().n===0);
 // ---- today's notice, revoke
-r=await bk({d:today,s:S.localNow('Europe/London',Date.now()).m>1000?1020-60:540,e:S.localNow('Europe/London',Date.now()).m>1000?1020-30:570});t('a time inside the notice period today is refused or closed',r.status===409);
+const nowM=S.localNow('Europe/London',Date.now()).m,soonS=Math.min(1410,Math.ceil((nowM+30)/5)*5);
+r=await bk({d:today,s:soonS,e:soonS+30});t('a time inside the notice period today is refused or closed',r.status===409);
 r=await share({action:'revoke',t:TOK},jwt({sub:'sub-2',preferred_username:'b@outlook.com'}));r=await view({t:TOK,pin:PIN});t('another owner cannot revoke it',r.status===200);
 r=await share({action:'revoke',t:TOK},jwt({}));r=await view({t:TOK,pin:PIN});t('a revoked link no longer works',r.status===403);
 r=await bk({s:700,e:730});t('a revoked link cannot book',r.status===403);

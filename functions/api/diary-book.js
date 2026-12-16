@@ -33,7 +33,10 @@ export async function onRequestPost({ request, env }) {
   const ln = localNow(snap.tz, now);
   if (day < ln.d || day > addDays(ln.d, snap.horizon)) return json({ error: 'date' }, 409);
   if (day === ln.d && s < ln.m + snap.notice * 60) return json({ error: 'too soon' }, 409);
-  const h = snap.hours[weekday(day)];
+  /* a day that differs from the usual week (closed, or its own hours) overrides the weekday's hours */
+  const special =
+    snap.days && Object.prototype.hasOwnProperty.call(snap.days, day) ? snap.days[day] : undefined;
+  const h = special !== undefined ? (special.length ? special : null) : snap.hours[weekday(day)];
   if (!h || s < h[0] || e > h[1]) return json({ error: 'closed' }, 409);
   const clash = (x) => x.d === day && x.s < e && x.e > s;
   if (snap.busy.some(clash)) return json({ error: 'taken' }, 409);

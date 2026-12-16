@@ -64,6 +64,7 @@ export async function onRequestPost({ request, env }) {
     notice: o.snap.notice,
     horizon: o.snap.horizon,
     hours: o.snap.hours,
+    days: o.snap.days || {},
     today: ln.d,
     nowMin: ln.m,
     busy: o.snap.busy.filter(inRange).concat((pend.results || []).filter(inRange))
