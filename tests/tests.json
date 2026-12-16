@@ -718,5 +718,10 @@
   "name": "sitetravel",
   "file": "sitetravel.js",
   "kind": "browser"
+ },
+ {
+  "name": "appfolder",
+  "file": "appfolder.js",
+  "kind": "browser"
  }
 ]

@@ -13,7 +13,8 @@
      once a day. Never their tenants', clients' or properties' details. Leave it as it is to keep the list switched off. */
 window.MD_CONFIG = {
   appName: 'MySimpleDesk',
-  /* the folder name records use in OneDrive (Apps › …) and Google Drive. Keep 'Client Desk' so existing users keep their records */
+  /* the folder name EXISTING accounts use in OneDrive (Apps › …) and Google Drive. Keep 'Client Desk' so existing users keep their records.
+     New accounts get 'My Simple Desk App Folder - Do not delete' instead (NEWROOT in sync.js) */
   driveFolder: 'Client Desk',
   clientId: 'e47f8292-11f2-469c-ad6b-0af918c885e1',
   googleClientId: '1048467907620-domiae94b6hulg7katdrshsg3g64n9m9.apps.googleusercontent.com',

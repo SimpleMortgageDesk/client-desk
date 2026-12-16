@@ -1,0 +1,22 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const R=[];const ok=(n,c,d)=>{R.push(!!c);console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(d||'')))};
+const p=await (await b.newContext({viewport:{width:1000,height:800},serviceWorkers:'block'})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('http://localhost:8766/?test=landlord');await p.waitForTimeout(2500);
+const N=await p.evaluate(()=>({n:window.CD_naming&&CD_naming.NEWROOT,g:window.CD_naming&&[CD_naming.gNewRoot('My Simple Desk - Do not delete'),CD_naming.gNewRoot('My Simple Desk - Do not delete 2'),CD_naming.gNewRoot('Smith Lettings')]}));
+ok('a new account\'s app folder is called "My Simple Desk App Folder - Do not delete"',N.n==='My Simple Desk App Folder - Do not delete',JSON.stringify(N));
+ok('Google Drive: the first folder gets that name, a second one the same with its number, a named one has its name after a dash',JSON.stringify(N.g)==='["My Simple Desk App Folder - Do not delete","My Simple Desk App Folder - Do not delete 2","My Simple Desk App Folder - Do not delete – Smith Lettings"]',JSON.stringify(N.g));
+// OneDrive: a fake Graph answers; see what is asked of it
+const run=(app,patchOk)=>p.evaluate(async([app,patchOk])=>{localStorage.removeItem('cd.rootname');const calls=[];const f=async(path,opt)=>{calls.push((opt&&opt.method||'GET')+' '+path.slice(0,40)+(opt&&opt.body?' '+opt.body:''));if(!opt||!opt.method)return {ok:true,status:200,json:async()=>app};return {ok:patchOk,status:patchOk?200:403,json:async()=>({})}};const r=await CD_naming.nameNewAppFolder(f);return {r,calls,saved:localStorage.getItem('cd.rootname')}},[app,patchOk]);
+const now=new Date().toISOString(),old=new Date(Date.now()-40*864e5).toISOString();
+let r=await run({id:'A1',name:'MySimpleDesk',createdDateTime:now},true);
+ok('a brand-new OneDrive account: the app folder is renamed once, to the new name',r.r===true&&r.calls.length===2&&/^PATCH \/me\/drive\/items\/A1 .*My Simple Desk App Folder - Do not delete/.test(r.calls[1])&&r.saved==='My Simple Desk App Folder - Do not delete',JSON.stringify(r));
+r=await run({id:'A2',name:'Client Desk (test)',createdDateTime:old},true);
+ok('an existing account (folder made long ago) is left exactly as it is',r.r===false&&r.calls.length===1&&r.saved===null,JSON.stringify(r));
+r=await run({id:'A3',name:'MySimpleDesk',createdDateTime:now},false);
+ok('if Microsoft refuses the rename, nothing changes and nothing breaks',r.r===false&&r.saved===null,JSON.stringify(r));
+r=await run({id:'A4',name:'My Simple Desk App Folder - Do not delete',createdDateTime:old},true);
+ok('a folder that already has the new name is not renamed again',r.r===true&&r.calls.length===1&&r.saved==='My Simple Desk App Folder - Do not delete',JSON.stringify(r));
+const bad=await p.evaluate(async()=>{const f=async()=>{throw new Error('offline')};return await CD_naming.nameNewAppFolder(f)});
+ok('if the network fails it quietly does nothing',bad===false);
+ok('no script errors',er.length===0,er.join('|'));
+console.log(R.filter(x=>!x).length+' failed of '+R.length);await b.close()})();

@@ -1,4 +1,4 @@
-# MySimpleDesk – handoff (build LATEST366)
+# MySimpleDesk – handoff (build LATEST367)
 
 Live: https://mysimpledesk.co.uk · Repo: `SimpleMortgageDesk/client-desk` (old name `simplemortgagedesk/client-desk` still redirects; update the git remote when convenient) · Push to `main` auto-deploys (Cloudflare Pages + Functions + D1).
 
@@ -142,3 +142,7 @@ Pipeline removed for every trade (nav item, board page, drag-between-stages code
 ## Registration email check (admin page)
 - The "New user" email to the owner needs two Cloudflare Pages variables: `OWNER_EMAIL` (where it goes) and `RESEND_API_KEY`. It is sent from `support@mysimpledesk.co.uk` through Resend, whose Domains page must show mysimpledesk.co.uk as Verified. Set `OWNER_EMAIL` on 14 Dec 2026 after the email had silently not been sent.
 - The admin page has a section "Registration emails: are they reaching you?" (`functions/api/admin/users.js`, `?mailcheck=1` and `?testmail=1`). It shows where the email goes (mostly hidden), whether the key is set, sends a real test email and says the reason in plain words if Resend refuses it. The server keeps the last 20 results in the `notify_log` table (no personal details). Tests: tests/server/mailcheck.mjs, tests/suites/admail.js.
+
+## The app folder's name (new accounts only)
+- Existing accounts keep the folder they have (OneDrive: Apps › the app's name at the time, shown as `Client Desk` in labels; Google Drive: `Client Desk – <name>`). Nothing is renamed or moved for them.
+- A NEW account's app folder is named `My Simple Desk App Folder - Do not delete` (`NEWROOT` in sync.js). Google Drive: the folder is created with that name (`gNewRoot`; `cd.groot` remembers its real name for labels). OneDrive: Microsoft names `Apps › <app name>` itself, so `nameNewAppFolder()` renames it once right after it is made, only if it was created in the last 15 minutes; a refusal is ignored and `cd.rootname` remembers the new name for labels. Tests: tests/suites/appfolder.js. If Microsoft ever refuses the rename in practice, the alternative is to rename the app registration in the Azure portal, but that name is also shown on the Microsoft sign-in screen.

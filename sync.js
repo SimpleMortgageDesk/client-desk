@@ -166,11 +166,27 @@
   function rootLabel() {
     var f = FOLDER() || '';
     return PROV === 'google'
-      ? 'Google Drive \u203a My Drive \u203a ' + gRootName(f)
-      : 'OneDrive \u203a Apps \u203a ' + DRIVE + (f ? ' \u203a ' + f : '');
+      ? 'Google Drive \u203a My Drive \u203a ' + gRootLabel(f)
+      : 'OneDrive \u203a Apps \u203a ' + rootName() + (f ? ' \u203a ' + f : '');
   }
   function gRootName(f) {
     return DRIVE + ' \u2013 ' + f;
+  }
+  /* The name the app folder gets for a NEW account (existing accounts keep the name they have):
+     OneDrive: the folder inside Apps is named after the app by Microsoft, so a new account's is renamed once, right after it is made.
+     Google Drive: the folder the app makes in My Drive. */
+  var NEWROOT = 'My Simple Desk App Folder - Do not delete';
+  function rootName() {
+    return ls('cd.rootname') || DRIVE;
+  }
+  function gNewRoot(name) {
+    var d = DEFAULT_FOLDER;
+    return String(name).indexOf(d) === 0
+      ? NEWROOT + String(name).slice(d.length)
+      : NEWROOT + ' \u2013 ' + name;
+  }
+  function gRootLabel(f) {
+    return ls('cd.groot') || gRootName(f);
   }
   /* Google sign-in pop-up: hand the result back to the main window and close. */
   if (window.opener && window.name === 'cdg' && /access_token=|error=/.test(location.hash)) {
@@ -5136,6 +5152,8 @@
       'cd.reauthOk',
       'cd.folder',
       'cd.gfid',
+      'cd.groot',
+      'cd.rootname',
       'cd.gcols',
       'cd.prov',
       'cd.gstate',
@@ -5934,12 +5952,12 @@
       ', so we cannot delete them for you. Save a copy first if you may need them. Then:</p><ol style="margin:4px 0 6px;padding-left:20px;font-size:13.5px">' +
       (PROV === 'google'
         ? '<li>Go to <b>drive.google.com</b> and sign in with the same Google account.</li><li>In <b>My Drive</b>, find the folder <b>' +
-          esc(gRootName(FOLDER() || '')) +
+          esc(gRootLabel(FOLDER() || '')) +
           '</b>. If you cannot see it, look in <b>Shared with me</b> or search for ' +
-          esc(DRIVE) +
+          esc(ls('cd.groot') ? 'My Simple Desk' : DRIVE) +
           '.</li><li>Right-click the folder and choose <b>Move to bin</b>.</li><li>To remove it for good, open <b>Bin</b>, then choose the folder and <b>Delete forever</b>. Until then you can restore it for about 30 days.</li>'
         : '<li>Go to <b>onedrive.live.com</b> and sign in with the same Microsoft account.</li><li>Open <b>My files</b>, then <b>Apps</b>, then <b>' +
-          esc(DRIVE) +
+          esc(rootName()) +
           '</b>' +
           (FOLDER() ? ', then the folder <b>' + esc(FOLDER()) + '</b>' : '') +
           '.</li><li>Select the folder (tick its circle) and choose <b>Delete</b>.</li><li>To remove it for good, open the <b>Recycle bin</b>, select the folder and choose <b>Delete</b>. Until then you can restore it for about 30 days.</li>') +
@@ -7438,6 +7456,8 @@
         'cd.pinAsk',
         'cd.folder',
         'cd.gfid',
+        'cd.groot',
+        'cd.rootname',
         'cd.gcols',
         'cd.cal',
         'cd.mail',
@@ -7672,7 +7692,7 @@
       return {
         legacy: false,
         list: g.map(function (f) {
-          return { name: (f.appProperties || {}).cdName || f.name, id: f.id };
+          return { name: (f.appProperties || {}).cdName || f.name, id: f.id, rootName: f.name };
         })
       };
     }
@@ -7695,19 +7715,51 @@
       })
     };
   }
+  /* a brand-new OneDrive account: the folder Microsoft made inside Apps is renamed once. An account whose app folder already existed
+     (made more than a few minutes ago) is left exactly as it is, and a refusal is ignored: the app works the same either way. */
+  async function nameNewAppFolder(fetcher) {
+    var f = fetcher || gfetch;
+    try {
+      var r = await f(APP + '?$select=id,name,createdDateTime');
+      if (!r.ok) return false;
+      var a = await r.json(),
+        made = Date.parse(a.createdDateTime || '');
+      if (a.name === NEWROOT) {
+        lset('cd.rootname', NEWROOT);
+        return true;
+      }
+      if (!a.id || !made || Date.now() - made > 15 * 60e3) return false;
+      var p = await f('/me/drive/items/' + encodeURIComponent(a.id), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: NEWROOT })
+      });
+      if (!p.ok) return false;
+      lset('cd.rootname', NEWROOT);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  window.CD_naming = { NEWROOT: NEWROOT, gNewRoot: gNewRoot, nameNewAppFolder: nameNewAppFolder };
   async function makeFolder(name) {
+    var res = await makeFolder0(name);
+    if (PROV !== 'google') await nameNewAppFolder();
+    return res;
+  }
+  async function makeFolder0(name) {
     if (PROV === 'google') {
       var r = await gfetch('/drive/v3/files?fields=id', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: gRootName(name),
+          name: gNewRoot(name),
           mimeType: GFOLDER,
           appProperties: { cdRoot: '1', cdName: name }
         })
       });
       if (!r.ok) throw httpErr(r);
-      return { name: name, id: (await r.json()).id };
+      return { name: name, id: (await r.json()).id, rootName: gNewRoot(name) };
     }
     /* Personal OneDrive does not accept creating a folder through the special-folder alias, so use the app folder's own id.
        If that is refused too, the folder is simply created by the first save (OneDrive makes missing folders on upload). */
@@ -7738,6 +7790,7 @@
     lset('cd.folder', f.name);
     if (PROV === 'google') {
       lset('cd.gfid', f.id);
+      lset('cd.groot', f.rootName || '');
       gcols = {};
       lset('cd.gcols', null);
     }
@@ -7804,8 +7857,11 @@
         wh.textContent = useNew
           ? 'Folder: ' +
             (PROV === 'google'
-              ? 'Google Drive \u203a My Drive \u203a ' + gRootName(n || '\u2026')
-              : 'OneDrive \u203a Apps \u203a ' + DRIVE + ' \u203a ' + (n || '\u2026'))
+              ? 'Google Drive \u203a My Drive \u203a ' + gNewRoot(n || '\u2026')
+              : 'OneDrive \u203a Apps \u203a ' +
+                (ls('cd.rootname') || NEWROOT) +
+                ' \u203a ' +
+                (n || '\u2026'))
           : '';
       }
       o.addEventListener('input', upd);
