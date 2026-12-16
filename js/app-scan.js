@@ -525,13 +525,62 @@ function scWarp(src, q, maxSide) {
   return out;
 }
 
-/* a photo cropped to the document (straightened), as a JPEG file; the photo itself when no clear document is found */
+/* auto brighten: a photo taken in poor light comes out grey, so stretch the brightness until the paper is white.
+   The paper is the brightest large area, so its brightness (the 90th percentile) is mapped to white and the darkest bit to black. The same
+   stretch is used on red, green and blue so colours stay true. A page that is already bright is left alone, and the stretch is capped. */
+function scBrighten(c) {
+  try {
+    var w = c.width,
+      h = c.height,
+      x = c.getContext('2d'),
+      im = x.getImageData(0, 0, w, h),
+      d = im.data,
+      n = w * h,
+      hist = new Uint32Array(256),
+      cnt = 0,
+      i;
+    for (i = 0; i < n; i += 3) {
+      hist[(d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114) | 0]++;
+      cnt++;
+    }
+    var acc = 0,
+      lo = 0,
+      hi = 255,
+      gotLo = false;
+    for (i = 0; i < 256; i++) {
+      acc += hist[i];
+      if (!gotLo && acc >= cnt * 0.02) {
+        lo = i;
+        gotLo = true;
+      }
+      if (acc >= cnt * 0.9) {
+        hi = i;
+        break;
+      }
+    }
+    lo = Math.min(lo, hi * 0.5);
+    if ((hi >= 238 && lo <= 30) || hi - lo < 30) return false;
+    var s = Math.min(2.6, 250 / (hi - lo)),
+      lut = new Uint8ClampedArray(256);
+    for (i = 0; i < 256; i++) lut[i] = Math.round((i - lo) * s);
+    for (i = 0; i < n * 4; i += 4) {
+      d[i] = lut[d[i]];
+      d[i + 1] = lut[d[i + 1]];
+      d[i + 2] = lut[d[i + 2]];
+    }
+    x.putImageData(im, 0, 0);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+/* a photo cropped to the document (straightened) and brightened, as a JPEG file; the whole photo, brightened, when no clear document is found */
 function scCropFile(file) {
   return scLoad(file).then(
     function (cv) {
-      var q = scDetect(cv);
-      if (!q) return file;
-      var out = scWarp(cv, q, 2400);
+      var q = scDetect(cv),
+        out = q ? scWarp(cv, q, 2400) : cv;
+      scBrighten(out);
       return new Promise(function (res) {
         out.toBlob(
           function (b) {

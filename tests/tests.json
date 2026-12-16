@@ -693,5 +693,10 @@
   "name": "campages",
   "file": "campages.js",
   "kind": "browser"
+ },
+ {
+  "name": "scanbright",
+  "file": "scanbright.js",
+  "kind": "browser"
  }
 ]

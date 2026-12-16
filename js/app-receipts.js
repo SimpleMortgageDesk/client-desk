@@ -13,6 +13,7 @@ function scMake(pg, maxSide) {
     r,
     d,
     x;
+  if (pg.bright !== false) scBrighten(c);
   for (r = 0; r < pg.rot; r++) {
     d = scCanvas(c.height, c.width);
     x = d.getContext('2d');
@@ -135,6 +136,10 @@ function scRowHtml(pg, i, n, dis) {
       : '') +
     '<button type="button" class="btn ghost sm"' +
     dis +
+    ' data-scact="bright">' +
+    (pg.bright === false ? 'Brighten' : 'Undo brighten') +
+    '</button><button type="button" class="btn ghost sm"' +
+    dis +
     ' data-scact="rot">Rotate</button>' +
     (i > 0 ? '<button type="button" class="btn ghost sm"' + dis + ' data-scact="up">Earlier</button>' : '') +
     (i < n - 1
@@ -250,6 +255,7 @@ function scAdd(files, first) {
         if (tok !== scTok) return;
         var pg = { id: ++scSeq, src: cv, quad: scDetect(cv), rot: 0 };
         pg.crop = !!pg.quad;
+        pg.bright = true;
         pg.thumb = scThumb(pg);
         scPages.push(pg);
         setTimeout(next, 0);
@@ -359,6 +365,9 @@ document.addEventListener('click', function (e) {
     t;
   if (a === 'crop') {
     pg.crop = !pg.crop;
+    pg.thumb = scThumb(pg);
+  } else if (a === 'bright') {
+    pg.bright = pg.bright === false;
     pg.thumb = scThumb(pg);
   } else if (a === 'rot') {
     pg.rot = (pg.rot + 1) % 4;
