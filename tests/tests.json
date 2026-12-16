@@ -723,5 +723,10 @@
   "name": "appfolder",
   "file": "appfolder.js",
   "kind": "browser"
+ },
+ {
+  "name": "sharedoc",
+  "file": "sharedoc.js",
+  "kind": "browser"
  }
 ]

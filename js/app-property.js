@@ -494,6 +494,9 @@ function dzInner(c, k, label) {
         '<button type="button" style="' + DZ_BTN + '" data-dzup="' + esc(k) + '">' + esc(t) + '</button>'
       );
     },
+    sh = function (f) {
+      return '<button type="button" style="' + DZ_BTN + '" data-dzshare="' + esc(f.id) + '">Share</button>';
+    },
     rm = function (f) {
       return (
         '<button type="button" style="' +
@@ -512,7 +515,9 @@ function dzInner(c, k, label) {
             esc(f.url) +
             '" target="_blank" rel="noopener">' +
             esc(f.name) +
-            '</a><button type="button" style="' +
+            '</a>' +
+            sh(f) +
+            '<button type="button" style="' +
             DZ_BTN +
             '" data-dzrem="' +
             esc(f.id) +
@@ -537,6 +542,7 @@ function dzInner(c, k, label) {
     '">Open ' +
     esc(label) +
     '</a>' +
+    sh(f) +
     up('Replace') +
     dzCam(k, 'Replace with photo') +
     rm(f)
@@ -876,10 +882,15 @@ document.addEventListener('click', function (e) {
     if (ff) expManual({ t: 'case', id: openId }, ff);
     return;
   }
-  var t = e.target && e.target.closest ? e.target.closest('[data-dzup],[data-dzrm]') : null;
+  var t = e.target && e.target.closest ? e.target.closest('[data-dzup],[data-dzrm],[data-dzshare]') : null;
   if (!t) return;
   e.preventDefault();
-  if (t.hasAttribute('data-dzup'))
+  if (t.hasAttribute('data-dzshare')) {
+    var shf = (((typeof currentCase === 'function' && currentCase()) || {}).files || []).filter(function (x) {
+      return x.id === t.getAttribute('data-dzshare');
+    })[0];
+    if (shf) shrOpen({ name: shf.name, file: shf.name, fid: shf.fid, url: shf.url });
+  } else if (t.hasAttribute('data-dzup'))
     dzPick(t.getAttribute('data-dzup'), !!t.closest('[data-dzlg]'), t.hasAttribute('data-dzcam'));
   else dzRemove(t.getAttribute('data-dzrm'));
 });

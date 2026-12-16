@@ -339,6 +339,9 @@ function lgDocInner(c, k) {
       '</a>'
     );
   };
+  var sh = function (f) {
+    return '<button type="button" style="' + DZ_BTN + '" data-dzshare="' + esc(f.id) + '">Share</button>';
+  };
   var dl = function (f) {
     return (
       '<button type="button" style="' +
@@ -348,7 +351,7 @@ function lgDocInner(c, k) {
       '">Delete</button>'
     );
   };
-  if (fl.length === 1) return up + lk(fl[0], 'Show') + dl(fl[0]);
+  if (fl.length === 1) return up + lk(fl[0], 'Show') + sh(fl[0]) + dl(fl[0]);
   return (
     up +
     '<details style="flex:1 1 100%;order:2"><summary style="cursor:pointer;font-weight:600;color:var(--accent)">Show (' +
@@ -359,6 +362,7 @@ function lgDocInner(c, k) {
         return (
           '<span style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">' +
           lk(f, f.name) +
+          sh(f) +
           dl(f) +
           '</span>'
         );

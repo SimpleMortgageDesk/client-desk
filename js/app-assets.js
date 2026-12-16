@@ -143,7 +143,11 @@ function dsBody(id) {
             esc(f.url) +
             '" target="_blank" rel="noopener">' +
             esc(f.name) +
-            '</a>' +
+            '</a> <button type="button" class="btn ghost sm" data-dsshare="' +
+            esc(f.id) +
+            '" aria-label="Share ' +
+            esc(f.name) +
+            '">Share</button>' +
             (f.at ? '<small>Added ' + esc(fd(iso(new Date(f.at)))) + '</small>' : '') +
             '</span><button type="button" class="btn ghost sm danger" data-dsdel="' +
             esc(f.id) +
@@ -368,6 +372,13 @@ document.addEventListener(
       var k = b.getAttribute('data-dsup'),
         cam = b.hasAttribute('data-dscam');
       dsPick(id, k, cam);
+      return;
+    }
+    if ((b = t.closest('[data-dsshare]'))) {
+      var shf = ((dsSubj(id) || {}).files || []).filter(function (x) {
+        return x.id === b.getAttribute('data-dsshare');
+      })[0];
+      if (shf) shrOpen({ name: shf.name, file: shf.name, fid: shf.fid, url: shf.url });
       return;
     }
     if ((b = t.closest('[data-dsdel]'))) {
@@ -930,9 +941,11 @@ function mrBody(all, list) {
                 '">Save</button><button type="button" class="btn ghost sm" data-mrcancel="1">Cancel</button></div></li>'
               );
             return (
-              '<li><div class="mrmain"><b>' +
+              '<li><div class="mrmain"><span class="mrtitle"><b>' +
               esc(x.name || 'Untitled') +
-              '</b><span class="muted">' +
+              '</b><button type="button" class="btn ghost sm" data-mrshare="' +
+              esc(x.id) +
+              '">Share</button></span><span class="muted">' +
               (x.kind === 'record' ? 'Record' : 'Receipt') +
               ' · ' +
               esc(fd(x.date || iso(TODAY))) +
@@ -1240,6 +1253,14 @@ document.addEventListener('click', function (e) {
   var t = e.target;
   if (!t || !t.closest) return;
   var b;
+  if ((b = t.closest('[data-mrshare]'))) {
+    var sid = b.getAttribute('data-mrshare'),
+      sx = mrItems.filter(function (x) {
+        return x.id === sid;
+      })[0];
+    if (sx) shrOpen({ name: sx.name, file: sx.file, fid: sx.fid, url: sx.url });
+    return;
+  }
   if ((b = t.closest('[data-mredit]'))) {
     mrEdit = b.getAttribute('data-mredit');
     var wantNote = b.getAttribute('data-mrfocus') === 'note';
@@ -1353,5 +1374,183 @@ document.addEventListener('keydown', function (e) {
     e.preventDefault();
     var b = document.querySelector('[data-mrnsave]');
     if (b) b.click();
+  }
+});
+
+/* ---------- share an uploaded document by WhatsApp or email ----------
+   The file is fetched from the person's own storage onto their device and then handed to the phone's share sheet (which lists WhatsApp,
+   email and the rest), or, on a computer, saved to the device and a WhatsApp or email message opened to attach it to. It never goes
+   through our servers, and no public link is made. Fetching comes first, so the share button can be pressed straight away (phones
+   only allow sharing a file right after a tap). */
+var shrFile = null,
+  shrTok = 0,
+  shrInfo = null;
+function shrMime(name, type) {
+  if (type && type !== 'application/octet-stream') return type;
+  var m = {
+    pdf: 'application/pdf',
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    png: 'image/png',
+    webp: 'image/webp',
+    heic: 'image/heic',
+    doc: 'application/msword',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    xls: 'application/vnd.ms-excel',
+    xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    txt: 'text/plain'
+  };
+  var ext = ((/\.([A-Za-z0-9]+)$/.exec(name) || [])[1] || '').toLowerCase();
+  return m[ext] || type || 'application/octet-stream';
+}
+function shrCanFiles(f) {
+  try {
+    return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [f] }));
+  } catch (e) {
+    return false;
+  }
+}
+function shrOpen(info) {
+  shrInfo = info;
+  shrFile = null;
+  var tok = ++shrTok;
+  shrDraw(
+    'Getting the file from your ' +
+      ((window.CD_files && window.CD_files.where && window.CD_files.where()) || 'storage') +
+      '…'
+  );
+  if (!window.CD_files || !window.CD_files.download || !window.CD_files.can || !window.CD_files.can()) {
+    shrDraw('Could not reach your file storage. Check you are online, then try again.', true);
+    return;
+  }
+  window.CD_files.download(info.fid, info.url).then(
+    function (blob) {
+      if (tok !== shrTok) return;
+      var nm = info.file || info.name || 'document';
+      shrFile = new File([blob], nm, { type: shrMime(nm, blob.type) });
+      shrDraw('');
+    },
+    function (e) {
+      if (tok !== shrTok) return;
+      shrDraw(e && e.status === 404 ? 'That file is no longer in your storage.' : dzErr(e), true);
+    }
+  );
+}
+function shrText() {
+  return (
+    'Hello,\n\nPlease find attached: ' + ((shrInfo && shrInfo.name) || 'the document') + '.\n\nThank you.'
+  );
+}
+function shrDraw(msg, failed) {
+  var ready = !!shrFile,
+    nat = ready && shrCanFiles(shrFile),
+    nm = (shrInfo && shrInfo.name) || 'document';
+  overlay(
+    'shrOv',
+    '<div class="dhd"><h2>Share ' +
+      esc(nm) +
+      '</h2></div>' +
+      '<p class="muted" style="margin:4px 0 10px">The file is taken from your own storage and sent from this device. We never see it, and no public link is made. Whoever you send it to will have their own copy.</p>' +
+      (msg
+        ? '<p class="rcmsg" role="status">' +
+          (failed ? '' : '<span class="rcspin" aria-hidden="true"></span>') +
+          esc(msg) +
+          '</p>'
+        : '') +
+      '<label class="f" style="margin:0 0 10px">Send to (optional)<input id="shrTo" type="text" autocomplete="off" placeholder="An email address or a mobile number"></label>' +
+      '<div class="add" style="margin:6px 0">' +
+      (nat
+        ? '<button type="button" class="btn" data-shrnative="1">Share (WhatsApp, email, messages…)</button>'
+        : '') +
+      '<button type="button" class="btn' +
+      (nat ? ' ghost' : '') +
+      '"' +
+      (ready ? '' : ' disabled') +
+      ' data-shrwa="1">WhatsApp</button><button type="button" class="btn ghost"' +
+      (ready ? '' : ' disabled') +
+      ' data-shrmail="1">Email</button><button type="button" class="btn ghost"' +
+      (ready ? '' : ' disabled') +
+      ' data-shrdl="1">Save to this device</button></div>' +
+      (ready && !nat
+        ? '<p class="muted" style="margin:6px 0 0;font-size:12.5px">On a computer, WhatsApp and email open a message for you, and the file is saved to this device first so you can attach it.</p>'
+        : '') +
+      '<div class="add" style="justify-content:flex-end;margin:10px 0 0"><button type="button" class="btn ghost" data-shrx="1">Close</button></div>'
+  );
+}
+/* opening an address (kept as its own function so it can be watched in tests) */
+function shrGo(url) {
+  if (/^https:\/\/wa\.me\//.test(url)) waGo(url);
+  else {
+    var a = document.createElement('a');
+    a.href = url;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      a.remove();
+    }, 500);
+  }
+}
+function shrSave() {
+  if (!shrFile) return;
+  var a = document.createElement('a'),
+    u = URL.createObjectURL(shrFile);
+  a.href = u;
+  a.download = shrFile.name;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () {
+    URL.revokeObjectURL(u);
+    a.remove();
+  }, 4000);
+}
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  if (!t || !t.closest || !t.closest('#shrOv')) return;
+  var to = (($('#shrTo') || {}).value || '').trim();
+  if (t.closest('[data-shrx]')) {
+    shrTok++;
+    shrFile = null;
+    closeOv('shrOv');
+  } else if (t.closest('[data-shrnative]')) {
+    if (!shrFile) return;
+    navigator
+      .share({ files: [shrFile], title: (shrInfo && shrInfo.name) || shrFile.name, text: shrText() })
+      .then(
+        function () {
+          closeOv('shrOv');
+        },
+        function () {}
+      );
+  } else if (t.closest('[data-shrdl]')) {
+    shrSave();
+    toast('Saved to this device');
+  } else if (t.closest('[data-shrmail]')) {
+    if (!shrFile) return;
+    var addr = /@/.test(to) ? to : '';
+    shrSave();
+    setTimeout(function () {
+      shrGo(
+        'mailto:' +
+          encodeURIComponent(addr).replace(/%40/g, '@') +
+          '?subject=' +
+          encodeURIComponent((shrInfo && shrInfo.name) || 'Document') +
+          '&body=' +
+          encodeURIComponent(shrText() + '\n\n(Attach the file that was just saved to your device.)')
+      );
+    }, 400);
+  } else if (t.closest('[data-shrwa]')) {
+    if (!shrFile) return;
+    var num = !/@/.test(to) && typeof bdIntl === 'function' ? bdIntl(to) : '';
+    if (!shrCanFiles(shrFile)) shrSave();
+    shrGo(
+      'https://wa.me/' +
+        (num || '') +
+        '?text=' +
+        encodeURIComponent(
+          shrText() + (shrCanFiles(shrFile) ? '' : '\n(Attach the file that was just saved to your device.)')
+        )
+    );
   }
 });

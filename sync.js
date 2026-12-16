@@ -7208,6 +7208,32 @@
       if (!r.ok && r.status !== 404) throw httpErr(r);
       return true;
     },
+    /* gets one uploaded file from the person's own OneDrive or Google Drive as a Blob, to share it (sent from their own device) */
+    download: async function (id, url) {
+      if (window.CD_DEMO || !id) {
+        var d = await fetch(url);
+        if (!d.ok) throw new Error('download');
+        return d.blob();
+      }
+      if (PROV === 'google') {
+        var g = await gfetch('/drive/v3/files/' + encodeURIComponent(id) + '?alt=media');
+        if (!g.ok) throw httpErr(g);
+        return g.blob();
+      }
+      var m = await gfetch(
+        '/me/drive/items/' + encodeURIComponent(id) + '?select=id,@microsoft.graph.downloadUrl'
+      );
+      if (!m.ok) throw httpErr(m);
+      var link = (await m.json())['@microsoft.graph.downloadUrl'];
+      if (!link) throw new Error('no download link');
+      var f = await fetch(link);
+      if (!f.ok) {
+        var e = new Error(SNAME() + ' said ' + f.status);
+        e.status = f.status;
+        throw e;
+      }
+      return f.blob();
+    },
     /* renames one uploaded file in the person's OneDrive or Google Drive; returns {name, url} (the link can change when a file is renamed) */
     rename: async function (id, name) {
       if (window.CD_DEMO || !id) return { name: name, url: '' };
