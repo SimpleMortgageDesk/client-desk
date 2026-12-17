@@ -763,5 +763,10 @@
   "name": "safetycopies",
   "file": "safetycopies.js",
   "kind": "browser"
+ },
+ {
+  "name": "sitemeta",
+  "file": "sitemeta.js",
+  "kind": "browser"
  }
 ]
