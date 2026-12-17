@@ -37,6 +37,7 @@ var FILES = [
   'js/app-leases.js',
   'js/app-assets.js',
   'js/app-menu.js',
+  'js/app-safety.js',
   'js/app-todo.js',
   'js/app-person.js',
   'js/app-dates.js',

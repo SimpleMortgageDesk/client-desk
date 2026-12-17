@@ -758,5 +758,10 @@
   "name": "menuall",
   "file": "menuall.js",
   "kind": "browser"
+ },
+ {
+  "name": "safetycopies",
+  "file": "safetycopies.js",
+  "kind": "browser"
  }
 ]

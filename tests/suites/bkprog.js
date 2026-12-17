@@ -13,7 +13,8 @@ await p.evaluate(async()=>{
 });
 await p.click('[data-sideacct="1"]');await p.waitForTimeout(700);
 await p.evaluate(()=>{[...document.querySelectorAll('.cds-ov [data-a="sec"]')].find(x=>x.getAttribute('data-s')==='Your records and backup').click()});await p.waitForTimeout(300);
-await p.evaluate(()=>document.querySelector('[data-a="pdfbk"]').click());await p.waitForTimeout(1200);
+await p.evaluate(()=>document.querySelector('[data-a="safety"]').click());await p.waitForTimeout(900);
+await p.evaluate(()=>document.querySelector('[data-sf="backup"]').click());await p.waitForTimeout(1200);
 ok('a folder the browser no longer trusts shows an Allow access button beside it',await p.evaluate(()=>!!document.querySelector('[data-b="allow"][data-slot="dir"]')&&!document.querySelector('[data-b="allow"][data-slot="dir2"]')));
 await p.click('[data-b="allow"][data-slot="dir"]');await p.waitForTimeout(700);
 ok('pressing it allows the folder and the button goes away',await p.evaluate(()=>!document.querySelector('[data-b="allow"]')&&/Allowed/.test(document.getElementById('bkMsg').textContent)),await p.evaluate(()=>document.getElementById('bkMsg').textContent));

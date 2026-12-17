@@ -1632,3 +1632,11 @@ input[type=time],input[type=date]{caret-color:#087B50}
 #menuOv .mwrow:last-child{border-bottom:0}
 #menuOv .mwname{flex:1 1 160px;font-weight:600}
 #menuOv .mwopt{display:flex;align-items:center;gap:6px;cursor:pointer;padding:6px 4px;white-space:nowrap}
+/* Safety copies window */
+#sfOv .sfhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#sfOv .sfhead h2{margin:0;font-size:20px}
+#sfOv .sfbox{border:1px solid var(--line,#d9e2e8);border-radius:10px;padding:4px 14px 10px;margin:10px 0}
+#sfOv .sfbox h3{margin:10px 0 4px;font-size:15px}
+#sfOv .sfbox p{margin:6px 0;line-height:1.5}
+#sfOv .sfbtns{display:flex;gap:8px;flex-wrap:wrap}
+#sfOv .sfok{color:#1b7a46}#sfOv .sfno{color:#A3261F}#sfOv .sfwarn{color:#B7791F}

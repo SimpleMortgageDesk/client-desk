@@ -245,9 +245,9 @@ async function cdOpenAccount(C) {
             : ''
         ) +
           row(
-            'Back up everything',
-            'All records in a password-protected ZIP, saved to folders you choose, with an automatic backup every 24 hours.',
-            btn('pdfbk', 'Back up')
+            'Safety copies',
+            'Your records and documents are kept in your online drive, optionally in a folder on this computer, and in locked backups you can restore from.',
+            btn('safety', 'Open')
           ) +
           (window.CD_import
             ? row(
@@ -259,21 +259,8 @@ async function cdOpenAccount(C) {
                   btn('csvx', 'Export CSV')
               )
             : '') +
-          (bkCanPick()
-            ? row(
-                'Local copy (if ' + esc(SNAME()) + ' is slow or down)',
-                mirOn()
-                  ? 'On: an identical copy is kept in the folder "' +
-                      esc((mirInfo() || {}).name || '') +
-                      '" on this computer.'
-                  : 'Keeps an identical copy of your records and saved documents in a folder on this computer, so they are safe and still load when ' +
-                      esc(SNAME()) +
-                      ' is not responding.',
-                btn('mirror', mirOn() ? 'Settings' : 'Set up')
-              )
-            : '') +
           row(
-            'Use a backup file',
+            'Add records from a backup file',
             'Restore after a mistake, or add records from a ' +
               esc(APPN) +
               ' backup (.json). Restore replaces matching records. Add only leaves records you already have as they are.',
@@ -479,7 +466,10 @@ async function cdOpenAccount(C) {
       return;
     }
     if (a === 'close') ov.remove();
-    else if (a === 'menu') {
+    else if (a === 'safety') {
+      ov.remove();
+      window.CD_safetyOpen();
+    } else if (a === 'menu') {
       ov.remove();
       window.CD_menuCustom();
     } else if (a === 'mirror') {

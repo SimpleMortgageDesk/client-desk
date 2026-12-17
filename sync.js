@@ -3414,6 +3414,115 @@
     }
     return { ok: true, h: h };
   }
+  /* everything in one file that the app can read back (Restore): every list in the account, not just the case records */
+  function bkJson(day) {
+    var out = {
+      app: APPN,
+      kind: 'everything',
+      v: 1,
+      at: Date.now(),
+      day: day,
+      trade: (TR() && TR().id) || ''
+    };
+    COLS.forEach(function (col) {
+      out[col] = Object.keys(mem[col] || {}).map(function (id) {
+        var d = clone((mem[col][id] && mem[col][id].data) || {});
+        d.id = id;
+        return d;
+      });
+    });
+    return new TextEncoder().encode(JSON.stringify(out));
+  }
+  /* reads a ZIP made by bkZip (AES-256, stored): returns [{name, data}] or throws {bad: 'pw' | 'zip'} */
+  async function bkUnzip(bytes, pw) {
+    var dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength),
+      e = bytes.length - 22;
+    while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw { bad: 'zip' };
+    var n = dv.getUint16(e + 10, true),
+      p = dv.getUint32(e + 16, true),
+      out = [];
+    for (var i = 0; i < n; i++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) throw { bad: 'zip' };
+      var cs = dv.getUint32(p + 20, true),
+        nl = dv.getUint16(p + 28, true),
+        el = dv.getUint16(p + 30, true),
+        cl = dv.getUint16(p + 32, true),
+        lo = dv.getUint32(p + 42, true),
+        name = new TextDecoder().decode(bytes.subarray(p + 46, p + 46 + nl)),
+        lnl = dv.getUint16(lo + 26, true),
+        lel = dv.getUint16(lo + 28, true),
+        body = bytes.subarray(lo + 30 + lnl + lel, lo + 30 + lnl + lel + cs);
+      if (body.length < 28) throw { bad: 'zip' };
+      var salt = body.slice(0, 16),
+        pv = body.slice(16, 18),
+        ct = body.slice(18, body.length - 10),
+        mac = body.slice(body.length - 10),
+        pk = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, [
+          'deriveBits'
+        ]),
+        km = new Uint8Array(
+          await crypto.subtle.deriveBits(
+            { name: 'PBKDF2', salt: salt, iterations: 1000, hash: 'SHA-1' },
+            pk,
+            528
+          )
+        );
+      if (km[64] !== pv[0] || km[65] !== pv[1]) throw { bad: 'pw' };
+      var hm = await crypto.subtle.importKey(
+          'raw',
+          km.slice(32, 64),
+          { name: 'HMAC', hash: 'SHA-1' },
+          false,
+          ['sign']
+        ),
+        m2 = new Uint8Array(await crypto.subtle.sign('HMAC', hm, ct)).slice(0, 10);
+      for (var k = 0; k < 10; k++) if (m2[k] !== mac[k]) throw { bad: 'pw' };
+      out.push({ name: name, data: aesCtrLE(km.slice(0, 32), ct) });
+      p += 46 + nl + el + cl;
+    }
+    return out;
+  }
+  /* a dated copy in an Archive folder beside the latest backup: the newest 7 days, then one a week for 4 more weeks */
+  async function bkArchive(g, blob, day) {
+    try {
+      var ad = await g.h.getDirectoryHandle('Archive', { create: true }),
+        fh = await ad.getFileHandle(APPF + '-Backup-' + day + '.zip', { create: true }),
+        w = await fh.createWritable();
+      await w.write(blob);
+      await w.close();
+      var have = [];
+      for await (var ent of ad.entries()) {
+        var m = /-Backup-(\d{4}-\d{2}-\d{2})\.zip$/.exec(ent[0]);
+        if (m && ent[1].kind === 'file') have.push({ n: ent[0], d: m[1] });
+      }
+      have.sort(function (a, b) {
+        return a.d < b.d ? 1 : -1;
+      });
+      var keep = {},
+        weeks = {},
+        wk = function (d) {
+          var t = new Date(d + 'T12:00:00Z');
+          t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7));
+          return t.toISOString().slice(0, 10);
+        };
+      have.forEach(function (f, i) {
+        if (i < 7) keep[f.n] = 1;
+        else {
+          var k = wk(f.d);
+          if (!weeks[k] && Object.keys(weeks).length < 4) {
+            weeks[k] = 1;
+            keep[f.n] = 1;
+          }
+        }
+      });
+      for (var i = 0; i < have.length; i++) if (!keep[have[i].n]) await ad.removeEntry(have[i].n);
+    } catch (e) {}
+  }
+  function bkDay() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
   async function bkWrite(g, blob) {
     if (!g || g.none) return null;
     if (!g.ok) return g;
@@ -3443,6 +3552,7 @@
       var w = await fh.createWritable();
       await w.write(blob);
       await w.close();
+      await bkArchive(g, blob, bkDay());
       return {
         ok: true,
         msg: 'Saved in ' + g.h.name + (kept ? ' (the earlier backup was kept as Previous)' : '')
@@ -3500,7 +3610,8 @@
       var zipBytes = await bkZip(
         [
           { name: APPF + '-' + TR().noun[1] + '-' + day + '.pdf', data: pdfBytes },
-          { name: APPF + '-' + TR().noun[1] + '-' + day + '.csv', data: csvBytes }
+          { name: APPF + '-' + TR().noun[1] + '-' + day + '.csv', data: csvBytes },
+          { name: APPF + '-Everything-' + day + '.json', data: bkJson(day) }
         ],
         pw
       );
@@ -3512,20 +3623,36 @@
         if (g2 && !g2.none) await step('Saving to Location 2…', 0.92);
         res.l2 = await bkWrite(g2, blob);
       } else {
-        await step('Downloading to this device…', 0.85);
+        await step('Saving to this device…', 0.85);
+        var shared = false;
+        /* a phone: offer the share sheet first, so the backup can go straight to Files, Drive or email */
+        try {
+          var sf = new File([blob], BK_FILE, { type: 'application/zip' });
+          if (interactive && navigator.canShare && navigator.canShare({ files: [sf] })) {
+            await navigator.share({ files: [sf], title: BK_FILE });
+            shared = true;
+          }
+        } catch (e) {
+          shared = !!(e && e.name === 'AbortError');
+        }
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = BK_FILE;
-        document.body.appendChild(a);
-        a.click();
-        await sleep(400);
-        a.remove();
+        if (!shared) {
+          document.body.appendChild(a);
+          a.click();
+          await sleep(400);
+          a.remove();
+        }
         (function (u) {
           setTimeout(function () {
             URL.revokeObjectURL(u);
           }, 20000);
         })(a.href);
-        res.l1 = { ok: true, msg: 'Downloaded to this device (check your Downloads).' };
+        res.l1 = {
+          ok: true,
+          msg: shared ? 'Shared from this device.' : 'Downloaded to this device (check your Downloads).'
+        };
       }
       var cfg = bkCfg();
       cfg.tried = Date.now();
@@ -3587,8 +3714,150 @@
       })
       .catch(function () {});
   }
+  /* what the Safety copies window shows and does (js/app-safety.js) */
+  async function bkSlotInfo(slot) {
+    var h = await bkGetDir(slot);
+    if (!h) return null;
+    var p = 'prompt';
+    try {
+      p = await h.queryPermission({ mode: 'readwrite' });
+    } catch (e) {}
+    return { name: h.name, ok: p === 'granted', h: h };
+  }
+  /* opens the newest backup in a chosen folder with the saved password and says what is inside */
+  async function bkCheck() {
+    var pw = bkPw();
+    if (!pw) return { none: 'nopw' };
+    var seen = false;
+    for (var sl of ['dir', 'dir2']) {
+      var si = await bkSlotInfo(sl);
+      if (!si) continue;
+      seen = true;
+      if (!si.ok) continue;
+      try {
+        var f = await (await si.h.getFileHandle(BK_FILE)).getFile(),
+          ents = await bkUnzip(new Uint8Array(await f.arrayBuffer()), pw),
+          js = ents.filter(function (x) {
+            return /\.json$/.test(x.name);
+          })[0],
+          r = { ok: true, folder: si.name, at: f.lastModified, files: ents.length, counts: null };
+        if (js) {
+          var o = JSON.parse(new TextDecoder().decode(js.data));
+          r.counts = {};
+          COLS.forEach(function (c) {
+            r.counts[c] = (o[c] || []).length;
+          });
+        }
+        return r;
+      } catch (e) {
+        if (e && e.bad === 'pw') return { bad: 'pw', folder: si.name };
+        if (e && e.name === 'NotFoundError') return { none: 'nofile', folder: si.name };
+        return { bad: 'zip', folder: si.name };
+      }
+    }
+    return { none: seen ? 'perm' : 'nofolder' };
+  }
+  /* Restore from a backup: a locked ZIP (asks for its password) or a .json file */
+  async function bkRestoreFile(file, say, pwTry) {
+    var nm = String(file.name || '');
+    if (/\.json$/i.test(nm)) return importFlow(file, true, say);
+    try {
+      var ents = await bkUnzip(new Uint8Array(await file.arrayBuffer()), pwTry || '');
+      var js = ents.filter(function (x) {
+        return /\.json$/.test(x.name);
+      })[0];
+      if (!js) return { noJson: true };
+      importFlow(new File([js.data], js.name, { type: 'application/json' }), true, say);
+      return { ok: true };
+    } catch (e) {
+      return { bad: (e && e.bad) || 'zip' };
+    }
+  }
+  window.CD_safety = {
+    info: async function () {
+      var c = bkCfg(),
+        inf = mirInfo();
+      return {
+        where: SNAME(),
+        pick: bkCanPick(),
+        pw: !!bkPw(),
+        auto: !!c.auto,
+        last: c.last || 0,
+        tried: c.tried || 0,
+        res: c.res || {},
+        d1: await bkSlotInfo('dir').then(function (x) {
+          return x && { name: x.name, ok: x.ok };
+        }),
+        d2: await bkSlotInfo('dir2').then(function (x) {
+          return x && { name: x.name, ok: x.ok };
+        }),
+        mir: mirOn()
+          ? {
+              name: (inf && inf.name) || '',
+              at: (inf && inf.at) || 0,
+              err: mirErr,
+              ok: (await mirPerm(false)) === 'granted'
+            }
+          : null
+      };
+    },
+    check: bkCheck,
+    run: bkRun,
+    testDir: bkPutDir,
+    restore: bkRestoreFile,
+    savedPw: bkPw,
+    openBackup: function () {
+      return openBackup();
+    },
+    openLocal: function () {
+      return openLocalCopy();
+    }
+  };
+  /* a quiet bar when no backup has happened for a week, or when none has been set up a week after first use (and then every two weeks) */
+  async function bkNudge() {
+    if ($('bkNudge') || $('mirNudge') || window.CD_DEMO_NO_NUDGE) return false;
+    var now = Date.now(),
+      born = +ls('cd.born') || 0,
+      c = bkCfg(),
+      snooze = +ls('cd.bknudge') || 0;
+    if (!born) {
+      lset('cd.born', String(now));
+      return false;
+    }
+    if (now - born < 7 * 864e5 || now < snooze || (+ls('cd.mirnudge') || 0) > now + 13 * 864e5) return false;
+    var ever = !!c.last,
+      days = ever ? Math.floor((now - c.last) / 864e5) : 0;
+    if (ever && days < 7) return false;
+    if (!ever && bkPw() && c.auto && bkCanPick() && ((await bkSlotInfo('dir')) || (await bkSlotInfo('dir2'))))
+      return false;
+    if ($('bkNudge')) return false;
+    var b = document.createElement('div');
+    b.id = 'bkNudge';
+    b.setAttribute('role', 'region');
+    b.setAttribute('aria-label', 'Backup reminder');
+    b.style.cssText =
+      'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:319;background:#101C26;color:#fff;padding:14px 16px;border-radius:12px;font:14px/1.45 system-ui,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap;box-shadow:0 8px 30px rgba(0,0,0,.35);max-width:min(600px,94vw)';
+    b.innerHTML =
+      '<span style="flex:1 1 280px"><b>' +
+      (ever ? 'Your last backup was ' + days + ' days ago.' : 'You have not made a backup yet.') +
+      '</b> A backup is a locked copy of everything, kept in a folder you choose, so you can put it all back after a mistake.</span><button class="btn" id="bkNudgeGo" style="white-space:nowrap">' +
+      (ever ? 'Back up now' : 'Set up') +
+      '</button><button class="btn ghost sm" id="bkNudgeNo" style="color:#fff">Remind me later</button>';
+    document.body.appendChild(b);
+    lset('cd.bknudge', String(now + (ever ? 3 : 14) * 864e5));
+    $('bkNudgeGo').onclick = function () {
+      b.remove();
+      if (window.CD_safetyOpen) window.CD_safetyOpen();
+    };
+    $('bkNudgeNo').onclick = function () {
+      b.remove();
+    };
+    return true;
+  }
+  window.CD_bkNudge = bkNudge;
   function bkStart() {
     setTimeout(bkTick, 20000);
+    setTimeout(bkNudge, 30000);
     clearInterval(bkTimer);
     bkTimer = setInterval(bkTick, 600000);
     document.addEventListener('visibilitychange', function () {

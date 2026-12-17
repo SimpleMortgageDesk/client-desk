@@ -6,7 +6,7 @@ await p.goto('http://localhost:8766/?test='+trade);await p.waitForTimeout(2500);
 // the Local copy setting is offered to every trade
 await p.click('[data-sideacct="1"]');await p.waitForTimeout(800);
 await p.evaluate(()=>{const b=[...document.querySelectorAll('.cds-ov [data-a="sec"]')].find(x=>x.getAttribute('data-s')==='Your records and backup');b.click()});await p.waitForTimeout(500);
-ok(trade+': Local copy setting is shown',await p.evaluate(()=>/Local copy \(if/.test(document.querySelector('.cds-ov').innerText)));
+ok(trade+': Local copy setting is shown',await p.evaluate(()=>/Safety copies/.test(document.querySelector('.cds-ov').innerText)));
 await p.keyboard.press('Escape');
 const r=await p.evaluate(async()=>{
  const root=await navigator.storage.getDirectory();const d=await root.getDirectoryHandle('mirtest'+Date.now(),{create:true});
