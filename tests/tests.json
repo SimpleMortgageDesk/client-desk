@@ -738,5 +738,25 @@
   "name": "docdownload",
   "file": "docdownload.js",
   "kind": "browser"
+ },
+ {
+  "name": "mirdocs",
+  "file": "mirdocs.js",
+  "kind": "browser"
+ },
+ {
+  "name": "mirnudge",
+  "file": "mirnudge.js",
+  "kind": "browser"
+ },
+ {
+  "name": "menucustom",
+  "file": "menucustom.js",
+  "kind": "browser"
+ },
+ {
+  "name": "menuall",
+  "file": "menuall.js",
+  "kind": "browser"
  }
 ]

@@ -3031,6 +3031,11 @@
   function mirOn() {
     return !!mirInfo();
   }
+  /* lets the tests point the local copy at a folder without the browser's folder picker */
+  window.CD_mirTestSet = function (h) {
+    mirH = h;
+    lset('cd.mir', JSON.stringify({ name: h.name }));
+  };
   async function mirHandle() {
     if (mirH) return mirH;
     mirH = await bkGetDir('mirror');
@@ -3083,6 +3088,34 @@
       })
     );
     await w.close();
+  }
+  /* keeps a copy of an uploaded document in the local copy folder: Documents / <area> / <folder> / <sub-folder> / <file> (quiet if no local copy is set up or allowed) */
+  async function mirFile(parts, blob) {
+    try {
+      if (!mirOn() || (await mirPerm(false)) !== 'granted') return false;
+      var d = await (await mirHandle()).getDirectoryHandle('Documents', { create: true });
+      var clean = function (x) {
+        return (
+          String(x || '')
+            .replace(/[\\\/:*?"<>|\u0000-\u001f]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .replace(/^[ .]+|[ .]+$/g, '')
+            .slice(0, 100) || ''
+        );
+      };
+      for (var i = 0; i < parts.length - 1; i++) {
+        var n = clean(parts[i]);
+        if (n) d = await d.getDirectoryHandle(n, { create: true });
+      }
+      var fh = await d.getFileHandle(clean(parts[parts.length - 1]) || 'file', { create: true }),
+        w = await fh.createWritable();
+      await w.write(blob);
+      await w.close();
+      return true;
+    } catch (e) {
+      mirErr = 'could not save a document (' + ((e && e.message) || 'error') + ')';
+      return false;
+    }
   }
   async function mirFlush() {
     if (mirBusy || !mirOn()) return;
@@ -3216,8 +3249,43 @@
       b.remove();
     };
   }
+  /* a week after first use, and then every two weeks, suggest a second copy of the documents on this computer (only where the browser can pick a folder, and until one is chosen) */
+  function mirNudge() {
+    if (mirOn() || !bkCanPick() || $('mirNudge')) return false;
+    var now = Date.now(),
+      born = +ls('cd.born') || 0;
+    if (!born) {
+      lset('cd.born', String(now));
+      return false;
+    }
+    if (now - born < 7 * 864e5 || now < (+ls('cd.mirnudge') || 0)) return false;
+    var b = document.createElement('div');
+    b.id = 'mirNudge';
+    b.setAttribute('role', 'region');
+    b.setAttribute('aria-label', 'Suggestion');
+    b.style.cssText =
+      'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:320;background:#101C26;color:#fff;padding:14px 16px;border-radius:12px;font:14px/1.45 system-ui,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap;box-shadow:0 8px 30px rgba(0,0,0,.35);max-width:min(600px,94vw)';
+    b.innerHTML =
+      '<span style="flex:1 1 280px"><b>Keep a second copy on this computer.</b> Your documents are kept in ' +
+      esc(SNAME()) +
+      '. Choose a folder on this computer and they are saved there too, so if the internet is down your files are still on this computer.</span><button class="btn" id="mirNudgeGo" style="white-space:nowrap">Choose a folder</button><button class="btn ghost sm" id="mirNudgeNo" style="color:#fff">Remind me later</button>';
+    document.body.appendChild(b);
+    lset('cd.mirnudge', String(now + 14 * 864e5));
+    $('mirNudgeGo').onclick = function () {
+      b.remove();
+      openLocalCopy();
+    };
+    $('mirNudgeNo').onclick = function () {
+      b.remove();
+    };
+    return true;
+  }
+  window.CD_mirNudge = mirNudge;
   async function mirStart() {
-    if (!mirOn()) return;
+    if (!mirOn()) {
+      mirNudge();
+      return;
+    }
     var p = await mirPerm(false);
     if (p === 'granted') {
       if (Object.keys(mem.cases).length) mirAll();
@@ -3261,7 +3329,7 @@
       ov.innerHTML =
         '<div style="background:#fff;color:#101C26;width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:12px;padding:22px 24px;font:14px system-ui,sans-serif;box-shadow:0 8px 30px rgba(16,28,38,.3)">' +
         '<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:20px">Local copy</h2><button class="btn ghost" data-m="close">Close</button></div>' +
-        '<p style="margin:12px 0;color:#58697A">Keeps an identical copy of every record in a folder on this computer, updated as you work. If your cloud storage is slow or down when the app opens, your clients load from this folder instead. It is a safety net, not a backup for other people: keep it on this computer (for example in Documents), ideally with BitLocker or FileVault on. It is not password-protected. Works in Chrome and Edge on a computer.</p>' +
+        '<p style="margin:12px 0;color:#58697A">Keeps an identical copy of every record, and every document you save, in a folder on this computer, updated as you work. If your cloud storage is slow or down when the app opens, your clients load from this folder instead. It is a safety net, not a backup for other people: keep it on this computer (for example in Documents), ideally with BitLocker or FileVault on. It is not password-protected. Works in Chrome and Edge on a computer.</p>' +
         (bkCanPick()
           ? inf && h
             ? '<p style="margin:8px 0"><b>Folder:</b> ' +
@@ -7265,6 +7333,12 @@
     /* uploads one file into the property folder, or into a sub-folder of it when `sub` is given (for example 'Receipts');
        returns {id, name, url, folder} where folder is always the property folder */
     upload: async function (folder, fname, file, sub, root) {
+      var res = await window.CD_files.upDrive(folder, fname, file, sub, root);
+      /* the second place: the same file goes into the folder chosen as the local copy */
+      await mirFile([root || 'Properties', folder, sub || '', res && res.name ? res.name : fname], file);
+      return res;
+    },
+    upDrive: async function (folder, fname, file, sub, root) {
       if (window.CD_DEMO)
         return {
           id: 'demo' + Date.now(),

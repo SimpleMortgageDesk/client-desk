@@ -87,10 +87,6 @@ function renderNav() {
       ['reminders', 'Reminders']
     );
   }
-  if (T.calTab && !T.tenancyMode)
-    items = items.filter(function (i) {
-      return i[0] !== 'todo' && i[0] !== 'reminders';
-    });
   var dc = dueCount(),
     tdc = allTasks().filter(function (x) {
       return trBucket(x) === 'over';
@@ -116,7 +112,7 @@ function renderNav() {
     more: 1
   };
   if (mgNav) {
-    tools.appointments = 1;
+    tools.appointments = 0;
     tools.calculator = 0;
     tools.lenders = 0;
   }
@@ -128,14 +124,22 @@ function renderNav() {
   /* every other trade: the top menu is just Today, the main list and (where it has one) Appointments;
      everything else is in the tools menu (the side menu on a computer, the same Menu button on a phone) */
   if (!T.tenancyMode && !mgNav) {
-    var topKeep = { tasks: 1, cases: 1, rcptnew: 1, calculator: T.calTab ? 1 : 0 },
+    var topKeep = {
+        tasks: 1,
+        cases: 1,
+        rcptnew: 1,
+        todo: 1,
+        reminders: 1,
+        appointments: 1,
+        calculator: T.calTab ? 1 : 0
+      },
       ORD = [
         'tasks',
         'cases',
-        'appointments',
         'rcptnew',
         'todo',
         'reminders',
+        'appointments',
         'clients',
         'invoices',
         'calculator',
@@ -167,7 +171,7 @@ function renderNav() {
   /* landlords: To do, Reminders, My Properties and Cars, then My Records and Receipts */
   if (T.tenancyMode) {
     items = items.concat([['myrecords', 'My Records and Receipts']]);
-    var LRK = { todo: 0, reminders: 1, assets: 2, myrecords: 3, tasks: 4 };
+    var LRK = { todo: 0, reminders: 1, tasks: 2, assets: 3, myrecords: 4 };
     items = items
       .map(function (i, ix) {
         return { i: i, r: i[0] in LRK ? LRK[i[0]] : 5, ix: ix };
@@ -188,19 +192,24 @@ function renderNav() {
         [
           ['tradesmen', 'My tradesmen'],
           ['gendocs', 'Reports and agreements'],
-          ['notebook', 'Notebook'],
-          ['bookappt', 'Book appointment'],
-          ['sharediary', 'Share your diary']
+          ['notebook', 'Notebook']
         ]
           .concat([['acctset', 'Settings']])
           .concat(NAV_MQ && NAV_MQ.matches ? [['logout', 'Log out']] : [])
       );
-  /* landlords on a computer: the Calendar is in the left menu only */
-  var calSide = T.tenancyMode && !(NAV_MQ && NAV_MQ.matches);
-  if (calSide)
-    items = items.filter(function (i) {
-      return i[0] !== 'tasks';
-    });
+  /* the person's own choices (Settings > Customise menu): top menu, left menu or hidden for each tab, and any other tab the app holds */
+  navLast = { items: items.slice(), tools: tools, dflt: Object.assign({}, tools), vis: [] };
+  items = items.filter(function (i) {
+    return menuPos[i[0]] !== 'off' || MENU_KEEP.indexOf(i[0]) > -1;
+  });
+  menuExtras(items).forEach(function (x) {
+    if (menuPos[x[0]] === 'top' || menuPos[x[0]] === 'side') items.push(x);
+  });
+  items.forEach(function (i) {
+    if (menuPos[i[0]] === 'top') tools[i[0]] = 0;
+    else if (menuPos[i[0]] === 'side') tools[i[0]] = 1;
+  });
+  navLast.vis = items.slice();
   var mk = function (list) {
     return list
       .map(function (i) {
@@ -317,8 +326,6 @@ function phoneMenu() {
   });
   if (T && T.tenancyMode) {
     if (!seen.notebook) rows.push({ v: 'notebook', h: 'Notebook', cur: view === 'notebook' });
-    if (!seen.bookappt) rows.push({ v: 'bookappt', h: 'Book appointment', cur: false });
-    if (!seen.sharediary) rows.push({ v: 'sharediary', h: 'Share your diary', cur: false });
   }
   var cur = rows.filter(function (r) {
     return r.cur;
@@ -957,15 +964,19 @@ function render() {
     return;
   }
   if (
-    (view === 'lenders' && T.id !== 'mortgage') ||
-    (view === 'calculator' && !T.calculator) ||
-    (view === 'birthdays' && !dobAny())
+    (view === 'lenders' && T.id !== 'mortgage' && !menuOn('lenders')) ||
+    (view === 'calculator' && !T.calculator && !menuOn('calculator')) ||
+    (view === 'birthdays' && !dobAny() && !menuOn('birthdays'))
   )
     view = 'tasks';
   if (T.hideTabs && T.hideTabs.indexOf(view) > -1) view = T.landing || 'tasks';
   if (view === 'pipeline') view = T.id === 'mortgage' ? 'cases' : T.landing || 'tasks';
-  if (T.tenancyMode && (view === 'invoices' || view === 'marketing')) view = 'cases';
-  if (!T.tenancyMode && view === 'tradesmen') view = T.landing || 'tasks';
+  if (
+    T.tenancyMode &&
+    ((view === 'invoices' && !menuOn('invoices')) || (view === 'marketing' && !menuOn('marketing')))
+  )
+    view = 'cases';
+  if (!T.tenancyMode && view === 'tradesmen' && !menuOn('tradesmen')) view = T.landing || 'tasks';
   if (T.tenancyMode && view === 'cases') view = 'assets';
   if (view === 'tasks') {
     var CALV = T.tenancyMode,

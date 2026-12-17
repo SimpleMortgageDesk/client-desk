@@ -756,7 +756,7 @@ function dzSend(k, file, mode, cam) {
       )
         fname = fname.slice(0, fname.length - ext.length) + ' (added ' + iso(TODAY) + ')' + ext;
       if (blob.size > window.CD_files.max) throw { big: true };
-      return window.CD_files.upload(folder, fname, blob, undefined, dzRoot()).then(function (res) {
+      return window.CD_files.upload(folder, fname, blob, docCat(k, label), dzRoot()).then(function (res) {
         return { res: res, size: blob.size };
       });
     })

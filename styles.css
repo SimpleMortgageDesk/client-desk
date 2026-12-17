@@ -1622,3 +1622,13 @@ input[type=time],input[type=date]{caret-color:#087B50}
 .mrtitle{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .mrtitle b{overflow-wrap:anywhere}
 .mrtitle .btn{padding:2px 10px;min-height:0;font-size:12.5px}
+/* seven tabs across the top (To do, Reminders and Calendar now live there): keep them all in view on mid-size screens */
+@media (min-width:1000px) and (max-width:1439px){header.top .search{width:190px}.top .in>#nav{max-width:calc(100vw - 440px)}header.top nav button{font-size:14px;padding:9px 8px}#nav.dk:not(.onerow) button{padding:9px 9px;margin-right:4px}}
+/* Customise menu window */
+#menuOv .mwhead,#menuOv .mwfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#menuOv .mwhead h2{margin:0;font-size:20px}
+#menuOv .mwlist{margin:12px 0;max-height:52vh;overflow:auto;border:1px solid var(--line,#d9e2e8);border-radius:10px}
+#menuOv .mwrow{display:flex;align-items:center;gap:14px;padding:9px 12px;border-bottom:1px solid var(--line,#e6edf1);flex-wrap:wrap}
+#menuOv .mwrow:last-child{border-bottom:0}
+#menuOv .mwname{flex:1 1 160px;font-weight:600}
+#menuOv .mwopt{display:flex;align-items:center;gap:6px;cursor:pointer;padding:6px 4px;white-space:nowrap}

@@ -8,7 +8,7 @@ const side=p=>p.evaluate(()=>[...document.querySelectorAll('#sideTools .sbtn')].
 let ctx=await b.newContext({viewport:{width:1280,height:900},serviceWorkers:'block'});let p=await ctx.newPage();let er=[];p.on('pageerror',e=>er.push(e.message));
 await p.goto('http://localhost:8766/?test=landlord');await p.waitForTimeout(2500);
 let t=await top(p);
-ok('landlord: the tabs run To do, Reminders, My Properties and Cars, My Records and Receipts',JSON.stringify(t.slice(0,4))==='["To do","Reminders","My Properties and Cars","My Records and Receipts"]',JSON.stringify(t));
+ok('landlord: the tabs run To do, Reminders, Calendar, My Properties and Cars, My Records and Receipts',JSON.stringify(t.slice(0,5))==='["To do","Reminders","Calendar","My Properties and Cars","My Records and Receipts"]',JSON.stringify(t));
 for(const tr of ['plumber','accountant','beauty','mortgage']){await p.goto('http://localhost:8766/?test='+tr);await p.waitForTimeout(2300);const sd=await side(p);const tp=await top(p);const i=sd.indexOf('My Properties and Cars');
  ok(tr+': My Records and Receipts is in the left menu'+(tr==='mortgage'?'':' right after My Properties and Cars'),tr==='mortgage'?sd.includes('My Records and Receipts'):(i>-1&&sd[i+1]==='My Records and Receipts'),JSON.stringify(sd));}
 // the page, an upload with a name, and delete

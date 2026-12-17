@@ -4,12 +4,13 @@ for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:390
  const ctx=await b.newContext({viewport:vp,serviceWorkers:'block'});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
  await p.goto('http://localhost:8766/?test=landlord');await p.waitForTimeout(2800);
  if(mode==='phone'){await p.evaluate(()=>{const m=document.querySelector('#mnuBtn,[aria-label^="Menu"]');m&&m.click()});await p.waitForTimeout(400)}
- const sel=mode==='phone'?'#mnuPanel button[role=menuitem]':'#sideTools .sbtn';
+ const sel=mode==='phone'?'#mnuPanel button[role=menuitem]':'#sideTools .sbtn',sel2=mode==='phone'?sel:'#nav button';
  const names=await p.evaluate(s=>[...document.querySelectorAll(s)].filter(x=>x.offsetParent).map(x=>x.innerText.trim()),sel);
- const i=names.indexOf('Book appointment');
- ok(mode+': Share your diary sits right after Book appointment',i>-1&&names[i+1]==='Share your diary',JSON.stringify(names));
- await p.evaluate(s=>{const x=[...document.querySelectorAll(s)].find(y=>y.offsetParent&&y.innerText.trim()==='Share your diary');x&&x.click()},sel);await p.waitForTimeout(500);
- ok(mode+': pressing it opens the Share your diary window',await p.evaluate(()=>!!document.querySelector('#shdOv')));
+ ok(mode+': the menu no longer has separate Book appointment / Share your diary items',!names.includes('Book appointment')&&!names.includes('Share your diary'),JSON.stringify(names));
+ await p.evaluate(s=>{const x=[...document.querySelectorAll(s)].find(y=>y.offsetParent&&y.innerText.trim()==='Calendar');x&&x.click()},sel2);await p.waitForTimeout(700);
+ ok(mode+': the Calendar page has both buttons',await p.evaluate(()=>!!document.querySelector('[data-apnew]')&&!!document.querySelector('[data-shdopen]')));
+ await p.evaluate(()=>{document.querySelector('[data-shdopen]').click()});await p.waitForTimeout(500);
+ ok(mode+': pressing Share your diary opens the window',await p.evaluate(()=>!!document.querySelector('#shdOv')));
  if(mode==='computer'){
   const o=await p.evaluate(()=>[...document.querySelectorAll('#shdHorizon option')].map(x=>x.textContent+':'+x.value+(x.selected?'*':'')));
   ok('people can look 3 months ahead by default, with 4 and 6 months as choices',JSON.stringify(o)==='["3 months:92*","4 months:122","6 months:183"]',JSON.stringify(o));

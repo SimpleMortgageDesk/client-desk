@@ -57,6 +57,10 @@ claude.use('db').then(function (d) {
         return x.id === 'myrecords';
       })[0];
       mrItems = (dr && dr.data().items) || [];
+      var dm = s.docs.filter(function (x) {
+        return x.id === 'menu';
+      })[0];
+      menuPos = (dm && dm.data().pos) || {};
       if (view === 'myrecords' && !$('#mrNameOv') && !$('#scOv') && !mrBusy) render();
       if ((view === 'assets' || view === 'mycar') && !$('#carOv')) render();
       renderRem();

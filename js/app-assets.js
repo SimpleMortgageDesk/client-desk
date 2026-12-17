@@ -54,6 +54,29 @@ var DS_SLOTS = {
     ['other', 'Other document', '', '', '', '']
   ]
 };
+/* the sub-folder a saved document goes into, in the online drive and in the local folder alike: the same names in both places */
+function docCat(key, label) {
+  var t = (String(key || '') + ' ' + String(label || '')).toLowerCase();
+  if (/receipt|invoice|bill\b/.test(t)) return 'Receipts';
+  if (/insur|warrant|cover note/.test(t)) return 'Insurance';
+  if (
+    /tenancy|agreement|contract|lease|licen|deposit|inventory|mortgage|offer|energy|terms|quote|instruction/.test(
+      t
+    )
+  )
+    return 'Agreements and contracts';
+  if (/passport|\bid\b|identity|right to rent|proof|reference|licence|kyc|aml|visa/.test(t))
+    return 'ID and checks';
+  if (/v5|logbook|\bmot\b|service|repair|maintenance|boiler service/.test(t)) return 'Service and vehicle';
+  if (
+    /certificate|cert\b|gas|eicr|electric|epc|safety|smoke|legionella|pat\b|survey|report|compliance|fire/.test(
+      t
+    )
+  )
+    return 'Certificates and reports';
+  if (/photo|scan|image|picture/.test(t)) return 'Photos and scans';
+  return 'Other documents';
+}
 function dsKind(id) {
   return id === '__home' ? 'home' : 'car';
 }
@@ -290,7 +313,7 @@ function dsSend(id, k, file, cam) {
           ')' +
           ext;
       if (blob.size > window.CD_files.max) throw { big: true };
-      return window.CD_files.upload(folder, fname, blob, undefined, root);
+      return window.CD_files.upload(folder, fname, blob, docCat(k, slot[1]), root);
     })
     .then(
       function (res) {

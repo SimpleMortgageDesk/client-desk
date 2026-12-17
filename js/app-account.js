@@ -210,6 +210,11 @@ async function cdOpenAccount(C) {
                   btn('trade', 'Change or add')
                 )) +
           row(
+            'Customise menu',
+            'Choose which tabs sit in the top menu and which in the left menu.',
+            btn('menu', 'Customise')
+          ) +
+          row(
             'Business details and logo',
             'Name, address, logo, VAT and payment details shown on your documents.',
             btn('biz', 'Edit')
@@ -254,14 +259,14 @@ async function cdOpenAccount(C) {
                   btn('csvx', 'Export CSV')
               )
             : '') +
-          (TR().id === 'mortgage' && bkCanPick()
+          (bkCanPick()
             ? row(
                 'Local copy (if ' + esc(SNAME()) + ' is slow or down)',
                 mirOn()
                   ? 'On: an identical copy is kept in the folder "' +
                       esc((mirInfo() || {}).name || '') +
                       '" on this computer.'
-                  : 'Keeps an identical copy of your records in a folder on this computer, so they still load when ' +
+                  : 'Keeps an identical copy of your records and saved documents in a folder on this computer, so they are safe and still load when ' +
                       esc(SNAME()) +
                       ' is not responding.',
                 btn('mirror', mirOn() ? 'Settings' : 'Set up')
@@ -474,7 +479,10 @@ async function cdOpenAccount(C) {
       return;
     }
     if (a === 'close') ov.remove();
-    else if (a === 'mirror') {
+    else if (a === 'menu') {
+      ov.remove();
+      window.CD_menuCustom();
+    } else if (a === 'mirror') {
       ov.remove();
       openLocalCopy();
     } else if (a === 'backup') {

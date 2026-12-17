@@ -30,17 +30,17 @@ const { chromium } = require('playwright');
           .map((x) => x.innerText.replace(/\n.*/s, '').trim());
       return { top: t('#nav button'), side: t('#sideTools .sbtn') };
     });
-    ok(tr + ': the Calendar is in the left menu', r.side.indexOf('Calendar') > -1, JSON.stringify(r));
+    ok(tr + ': the Calendar is in the top menu', r.top.some((x) => /^Calendar/.test(x)), JSON.stringify(r));
     ok(
-      tr + ': the Calendar is not also in the top menu',
-      !r.top.some((x) => /^(Calendar|Appointments)$/.test(x)),
-      JSON.stringify(r.top)
+      tr + ': the Calendar is not also in the left menu',
+      !r.side.some((x) => /^(Calendar|Appointments)/.test(x)),
+      JSON.stringify(r.side)
     );
     ok(
-      tr + ': pressing Calendar in the left menu opens a calendar',
+      tr + ': pressing Calendar in the top menu opens a calendar',
       await (async () => {
         await p.evaluate(() => {
-          const x = [...document.querySelectorAll('#sideTools .sbtn')].find((y) =>
+          const x = [...document.querySelectorAll('#nav button')].find((y) =>
             y.innerText.trim().startsWith('Calendar')
           );
           x && x.click();

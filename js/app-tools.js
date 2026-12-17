@@ -967,86 +967,31 @@ function sideItem(e, g) {
   );
 }
 var sideLater = false;
+/* the left menu: every tab that is set to the left (the trade's defaults, or the person's own choices from Settings > Customise menu), then Settings and Log out */
 function renderSide() {
   var s = $('#sideTasks');
   if (!s || !document.body.classList.contains('side-on')) {
     if (s) s.innerHTML = '';
     return;
   }
-  var bt = bdCounts(bdPeople().list).today;
-  if (T.tenancyMode) {
-    var an = bizName() || profA().name || '',
-      lm = (window.CD_loginMail && window.CD_loginMail()) || '';
-    s.innerHTML =
-      '<div id="sideTools"><div class="sh acctname"><b>Account</b>' +
-      (an ? '<strong class="an">' + esc(an) + '</strong>' : '') +
-      (lm ? '<span class="am">Logged in with<br><b>' + esc(lm) + '</b></span>' : '') +
-      '</div><button type="button" class="sbtn" title="' +
-      esc(tabTip('tradesmen')) +
-      '" data-v="tradesmen"' +
-      (view === 'tradesmen' ? ' aria-current="page"' : '') +
-      '>My tradesmen</button><button type="button" class="sbtn" title="' +
-      esc(tabTip('gendocs')) +
-      '" data-gnopen="1">Reports and agreements</button><button type="button" class="sbtn" title="' +
-      esc(tabTip('notebook')) +
-      '" data-v="notebook"' +
-      (view === 'notebook' ? ' aria-current="page"' : '') +
-      '>Notebook</button><button type="button" class="sbtn" title="' +
-      esc(tabTip('tasks')) +
-      '" data-v="tasks"' +
-      (view === 'tasks' ? ' aria-current="page"' : '') +
-      '>Calendar</button><button type="button" class="sbtn" title="' +
-      esc(tabTip('bookappt')) +
-      '" data-bookappt="1">Book appointment</button>' +
-      '<button type="button" class="sbtn" title="' +
-      esc(tabTip('sharediary')) +
-      '" data-shdopen="1">Share your diary</button>' +
-      '<button type="button" class="sbtn acct" title="' +
-      esc(tabTip('acctset')) +
-      '" data-sideacct="1" style="margin:auto 0 6px">Settings</button><button type="button" class="sbtn logout" title="' +
-      esc(tabTip('logout')) +
-      '" id="logoutBtn">Log out</button></div>';
-    return;
-  }
-  var items = toolItems(
-    T.calTab
-      ? [
-          ['appointments', 'Calendar'],
-          ['invoices', 'Quotes & invoices'],
-          ['notebook', 'Notebook'],
-          ['birthdays', 'Birthdays'],
-          ['marketing', 'Marketing']
-        ]
-      : T.id === 'mortgage'
-        ? [
-            ['appointments', 'Calendar'],
-            ['notebook', 'Notebook'],
-            ['birthdays', 'Birthdays'],
-            ['marketing', 'Marketing']
-          ]
-        : [
-            ['appointments', 'Calendar'],
-            ['todo', 'To do'],
-            ['reminders', 'Reminders'],
-            ['invoices', 'Quotes & invoices'],
-            ['calculator', T.calcKind === 'tax' ? 'Tax Calculator' : 'Calculators'],
-            ['notebook', 'Notebook'],
-            ['birthdays', 'Birthdays'],
-            ['marketing', 'Marketing']
-          ]
-  );
-  var assetsBtn =
-    '<button type="button" class="sbtn" data-v="assets"' +
-    (view === 'assets' || view === 'myhome' || view === 'mycar' ? ' aria-current="page"' : '') +
-    ' title="' +
-    esc(tabTip('assets')) +
-    '">My Properties and Cars</button>';
-  var recordsBtn =
-    '<button type="button" class="sbtn" data-v="myrecords"' +
-    (view === 'myrecords' ? ' aria-current="page"' : '') +
-    ' title="' +
-    esc(tabTip('myrecords')) +
-    '">My Records and Receipts</button>';
+  if (!navLast) renderNav();
+  if (!navLast) return;
+  var bt = bdCounts(bdPeople().list).today,
+    dcn = typeof dueCount === 'function' ? dueCount() : 0,
+    items = navLast.vis.filter(function (i) {
+      return (
+        navLast.tools[i[0]] &&
+        MENU_NO.indexOf(i[0]) < 0 &&
+        !(i[0] === 'clients' && menuPos.clients !== 'side')
+      );
+    });
+  /* My Properties and Cars and My Records and Receipts come first when they are on the left */
+  items.sort(function (a, b) {
+    var r = function (x) {
+      return x[0] === 'assets' ? 0 : x[0] === 'myrecords' ? 1 : 2;
+    };
+    return r(a) - r(b);
+  });
   var an2 = bizName() || profA().name || '',
     lm2 = (window.CD_loginMail && window.CD_loginMail()) || '';
   s.innerHTML =
@@ -1054,9 +999,6 @@ function renderSide() {
     (an2 ? '<strong class="an">' + esc(an2) + '</strong>' : '') +
     (lm2 ? '<span class="am">Logged in with<br><b>' + esc(lm2) + '</b></span>' : '') +
     '</div>' +
-    (T.id === 'mortgage' ? '' : assetsBtn) +
-    recordsBtn +
-    '<div class="sh"><b>Tools</b></div>' +
     items
       .map(function (i) {
         return (
@@ -1064,13 +1006,16 @@ function renderSide() {
           i[0] +
           '"' +
           (tabTip(i[0]) ? ' title="' + esc(tabTip(i[0])) + '"' : '') +
-          (view === i[0] ? ' aria-current="page"' : '') +
+          (view === i[0] || (i[0] === 'assets' && (view === 'myhome' || view === 'mycar'))
+            ? ' aria-current="page"'
+            : '') +
           '>' +
           i[1] +
           (i[0] === 'birthdays' && bt
             ? '<span class="badge" style="background:#fde4ee;color:#c2185b">' + bt + ' today</span>'
             : '') +
           (i[0] === 'todo' && tdDue() ? '<span class="badge">' + tdDue() + ' today</span>' : '') +
+          (i[0] === 'reminders' && dcn ? '<span class="badge">' + dcn + ' overdue</span>' : '') +
           (i[0] === 'appointments' && apTodayN()
             ? '<span class="badge" style="background:var(--accent-soft,#dbe9f8);color:var(--side-ink,var(--accent))">' +
               apTodayN() +

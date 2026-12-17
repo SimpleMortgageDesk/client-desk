@@ -1,0 +1,27 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const R=[];const ok=(n,c,d)=>{R.push(!!c);console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(d||'')))};
+const ctx=await b.newContext({viewport:{width:1360,height:900},serviceWorkers:'block'});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('http://localhost:8766/?test=landlord');await p.waitForTimeout(2500);
+const cats=await p.evaluate(()=>[['gas','Gas safety certificate'],['','Home insurance certificate'],['tenancy','Tenancy agreement'],['v5','V5C logbook'],['','Receipt'],['other','document'],['','Passport'],['mot','MOT certificate']].map(a=>docCat(a[0],a[1])));
+ok('documents are sorted into category folders',JSON.stringify(cats)==='["Certificates and reports","Insurance","Agreements and contracts","Service and vehicle","Receipts","Other documents","ID and checks","Service and vehicle"]',JSON.stringify(cats));
+const S=(k,v)=>p.evaluate(([k,v])=>v==null?localStorage.removeItem(k):localStorage.setItem(k,v),[k,v]);
+const bar=()=>p.evaluate(()=>!!document.getElementById('mirNudge'));
+await S('cd.mir',null);await S('cd.mirnudge',null);await S('cd.born',String(Date.now()-3*864e5));
+ok('no suggestion in the first week',!(await p.evaluate(()=>window.CD_mirNudge()))&&!(await bar()));
+await S('cd.born',String(Date.now()-8*864e5));
+ok('after a week the suggestion appears',await p.evaluate(()=>window.CD_mirNudge())&&await bar());
+const txt=await p.evaluate(()=>document.getElementById('mirNudge').innerText);
+ok('it explains the files stay on this computer if the internet is down',/internet is down/.test(txt)&&/Choose a folder/.test(txt),txt);
+await p.click('#mirNudgeNo');
+ok('Remind me later closes it',!(await bar()));
+ok('and it is not shown again for two weeks',!(await p.evaluate(()=>window.CD_mirNudge())));
+const next=+(await p.evaluate(()=>localStorage.getItem('cd.mirnudge')));
+ok('next reminder is about 14 days away',Math.abs(next-(Date.now()+14*864e5))<120000);
+await S('cd.mirnudge',String(Date.now()-1000));
+ok('after two weeks it comes back',await p.evaluate(()=>window.CD_mirNudge()));
+await p.click('#mirNudgeGo');await p.waitForTimeout(500);
+ok('Choose a folder opens the Local copy window',await p.evaluate(()=>/Local copy/.test(document.body.innerText)&&!document.getElementById('mirNudge')));
+await p.evaluate(async()=>{const r=await navigator.storage.getDirectory();window.CD_mirTestSet(await r.getDirectoryHandle('nz',{create:true}))});await S('cd.mirnudge',String(Date.now()-1000));
+ok('once a local folder is chosen it never asks again',!(await p.evaluate(()=>window.CD_mirNudge())));
+ok('no script errors',er.length===0,er.join('|'));
+await b.close();console.log(R.filter(x=>!x).length+' failed of '+R.length)})()
