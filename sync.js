@@ -1016,7 +1016,7 @@
   };
 
   /* ---------- status text ---------- */
-  var st = { offline: false, busy: '', last: 0, err: '', full: false };
+  var st = { offline: false, busy: '', last: 0, err: '', full: false, status: 0 };
   function pending() {
     return Object.keys(dirty).length;
   }
@@ -1044,6 +1044,14 @@
             return '<a href="' + l[1] + '" target="_blank" rel="noopener">' + l[0] + '</a>';
           })
           .join('') + retry;
+    } else if (tok() && st.err && /Reconnect Google/.test(st.err)) {
+      msg =
+        '<b>Google needs you to confirm access again.</b> ' +
+        (n
+          ? nTxt + (n > 1 ? ' are' : ' is') + ' waiting and safe on this device, and will '
+          : 'Your changes will ') +
+        'be saved to your Google Drive once you confirm. This happens about once an hour.';
+      btns = '<button type="button" data-sbrenew="1">Confirm access</button>';
     } else if (tok() && st.err && /Sign-in needed/.test(st.err)) {
       msg =
         '<b>Please sign in again.</b> ' +
@@ -1055,15 +1063,32 @@
         ' once you have signed in.';
       btns = '<button type="button" data-sbout="1">Log out and sign in</button>';
     } else if (tok() && st.err) {
+      var why =
+        st.status === 429 || st.status >= 500
+          ? SNAME() + ' is busy or not responding right now.'
+          : st.status === 401 || st.status === 403
+            ? SNAME() + ' did not allow the save. You may need to sign in again.'
+            : st.status === 404
+              ? 'The records folder could not be found in your ' + SNAME() + '.'
+              : 'Something unexpected stopped it.';
       msg =
         '<b>We could not save ' +
         (nTxt || 'your changes') +
         ' to your ' +
         SNAME() +
         '.</b> ' +
+        why +
+        ' ' +
         (n ? 'They are' : 'Anything new is') +
-        ' safe on this device and we keep trying every half minute.';
-      btns = retry;
+        ' safe on this device and we keep trying every half minute.' +
+        '<br><small class="sbd">Details for support: ' +
+        esc(st.err) +
+        '</small>';
+      btns =
+        retry +
+        (st.status === 401 || st.status === 403
+          ? '<button type="button" data-sbout="1">Log out and sign in</button>'
+          : '');
     } else if (tok() && st.offline && n) {
       msg =
         '<b>You are offline.</b> ' +
@@ -1103,6 +1128,7 @@
           setState();
         });
     } else if (t.closest('[data-sbout]')) signOut();
+    else if (t.closest('[data-sbrenew]')) gRenew();
   });
   function setState() {
     if (!st.err) st.full = false;
@@ -1272,6 +1298,8 @@
   function handleErr(e) {
     if (e && e.auth) {
       st.err = e.renew ? 'Reconnect Google Drive to sync' : 'Sign-in needed';
+      st.full = false;
+      st.status = 0;
       setState();
       return;
     }
@@ -1280,6 +1308,7 @@
       st.err = '';
     } else {
       st.err = 'Sync problem (' + ((e && e.message) || 'unknown') + ')';
+      st.status = (e && e.status) || 0;
       st.offline = false;
       st.full = isFull(e);
     }
@@ -1344,6 +1373,7 @@
           fpRes();
         }
         st.err = 'Records folder missing';
+        st.status = 404;
         setState();
         folderGoneAsk(nGone);
         return;
@@ -3114,6 +3144,12 @@
       return true;
     } catch (e) {
       mirErr = 'could not save a document (' + ((e && e.message) || 'error') + ')';
+      failBar(
+        'fbMir',
+        '<b>A document could not be saved in the folder on this computer.</b> It is still safe in your ' +
+          esc(SNAME()) +
+          '. Check that the folder still exists and has room.'
+      );
       return false;
     }
   }
@@ -3141,6 +3177,12 @@
       mirErr = '';
     } catch (e) {
       mirErr = 'could not write (' + ((e && e.message) || 'error') + ')';
+      failBar(
+        'fbMir',
+        '<b>The copy on this computer could not be updated.</b> Your records are still safe in your ' +
+          esc(SNAME()) +
+          '. Check that the folder still exists and has room.'
+      );
     }
     mirBusy = false;
     if (Object.keys(mirQ).length) {
@@ -3404,7 +3446,7 @@
     } catch (e) {}
     if (p !== 'granted') {
       if (!interactive)
-        return { ok: false, msg: 'Needs your permission. Open PDF/CSV Case Backup and press Back up now.' };
+        return { ok: false, msg: 'Needs your permission. Open Safety copies and press Back up now.' };
       try {
         p = await h.requestPermission({ mode: 'readwrite' });
       } catch (e) {
@@ -3708,11 +3750,30 @@
     if (now - cfg.last < 86400000) return;
     if (now - cfg.tried < 3600000) return;
     bkRun(false)
-      .then(function () {
+      .then(function (r) {
         var m = $('bkMsg');
         if (m) bkPaint();
+        var bad =
+          r &&
+          [r.l1, r.l2].filter(function (x) {
+            return x && !x.ok;
+          })[0];
+        if (bad)
+          failBar(
+            'fbBk',
+            '<b>Your automatic backup could not be saved.</b> ' +
+              esc(bad.msg || '') +
+              ' Your records are still safe in your ' +
+              esc(SNAME()) +
+              '.'
+          );
       })
-      .catch(function () {});
+      .catch(function () {
+        failBar(
+          'fbBk',
+          '<b>Your automatic backup could not be made.</b> Open Safety copies and press Back up now.'
+        );
+      });
   }
   /* what the Safety copies window shows and does (js/app-safety.js) */
   async function bkSlotInfo(slot) {
@@ -3813,6 +3874,32 @@
       return openLocalCopy();
     }
   };
+  /* a quiet bar when a safety copy (the computer folder or a backup) could not be written, so it is never silent: at most once every six hours for each kind */
+  function failBar(id, text) {
+    var key = 'cd.fail.' + id,
+      now = Date.now();
+    if ($(id) || now < (+ls(key) || 0)) return false;
+    lset(key, String(now + 6 * 36e5));
+    var b = document.createElement('div');
+    b.id = id;
+    b.setAttribute('role', 'alert');
+    b.style.cssText =
+      'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:317;background:#7A1F18;color:#fff;padding:14px 16px;border-radius:12px;font:14px/1.45 system-ui,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap;box-shadow:0 8px 30px rgba(0,0,0,.35);max-width:min(600px,94vw)';
+    b.innerHTML =
+      '<span style="flex:1 1 280px">' +
+      text +
+      '</span><button class="btn" data-fbgo="1" style="white-space:nowrap">Open Safety copies</button><button class="btn ghost sm" data-fbno="1" style="color:#fff">Dismiss</button>';
+    document.body.appendChild(b);
+    b.querySelector('[data-fbgo]').onclick = function () {
+      b.remove();
+      if (window.CD_safetyOpen) window.CD_safetyOpen();
+    };
+    b.querySelector('[data-fbno]').onclick = function () {
+      b.remove();
+    };
+    return true;
+  }
+  window.CD_failBar = failBar;
   /* a quiet bar when no backup has happened for a week, or when none has been set up a week after first use (and then every two weeks) */
   async function bkNudge() {
     if ($('bkNudge') || $('mirNudge') || window.CD_DEMO_NO_NUDGE) return false;

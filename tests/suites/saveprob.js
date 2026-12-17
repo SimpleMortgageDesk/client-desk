@@ -1,0 +1,36 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const R=[];const ok=(n,c,d)=>{R.push(!!c);console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(d||'')))};
+const ctx=await b.newContext({viewport:{width:1280,height:800},serviceWorkers:'block'});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.route('**/sync.js*',async r=>{const resp=await r.fetch();let t=await resp.text();const i=t.lastIndexOf('})();');t=t.slice(0,i)+'window.__s={st:st,handleErr:handleErr,setState:setState,syncBar:syncBar,dirty:dirty};\n'+t.slice(i);r.fulfill({response:resp,body:t})});
+await p.goto('http://localhost:8766/?test=gas');await p.waitForTimeout(2800);
+const bar=()=>p.evaluate(()=>{const e=document.getElementById('syncBar');return e&&!e.hidden?e.innerText.replace(/\s+/g,' '):''});
+const fail=(err)=>p.evaluate(e=>{const x=Object.assign(new Error(e.m),e.o);__s.dirty['cases/x1']={k:'cases/x1'};__s.dirty['cases/x2']={k:'cases/x2'};__s.handleErr(x)},err);
+ok('no bar when all is well',!(await bar()));
+await fail({m:'OneDrive said 503',o:{status:503}});
+let t=await bar();
+ok('a busy storage service says so, in plain words, with the changes kept safe',/could not save 2 changes/.test(t)&&/busy or not responding/.test(t)&&/safe on this device/.test(t),t);
+ok('the technical reason is shown small, for support',/Details for support: Sync problem \(OneDrive said 503\)/.test(t),t);
+ok('it has a Try again button',await p.evaluate(()=>!!document.querySelector('#syncBar [data-sbretry]')));
+await fail({m:'OneDrive said 403',o:{status:403}});t=await bar();
+ok('a refusal says the save was not allowed and offers Log out and sign in',/did not allow the save/.test(t)&&await p.evaluate(()=>!!document.querySelector('#syncBar [data-sbout]')),t);
+await fail({m:'OneDrive said 404',o:{status:404}});t=await bar();
+ok('a missing folder says the folder could not be found',/folder could not be found/.test(t),t);
+await fail({m:'weird',o:{}});t=await bar();
+ok('an unknown problem still gets a plain sentence',/Something unexpected stopped it/.test(t),t);
+await fail({m:'OneDrive said 507',o:{status:507,full:true}});t=await bar();
+ok('a full drive says it is full and links to free up space',/is full/.test(t)&&await p.evaluate(()=>!!document.querySelector('#syncBar a')),t);
+await fail({m:'sign in',o:{auth:true}});t=await bar();
+ok('being signed out says please sign in again',/Please sign in again/.test(t),t);
+await fail({m:'renew',o:{auth:true,renew:true}});t=await bar();
+ok('Google asking to confirm access says so and has a Confirm access button',/Google needs you to confirm access again/.test(t)&&await p.evaluate(()=>!!document.querySelector('#syncBar [data-sbrenew]')),t);
+await fail({m:'Failed to fetch',o:{}}).catch(()=>{});
+await p.evaluate(()=>{const e=new TypeError('Failed to fetch');__s.handleErr(e)});t=await bar();
+ok('no signal says you are offline and the changes are saved here',/You are offline/.test(t),t);
+await p.evaluate(()=>{__s.st.err='';__s.st.offline=false;delete __s.dirty['cases/x1'];delete __s.dirty['cases/x2'];__s.setState()});
+ok('the bar goes away when things recover',!(await bar()));
+// safety copy failures are never silent
+ok('a failed computer-folder copy shows a notice',await p.evaluate(()=>window.CD_failBar('fbMir','<b>The copy on this computer could not be updated.</b>')&&!!document.getElementById('fbMir')));
+ok('with a way to open Safety copies',await p.evaluate(()=>!!document.querySelector('#fbMir [data-fbgo]')));
+ok('it is not shown again within six hours',!(await p.evaluate(()=>{document.getElementById('fbMir').remove();return window.CD_failBar('fbMir','again')})));
+ok('no script errors',er.length===0,er.join('|'));
+await b.close();console.log(R.filter(x=>!x).length+' failed of '+R.length)})()

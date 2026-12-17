@@ -1647,3 +1647,4 @@ input[type=time],input[type=date]{caret-color:#087B50}
  .top .in{grid-template-columns:auto minmax(0,1fr)}
  .top .in>#nav{grid-row:2;grid-column:1/-1;max-width:none;justify-self:start;overflow-x:auto}
 }
+#syncBar .sbd{opacity:.75;font-size:12px}
