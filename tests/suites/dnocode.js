@@ -12,7 +12,7 @@ for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:375
   const st=await p.evaluate(()=>({gate:!document.querySelector('#gate').hidden,diary:!document.querySelector('#diary').hidden,slots:document.querySelectorAll('.slot:not(.booked)').length}));
   if(!needsCode){
    ok(mode+': a link with no code opens the diary straight away, with no code box',!st.gate&&st.diary&&st.slots>0,JSON.stringify(st));
-   await p.click('.slot:not(.booked)');await p.fill('#who','Alex');await p.click('#book');await p.waitForTimeout(500);
+   await p.click('.slot:not(.booked)');await p.fill('#who','Alex');await p.fill('#ph','07000 000789');await p.click('#book');await p.waitForTimeout(500);
    const bk=calls.filter(c=>c.d)[0];
    ok(mode+': and can book without a code',!!bk&&!bk.pin&&/Booked/.test(await p.evaluate(()=>document.body.innerText)),JSON.stringify(bk));
   }else{

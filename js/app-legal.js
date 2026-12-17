@@ -340,7 +340,17 @@ function lgDocInner(c, k) {
     );
   };
   var sh = function (f) {
-    return '<button type="button" style="' + DZ_BTN + '" data-dzshare="' + esc(f.id) + '">Share</button>';
+    return (
+      '<button type="button" style="' +
+      DZ_BTN +
+      '" data-dzshare="' +
+      esc(f.id) +
+      '">Share</button><button type="button" style="' +
+      DZ_BTN +
+      '" data-dzdl="' +
+      esc(f.id) +
+      '">Download</button>'
+    );
   };
   var dl = function (f) {
     return (

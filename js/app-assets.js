@@ -147,7 +147,11 @@ function dsBody(id) {
             esc(f.id) +
             '" aria-label="Share ' +
             esc(f.name) +
-            '">Share</button>' +
+            '">Share</button> <button type="button" class="btn ghost sm" data-dsdl="' +
+            esc(f.id) +
+            '" aria-label="Download ' +
+            esc(f.name) +
+            '">Download</button>' +
             (f.at ? '<small>Added ' + esc(fd(iso(new Date(f.at)))) + '</small>' : '') +
             '</span><button type="button" class="btn ghost sm danger" data-dsdel="' +
             esc(f.id) +
@@ -372,6 +376,13 @@ document.addEventListener(
       var k = b.getAttribute('data-dsup'),
         cam = b.hasAttribute('data-dscam');
       dsPick(id, k, cam);
+      return;
+    }
+    if ((b = t.closest('[data-dsdl]'))) {
+      var dlf = ((dsSubj(id) || {}).files || []).filter(function (x) {
+        return x.id === b.getAttribute('data-dsdl');
+      })[0];
+      if (dlf) shrDownload({ name: dlf.name, file: dlf.name, fid: dlf.fid, url: dlf.url });
       return;
     }
     if ((b = t.closest('[data-dsshare]'))) {
@@ -945,7 +956,9 @@ function mrBody(all, list) {
               esc(x.name || 'Untitled') +
               '</b><button type="button" class="btn ghost sm" data-mrshare="' +
               esc(x.id) +
-              '">Share</button></span><span class="muted">' +
+              '">Share</button><button type="button" class="btn ghost sm" data-mrdl="' +
+              esc(x.id) +
+              '">Download</button></span><span class="muted">' +
               (x.kind === 'record' ? 'Record' : 'Receipt') +
               ' · ' +
               esc(fd(x.date || iso(TODAY))) +
@@ -1253,6 +1266,14 @@ document.addEventListener('click', function (e) {
   var t = e.target;
   if (!t || !t.closest) return;
   var b;
+  if ((b = t.closest('[data-mrdl]'))) {
+    var did = b.getAttribute('data-mrdl'),
+      dx = mrItems.filter(function (x) {
+        return x.id === did;
+      })[0];
+    if (dx) shrDownload({ name: dx.name, file: dx.file, fid: dx.fid, url: dx.url });
+    return;
+  }
   if ((b = t.closest('[data-mrshare]'))) {
     var sid = b.getAttribute('data-mrshare'),
       sx = mrItems.filter(function (x) {
@@ -1477,6 +1498,24 @@ function shrDraw(msg, failed) {
       '<div class="add" style="justify-content:flex-end;margin:10px 0 0"><button type="button" class="btn ghost" data-shrx="1">Close</button></div>'
   );
 }
+/* download a saved document to this device: fetched from the person's own storage, then saved like any download */
+function shrDownload(info) {
+  if (!window.CD_files || !window.CD_files.download || !window.CD_files.can || !window.CD_files.can()) {
+    toast('Could not reach your file storage. Check you are online, then try again.');
+    return Promise.resolve();
+  }
+  var nm = info.file || info.name || 'document';
+  toast('Getting ' + nm + '…', true);
+  return window.CD_files.download(info.fid, info.url).then(
+    function (blob) {
+      shrSave(new File([blob], nm, { type: shrMime(nm, blob.type) }));
+      toast('Downloaded ' + nm);
+    },
+    function (e) {
+      toast(e && e.status === 404 ? 'That file is no longer in your storage.' : dzErr(e));
+    }
+  );
+}
 /* opening an address (kept as its own function so it can be watched in tests) */
 function shrGo(url) {
   if (/^https:\/\/wa\.me\//.test(url)) waGo(url);
@@ -1491,12 +1530,13 @@ function shrGo(url) {
     }, 500);
   }
 }
-function shrSave() {
-  if (!shrFile) return;
+function shrSave(file) {
+  file = file || shrFile;
+  if (!file) return;
   var a = document.createElement('a'),
-    u = URL.createObjectURL(shrFile);
+    u = URL.createObjectURL(file);
   a.href = u;
-  a.download = shrFile.name;
+  a.download = file.name;
   a.style.display = 'none';
   document.body.appendChild(a);
   a.click();

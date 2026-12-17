@@ -733,5 +733,10 @@
   "name": "tradekeep",
   "file": "tradekeep.js",
   "kind": "browser"
+ },
+ {
+  "name": "docdownload",
+  "file": "docdownload.js",
+  "kind": "browser"
  }
 ]

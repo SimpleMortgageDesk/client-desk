@@ -495,7 +495,17 @@ function dzInner(c, k, label) {
       );
     },
     sh = function (f) {
-      return '<button type="button" style="' + DZ_BTN + '" data-dzshare="' + esc(f.id) + '">Share</button>';
+      return (
+        '<button type="button" style="' +
+        DZ_BTN +
+        '" data-dzshare="' +
+        esc(f.id) +
+        '">Share</button><button type="button" style="' +
+        DZ_BTN +
+        '" data-dzdl="' +
+        esc(f.id) +
+        '">Download</button>'
+      );
     },
     rm = function (f) {
       return (
@@ -882,10 +892,18 @@ document.addEventListener('click', function (e) {
     if (ff) expManual({ t: 'case', id: openId }, ff);
     return;
   }
-  var t = e.target && e.target.closest ? e.target.closest('[data-dzup],[data-dzrm],[data-dzshare]') : null;
+  var t =
+    e.target && e.target.closest
+      ? e.target.closest('[data-dzup],[data-dzrm],[data-dzshare],[data-dzdl]')
+      : null;
   if (!t) return;
   e.preventDefault();
-  if (t.hasAttribute('data-dzshare')) {
+  if (t.hasAttribute('data-dzdl')) {
+    var dlf = (((typeof currentCase === 'function' && currentCase()) || {}).files || []).filter(function (x) {
+      return x.id === t.getAttribute('data-dzdl');
+    })[0];
+    if (dlf) shrDownload({ name: dlf.name, file: dlf.name, fid: dlf.fid, url: dlf.url });
+  } else if (t.hasAttribute('data-dzshare')) {
     var shf = (((typeof currentCase === 'function' && currentCase()) || {}).files || []).filter(function (x) {
       return x.id === t.getAttribute('data-dzshare');
     })[0];

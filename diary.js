@@ -212,10 +212,21 @@
       );
   }
   async function bookIt() {
-    var who = $('who').value.trim();
-    if (!who) {
-      msg('status', 'Please say who the appointment is with.');
+    var who = $('who').value.trim().replace(/\s+/g, ' '),
+      ph = $('ph').value.trim();
+    /* the name and a phone number are both needed, so the diary's owner can always reach the person (the booking itself is locked,
+       so only this page can check them) */
+    if (who.length < 2) {
+      msg('status', 'Please say who the appointment is for. Their name is needed.');
       $('who').focus();
+      return;
+    }
+    if (/[^\d\s+()\-.]/.test(ph) || ph.replace(/\D/g, '').length < 7 || ph.replace(/\D/g, '').length > 15) {
+      msg(
+        'status',
+        'Please add a phone number we can reach them on, with at least 7 digits, for example 07123 456789.'
+      );
+      $('ph').focus();
       return;
     }
     var len = +$('len').value || D.slot;
@@ -223,7 +234,7 @@
     try {
       var blob = await lock({
         w: who,
-        p: $('ph').value.trim(),
+        p: ph,
         n: $('note').value.trim(),
         by: D.label || ''
       });

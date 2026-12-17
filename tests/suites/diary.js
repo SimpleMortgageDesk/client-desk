@@ -30,7 +30,14 @@ for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:375
  await p.click('.slot[data-d="'+tmr+'"][data-s="600"]');await p.waitForTimeout(200);
  ok(mode+': tapping a time opens the booking form with lengths that fit',await p.evaluate(()=>!document.querySelector('#form').hidden&&document.querySelectorAll('#len option').length>=1&&/at 10:00/.test(document.querySelector('#when').textContent)));
  await p.click('#book');await p.waitForTimeout(150);
- ok(mode+': it asks who the appointment is with before booking',!calls.some(c=>c[0]==='book')&&/who the appointment is with/.test(await p.evaluate(()=>document.querySelector('#status').innerText)));
+ ok(mode+': it asks who the appointment is for before booking',!calls.some(c=>c[0]==='book')&&/who the appointment is for/.test(await p.evaluate(()=>document.querySelector('#status').innerText)));
+ ok(mode+': the form says the name and the phone number are both required, and who it is for',await p.evaluate(()=>/appointment for/i.test(document.querySelector('label[for=who]').innerText)&&/required/.test(document.querySelector('label[for=who]').innerText)&&/required/.test(document.querySelector('label[for=ph]').innerText)&&document.querySelector('#ph').required&&document.querySelector('#who').required));
+ await p.fill('#who','Alice Smith');await p.click('#book');await p.waitForTimeout(150);
+ ok(mode+': a name without a phone number is not booked',!calls.some(c=>c[0]==='book')&&/phone number/.test(await p.evaluate(()=>document.querySelector('#status').innerText))&&await p.evaluate(()=>document.activeElement.id==='ph'));
+ for(const bad of ['12345','abc defgh','07000 000 123 456 789 0']){await p.fill('#ph',bad);await p.click('#book');await p.waitForTimeout(100);
+  ok(mode+': "'+bad+'" is not accepted as a phone number',!calls.some(c=>c[0]==='book')&&/phone number/.test(await p.evaluate(()=>document.querySelector('#status').innerText)));}
+ await p.fill('#who','A');await p.fill('#ph','07000 000123');await p.click('#book');await p.waitForTimeout(100);
+ ok(mode+': a one-letter name is not accepted',!calls.some(c=>c[0]==='book')&&/who the appointment is for/.test(await p.evaluate(()=>document.querySelector('#status').innerText)));
  await p.fill('#who','Alice Smith');await p.fill('#ph','07000 000123');await p.fill('#note','Mortgage review');await p.click('#book');await p.waitForTimeout(500);
  const bk=calls.filter(c=>c[0]==='book')[0];
  ok(mode+': the booking is sent with the right date and times and a locked blob',!!bk&&bk[1].d===tmr&&bk[1].s===600&&bk[1].e===630&&/^[A-Za-z0-9_-]{20,}$/.test(bk[1].blob),JSON.stringify(bk));
@@ -41,7 +48,7 @@ for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:375
  ok(mode+': the owner key opens the details',opened.w==='Alice Smith'&&opened.p==='07000 000123'&&opened.n==='Mortgage review'&&opened.by==='Sam',JSON.stringify(opened));
  const wr=await p.evaluate(async([blob])=>{const u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};const raw=u(blob);const k=await crypto.subtle.importKey('raw',new Uint8Array(16).fill(7),'AES-GCM',false,['decrypt']);try{await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},k,raw.slice(12));return 'opened'}catch(e){return 'refused'}},[bk[1].blob]);
  ok(mode+': a different key cannot open them',wr==='refused');
- await p.click('.slot[data-d="'+tmr+'"][data-s="540"]');await p.fill('#who','Bob');await p.click('#book');await p.waitForTimeout(500);
+ await p.click('.slot[data-d="'+tmr+'"][data-s="540"]');await p.fill('#who','Bob');await p.fill('#ph','07000 000456');await p.click('#book');await p.waitForTimeout(500);
  ok(mode+': a time taken in the meantime is explained and the form closes',await p.evaluate(()=>/taken|no longer open/.test(document.querySelector('#status').innerText)&&document.querySelector('#form').hidden));
  ok(mode+': no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth));
  ok(mode+': no script errors',er.length===0,er.join('|'));

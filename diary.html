@@ -74,10 +74,10 @@
       <h2 id="when"></h2>
       <label for="len">How long</label>
       <select id="len"></select>
-      <label for="who">Who is the appointment with? (required)</label>
-      <input id="who" type="text" maxlength="80" autocomplete="off" spellcheck="false">
-      <label for="ph">Their phone number (optional)</label>
-      <input id="ph" type="tel" maxlength="30" autocomplete="off">
+      <label for="who">Who is the appointment for? Their name (required)</label>
+      <input id="who" type="text" maxlength="80" autocomplete="off" spellcheck="false" required aria-required="true" aria-describedby="status">
+      <label for="ph">Their phone number (required)</label>
+      <input id="ph" type="tel" maxlength="30" autocomplete="tel" required aria-required="true" inputmode="tel" aria-describedby="status">
       <label for="note">A note (optional)</label>
       <textarea id="note" maxlength="300" spellcheck="true" lang="en-GB"></textarea>
       <button type="button" class="btn" id="book">Book it</button>
