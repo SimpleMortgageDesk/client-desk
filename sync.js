@@ -3535,7 +3535,7 @@
           prevExists = true;
         try {
           await g.h.getFileHandle(BK_PREV);
-        } catch (e0) {
+        } catch {
           prevExists = false;
         }
         if (oldF.size > 0 && (!prevExists || Date.now() - oldF.lastModified >= 20 * 3600 * 1000)) {
@@ -3545,7 +3545,7 @@
           await pw2.close();
           kept = true;
         }
-      } catch (e1) {
+      } catch {
         /* no earlier backup yet */
       }
       var fh = await g.h.getFileHandle(BK_FILE, { create: true });
@@ -3855,9 +3855,54 @@
     return true;
   }
   window.CD_bkNudge = bkNudge;
+  /* once a month, suggest opening the newest backup to be sure it still works (only when backups are being made to a folder) */
+  async function bkCheckNudge() {
+    if ($('bkChk') || $('bkNudge') || $('mirNudge')) return false;
+    var now = Date.now(),
+      c = bkCfg();
+    if (!c.last || !bkPw() || !bkCanPick() || now < (+ls('cd.bkchk') || 0) || now < (+ls('cd.bkchksn') || 0))
+      return false;
+    if (!(await bkSlotInfo('dir')) && !(await bkSlotInfo('dir2'))) return false;
+    if (!ls('cd.bkchk')) {
+      /* the first time: wait a month after the first backup before asking */
+      lset('cd.bkchk', String(c.last + 30 * 864e5));
+      if (now < c.last + 30 * 864e5) return false;
+    }
+    var b = document.createElement('div');
+    b.id = 'bkChk';
+    b.setAttribute('role', 'region');
+    b.setAttribute('aria-label', 'Backup check');
+    b.style.cssText =
+      'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:318;background:#101C26;color:#fff;padding:14px 16px;border-radius:12px;font:14px/1.45 system-ui,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap;box-shadow:0 8px 30px rgba(0,0,0,.35);max-width:min(600px,94vw)';
+    b.innerHTML =
+      '<span style="flex:1 1 280px"><b>Time for a monthly backup check.</b> Open your newest backup now to make sure it still works. It takes a few seconds.</span><button class="btn" id="bkChkGo" style="white-space:nowrap">Check now</button><button class="btn ghost sm" id="bkChkNo" style="color:#fff">Remind me later</button>';
+    document.body.appendChild(b);
+    lset('cd.bkchksn', String(now + 7 * 864e5));
+    $('bkChkNo').onclick = function () {
+      b.remove();
+    };
+    $('bkChkGo').onclick = async function () {
+      b.remove();
+      var r = await bkCheck();
+      if (r.ok) {
+        lset('cd.bkchk', String(Date.now() + 30 * 864e5));
+        toast('Your latest backup opens. ' + (r.counts ? r.counts.cases + ' records inside.' : ''));
+      } else
+        toast(
+          r.bad === 'pw'
+            ? 'The backup does not open with your saved password. Open Safety copies to fix it.'
+            : r.none === 'perm'
+              ? 'The backup folder needs your permission. Open Safety copies and press Back up now.'
+              : 'Your latest backup could not be opened. Open Safety copies and make a new one.'
+        );
+    };
+    return true;
+  }
+  window.CD_bkCheckNudge = bkCheckNudge;
   function bkStart() {
     setTimeout(bkTick, 20000);
     setTimeout(bkNudge, 30000);
+    setTimeout(bkCheckNudge, 45000);
     clearInterval(bkTimer);
     bkTimer = setInterval(bkTick, 600000);
     document.addEventListener('visibilitychange', function () {
@@ -5179,7 +5224,7 @@
               d.tr = window.T.id;
             localWrite(col, id, d, 'set');
             n++;
-          } catch (er) {
+          } catch {
             bad++;
           }
         });
@@ -7703,7 +7748,7 @@
       if (!dir) {
         try {
           dir = await propDir(folder, false, root);
-        } catch (x2) {
+        } catch {
           dir = { name: folder, id: '', url: '' };
         }
       }

@@ -773,5 +773,10 @@
   "name": "invdocx",
   "file": "invdocx.js",
   "kind": "browser"
+ },
+ {
+  "name": "bkcheckmonth",
+  "file": "bkcheckmonth.js",
+  "kind": "browser"
  }
 ]

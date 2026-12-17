@@ -1,0 +1,20 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const R=[];const ok=(n,c,d)=>{R.push(!!c);console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(d||'')))};
+const ctx=await b.newContext({viewport:{width:1360,height:900},serviceWorkers:'block'});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('http://localhost:8766/?test=mortgage');await p.waitForTimeout(2800);
+const S=(k,v)=>p.evaluate(([k,v])=>v==null?localStorage.removeItem(k):localStorage.setItem(k,v),[k,v]);
+const bar=()=>p.evaluate(()=>!!document.getElementById('bkChk'));
+ok('no monthly check before any backup exists',!(await p.evaluate(()=>window.CD_bkCheckNudge())));
+await p.evaluate(async()=>{localStorage.setItem('cd.bkpw','TestPass123');const r=await navigator.storage.getDirectory();await CD_safety.testDir('dir',await r.getDirectoryHandle('chk'+Date.now(),{create:true}));await CD_safety.run(true)});
+await S('cd.bkchk',null);await S('cd.bkchksn',null);
+ok('a fresh backup: no check for a month',!(await p.evaluate(()=>window.CD_bkCheckNudge()))&&!(await bar()));
+await S('cd.bkchk',String(Date.now()-1000));await S('cd.bkchksn',null);
+ok('a month on: the check bar appears',await p.evaluate(()=>window.CD_bkCheckNudge())&&await bar());
+await p.click('#bkChkNo');
+ok('Remind me later closes it and waits a week',!(await bar())&&!(await p.evaluate(()=>window.CD_bkCheckNudge())));
+await S('cd.bkchksn',null);await p.evaluate(()=>window.CD_bkCheckNudge());
+await p.click('#bkChkGo');await p.waitForTimeout(1500);
+ok('Check now opens the backup and says it works',await p.evaluate(()=>/Your latest backup opens/.test(document.body.innerText)),await p.evaluate(()=>document.body.innerText.slice(-200)));
+ok('and the next check is a month away',(+(await p.evaluate(()=>localStorage.getItem('cd.bkchk'))))>Date.now()+29*864e5);
+ok('no script errors',er.length===0,er.join('|'));
+await b.close();console.log(R.filter(x=>!x).length+' failed of '+R.length)})()

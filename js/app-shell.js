@@ -828,7 +828,6 @@ function calcDomBytes(sp, inRoot, outRoot) {
       var cs = [].slice.call(tr.children),
         bold = !!tr.querySelector('b');
       room(18);
-      var xx = 40;
       if (cs.length === 1 || (cs.length === 2 && n > 2)) {
         P.t(40, y, txt(cs[0]), 10, bold);
         if (cs[1]) P.t(555, y, txt(cs[1]), 10, bold, 'r');

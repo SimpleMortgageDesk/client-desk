@@ -1566,8 +1566,6 @@ function dxKit() {
 }
 function taDocx(d) {
   var K = dxKit(),
-    x = K.x,
-    run = K.run,
     para = K.para,
     cell = K.cell;
   var body = '';

@@ -1283,7 +1283,7 @@ function docReview(res, files) {
         try {
           it.apply();
           n++;
-        } catch (er) {}
+        } catch {}
       });
       ov.remove();
       toast(
