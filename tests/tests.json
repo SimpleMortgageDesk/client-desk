@@ -783,5 +783,10 @@
   "name": "saveprob",
   "file": "saveprob.js",
   "kind": "browser"
+ },
+ {
+  "name": "checklist",
+  "file": "checklist.js",
+  "kind": "browser"
  }
 ]

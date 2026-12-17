@@ -951,6 +951,7 @@ function calcUpdate() {
 }
 function render() {
   renderNav();
+  ckRender();
   applySide();
   if (typeof rmRefresh === 'function') rmRefresh();
   var v = $('#view');

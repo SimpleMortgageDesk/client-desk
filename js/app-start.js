@@ -61,6 +61,10 @@ claude.use('db').then(function (d) {
         return x.id === 'menu';
       })[0];
       menuPos = (dm && dm.data().pos) || {};
+      var dk = s.docs.filter(function (x) {
+        return x.id === 'checklist';
+      })[0];
+      ckOff = !!(dk && dk.data().off);
       if (view === 'myrecords' && !$('#mrNameOv') && !$('#scOv') && !mrBusy) render();
       if ((view === 'assets' || view === 'mycar') && !$('#carOv')) render();
       renderRem();

@@ -1648,3 +1648,21 @@ input[type=time],input[type=date]{caret-color:#087B50}
  .top .in>#nav{grid-row:2;grid-column:1/-1;max-width:none;justify-self:start;overflow-x:auto}
 }
 #syncBar .sbd{opacity:.75;font-size:12px}
+/* Get started checklist */
+#ckBox{margin-top:12px}
+.ckcard{background:#fff;border:1px solid var(--line,#d9e2e8);border-left:5px solid var(--accent,#0A6B50);border-radius:12px;padding:12px 16px 6px}
+.ckhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ckhead h2{margin:0;font-size:18px}
+.ckhead .ckn{color:var(--muted,#58697A);font-size:14px;margin-right:auto}
+.ckbar{height:6px;border-radius:99px;background:#E3EAE7;margin:10px 0 4px;overflow:hidden}
+.ckbar i{display:block;height:100%;background:var(--accent,#0A6B50)}
+.cklist{list-style:none;margin:0;padding:0}
+.cklist li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line,#e6edf1)}
+.cklist li:first-child{border-top:0}
+.ckdot{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #9DB1A8;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:800}
+.ckdone .ckdot{background:#1b7a46;border-color:#1b7a46}
+.cktxt{flex:1;min-width:0}
+.cktxt b{display:block;font-size:15px}
+.cktxt small{display:block;color:var(--muted,#58697A);font-size:13px}
+.ckdone .cktxt b{text-decoration:line-through;color:var(--muted,#58697A)}
+.cklist .sr{position:absolute;left:-9999px}
