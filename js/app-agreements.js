@@ -1514,7 +1514,8 @@ function taZip(files) {
   });
   return out;
 }
-function taDocx(d) {
+/* the small Word (.docx) toolkit: paragraphs, text runs and table cells, and the package that wraps the body */
+function dxKit() {
   var x = function (t) {
       return String(t == null ? '' : t)
         .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
@@ -1546,6 +1547,7 @@ function taDocx(d) {
         (sp ? sp[1] : 100) +
         '"/>' +
         (ind ? '<w:ind w:left="' + ind[0] + '" w:hanging="' + ind[1] + '"/>' : '') +
+        (o.al ? '<w:jc w:val="' + o.al + '"/>' : '') +
         '</w:pPr>' +
         parts
           .map(function (l, i) {
@@ -1560,6 +1562,14 @@ function taDocx(d) {
         '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/></w:tcPr>' + para(t, o, [40, 40]) + '</w:tc>'
       );
     };
+  return { x: x, run: run, para: para, cell: cell };
+}
+function taDocx(d) {
+  var K = dxKit(),
+    x = K.x,
+    run = K.run,
+    para = K.para,
+    cell = K.cell;
   var body = '';
   taBlocks(d).forEach(function (b) {
     if (b.title) body += para(b.title, { b: 1, z: 36, c: '2F4A40' }, [0, 120]);
@@ -1616,6 +1626,9 @@ function taDocx(d) {
     { i: 1, z: 17, c: '5A6770' },
     [240, 0]
   );
+  return dxPack(body);
+}
+function dxPack(body) {
   var NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
   return taZip([
     [
@@ -1635,6 +1648,167 @@ function taDocx(d) {
         '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>'
     ]
   ]);
+}
+/* an invoice or quote as a Word document, with the same contents as the PDF (the logo is left out) */
+function dcDocx(d) {
+  var K = dxKit(),
+    para = K.para,
+    cell = K.cell,
+    isQ = d.kind === 'quote',
+    t = dcTotals(d),
+    v = vatOn(),
+    G = '5A6770',
+    H = '2F4A40',
+    line = function (k) {
+      return '<w:' + k + ' w:val="single" w:sz="4" w:color="BBBBBB"/>';
+    },
+    borders = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(line).join(''),
+    none = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV']
+      .map(function (k) {
+        return '<w:' + k + ' w:val="nil"/>';
+      })
+      .join(''),
+    tbl = function (rows, widths, bd, total) {
+      return (
+        '<w:tbl><w:tblPr><w:tblW w:w="' +
+        (total || 9000) +
+        '" w:type="dxa"/><w:tblBorders>' +
+        bd +
+        '</w:tblBorders></w:tblPr>' +
+        rows
+          .map(function (r) {
+            return (
+              '<w:tr>' +
+              r
+                .map(function (c, i) {
+                  return cell(c[0], widths[i], c[1]);
+                })
+                .join('') +
+              '</w:tr>'
+            );
+          })
+          .join('') +
+        '</w:tbl>' +
+        para('', {}, [0, 60])
+      );
+    },
+    body = '';
+  body += para(isQ ? 'QUOTE' : v ? 'VAT INVOICE' : 'INVOICE', { b: 1, z: 44, c: H }, [0, 120]);
+  var meta = [
+    ['Number', d.number],
+    ['Date', fd(d.date)],
+    [isQ ? 'Valid until' : 'Payment due', fd(d.due)]
+  ];
+  if (d.fromQuote) meta.push(['Quote', d.fromQuote]);
+  body += tbl(
+    meta.map(function (r) {
+      return [
+        [r[0], { b: 1, z: 19 }],
+        [String(r[1] == null ? '' : r[1]), { z: 19 }]
+      ];
+    }),
+    [2200, 3600],
+    borders,
+    5800
+  );
+  if (d.status === 'paid')
+    body += para('PAID' + (d.paidDate ? ' ' + fd(d.paidDate) : ''), { b: 1, z: 26, c: '1B7A46' }, [0, 120]);
+  if (T.id === 'mortgage' && d.job)
+    body += tbl(
+      [
+        [
+          ['Client', { b: 1, z: 17, c: G }],
+          ['Regarding (property)', { b: 1, z: 17, c: G }]
+        ],
+        [
+          [d.toName || '', { b: 1 }],
+          [d.job || '', { b: 1 }]
+        ]
+      ],
+      [4500, 4500],
+      none
+    );
+  body += tbl(
+    [
+      [
+        ['From', { b: 1, z: 17, c: G }],
+        [isQ ? 'Quote for' : 'Bill to', { b: 1, z: 17, c: G }]
+      ],
+      [
+        [(bizName() || 'Your business name') + '\n' + String(bizLines() || ''), {}],
+        [
+          (d.toName || '') +
+            (d.toAddr ? '\n' + d.toAddr : '') +
+            (d.job && T.id !== 'mortgage'
+              ? '\n' + (T.id === 'landlord' ? 'Property: ' : 'Job address: ') + d.job
+              : ''),
+          {}
+        ]
+      ]
+    ],
+    [4500, 4500],
+    none
+  );
+  var lines = (d.lines || []).filter(function (l) {
+      return l.d || l.p;
+    }),
+    W = v ? [3900, 700, 1400, 900, 2100] : [4800, 800, 1500, 1900],
+    head = ['Description', 'Qty', 'Price'].concat(v ? ['VAT'] : [], ['Amount']);
+  body += tbl(
+    [
+      head.map(function (h, i) {
+        return [h, { b: 1, z: 19, al: i > 0 ? 'right' : '' }];
+      })
+    ].concat(
+      lines.map(function (l) {
+        var r = [
+          [l.d || '', { z: 19 }],
+          [String(l.q == null ? '' : l.q), { z: 19, al: 'right' }],
+          [gbp(l.p), { z: 19, al: 'right' }]
+        ];
+        if (v) r.push([(+l.v || 0) + '%', { z: 19, al: 'right' }]);
+        r.push([gbp((+l.q || 0) * (+l.p || 0)), { z: 19, al: 'right' }]);
+        return r;
+      })
+    ),
+    W,
+    borders
+  );
+  var sum = (
+    v
+      ? [
+          ['Subtotal', gbp(t.sub)],
+          ['VAT', gbp(t.vat)]
+        ]
+      : []
+  ).concat([['Total', gbp(t.total)]]);
+  body += tbl(
+    sum.map(function (r, i) {
+      var big = i === sum.length - 1;
+      return [
+        [r[0], { b: big ? 1 : 0, z: big ? 24 : 20, al: 'right' }],
+        [r[1], { b: 1, z: big ? 24 : 20, al: 'right' }]
+      ];
+    }),
+    [6200, 2800],
+    none
+  );
+  if (d.notes) body += para('Notes', { b: 1, z: 17, c: G }, [120, 40]) + para(d.notes);
+  if (isQ) body += para('This quote is valid until ' + fd(d.due) + '.', {}, [120, 60]);
+  else if (payFor(d) && d.status !== 'paid') {
+    body += para('How to pay', { b: 1, z: 17, c: G }, [120, 40]) + para(payFor(d));
+    body += para(
+      T.id === 'mortgage'
+        ? payRefName()
+          ? 'Payment reference: ' + payRefName()
+          : ''
+        : 'Please use reference ' + d.number + '.',
+      { b: 1 }
+    );
+  }
+  if (BIZ.terms) body += para(BIZ.terms, { z: 17, c: G }, [160, 60]);
+  body += para(bizFooter(), { z: 17, c: G, al: 'center' }, [240, 0]);
+  return dxPack(body);
 }
 function taPreview() {
   var d = taRead(),
@@ -1754,6 +1928,19 @@ document.addEventListener('click', function (e) {
   }
   if (t.closest('[data-dcsave]')) {
     dcSave();
+    return;
+  }
+  if (t.closest('[data-dcdocx]')) {
+    var d1w = dcSave(true);
+    if (!d1w) return;
+    fileOut(
+      dcDocx(d1w),
+      (d1w.kind === 'quote' ? 'Quote-' : 'Invoice-') +
+        String(d1w.number).replace(/[^A-Za-z0-9-]+/g, '') +
+        '.docx',
+      'dl'
+    );
+    dcRender();
     return;
   }
   if ((b = t.closest('[data-dcpdf]'))) {

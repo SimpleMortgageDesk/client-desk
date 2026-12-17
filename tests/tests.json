@@ -768,5 +768,10 @@
   "name": "sitemeta",
   "file": "sitemeta.js",
   "kind": "browser"
+ },
+ {
+  "name": "invdocx",
+  "file": "invdocx.js",
+  "kind": "browser"
  }
 ]

@@ -132,6 +132,25 @@ h1 em{font-style:normal;color:var(--acc)}
 @media (prefers-reduced-motion:reduce){.mock .slide,.mock .slide.on{transition:none}}
 /* sections */
 section{padding:52px 0}
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.shots figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.shots img{width:100%;height:auto;display:block;border-bottom:1px solid var(--line)}
+.shots figcaption{padding:12px 16px 14px;font-size:15px;color:var(--muted)}
+.shots figcaption b{color:var(--ink);display:block;font-size:16px;margin-bottom:2px}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.price{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
+.price .big{font-size:26px;font-weight:800;color:var(--acc);margin:4px 0 6px;letter-spacing:-.3px}
+.price h3{margin:0;font-size:17px}
+.price p{margin:0;color:var(--muted);font-size:15px}
+.who-we{margin-top:22px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:15.5px}
+.who-we p{margin:0 0 6px}
+.dayc{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:820px}
+.dayc h3{margin:0;padding:14px 18px;font-size:18px;background:var(--soft,#EAF4EF)}
+.day{list-style:none;margin:0;padding:0}
+.day li{display:flex;gap:16px;padding:12px 18px;border-top:1px solid var(--line);font-size:16px}
+.day time{font-weight:800;color:var(--acc);min-width:48px;font-variant-numeric:tabular-nums}
+@media (max-width:760px){.shots{grid-template-columns:1fr}}
+
 section.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .kicker{color:var(--acc);font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:1px}
 h2{font-size:clamp(27px,3.6vw,38px);line-height:1.15;margin:8px 0 14px;letter-spacing:-.5px}
@@ -267,6 +286,18 @@ footer .r{margin-left:auto}
       <div class="card"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.8 0 4.5 1.8 4.5 4.5"/></svg></span><h3>Regular customers</h3><ul><li>A reminder for annual or regular work</li><li>Birthday and thank you messages in a few taps</li></ul></div>
       <div class="card"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><g class="bell"><path d="M6 17v-6a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/></g></svg></span><h3>A diary with reminders</h3><ul><li>Book appointments in the diary</li><li>A prompt the day before to remind the customer</li></ul></div>
     </div>
+  </div>
+</section>
+<section class="alt" aria-labelledby="day-h">
+  <div class="wrap">
+    <div class="kicker">An example day (invented)</div>
+    <h2 id="day-h">What a day with MySimpleDesk can look like</h2>
+    <div class="dayc"><h3>A day running your own business</h3><ul class="day">
+      <li><time>8:30</time><span>Today shows the day's jobs and a quote that needs chasing.</span></li>
+      <li><time>12:00</time><span>You photograph a receipt and file it with the job.</span></li>
+      <li><time>15:00</time><span>A reminder shows your van insurance renews next month.</span></li>
+      <li><time>17:00</time><span>You send an invoice, and the unpaid list shows what is still owed.</span></li>
+    </ul></div>
   </div>
 </section>
 <section class="alt" aria-labelledby="priv-h">

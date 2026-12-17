@@ -58,7 +58,9 @@ async function sfOpen() {
     '</section>' +
     '<section class="sfbox"><h3>3. Locked backups</h3><p>' +
     last +
-    (i.res && i.res.count != null ? ' (' + i.res.count + ' records)' : '') +
+    (i.res && i.res.count != null
+      ? ' (' + i.res.count + (i.res.count === 1 ? ' record' : ' records') + ')'
+      : '') +
     '.<br>' +
     (i.pick
       ? fold

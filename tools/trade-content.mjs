@@ -9,6 +9,18 @@ export const TRADES = [
     h1: 'Never miss a rent date, a gas safety certificate or a <em>tenancy renewal</em>.',
     lead: 'A simple diary and to-do list for landlords. Tenants, rent, safety certificates and renewals for each property sit in one place, and you are reminded before anything runs out.',
     desc: 'A simple app for landlords: tenants, rent paid and overdue, gas safety, EICR and EPC dates, tenancy agreements and reminders. Saved in your own OneDrive or Google Drive. First year free.',
+    day: {
+      title: 'A Tuesday with three rental properties',
+      rows: [
+        ['8:30', 'Today shows the gas safety certificate for one property runs out in 3 weeks.'],
+        [
+          '9:15',
+          'The rent view shows what is paid, due and overdue, including one rent that is 5 days late.'
+        ],
+        ['12:40', 'You photograph a repair receipt. It is saved with the property it was for.'],
+        ['16:00', 'A viewing is booked through your shared diary and appears in your calendar.']
+      ]
+    },
     cards: [
       [
         'Rent, tenants and deposits',
@@ -58,6 +70,15 @@ export const TRADES = [
     h1: 'Never miss a product end date, an offer expiry or a <em>client review</em>.',
     lead: 'A simple client and case diary for mortgage and protection advisers. Review reminders come from each deal end date, and your client records stay in your own OneDrive or Google Drive, not on our computers.',
     desc: 'A simple app for mortgage advisers: cases, applicants and security addresses, review reminders from deal end dates, reading lender documents, advice fee invoices. Records stay in your own Outlook account.',
+    day: {
+      title: 'A busy Wednesday for an adviser',
+      rows: [
+        ['9:00', 'Today lists a client whose fixed rate ends in 6 months, so a review is due.'],
+        ['10:30', 'You upload a lender offer. The names and deal end date are read on your own device.'],
+        ['13:00', 'You send a client a link to upload their payslips, and they land in their record.'],
+        ['16:45', 'You create the advice fee invoice for a completed case as a PDF.']
+      ]
+    },
     cards: [
       [
         'Cases, applicants and properties',
@@ -122,6 +143,15 @@ export const TRADES = [
     h1: 'Never miss an annual service or a <em>gas safety record</em> renewal.',
     lead: 'A simple diary, job list and reminder app for gas and heating engineers. Customers, jobs, certificates and service dates in one place, with reminders before each one is due.',
     desc: 'A simple app for gas and heating engineers: customers, jobs, quotes, invoices, certificates and annual service reminders. Saved in your own OneDrive or Google Drive. First year free.',
+    day: {
+      title: 'A day on the van',
+      rows: [
+        ['8:00', "Today shows three jobs, with each customer's address and boiler details."],
+        ['11:15', 'You save the safety certificate with the job it belongs to.'],
+        ['14:30', "A reminder shows a customer's annual service is due in two weeks."],
+        ['17:00', 'You send the invoice, and the unpaid list updates.']
+      ]
+    },
     cards: [
       [
         'Customers and jobs',
@@ -168,6 +198,18 @@ export const TRADES = [
     h1: 'Never miss a <em>filing deadline</em> or a client year end.',
     lead: "A simple client list and deadline diary for accountants and bookkeepers. Year ends, VAT quarters and filing dates are worked out from each client's details and shown before they are due.",
     desc: 'A simple app for accountants and bookkeepers: clients, year ends, VAT quarters, filing deadlines, engagement letters and AML checks. Saved in your own OneDrive or Google Drive. First year free.',
+    day: {
+      title: 'A week before a deadline',
+      rows: [
+        ['9:00', "Today shows a client's VAT quarter ends on Friday."],
+        ['10:30', 'A new client is onboarded with an engagement letter and an ID check.'],
+        [
+          '14:00',
+          'A client uploads their receipts through a private link, and they are filed in their record.'
+        ],
+        ['16:00', 'You book a client meeting, and the app prompts you the day before to send a reminder.']
+      ]
+    },
     cards: [
       [
         'Year ends and deadlines',
@@ -211,6 +253,15 @@ export const TRADES = [
     h1: 'Never miss a <em>quote follow up</em> or an unpaid invoice.',
     lead: 'A simple diary, job list and reminder app for plumbers. Customers, jobs, quotes and invoices in one place, with reminders for guarantees and servicing.',
     desc: 'A simple app for plumbers: customers, jobs, appointments, quotes, invoices, photos, receipts and guarantee reminders. Saved in your own OneDrive or Google Drive. First year free.',
+    day: {
+      title: 'A Thursday of call-outs',
+      rows: [
+        ['8:30', 'Today lists two jobs and a quote that needs chasing.'],
+        ['11:00', 'You photograph the finished work and file it with the job.'],
+        ['15:00', 'A reminder shows a guarantee on an earlier job ends next month.'],
+        ['17:30', 'You send an invoice, and it shows how many days late any unpaid invoice is.']
+      ]
+    },
     cards: [
       [
         'Customers and jobs',
@@ -251,6 +302,15 @@ export const TRADES = [
     h1: 'Never miss an <em>EICR re-test</em> or a certificate that needs sending.',
     lead: 'A simple diary, job list and reminder app for electricians. Customers, jobs, test certificates and re-test dates in one place, with reminders before each one is due.',
     desc: 'A simple app for electricians: customers, jobs, test certificates, EICR and PAT re-test reminders, quotes, invoices and receipts. Saved in your own OneDrive or Google Drive. First year free.',
+    day: {
+      title: 'A day of testing',
+      rows: [
+        ['8:00', 'Today shows the jobs for the day and a certificate still to send.'],
+        ['12:00', 'You file a test certificate with the job.'],
+        ['14:30', 'A reminder shows an EICR re-test is due at a rental property.'],
+        ['16:45', 'You chase a quote, and the unpaid invoices show how late they are.']
+      ]
+    },
     cards: [
       [
         'Customers and jobs',
@@ -291,6 +351,15 @@ export const TRADES = [
     h1: 'Never miss a <em>stage payment</em>, an inspection or a guarantee end date.',
     lead: 'A simple diary, job list and reminder app for builders and general trades. Quotes, jobs on site, payments and inspection dates in one place.',
     desc: 'A simple app for builders and general trades: customers, jobs, quotes, stage payments, plans, permits, site photos, guarantee dates and receipts. Saved in your own OneDrive or Google Drive. First year free.',
+    day: {
+      title: 'A day on site',
+      rows: [
+        ['7:45', 'Today shows the site visits and a building control inspection tomorrow.'],
+        ['10:00', 'You photograph the work and file the photos with the job.'],
+        ['13:30', 'A stage payment is due, so you create the stage invoice and send it.'],
+        ['17:00', 'You photograph a materials receipt and file it with the job.']
+      ]
+    },
     cards: [
       [
         'Jobs on site',
@@ -331,6 +400,15 @@ export const TRADES = [
     h1: "Never miss a <em>rebooking</em>, a patch test or a regular's birthday.",
     lead: 'A simple client book and diary for barbers, hairdressers and beauticians. Client cards, appointments and reminders to rebook, with a prompt to send each client a reminder the day before.',
     desc: 'A simple app for barbers, hairdressers and beauticians: client cards, treatment notes, appointments, rebooking and patch test reminders, birthdays and consent forms. Saved in your own OneDrive or Google Drive.',
+    day: {
+      title: 'A Saturday in the salon',
+      rows: [
+        ['9:00', "Today shows the day's appointments, with each client's notes."],
+        ['11:30', "A reminder shows a client's patch test is due before their colour appointment."],
+        ['14:00', "You open a client's card to check their consent form is on file."],
+        ['17:30', 'You see clients who have not visited for a while and send a message in a few taps.']
+      ]
+    },
     cards: [
       [
         'Client cards',
@@ -377,6 +455,15 @@ export const TRADES = [
     h1: 'Never miss a <em>driving test</em>, a lesson or your ADI badge renewal.',
     lead: 'A simple diary and learner list for driving instructors. Lessons, test dates and what each learner owes in one place, with reminders for your badge, MOT and insurance.',
     desc: 'A simple app for driving instructors: learners, lessons, test dates, rebooking reminders, ADI badge, MOT and insurance renewals, lesson sheets and receipts. Saved in your own OneDrive or Google Drive.',
+    day: {
+      title: 'A day of lessons',
+      rows: [
+        ['8:00', "Today shows the day's lessons and which learners are on test this month."],
+        ['12:30', "You open a learner's card and see their lesson count and test date at a glance."],
+        ['15:00', 'You see a learner who has gone quiet and send a message to rebook.'],
+        ['18:00', "A reminder shows your car's MOT is due next month."]
+      ]
+    },
     cards: [
       [
         'Learners and lessons',
@@ -414,6 +501,15 @@ export const TRADES = [
     h1: 'Never miss a <em>planning decision date</em> or a fee invoice.',
     lead: 'A simple project diary for architects and designers. Projects move through the work stages, with planning and building control dates and fees kept in one place.',
     desc: 'A simple app for architects and designers: projects by work stage, planning and building regulations dates, fees and invoices, drawings and site notes. Saved in your own OneDrive or Google Drive. First year free.',
+    day: {
+      title: 'Projects at different stages',
+      rows: [
+        ['9:00', 'Today shows a planning decision is due on one project.'],
+        ['11:00', 'You file site photos and notes with the project.'],
+        ['14:00', 'A client meeting is in the diary, and you are prompted the day before to remind them.'],
+        ['16:30', 'You create a stage invoice, and the unpaid list updates.']
+      ]
+    },
     cards: [
       [
         'Projects by stage',
@@ -457,6 +553,15 @@ export const TRADES = [
     h1: 'Never miss a <em>completion date</em>, a hearing or a client ID check.',
     lead: 'A simple matter list and key date diary for solicitors and legal services. Checks, client care letters and time limits in one place, with reminders before each date.',
     desc: 'A simple app for solicitors and small legal practices: matters, conflict and ID checks, client care letters, key dates, time limits and reminders. Records stay in your own Outlook account. First year free.',
+    day: {
+      title: 'Matters with key dates',
+      rows: [
+        ['9:00', 'Today shows a completion date on Friday and a hearing next week.'],
+        ['10:30', 'A new client still needs ID, so the matter shows that check is missing.'],
+        ['13:00', 'You record that the client care letter was sent and file it with the matter.'],
+        ['16:00', 'A closed matter is flagged for review after its retention period.']
+      ]
+    },
     cards: [
       [
         'Matters and stages',
@@ -497,6 +602,15 @@ export const TRADES = [
     h1: 'Never miss a <em>ticketing deadline</em>, a visa date or a final payment.',
     lead: 'A simple booking list and diary for small travel agents. Flights, holidays, group trips, parcels and cargo, each with its dates and a reminder before every deadline.',
     desc: 'A simple app for small travel agents: bookings from enquiry to travelled, ticketing deadlines, passport and visa reminders, deposits and balances, parcels and cargo, and tickets and invoices kept together. Saved in your own OneDrive or Google Drive. First year free.',
+    day: {
+      title: 'Bookings and deadlines',
+      rows: [
+        ['9:00', 'Today shows tickets must be issued by Friday for one booking.'],
+        ['11:00', 'You add a traveller named exactly as on their passport and note the visa date.'],
+        ['14:30', 'A balance payment is due next week, and the reminder is already set.'],
+        ['16:00', 'You save the itinerary and receipt as one PDF in your own storage.']
+      ]
+    },
     cards: [
       [
         'Bookings from enquiry to travelled',
@@ -556,6 +670,15 @@ export const TRADES = [
     h1: 'Never miss a <em>quote</em>, an unpaid invoice or an insurance renewal.',
     lead: 'A simple diary, job list and reminder app for self-employed people and small businesses. Customers, jobs, quotes and invoices in one place, with reminders for every renewal.',
     desc: 'A simple app for the self-employed: customers, jobs, appointments, quotes, invoices, receipts and renewal reminders. Saved in your own OneDrive or Google Drive. First year free, no card needed.',
+    day: {
+      title: 'A day running your own business',
+      rows: [
+        ['8:30', "Today shows the day's jobs and a quote that needs chasing."],
+        ['12:00', 'You photograph a receipt and file it with the job.'],
+        ['15:00', 'A reminder shows your van insurance renews next month.'],
+        ['17:00', 'You send an invoice, and the unpaid list shows what is still owed.']
+      ]
+    },
     cards: [
       [
         'Customers and jobs',

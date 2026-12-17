@@ -205,6 +205,15 @@ ${t.cards.map(([h, li]) => `      <div class="card">${iconFor(h)}<h3>${esc(h)}</
     </div>
   </div>
 </section>
+<section class="alt" aria-labelledby="day-h">
+  <div class="wrap">
+    <div class="kicker">An example day (invented)</div>
+    <h2 id="day-h">What a day with MySimpleDesk can look like</h2>
+    <div class="dayc"><h3>${esc(t.day.title)}</h3><ul class="day">
+${t.day.rows.map(([tm, tx]) => `      <li><time>${esc(tm)}</time><span>${esc(tx)}</span></li>`).join('\n')}
+    </ul></div>
+  </div>
+</section>
 <section class="alt" aria-labelledby="priv-h">
   <div class="wrap" style="max-width:820px">
     <div class="kicker">Your data stays yours</div>

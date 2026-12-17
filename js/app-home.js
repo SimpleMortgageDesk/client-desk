@@ -1596,7 +1596,7 @@ function dcRender() {
         ? ''
         : '<p class="muted" style="font-size:12px">Not VAT registered, so no VAT is shown. Change this in Business details.</p>') +
       '</div><div class="dcprev"><div class="muted" style="font-size:12px;margin-bottom:6px">Preview</div><div id="dcPrev"></div></div></div>' +
-      '<div class="mkact dcact"><button type="button" class="btn" data-dcsave="1">Save</button><button type="button" class="btn ghost" data-dcpdf="dl">Download PDF</button><button type="button" class="btn ghost" data-dcpdf="share">Share</button><button type="button" class="btn ghost" data-dcprint="1">Print</button><button type="button" class="btn" data-dcsend="1">Send by WhatsApp or email</button>' +
+      '<div class="mkact dcact"><button type="button" class="btn" data-dcsave="1">Save</button><button type="button" class="btn ghost" data-dcpdf="dl">Download PDF</button><button type="button" class="btn ghost" data-dcdocx="1">Download Word</button><button type="button" class="btn ghost" data-dcpdf="share">Share</button><button type="button" class="btn ghost" data-dcprint="1">Print</button><button type="button" class="btn" data-dcsend="1">Send by WhatsApp or email</button>' +
       (isQ && !d.isNew
         ? '<button type="button" class="btn ghost" data-dcconv="1">Turn into invoice</button>'
         : '') +

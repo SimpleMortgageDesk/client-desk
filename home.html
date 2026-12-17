@@ -130,6 +130,25 @@ h1 em{font-style:normal;color:var(--acc)}
 @media (prefers-reduced-motion:reduce){.mock .slide,.mock .slide.on{transition:none}}
 /* sections */
 section{padding:52px 0}
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.shots figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.shots img{width:100%;height:auto;display:block;border-bottom:1px solid var(--line)}
+.shots figcaption{padding:12px 16px 14px;font-size:15px;color:var(--muted)}
+.shots figcaption b{color:var(--ink);display:block;font-size:16px;margin-bottom:2px}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.price{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
+.price .big{font-size:26px;font-weight:800;color:var(--acc);margin:4px 0 6px;letter-spacing:-.3px}
+.price h3{margin:0;font-size:17px}
+.price p{margin:0;color:var(--muted);font-size:15px}
+.who-we{margin-top:22px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:15.5px}
+.who-we p{margin:0 0 6px}
+.dayc{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:820px}
+.dayc h3{margin:0;padding:14px 18px;font-size:18px;background:var(--soft,#EAF4EF)}
+.day{list-style:none;margin:0;padding:0}
+.day li{display:flex;gap:16px;padding:12px 18px;border-top:1px solid var(--line);font-size:16px}
+.day time{font-weight:800;color:var(--acc);min-width:48px;font-variant-numeric:tabular-nums}
+@media (max-width:760px){.shots{grid-template-columns:1fr}}
+
 section.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .kicker{color:var(--acc);font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:1px}
 h2{font-size:clamp(27px,3.6vw,38px);line-height:1.15;margin:8px 0 14px;letter-spacing:-.5px}
@@ -260,6 +279,30 @@ footer .r{margin-left:auto}
   </div>
 </div>
 
+<section id="screens" aria-labelledby="screens-h">
+  <div class="wrap">
+    <div class="kicker">What it looks like</div>
+    <h2 id="screens-h">Real screens. Invented people.</h2>
+    <p class="intro">These are screens from the app, filled with made-up names and figures so you can see how it works. Your own records stay in your own account.</p>
+    <div class="shots">
+      <figure><img src="/media/shot-properties.jpg" width="1280" height="760" loading="lazy" alt="The landlord screen listing three rental properties with rent, tenants, status and the next key date for each."><figcaption><b>Landlords: every property at a glance</b>Rent, tenants, safety and renewal dates, with the next date for each.</figcaption></figure>
+      <figure><img src="/media/shot-calendar.jpg" width="1280" height="760" loading="lazy" alt="A monthly calendar showing a booked viewing, with Share your diary and Book appointment buttons."><figcaption><b>A diary you can share</b>Let people see your free times and book, without a phone call.</figcaption></figure>
+      <figure><img src="/media/shot-cases.jpg" width="1280" height="760" loading="lazy" alt="A mortgage adviser's list of cases with client, stage, review date and lender."><figcaption><b>Clients and cases in one list</b>Each stage and review date is kept for you. The same layout works for jobs, learners or bookings.</figcaption></figure>
+      <figure><img src="/media/shot-safety.jpg" width="1280" height="760" loading="lazy" alt="The Safety copies window showing the online drive, a folder on the computer and a locked backup, all switched on."><figcaption><b>Three layers of safety</b>Your online drive, an optional folder on your computer, and locked backups you can restore from.</figcaption></figure>
+    </div>
+  </div>
+</section>
+<section class="alt" id="start3" aria-labelledby="start3-h">
+  <div class="wrap">
+    <div class="kicker">Start in a minute</div>
+    <h2 id="start3-h">Three steps and you are set up</h2>
+    <div class="steps">
+      <div class="step"><h3>Sign in with your email</h3><p>Use the Outlook or Gmail account you already have. There is no new password to remember.</p></div>
+      <div class="step"><h3>Say what you do</h3><p>Choose home owner, landlord or your trade. The app shows only the screens you need, and you can rearrange the menu later.</p></div>
+      <div class="step"><h3>Add things once</h3><p>Your records are saved in your own <span data-store>OneDrive</span>, and the app reminds you before anything is due.</p></div>
+    </div>
+  </div>
+</section>
 <section id="demo" aria-labelledby="demo-h">
   <div class="wrap" style="max-width:900px">
     <div class="kicker">See it in action</div>
@@ -333,6 +376,21 @@ footer .r{margin-left:auto}
   </div>
 </section>
 
+<section class="alt" id="price" aria-labelledby="price-h">
+  <div class="wrap">
+    <div class="kicker">Simple and honest</div>
+    <h2 id="price-h">What it costs, and who we are</h2>
+    <div class="prices">
+      <div class="price"><h3>Home owners</h3><div class="big">Free</div><p>A diary, to-do list and renewal reminders for your home and car.</p></div>
+      <div class="price"><h3>Landlords and professionals</h3><div class="big">First year free</div><p>No card needed to start. Your first full year is free.</p></div>
+      <div class="price"><h3>After the first year</h3><div class="big">You see the price first</div><p>The price is shown before you pay anything, and you can leave at any time. We tell you before any agreed price changes.</p></div>
+    </div>
+    <div class="who-we">
+      <p><b>Who we are.</b> MySimpleDesk is provided by <span data-owner>MySimpleDesk</span>, in the United Kingdom. You can email us at <a href="mailto:support@mysimpledesk.co.uk">support@mysimpledesk.co.uk</a>.</p>
+      <p>Your records stay in your own account and we cannot read them. <a href="/privacy">Privacy policy</a> · <a href="/security">How your data is protected</a> · <a href="/terms">Terms</a> · <a href="/about">About us</a></p>
+    </div>
+  </div>
+</section>
 <section id="faq" aria-labelledby="faq-h">
   <div class="wrap" style="max-width:820px">
     <div class="kicker">Questions</div>

@@ -346,7 +346,7 @@ function snOpen(caseId, docId) {
             .join('')
         : '<p class="dnote" style="margin:0">No phone number or email saved for this tenant or client.</p>') +
       '</div>' +
-      '<div class="add" style="margin:8px 0"><button type="button" class="btn ghost sm" data-snpdf="dl">Download PDF</button><button type="button" class="btn ghost sm" data-snpdf="share">Share PDF (phone)</button><button type="button" class="btn ghost sm" data-snprint="1">Print</button><span class="muted" style="font-size:12px;align-self:center">WhatsApp from a link cannot attach the PDF: on a phone use Share PDF and pick WhatsApp; on a computer drag the downloaded PDF into the chat.</span></div>' +
+      '<div class="add" style="margin:8px 0"><button type="button" class="btn ghost sm" data-snpdf="dl">Download PDF</button><button type="button" class="btn ghost sm" data-sndocx="1">Download Word</button><button type="button" class="btn ghost sm" data-snpdf="share">Share PDF (phone)</button><button type="button" class="btn ghost sm" data-snprint="1">Print</button><span class="muted" style="font-size:12px;align-self:center">WhatsApp from a link cannot attach the PDF: on a phone use Share PDF and pick WhatsApp; on a computer drag the downloaded PDF into the chat.</span></div>' +
       ((d.sent || []).length
         ? '<p class="muted" style="font-size:12px;margin:0 0 6px">Sent: ' +
           d.sent
@@ -505,6 +505,18 @@ document.addEventListener('click', function (e) {
           return x.id === snDoc;
         })[0];
     if (d6) printHtml(dcHtml(d6));
+    return;
+  }
+  if (t.closest('[data-sndocx]')) {
+    var c7 = cases.filter(function (x) {
+        return x.id === snCase;
+      })[0],
+      d7 =
+        c7 &&
+        docsOf(c7).filter(function (x) {
+          return x.id === snDoc;
+        })[0];
+    if (d7) fileOut(dcDocx(d7), snFile(d7).replace(/\.pdf$/, '.docx'), 'dl');
     return;
   }
   if ((b = t.closest('[data-snpdf]'))) {
