@@ -174,6 +174,9 @@ async function cdOpenAccount(C) {
       '<p id="mdAccMsg" class="cds-msg" role="status">' +
       esc(msg || '') +
       '</p>' +
+      '<section class="cds-grp"><h3>Customise menu' +
+      btn('menu', 'Customise', true) +
+      '</h3><p class="cds-note" style="margin:4px 0 12px">Choose which tabs sit in the top menu, the left menu, or are hidden.</p></section>' +
       grp(
         'Your details',
         row(
@@ -209,11 +212,6 @@ async function cdOpenAccount(C) {
                     '. Sets the fields, stages and reminders. You can work in up to two trades at no extra charge. Once two are chosen they are locked.',
                   btn('trade', 'Change or add')
                 )) +
-          row(
-            'Customise menu',
-            'Choose which tabs sit in the top menu and which in the left menu.',
-            btn('menu', 'Customise')
-          ) +
           row(
             'Business details and logo',
             'Name, address, logo, VAT and payment details shown on your documents.',

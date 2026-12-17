@@ -119,7 +119,7 @@ function menuOpen() {
       '<p class="muted">Every page in the app is here. Choose where each one sits: along the top, down the left side, or hidden. Settings and Log out always stay on the left. On a phone every tab is in the Menu button.</p>' +
       '<div class="mwlist">' +
       rows +
-      '</div><div class="mwfoot"><button type="button" class="btn ghost" data-mwreset="1">Put everything back the way it was</button><button type="button" class="btn" data-mwx="1">Done</button></div>'
+      '</div><div class="mwfoot"><button type="button" class="btn ghost" data-mwreset="1">Restore defaults</button><button type="button" class="btn" data-mwx="1">Done</button></div>'
   );
 }
 document.addEventListener('change', function (e) {
