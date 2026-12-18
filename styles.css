@@ -1705,11 +1705,11 @@ input[type=time],input[type=date]{caret-color:#087B50}
 .budsum .budleft.pos,.hrow .budleft.pos{color:#1b7a46}.budsum .budleft.neg{background:#C62828;color:#fff;border-color:#8E1B1B}.budsum .budleft.neg span,.budsum .budleft.neg small{color:#fff}.hrow .budleft.neg{color:#C62828}
 .budgrp{border:1px solid var(--line,#d9e2e8);border-radius:12px;padding:8px 12px 12px;margin:0 0 12px;background:#fff}
 .budgh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.budgh h3{margin:6px 0;font-size:16px}.budgt{font-weight:700}
-.budrow{display:grid;grid-template-columns:minmax(120px,2fr) 110px 150px 100px 40px;gap:8px;align-items:center;margin:0 0 6px}
+.budrow{display:grid;grid-template-columns:minmax(120px,2fr) 110px 150px 100px;gap:8px;align-items:center;margin:0 0 6px}
 .budrow input,.budrow select{width:100%;box-sizing:border-box;min-height:38px}
 .budm{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .budfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
-@media (max-width:640px){.budsum{grid-template-columns:1fr}.budrow{grid-template-columns:1fr 1fr 40px}.budrow .budl{grid-column:1/-1}.budrow .buda{grid-column:1;grid-row:2}.budrow .budf{grid-column:2;grid-row:2}.budrow>button{grid-column:3;grid-row:2}.budrow .budm{grid-column:1/-1;grid-row:3;text-align:left}}
+@media (max-width:640px){.budsum{grid-template-columns:1fr}.budrow{grid-template-columns:1fr 1fr}.budrow .budl{grid-column:1/-1}.budrow .buda{grid-column:1;grid-row:2}.budrow .budf{grid-column:2;grid-row:2}.budrow .budm{grid-column:1/-1;grid-row:3;text-align:left}}
 /* a different light colour for each section of My home and of a car */
 .hcard.hc1{background:#EAF3FB;border-color:#B9D4EC}
 .hcard.hc2{background:#F1ECFA;border-color:#CDBFE8}

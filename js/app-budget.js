@@ -140,11 +140,7 @@ function budRow(l) {
     (+l.a > 0 ? esc(budMoney(budMonthly(l))) : '') +
     '</span>' +
     (l.auto ? '<small class="budsrc">from My home</small>' : '') +
-    '</span><button type="button" class="btn ghost sm" data-bdel="' +
-    esc(l.id) +
-    '" aria-label="Remove ' +
-    esc(l.l || 'this line') +
-    '">&times;</button></div>'
+    '</span></div>'
   );
 }
 var budDraft = null;
@@ -299,9 +295,7 @@ function budPrint() {
 }
 document.addEventListener('click', function (e) {
   var t = e.target.closest
-    ? e.target.closest(
-        '[data-budopen],#budOv [data-budx],#budOv [data-bdel],#budOv [data-badd],#budOv [data-budprint]'
-      )
+    ? e.target.closest('[data-budopen],#budOv [data-budx],#budOv [data-badd],#budOv [data-budprint]')
     : null;
   if (!t) return;
   if (t.hasAttribute('data-budopen')) return budOpen();
@@ -310,14 +304,7 @@ document.addEventListener('click', function (e) {
     return closeOv('budOv');
   }
   if (t.hasAttribute('data-budprint')) return budPrint();
-  if (t.hasAttribute('data-bdel')) {
-    var id = t.getAttribute('data-bdel');
-    budDraft = budDraft.filter(function (l) {
-      return l.id !== id;
-    });
-    budDraw();
-    budSave();
-  } else if (t.hasAttribute('data-badd')) {
+  if (t.hasAttribute('data-badd')) {
     budDraft.push({
       id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 1000),
       g: t.getAttribute('data-badd'),

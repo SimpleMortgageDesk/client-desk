@@ -18,8 +18,7 @@ for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:390
  await p.evaluate(()=>{const r=[...document.querySelectorAll('#budget .budrow')].find(r=>r.querySelector('.budl').value==='Take-home pay');const a=r.querySelector('.buda');a.value='2400';a.dispatchEvent(new Event('input',{bubbles:true}))});
  await p.evaluate(()=>document.querySelector('[data-badd="living"]').click());await p.waitForTimeout(200);
  ok(L+'a line can be added',await p.evaluate(()=>document.querySelectorAll('[data-bg="living"] .budrow').length===6));
- await p.evaluate(()=>{const b=[...document.querySelectorAll('[data-bg="living"] [data-bdel]')];b[b.length-1].click()});await p.waitForTimeout(200);
- ok(L+'a line can be removed',await p.evaluate(()=>document.querySelectorAll('[data-bg="living"] .budrow').length===5));
+ ok(L+'there is no cross sign beside the fields',await p.evaluate(()=>!document.querySelector('[data-bdel], .budrow button')));
  ok(L+'nothing is kept by default',await p.evaluate(()=>localStorage.getItem(BUD.key)===null));
  await p.evaluate(()=>{const k=document.getElementById('budkeep');k.checked=true;k.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(200);
  ok(L+'ticking the box keeps the figures in this browser',await p.evaluate(()=>!!localStorage.getItem(BUD.key)));

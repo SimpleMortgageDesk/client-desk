@@ -675,7 +675,7 @@ function budRow(g, l, a, f) {
         return '<option value="' + q[0] + '"' + (q[0] === f ? ' selected' : '') + '>' + q[1] + '</option>';
       })
       .join('') +
-    '</select><span class="budm" aria-label="A month"></span><button type="button" class="btn ghost sm" data-bdel="1" aria-label="Remove this line">&times;</button></div>'
+    '</select><span class="budm" aria-label="A month"></span></div>'
   );
 }
 function budSaved() {
@@ -858,10 +858,9 @@ function runBudget() {
   } catch (e) {}
 }
 function budClick(e) {
-  var t = e.target && e.target.closest ? e.target.closest('[data-badd],[data-bdel],[data-breset]') : null;
+  var t = e.target && e.target.closest ? e.target.closest('[data-badd],[data-breset]') : null;
   if (!t) return;
-  if (t.hasAttribute('data-bdel')) t.closest('.budrow').remove();
-  else if (t.hasAttribute('data-badd')) {
+  if (t.hasAttribute('data-badd')) {
     var sec = t.closest('.budgrp'),
       d = document.createElement('div');
     d.innerHTML = budRow(sec.getAttribute('data-bg'), '', '', 'm');

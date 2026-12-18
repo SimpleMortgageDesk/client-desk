@@ -27,8 +27,7 @@ for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:390
   await p.waitForTimeout(900);
   const saved=await p.evaluate(()=>budData&&budData.lines.map(l=>l.l+':'+l.a+l.f).filter(x=>/Pet|Take|Council|Gas/.test(x)));
   ok(L+'a new line can be added and everything is saved with the home',saved&&saved.includes('Pet insurance:24m')&&saved.includes('Take-home pay:2400m')&&saved.includes('Council tax:1800y'),JSON.stringify(saved));
-  await p.evaluate(()=>{const b=[...document.querySelectorAll('#budOv [data-bg="living"] [data-bdel]')];b[b.length-1].click()});await p.waitForTimeout(800);
-  ok(L+'a line can be removed',await p.evaluate(()=>budData.lines.length===BUD_DEFAULT.length));
+  ok(L+'there is no cross sign beside the fields',await p.evaluate(()=>!document.querySelector('#budOv [data-bdel], #budOv .budrow button')));
   ok(L+'no sideways scroll in the planner',await p.evaluate(()=>{const o=document.querySelector('#budOv .mkpanel');return o.scrollWidth<=o.clientWidth+1}));
   await p.evaluate(()=>document.querySelector('[data-budx]').click());await p.waitForTimeout(300);
   // figures from the residential home are filled in by default, and stop following the home once changed
