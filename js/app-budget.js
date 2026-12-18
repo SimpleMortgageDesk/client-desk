@@ -37,7 +37,12 @@ var BUD_DEFAULT = [
   ['debt', 'Savings']
 ];
 var budTimer = 0,
-  budData = null;
+  budData = null,
+  budTab = 'plan',
+  budGoals = [],
+  budCount = false,
+  budAvail = '';
+var BUD_MAXGOALS = 5;
 /* the figures that come from the residential home: which budget line takes which figure, and how often it is paid */
 var BUD_SRC = {
   'Mortgage or rent': 'pay',
@@ -96,8 +101,56 @@ function budTotals(lines) {
     if (l.g === 'inc') t.inc += m;
     else t.out += m;
   });
+  t.base = t.inc - t.out;
+  t.goals = budGoalsMonthly();
+  if (budCount) t.out += t.goals;
   t.left = t.inc - t.out;
   return t;
+}
+/* Savings goals: what is still to save, divided by the whole months left, gives the amount to put aside each month */
+function budMonthsLeft(by) {
+  var m = /^(\d{4})-(\d{2})$/.exec(by || '');
+  if (!m) return null;
+  var d = new Date();
+  return (+m[1] - d.getFullYear()) * 12 + (+m[2] - 1 - d.getMonth());
+}
+function budGoalCalc(g) {
+  var target = +g.target || 0,
+    saved = Math.max(0, +g.saved || 0),
+    left = Math.max(0, target - saved),
+    months = budMonthsLeft(g.by),
+    r = { target: target, saved: saved, left: left, months: months, need: 0, state: 'none', pct: 0 };
+  if (!(target > 0)) return r;
+  r.pct = Math.min(100, Math.round((saved / target) * 100));
+  if (left <= 0) r.state = 'done';
+  else if (months === null) {
+    var av = budAvailable();
+    r.state = 'nodate';
+    r.eta = av > 0 ? Math.ceil(left / av) : null;
+  } else if (months < 1) {
+    r.state = 'late';
+    r.need = left;
+  } else {
+    r.state = 'ok';
+    r.need = left / months;
+  }
+  return r;
+}
+/* what can be saved each month: the left over from the Budget tab, unless the person typed their own figure */
+function budAvailable() {
+  if (budAvail !== '' && budAvail != null) return Math.max(0, +budAvail || 0);
+  return Math.max(0, budBase());
+}
+/* income less spending from the Budget tab lines only (no goals), so the goal sums can use it without going round in circles */
+function budBase() {
+  return (budDraft || []).reduce(function (n, l) {
+    return n + (l.g === 'inc' ? 1 : -1) * budMonthly(l);
+  }, 0);
+}
+function budGoalsMonthly() {
+  return budGoals.reduce(function (n, g) {
+    return n + budGoalCalc(g).need;
+  }, 0);
 }
 function budMoney(n) {
   n = Math.round((+n || 0) * 100) / 100;
@@ -144,13 +197,164 @@ function budRow(l) {
   );
 }
 var budDraft = null;
+function budGoalHtml(g) {
+  return (
+    '<div class="budgoal" data-gid="' +
+    esc(g.id) +
+    '"><div class="budgf full"><label>What for<input data-gf="name" value="' +
+    esc(g.name || '') +
+    '" maxlength="60" placeholder="For example, new boiler"></label></div><div class="budgf"><label>Target (£)<input data-gf="target" type="number" inputmode="decimal" min="0" step="0.01" value="' +
+    esc(g.target === '' || g.target == null ? '' : g.target) +
+    '" placeholder="0.00"></label></div><div class="budgf"><label>Needed by<input data-gf="by" type="month" value="' +
+    esc(g.by || '') +
+    '"></label></div><div class="budgf full"><label>Saved so far (£)<input data-gf="saved" type="number" inputmode="decimal" min="0" step="0.01" value="' +
+    esc(g.saved === '' || g.saved == null ? '' : g.saved) +
+    '" placeholder="0.00"></label></div><div class="budgres" role="status" aria-live="polite"></div></div>'
+  );
+}
+function budGoalText(g) {
+  var c = budGoalCalc(g),
+    bar = '';
+  if (c.state === 'none') return '<small>Put in a target to see how much to put aside.</small>';
+  bar =
+    '<div class="budbar" aria-hidden="true"><i style="width:' +
+    c.pct +
+    '%"></i></div><small>' +
+    esc(budMoney(c.saved)) +
+    ' of ' +
+    esc(budMoney(c.target)) +
+    ' (' +
+    c.pct +
+    '%)</small><br>';
+  if (c.state === 'done') return bar + '<b class="budok">Goal reached</b>';
+  if (c.state === 'nodate')
+    return (
+      bar +
+      (c.eta
+        ? '<b>About ' +
+          c.eta +
+          (c.eta === 1 ? ' month' : ' months') +
+          '</b> <small>if you put aside ' +
+          esc(budMoney(budAvailable())) +
+          ' a month. Or choose a date to see the monthly amount.</small>'
+        : '<small>Choose a date to see how much to put aside each month.</small>')
+    );
+  if (c.state === 'late')
+    return (
+      bar +
+      '<b>That date has passed.</b> <small>Still to save: ' +
+      esc(budMoney(c.left)) +
+      '. Choose a later date.</small>'
+    );
+  return (
+    bar +
+    '<b>Put aside ' +
+    esc(budMoney(c.need)) +
+    ' a month</b> <small>for ' +
+    c.months +
+    (c.months === 1 ? ' month' : ' months') +
+    '</small>'
+  );
+}
+function budGoalsSummary() {
+  var t = budTotals(budDraft),
+    need = t.goals,
+    av = budAvailable(),
+    n = budGoals.filter(function (g) {
+      var st = budGoalCalc(g).state;
+      return st === 'ok' || st === 'late';
+    }).length,
+    msg;
+  if (!n)
+    msg = budGoals.length
+      ? 'Put in a target and a date to see how much to put aside.'
+      : 'Add a goal below to see how much to put aside.';
+  else if (need <= av + 0.005)
+    msg = '<span class="budok">Fits in the ' + esc(budMoney(av)) + ' a month you can save.</span>';
+  else
+    msg =
+      '<span class="budwarn">You would need ' +
+      esc(budMoney(need - av)) +
+      ' more a month. You can save ' +
+      esc(budMoney(av)) +
+      '.</span>';
+  return (
+    '<div class="budsum"><div><span>To put aside</span><b>' +
+    esc(budMoney(need)) +
+    '</b><small>a month for all goals</small></div></div><p class="budfit" style="margin:0 0 10px">' +
+    msg +
+    '</p>'
+  );
+}
+function budAvailHtml() {
+  var t = budTotals(budDraft),
+    custom = budAvail !== '' && budAvail != null;
+  return (
+    '<div class="budgoal budavail"><div class="budgf full"><label>You can save each month (£)<input id="budAvail" type="number" inputmode="decimal" min="0" step="0.01" value="' +
+    esc(custom ? budAvail : Math.max(0, Math.round(t.base * 100) / 100)) +
+    '"></label></div><div class="full" id="budAvailNote"><small>' +
+    (custom
+      ? 'Your own figure. <button type="button" class="btn ghost sm" data-availreset="1">Use what is left over from the Budget tab</button>'
+      : t.inc > 0
+        ? 'Taken from what is left over on the Budget tab. Change it if you plan to save a different amount.'
+        : 'Put in what comes in on the Budget tab and this fills in by itself, or type your own figure.') +
+    '</small></div></div>'
+  );
+}
+function budGoalsHtml() {
+  return (
+    '<p class="muted" style="margin:4px 0 10px">Say what you are saving for and by when. We work out how much to put aside each month.</p>' +
+    budGoals.map(budGoalHtml).join('') +
+    (budGoals.length < BUD_MAXGOALS
+      ? '<button type="button" class="btn ghost sm" data-gadd="1">Add another goal</button>'
+      : '') +
+    '<div style="margin-top:14px">' +
+    budAvailHtml() +
+    '</div><div id="budGSum">' +
+    budGoalsSummary() +
+    '</div>' +
+    '<p style="margin:12px 0 0"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="budCount"' +
+    (budCount ? ' checked' : '') +
+    ' style="margin-top:3px"> <span>Count these goals as money going out, so the Budget tab shows what is left after saving</span></label></p>'
+  );
+}
+function budGoalsRefresh() {
+  var e = $('#budGSum');
+  if (e) e.innerHTML = budGoalsSummary();
+  budGoals.forEach(function (g) {
+    var r = document.querySelector('#budOv [data-gid="' + g.id + '"] .budgres');
+    if (r) r.innerHTML = budGoalText(g);
+  });
+}
 function budDraw() {
   var t = budTotals(budDraft);
+  var tabs =
+    '<div class="budtabs" role="tablist"><button type="button" role="tab" data-budtab="plan" aria-selected="' +
+    (budTab === 'plan') +
+    '">Budget</button><button type="button" role="tab" data-budtab="goals" aria-selected="' +
+    (budTab === 'goals') +
+    '">Savings goals</button></div>';
+  if (budTab === 'goals') {
+    overlay(
+      'budOv',
+      '<div class="budhd"><h2>Budget planner' +
+        (HOME && HOME.addr1 ? ' · ' + esc(String(HOME.addr1).split(/[\n,]/)[0]) : '') +
+        '</h2><button type="button" class="btn ghost" data-budx="1">Done</button></div>' +
+        tabs +
+        budGoalsHtml() +
+        '<div class="budfoot"><span id="budSaved" class="muted" role="status" aria-live="polite"></span></div>',
+      true
+    );
+    budGoalsRefresh();
+    return;
+  }
   overlay(
     'budOv',
     '<div class="budhd"><h2>Budget planner' +
       (HOME && HOME.addr1 ? ' · ' + esc(String(HOME.addr1).split(/[\n,]/)[0]) : '') +
-      '</h2><button type="button" class="btn ghost" data-budx="1">Done</button></div><p class="muted" style="margin:4px 0 10px">Put in each amount and how often it is paid. Everything is turned into a monthly figure for you. It saves by itself.</p><div id="budSum">' +
+      '</h2><button type="button" class="btn ghost" data-budx="1">Done</button></div>' +
+      tabs +
+      '<p class="muted" style="margin:4px 0 10px">Put in each amount and how often it is paid. Everything is turned into a monthly figure for you. It saves by itself.</p><div id="budSum">' +
       budSummary(t) +
       '</div>' +
       BUD_GROUPS.map(function (g) {
@@ -184,7 +388,7 @@ function budFlush() {
   clearTimeout(budTimer);
   budTimer = 0;
   if (!budDraft) return;
-  budData = { lines: budDraft, at: Date.now() };
+  budData = { lines: budDraft, goals: budGoals, count: budCount, avail: budAvail, at: Date.now() };
   if (typeof setCol !== 'undefined' && setCol)
     write('set-budget', function () {
       return setCol.doc('budget').set(budData);
@@ -216,7 +420,42 @@ function budRefresh() {
 }
 function budOpen() {
   budDraft = JSON.parse(JSON.stringify(budLines()));
+  var b = budData || (HOME && HOME.budget) || {};
+  budGoals = JSON.parse(JSON.stringify(b.goals || []));
+  budCount = !!b.count;
+  budAvail = b.avail === '' || b.avail == null ? '' : +b.avail;
+  budTab = 'plan';
   budDraw();
+}
+function budGoalsPrint() {
+  var rows = budGoals.filter(function (g) {
+    return budGoalCalc(g).state !== 'none';
+  });
+  if (!rows.length) return '';
+  return (
+    '<section style="margin:0 0 22px;break-inside:avoid"><h3 style="font-size:17px;margin:0 0 6px;padding:6px 0;border-bottom:2px solid #0A6B50">Savings goals</h3><table style="width:100%;border-collapse:collapse;font-size:15px">' +
+    rows
+      .map(function (g) {
+        var c = budGoalCalc(g);
+        return (
+          '<tr><td style="padding:8px;border-bottom:1px solid #e3e3e3">' +
+          esc(g.name || 'Goal') +
+          '</td><td style="padding:8px;border-bottom:1px solid #e3e3e3;text-align:right">' +
+          esc(budMoney(c.saved)) +
+          ' of ' +
+          esc(budMoney(c.target)) +
+          '</td><td style="padding:8px;border-bottom:1px solid #e3e3e3;text-align:right;font-weight:700">' +
+          (c.state === 'ok' || c.state === 'late'
+            ? esc(budMoney(c.need)) + ' a month'
+            : c.state === 'done'
+              ? 'Reached'
+              : '') +
+          '</td></tr>'
+        );
+      })
+      .join('') +
+    '</table></section>'
+  );
 }
 function budPrint() {
   var t = budTotals(budDraft),
@@ -288,14 +527,17 @@ function budPrint() {
             t.left < 0 ? 'neg' : 'pos'
           ) +
           '</div>' +
-          groups
+          groups +
+          budGoalsPrint()
         : '<p style="font-size:16px;color:#555;margin:30px 0">No figures have been entered yet.</p>') +
       '</div>'
   );
 }
 document.addEventListener('click', function (e) {
   var t = e.target.closest
-    ? e.target.closest('[data-budopen],#budOv [data-budx],#budOv [data-badd],#budOv [data-budprint]')
+    ? e.target.closest(
+        '[data-budopen],#budOv [data-budx],#budOv [data-badd],#budOv [data-budprint],#budOv [data-budtab],#budOv [data-gadd],#budOv [data-availreset]'
+      )
     : null;
   if (!t) return;
   if (t.hasAttribute('data-budopen')) return budOpen();
@@ -304,6 +546,41 @@ document.addEventListener('click', function (e) {
     return closeOv('budOv');
   }
   if (t.hasAttribute('data-budprint')) return budPrint();
+  if (t.hasAttribute('data-budtab')) {
+    budTab = t.getAttribute('data-budtab');
+    /* the Savings goals tab always starts with one goal ready to fill in, so "What for" is at the top */
+    if (budTab === 'goals' && !budGoals.length)
+      budGoals.push({
+        id: 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1000),
+        name: '',
+        target: '',
+        by: '',
+        saved: ''
+      });
+    budDraw();
+    return;
+  }
+  if (t.hasAttribute('data-availreset')) {
+    budAvail = '';
+    budDraw();
+    budSave();
+    return;
+  }
+  if (t.hasAttribute('data-gadd')) {
+    if (budGoals.length < BUD_MAXGOALS)
+      budGoals.push({
+        id: 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1000),
+        name: '',
+        target: '',
+        by: '',
+        saved: ''
+      });
+    budDraw();
+    budSave();
+    var gi = document.querySelectorAll('#budOv [data-gf="name"]');
+    if (gi.length) gi[gi.length - 1].focus();
+    return;
+  }
   if (t.hasAttribute('data-badd')) {
     budDraft.push({
       id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 1000),
@@ -320,6 +597,34 @@ document.addEventListener('click', function (e) {
 });
 document.addEventListener('input', function (e) {
   var el = e.target;
+  if (el && el.closest && el.closest('#budOv') && el.hasAttribute('data-gf')) {
+    var gr = el.closest('[data-gid]'),
+      g = budGoals.filter(function (x) {
+        return x.id === gr.getAttribute('data-gid');
+      })[0],
+      gk = el.getAttribute('data-gf');
+    if (!g) return;
+    g[gk] = gk === 'target' || gk === 'saved' ? (el.value === '' ? '' : Math.max(0, +el.value)) : el.value;
+    budGoalsRefresh();
+    budSave();
+    return;
+  }
+  if (el && el.id === 'budAvail') {
+    budAvail = el.value === '' ? '' : Math.max(0, +el.value);
+    var nt = $('#budAvailNote');
+    if (nt && budAvail !== '')
+      nt.innerHTML =
+        '<small>Your own figure. <button type="button" class="btn ghost sm" data-availreset="1">Use what is left over from the Budget tab</button></small>';
+    budGoalsRefresh();
+    budSave();
+    return;
+  }
+  if (el && el.id === 'budCount') {
+    budCount = el.checked;
+    budGoalsRefresh();
+    budSave();
+    return;
+  }
   if (!el || !el.closest || !el.closest('#budOv') || !el.hasAttribute('data-bf')) return;
   var row = el.closest('[data-bid]'),
     l = budDraft.filter(function (x) {

@@ -1728,3 +1728,13 @@ input[type=time],input[type=date]{caret-color:#087B50}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hcard.hc6{background:#0F3333;border-color:#2A6464}}
 :root[data-theme="dark"] .hcard.hc6{background:#0F3333;border-color:#2A6464}
 .budsrc{display:block;font-size:11px;font-weight:400;color:#1b7a46}
+
+.budtabs{display:flex;gap:6px;margin:6px 0 12px;border-bottom:2px solid var(--line,#d9e2e8)}
+.budtabs button{flex:1;min-height:44px;border:0;background:none;font:600 16px system-ui,sans-serif;color:var(--muted,#58697A);border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer}
+.budtabs button[aria-selected="true"]{color:var(--acc,#0A6B50);border-bottom-color:var(--acc,#0A6B50)}
+.budgoal{border:1px solid var(--line,#d9e2e8);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:#fff;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.budgoal .full,.budgoal .budgres{grid-column:1/-1}
+.budgf label{display:block;font-size:13px;color:var(--muted,#58697A)}
+.budgf input{display:block;width:100%;box-sizing:border-box;min-height:40px;margin-top:2px;font:inherit;color:inherit}
+.budbar{height:10px;background:#e3eae7;border-radius:6px;overflow:hidden;margin:4px 0}.budbar i{display:block;height:100%;background:#0A6B50}
+.budok{color:#1b7a46;font-weight:600}.budwarn{color:#8A5A00;font-weight:600}

@@ -848,5 +848,10 @@
   "name": "budsave",
   "file": "budsave.js",
   "kind": "browser"
+ },
+ {
+  "name": "budgoals",
+  "file": "budgoals.js",
+  "kind": "browser"
  }
 ]
