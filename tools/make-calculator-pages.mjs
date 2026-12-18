@@ -1,6 +1,7 @@
 /* Makes the free calculator pages (calculators/*.html) from home.html (for the header, footer and look) and the words below.
    The sums themselves are in calculators/calc.js. Run:  node tools/make-calculator-pages.mjs   then commit the result.
    The sitemap is written by tools/make-trade-pages.mjs (it lists these pages too). */
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const SITE = 'https://mysimpledesk.co.uk';
 const CHECKED = '12 December 2026';
@@ -12,7 +13,9 @@ const cut = (a, b, from = 0) => {
   return home.slice(i, j + b.length);
 };
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-const style = cut('<style>', '</style>');
+/* the shared page styles live in site/base.css (one cached file), not copied into every page */
+const baseCss = readFileSync('site/base.css', 'utf8');
+const style = `<link rel="stylesheet" href="/site/base.css?v=${createHash('sha1').update(baseCss).digest('hex').slice(0, 8)}">`;
 const configTag = home
   .match(/<script src="config\.js[^>]*><\/script>/)[0]
   .replace('src="config.js', 'src="/config.js');

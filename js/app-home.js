@@ -409,7 +409,7 @@ function homeCard(pg) {
     (h.postcode ? ', ' + esc(h.postcode) : '') +
     '</div><div class="muted" style="font-size:13px">' +
     esc([h.ownership, h.ptype, h.bedrooms ? h.bedrooms + ' bed' : ''].filter(Boolean).join(' · ')) +
-    '</div></div><div class="add" style="margin:0"><button type="button" class="btn" id="homeExp">Receipts and expenses</button><button type="button" class="btn ghost" id="homeEdit">View and edit</button></div></div>' +
+    '</div></div><div class="add" style="margin:0"><button type="button" class="btn ghost" id="homeEdit">View and edit</button></div></div>' +
     '<div class="hfacts">' +
     fact('Estimated value', val ? money(val) : '') +
     fact('Mortgage balance', bal ? money(bal) : '') +
@@ -575,7 +575,7 @@ document.addEventListener('click', function (e) {
     homeOpen();
     return;
   }
-  if (t.closest('#homeExp') || t.closest('[data-homeexp]')) {
+  if (t.closest('[data-homeexp]')) {
     expOpen(HOME_ID);
     return;
   }

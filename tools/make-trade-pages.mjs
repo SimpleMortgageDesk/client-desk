@@ -1,5 +1,6 @@
 /* Makes one landing page per trade (for/<slug>.html) and the sitemap from home.html and tools/trade-content.mjs.
    Run:  node tools/make-trade-pages.mjs   then commit the result. */
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { TRADES, COMMON_FAQS } from './trade-content.mjs';
 const SITE = 'https://mysimpledesk.co.uk';
@@ -11,7 +12,15 @@ const cut = (a, b, from = 0) => {
   return home.slice(i, j + b.length);
 };
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-const style = cut('<style>', '</style>');
+/* the shared page styles live in site/base.css (one cached file), not copied into every page */
+const baseCss = readFileSync('site/base.css', 'utf8');
+const style = `<link rel="stylesheet" href="/site/base.css?v=${createHash('sha1').update(baseCss).digest('hex').slice(0, 8)}">`;
+/* keep home.html's own link to the shared styles pointing at the current version */
+{
+  const v = createHash('sha1').update(baseCss).digest('hex').slice(0, 8);
+  const fixed = home.replace(/href="site\/base\.css\?v=[0-9a-f]+"/, `href="site/base.css?v=${v}"`);
+  if (fixed !== home) writeFileSync('home.html', fixed);
+}
 const configTag = home
   .match(/<script src="config\.js[^>]*><\/script>/)[0]
   .replace('src="config.js', 'src="/config.js');

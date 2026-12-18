@@ -288,20 +288,7 @@ function drTitle(s) {
 }
 /* a date of birth written as 12/03/1984, 12 March 1984, March 12 1984 or 1984-03-12 (day first, as in the UK) */
 function drDobParse(t) {
-  var MON = {
-      jan: 1,
-      feb: 2,
-      mar: 3,
-      apr: 4,
-      may: 5,
-      jun: 6,
-      jul: 7,
-      aug: 8,
-      sep: 9,
-      oct: 10,
-      nov: 11,
-      dec: 12
-    },
+  var MON = DX_MON,
     mk = function (y, mo, d, txt) {
       y = +y;
       if (y < 100) y += y > 30 ? 1900 : 2000;
