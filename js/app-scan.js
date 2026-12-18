@@ -242,6 +242,51 @@ function scRefine(quad, edge) {
   return out;
 }
 /* find the document in a photo: returns its 4 corners (top-left, top-right, bottom-right, bottom-left) in photo pixels, or null when no clear document is found */
+/* the border is placed a little outside the sheet (about 3% of its shorter side), so nothing at the very edge, such as a title or a signature, is cut off.
+   Each side is moved straight out and neighbouring sides are crossed again for the new corners; the result stays inside the picture. */
+function scPad(quad, W, H) {
+  var d = function (a, b) {
+      return Math.hypot(a[0] - b[0], a[1] - b[1]);
+    },
+    cx = 0,
+    cy = 0,
+    i;
+  quad.forEach(function (pt) {
+    cx += pt[0];
+    cy += pt[1];
+  });
+  cx /= 4;
+  cy /= 4;
+  var wd = (d(quad[0], quad[1]) + d(quad[3], quad[2])) / 2,
+    ht = (d(quad[0], quad[3]) + d(quad[1], quad[2])) / 2,
+    pad = 0.03 * Math.min(wd, ht),
+    lines = [];
+  for (i = 0; i < 4; i++) {
+    var a = quad[i],
+      b = quad[(i + 1) % 4],
+      dx = b[0] - a[0],
+      dy = b[1] - a[1],
+      len = Math.hypot(dx, dy) || 1,
+      nx = dy / len,
+      ny = -dx / len;
+    /* the normal that points away from the middle of the sheet */
+    if (nx * (a[0] - cx) + ny * (a[1] - cy) < 0) {
+      nx = -nx;
+      ny = -ny;
+    }
+    lines.push([a[0] + nx * pad, a[1] + ny * pad, dx, dy]);
+  }
+  var out = [];
+  for (i = 0; i < 4; i++) {
+    var L1 = lines[(i + 3) % 4],
+      L2 = lines[i],
+      den = L1[2] * L2[3] - L1[3] * L2[2];
+    if (Math.abs(den) < 1e-9) return quad;
+    var t = ((L2[0] - L1[0]) * L2[3] - (L2[1] - L1[1]) * L2[2]) / den;
+    out.push([Math.max(0, Math.min(W, L1[0] + L1[2] * t)), Math.max(0, Math.min(H, L1[1] + L1[3] * t))]);
+  }
+  return out;
+}
 function scDetect(src, maxSide) {
   try {
     var k = Math.min(1, (maxSide || 480) / Math.max(src.width, src.height)),
@@ -386,9 +431,13 @@ function scDetect(src, maxSide) {
        the lines cross as the corners, which lands on the real corners to within a pixel or two */
     var fit = scRefine(quad, edge);
     if (fit)
-      return fit.map(function (pt) {
-        return [pt[0] / k, pt[1] / k];
-      });
+      return scPad(
+        fit.map(function (pt) {
+          return [pt[0] / k, pt[1] / k];
+        }),
+        src.width,
+        src.height
+      );
     var cx = 0,
       cy = 0;
     quad.forEach(function (pt) {
@@ -397,9 +446,13 @@ function scDetect(src, maxSide) {
     });
     cx /= 4;
     cy /= 4;
-    return quad.map(function (pt) {
-      return [(cx + (pt[0] - cx) * 0.996) / k, (cy + (pt[1] - cy) * 0.996) / k];
-    });
+    return scPad(
+      quad.map(function (pt) {
+        return [(cx + (pt[0] - cx) * 0.996) / k, (cy + (pt[1] - cy) * 0.996) / k];
+      }),
+      src.width,
+      src.height
+    );
   } catch (e) {
     return null;
   }
@@ -616,6 +669,7 @@ function camStyle() {
     '#camTop{position:absolute;top:0;left:0;right:0;padding:max(12px,env(safe-area-inset-top)) 16px 12px;background:rgba(0,0,0,.6);color:#fff;font:600 15px/1.35 system-ui,sans-serif;text-align:center}' +
     '#camBar{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px max(18px,env(safe-area-inset-bottom));background:rgba(0,0,0,.6)}' +
     '#camBar button.cb{min-width:96px;min-height:44px;padding:8px 14px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.45);font:600 16px system-ui,sans-serif;cursor:pointer}' +
+    '#camAuto{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 62px);right:12px;min-height:40px;padding:6px 14px;border-radius:20px;background:rgba(0,0,0,.6);color:#fff;border:1.5px solid rgba(255,255,255,.55);font:600 14px system-ui,sans-serif;cursor:pointer}' +
     '#camShot{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:#2ecc71;box-shadow:0 0 0 3px rgba(0,0,0,.35);cursor:pointer;padding:0}' +
     '#camShot:active{transform:scale(.93)}';
   document.head.appendChild(s);
@@ -645,6 +699,18 @@ function camClose() {
   window.__camQuad = null;
   camSt = null;
 }
+/* Auto: the photo is taken by itself when the page has been held still for about a second (as in WhatsApp). Manual: only the round button takes it. The choice is remembered. */
+function camAutoGet() {
+  try {
+    return localStorage.getItem('cdCamAuto') !== '0';
+  } catch (e) {
+    return true;
+  }
+}
+function camAutoShow(st) {
+  var b = document.getElementById('camAuto');
+  if (b) b.textContent = st.auto ? 'Auto' : 'Manual';
+}
 function camOpen(inp, fallback) {
   camClose();
   camStyle();
@@ -654,7 +720,7 @@ function camOpen(inp, fallback) {
   o.setAttribute('aria-modal', 'true');
   o.setAttribute('aria-label', 'Camera');
   o.innerHTML =
-    '<video id="camVid" autoplay playsinline muted></video><canvas id="camLine"></canvas><div id="camTop" role="status">Opening the camera…</div><div id="camBar"><button type="button" class="cb" data-camx="1">Cancel</button><button type="button" id="camShot" data-camshot="1" aria-label="Take the photo"></button><button type="button" class="cb" data-camnative="1">Phone camera</button></div>';
+    '<video id="camVid" autoplay playsinline muted></video><canvas id="camLine"></canvas><div id="camTop" role="status">Opening the camera…</div><button type="button" id="camAuto" data-camauto="1"></button><div id="camBar"><button type="button" class="cb" data-camx="1">Cancel</button><button type="button" id="camShot" data-camshot="1" aria-label="Take the photo"></button><button type="button" class="cb" data-camnative="1">Phone camera</button></div>';
   document.body.appendChild(o);
   var vid = o.querySelector('#camVid'),
     st = {
@@ -664,6 +730,8 @@ function camOpen(inp, fallback) {
       timer: 0,
       quad: null,
       miss: 0,
+      auto: camAutoGet(),
+      still: 0,
       vid: vid,
       cv: o.querySelector('#camLine'),
       top: o.querySelector('#camTop'),
@@ -676,6 +744,7 @@ function camOpen(inp, fallback) {
       }
     };
   camSt = st;
+  camAutoShow(st);
   document.addEventListener('keydown', st.key);
   navigator.mediaDevices
     .getUserMedia({
@@ -722,6 +791,7 @@ function camScan(st) {
   try {
     q = scDetect(st.work, 480);
   } catch (e) {}
+  var prev = st.quad;
   if (q) {
     st.miss = 0;
     st.quad = st.quad
@@ -731,6 +801,21 @@ function camScan(st) {
       : q;
   } else if (++st.miss > 3) st.quad = null;
   window.__camQuad = st.quad;
+  /* steady = every corner moved less than 1.5% of the width since the last look */
+  if (
+    st.quad &&
+    prev &&
+    st.quad.every(function (pt, i) {
+      return Math.abs(pt[0] - prev[i][0]) + Math.abs(pt[1] - prev[i][1]) < w * 0.015;
+    })
+  )
+    st.still++;
+  else st.still = 0;
+  if (st.auto && st.still >= 5) {
+    st.still = 0;
+    camShoot();
+    return;
+  }
   var W = cv.clientWidth,
     H = cv.clientHeight,
     dpr = window.devicePixelRatio || 1;
@@ -766,7 +851,9 @@ function camScan(st) {
       x.arc(pt[0], pt[1], 3.5, 0, 6.2832);
       x.fill();
     });
-    st.top.textContent = 'Document found. Only the part inside the green border will be saved.';
+    st.top.textContent = st.auto
+      ? 'Document found. Hold still and it is scanned by itself.'
+      : 'Document found. Press the green button to scan the part inside the border.';
   } else
     st.top.textContent =
       'Hold the phone over the document, on a plain surface, so the whole page is in view.';
@@ -818,7 +905,16 @@ function camShoot() {
 document.addEventListener('click', function (e) {
   var t = e.target;
   if (!t || !t.closest || !t.closest('#camOv')) return;
-  if (t.closest('[data-camshot]')) camShoot();
+  if (t.closest('[data-camauto]')) {
+    if (camSt) {
+      camSt.auto = !camSt.auto;
+      camSt.still = 0;
+      camAutoShow(camSt);
+      try {
+        localStorage.setItem('cdCamAuto', camSt.auto ? '1' : '0');
+      } catch (e) {}
+    }
+  } else if (t.closest('[data-camshot]')) camShoot();
   else if (t.closest('[data-camnative]')) {
     var st = camSt;
     if (st) {

@@ -189,7 +189,7 @@ function scDraw(msg) {
       (touch
         ? '<button type="button" class="btn ghost"' +
           dis +
-          ' data-scadd="camera">Take another photo</button><button type="button" class="btn ghost"' +
+          ' data-scadd="camera">Scan another page</button><button type="button" class="btn ghost"' +
           dis +
           ' data-scadd="file">Add from files</button>'
         : '<button type="button" class="btn ghost"' + dis + ' data-scadd="file">Add more photos</button>') +
@@ -410,7 +410,7 @@ function rcBox(c) {
     esc(w) +
     '.</span></div>' +
     '<div class="add" style="margin:8px 0 0">' +
-    (touch ? '<button type="button" class="btn" data-rcpick="camera">Take photo of receipt</button>' : '') +
+    (touch ? '<button type="button" class="btn" data-rcpick="camera">Scan receipt</button>' : '') +
     '<button type="button" class="btn' +
     (touch ? ' ghost' : '') +
     '" data-rcpick="file">Upload receipt</button><button type="button" class="btn ghost" data-rcopen="1" aria-expanded="' +

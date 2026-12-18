@@ -14,7 +14,7 @@ for(const [mode,o] of [['desk',{viewport:{width:1300,height:900}}],['touch',{...
  await p.evaluate(()=>{view=T.tenancyMode?'assets':'cases';render();openDrawer(null)});await p.waitForTimeout(700);
  ok(tag+': the new client window has a Document reader button',await p.evaluate(()=>!!document.getElementById('readDocBtn')));
  await p.evaluate(()=>document.getElementById('readDocBtn').click());await p.waitForTimeout(400);
- ok(tag+': the chooser has Take a photo and Choose a file',await p.evaluate(()=>!!document.getElementById('drCam')&&!!document.getElementById('drFile')));
+ ok(tag+': the chooser has Scan and Choose a file',await p.evaluate(()=>!!document.getElementById('drCam')&&!!document.getElementById('drFile')));
  ok(tag+': the camera button asks for the rear camera',await (async()=>{const [fc]=await Promise.all([p.waitForEvent('filechooser',{timeout:4000}).catch(()=>null),p.evaluate(()=>document.getElementById('drCam').click())]);if(!fc)return false;const acc=await fc.element().evaluate(e=>e.getAttribute('capture')+'|'+e.accept);await fc.setFiles([]).catch(()=>{});return /environment\|image/.test(acc)})());
  // choose the PDF
  const [fc2]=await Promise.all([p.waitForEvent('filechooser',{timeout:4000}),p.evaluate(()=>document.getElementById('drFile')?document.getElementById('drFile').click():null)]).catch(()=>[null]);

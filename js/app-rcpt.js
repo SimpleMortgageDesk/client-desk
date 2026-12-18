@@ -97,7 +97,7 @@ function rcptAsk(c) {
     '<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:20px">Ask ' +
     esc(names(c)) +
     ' for documents</h2><button type="button" class="btn ghost" id="rcX">Close</button></div>' +
-    '<p class="muted" style="margin:8px 0 12px">This client has their own private link. They open it on their device, take a photo of each document, and the photos are sent to you as one PDF.</p>' +
+    '<p class="muted" style="margin:8px 0 12px">This client has their own private link. They open it on their device, scan each document, and the photos are sent to you as one PDF.</p>' +
     (ppl.length > 1
       ? '<label class="f">Send to<select id="rcTo">' +
         ppl
@@ -272,7 +272,7 @@ function rcptNewClient() {
   ov.innerHTML =
     '<div role="dialog" aria-modal="true" aria-label="Request documents from a new client" style="background:var(--surface,#fff);color:var(--ink,#101C26);width:min(600px,100%);max-height:92vh;overflow:auto;border-radius:14px;padding:18px">' +
     '<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:20px">Request documents from a new client</h2><button type="button" class="btn ghost" id="rcX">Close</button></div>' +
-    '<p class="muted" style="margin:8px 0 12px">Copy this message into WhatsApp or an email and send it to the client. They open the link, add their name, take a photo of each document and send them. When the documents arrive, they are added to your list as a new client.</p>' +
+    '<p class="muted" style="margin:8px 0 12px">Copy this message into WhatsApp or an email and send it to the client. They open the link, add their name, scan each document and send them. When the documents arrive, they are added to your list as a new client.</p>' +
     '<p id="rcState" class="muted" role="status" style="margin:0 0 8px;font-size:13px">Switching the link on…</p>' +
     '<label class="f">Your link<input id="rcLink" readonly style="width:100%;box-sizing:border-box" aria-label="Your link"></label>' +
     '<label class="f">Message (you can edit it before copying)<textarea id="rcTxt" rows="7" style="width:100%;box-sizing:border-box"></textarea></label>' +

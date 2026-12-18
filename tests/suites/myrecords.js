@@ -16,7 +16,7 @@ await p.goto('http://localhost:8766/?test=landlord');await p.waitForTimeout(2500
 await p.evaluate(mock);
 await p.click('#nav button[data-v="myrecords"]');await p.waitForTimeout(600);
 ok('the page opens with a Records and Receipts heading, an Upload button and the Receipt/Record choice',await p.evaluate(()=>/My Records and Receipts/.test(document.querySelector('#view').innerText)&&!!document.querySelector('[data-mrup]')&&!!document.querySelector('#mrKind')&&/Nothing saved yet/.test(document.querySelector('#view').innerText)));
-ok('on a computer there is no Take photo button',await p.evaluate(()=>!document.querySelector('[data-mrcam]')));
+ok('on a computer there is no Scan button',await p.evaluate(()=>!document.querySelector('[data-mrcam]')));
 let [fc]=await Promise.all([p.waitForEvent('filechooser'),p.click('[data-mrup]')]);
 await fc.setFiles({name:'scan_0042.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4 test file')});await p.waitForTimeout(500);
 ok('a PDF asks for a name first, suggesting its file name',await p.evaluate(()=>!!document.querySelector('#mrNameOv')&&document.querySelector('#mrName').value==='scan 0042'));
@@ -50,14 +50,14 @@ ok('and is saved as a PDF under that name',li.n===2&&li.names.includes('Plumber 
 ok('no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
 ok('no script errors',er.length===0,er.join('|'));
 await ctx.close();
-// a phone: Take photo is there, and the Menu has the tab
+// a phone: Scan is there, and the Menu has the tab
 ctx=await b.newContext({...devices['iPhone 13'],serviceWorkers:'block'});p=await ctx.newPage();er=[];p.on('pageerror',e=>er.push(e.message));
 for(const tr of ['landlord','plumber']){
  await p.goto('http://localhost:8766/?test='+tr);await p.waitForTimeout(2500);await p.evaluate(mock);
  await p.evaluate(()=>{const m=document.querySelector('#mnuBtn');m&&m.click()});
  ok('phone '+tr+': the Menu has My Records and Receipts',await p.evaluate(()=>[...document.querySelectorAll('#mnuPanel button[role=menuitem]')].some(x=>x.innerText.trim()==='My Records and Receipts')));
  await p.evaluate(()=>{view='myrecords';render()});await p.waitForTimeout(500);
- ok('phone '+tr+': Take photo and Upload are both there',await p.evaluate(()=>!!document.querySelector('[data-mrcam]')&&!!document.querySelector('[data-mrup]')));
+ ok('phone '+tr+': Scan and Upload are both there',await p.evaluate(()=>!!document.querySelector('[data-mrcam]')&&!!document.querySelector('[data-mrup]')));
  ok('phone '+tr+': no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
 }
 ok('phone: no script errors',er.length===0,er.join('|'));

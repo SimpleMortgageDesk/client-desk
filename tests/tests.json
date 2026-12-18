@@ -833,5 +833,15 @@
   "name": "sitebudget",
   "file": "sitebudget.js",
   "kind": "browser"
+ },
+ {
+  "name": "scanpad",
+  "file": "scanpad.js",
+  "kind": "browser"
+ },
+ {
+  "name": "autoscan",
+  "file": "autoscan.js",
+  "kind": "browser"
  }
 ]

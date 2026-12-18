@@ -155,7 +155,7 @@ function dsBody(id) {
           DZ_BTN +
           '" data-dsup="' +
           esc(sl[0]) +
-          '" data-dscam="1">Take photo</button>'
+          '" data-dscam="1">Scan</button>'
         : '') +
       '<button type="button" style="' +
       DZ_BTN +
@@ -1371,7 +1371,7 @@ function mrBody(all, list) {
               esc(mrQuery) +
               '”. <button type="button" class="lnk" data-mrclear="1">Clear the search</button>'
             : 'Nothing in this list yet.'
-          : 'Nothing saved yet. Press Take photo or Upload to add your first one.') +
+          : 'Nothing saved yet. Press Scan or Upload to add your first one.') +
         '</p>';
 }
 function mrHtml() {
@@ -1415,7 +1415,7 @@ function mrHtml() {
     '>Receipt</option><option value="record"' +
     (mrKind === 'record' ? ' selected' : '') +
     '>Record</option></select></label>' +
-    (dzTouch() ? '<button type="button" class="btn" data-mrcam="1">Take photo</button>' : '') +
+    (dzTouch() ? '<button type="button" class="btn" data-mrcam="1">Scan</button>' : '') +
     '<button type="button" class="btn' +
     (dzTouch() ? ' ghost' : '') +
     '" data-mrup="1">Upload a photo or file</button></div>' +

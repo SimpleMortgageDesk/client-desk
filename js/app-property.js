@@ -472,7 +472,7 @@ function dzFiles(c, k) {
     return f.k === k;
   });
 }
-/* phones also get a Take photo button next to Upload (Upload opens the file picker; Take photo opens the camera) */
+/* phones also get a Scan button next to Upload (Upload opens the file picker; Scan opens the camera) */
 function dzTouch() {
   return !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
 }
@@ -483,7 +483,7 @@ function dzCam(k, t) {
         '" data-dzup="' +
         esc(k) +
         '" data-dzcam="1">' +
-        esc(t || 'Take photo') +
+        esc(t || 'Scan') +
         '</button>'
     : '';
 }
@@ -538,11 +538,11 @@ function dzInner(c, k, label) {
         })
         .join('') +
       '<div class="pl">' +
-      dzCam('other', 'Take photo') +
+      dzCam('other', 'Scan') +
       up('Upload a document') +
       '</div>'
     );
-  if (!fl.length) return dzCam(k, 'Take photo') + up('Upload ' + label);
+  if (!fl.length) return dzCam(k, 'Scan') + up('Upload ' + label);
   var f = fl[fl.length - 1];
   return (
     '<a class="doclink" href="' +

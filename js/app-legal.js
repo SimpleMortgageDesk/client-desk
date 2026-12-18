@@ -333,7 +333,7 @@ var LG_DOC = 'display:flex;flex-direction:row;flex-wrap:wrap;gap:4px 14px;margin
 function lgDocInner(c, k) {
   var fl = dzFiles(c, k).slice().reverse(),
     up =
-      dzCam(k, 'Take photo') +
+      dzCam(k, 'Scan') +
       '<button type="button" style="' +
       DZ_BTN +
       '" data-dzup="' +
