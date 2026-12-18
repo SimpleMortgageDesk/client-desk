@@ -1045,8 +1045,10 @@ function render() {
   } else if (view === 'invoices') v.innerHTML = invoicesHTML();
   else if (view === 'cases') v.innerHTML = casesHTML();
   else if (view === 'assets') v.innerHTML = assetsHTML();
-  else if (view === 'mycar') v.innerHTML = carPageHTML();
-  else if (view === 'tradesmen') v.innerHTML = tmHTML();
+  else if (view === 'mycar') {
+    v.innerHTML = carPageHTML();
+    carVehShow();
+  } else if (view === 'tradesmen') v.innerHTML = tmHTML();
   else if (view === 'todo') {
     if (
       !(

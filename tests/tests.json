@@ -798,5 +798,15 @@
   "name": "invbill",
   "file": "invbill.js",
   "kind": "browser"
+ },
+ {
+  "name": "srv-vehicle",
+  "file": "vehicle.mjs",
+  "kind": "server"
+ },
+ {
+  "name": "cardvla",
+  "file": "cardvla.js",
+  "kind": "browser"
  }
 ]

@@ -524,6 +524,158 @@ function carSave(items) {
   renderRem();
   renderNav();
 }
+/* ---------- DVLA check: make, tax and MOT for a registration number (through our server, which holds the DVLA key and keeps nothing) ---------- */
+var vehOnP = null;
+function vehOn() {
+  if (window.CD_DEMO) return Promise.resolve(true);
+  if (!vehOnP)
+    vehOnP = fetch('/api/vehicle', { cache: 'no-store' })
+      .then(function (r) {
+        return r.ok ? r.json() : { on: false };
+      })
+      .then(function (j) {
+        return !!(j && j.on);
+      })
+      .catch(function () {
+        return false;
+      });
+  return vehOnP;
+}
+function vehNorm(reg) {
+  return String(reg || '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
+}
+/* resolves to the DVLA's answer, or { err: 'bad' | 'notfound' | 'busy' | 'unavailable' } */
+function vehLookup(reg) {
+  reg = vehNorm(reg);
+  if (!/^[A-Z0-9]{2,8}$/.test(reg)) return Promise.resolve({ err: 'bad' });
+  if (window.CD_DEMO) {
+    /* the demo and the tests: invented answers, nothing is sent anywhere */
+    if (reg === 'NOTFOUND') return Promise.resolve({ err: 'notfound' });
+    return Promise.resolve({
+      ok: true,
+      reg: reg,
+      make: 'FORD',
+      colour: 'BLUE',
+      year: 2018,
+      fuel: 'PETROL',
+      taxStatus: reg === 'SORN1' ? 'SORN' : 'Taxed',
+      taxDue: reg === 'SORN1' ? '' : addDays(iso(TODAY), 200),
+      motStatus: 'Valid',
+      motExpiry: addDays(iso(TODAY), 90)
+    });
+  }
+  return fetch('/api/vehicle', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reg: reg })
+  }).then(
+    function (r) {
+      return r.json().then(
+        function (j) {
+          if (r.ok && j && j.ok) return j;
+          return { err: r.status === 404 ? 'notfound' : r.status === 429 ? 'busy' : 'unavailable' };
+        },
+        function () {
+          return { err: 'unavailable' };
+        }
+      );
+    },
+    function () {
+      return { err: 'unavailable' };
+    }
+  );
+}
+function vehTitle(w) {
+  return String(w || '')
+    .toLowerCase()
+    .replace(/\b[a-z]/g, function (x) {
+      return x.toUpperCase();
+    });
+}
+/* what the DVLA said, in plain words */
+function vehLines(v) {
+  var out = [],
+    who = [vehTitle(v.make), vehTitle(v.colour), v.year, vehTitle(v.fuel)].filter(Boolean).join(' · ');
+  if (who) out.push(who);
+  out.push(
+    'Road tax: <b>' +
+      esc(v.taxStatus || 'no details') +
+      '</b>' +
+      (v.taxDue ? ', due ' + esc(fd(v.taxDue)) : '')
+  );
+  out.push(
+    'MOT: <b>' +
+      esc(v.motStatus || 'no details') +
+      '</b>' +
+      (v.motExpiry
+        ? ', expires ' + esc(fd(v.motExpiry))
+        : v.motStatus === 'Valid'
+          ? ' (the DVLA gave no date)'
+          : '')
+  );
+  return out;
+}
+var VEH_ERR = {
+  bad: 'Type the registration first, for example AB12 CDE.',
+  notfound: 'The DVLA has no car with that registration. Check it and try again.',
+  busy: 'The DVLA is busy. Try again in a minute.',
+  unavailable: 'The DVLA could not be reached just now. You can still add the dates yourself.'
+};
+/* the DVLA's answer kept with the car, shown beside it */
+function vehKeep(v) {
+  return {
+    at: Date.now(),
+    make: v.make || '',
+    colour: v.colour || '',
+    year: v.year || null,
+    fuel: v.fuel || '',
+    taxStatus: v.taxStatus || '',
+    taxDue: v.taxDue || '',
+    motStatus: v.motStatus || '',
+    motExpiry: v.motExpiry || ''
+  };
+}
+/* the car page shows its Check again button only when the DVLA lookup is switched on */
+function carVehShow() {
+  vehOn().then(function (on) {
+    var b = $('#carVehBox');
+    if (on && b) b.hidden = false;
+  });
+}
+/* one short line on the car's row in the list */
+function carDvlaRow(c) {
+  var v = c && c.dvla;
+  return v
+    ? '<small class="dvlarow">Tax: ' +
+        esc(v.taxStatus || 'no details') +
+        ' · MOT: ' +
+        esc(v.motStatus || 'no details') +
+        '</small>'
+    : '';
+}
+function carDvlaHtml(c) {
+  var v = c && c.dvla;
+  if (!v) return '';
+  var bad = /sorn|not taxed|untaxed/i.test(v.taxStatus || ''),
+    motBad = /not valid/i.test(v.motStatus || '');
+  return (
+    '<p class="dvla">' +
+    '<span class="aschip' +
+    (bad ? ' bad' : '') +
+    '">Tax: ' +
+    esc(v.taxStatus || 'no details') +
+    '</span><span class="aschip' +
+    (motBad ? ' bad' : '') +
+    '">MOT: ' +
+    esc(v.motStatus || 'no details') +
+    '</span>' +
+    '<small class="muted"> Checked with the DVLA ' +
+    esc(fd(iso(new Date(v.at || Date.now())))) +
+    '</small></p>'
+  );
+}
 function carOpen(id) {
   var c = id
     ? carItems.filter(function (x) {
@@ -557,6 +709,7 @@ function carOpen(id) {
     '<label class="dxf">Registration<input id="car-reg" maxlength="12" autocomplete="off" style="text-transform:uppercase" placeholder="For example: AB12 CDE" value="' +
     esc(c.reg || '') +
     '"></label>' +
+    '<div id="carVehRow" hidden style="margin:-6px 0 12px"><button type="button" class="btn ghost sm" id="carVeh">Check with DVLA</button> <span class="muted" style="font-size:12px">Fills in the make, road tax and MOT dates.</span><div id="carVehRes" role="status" aria-live="polite" class="vehres" hidden></div></div>' +
     '<div class="carrow"><label class="dxf">Make<input id="car-make" maxlength="40" autocomplete="off" placeholder="Ford" value="' +
     esc(c.make || '') +
     '"></label><label class="dxf">Model<input id="car-model" maxlength="40" autocomplete="off" placeholder="Focus" value="' +
@@ -598,6 +751,52 @@ function carOpen(id) {
     } catch (e) {}
   }, 30);
   $('#carX').onclick = close;
+  /* Check with DVLA: fills the make and the MOT and tax dates, and keeps what the DVLA said with the car */
+  var veh = c.dvla || null,
+    vehReg = carReg(c);
+  vehOn().then(function (on) {
+    if (on && $('#carVehRow')) $('#carVehRow').hidden = false;
+  });
+  var vehRun = function () {
+    var res = $('#carVehRes'),
+      bt = $('#carVeh');
+    if (!res) return;
+    res.hidden = false;
+    res.textContent = 'Checking with the DVLA…';
+    if (bt) bt.disabled = true;
+    vehLookup(($('#car-reg') || {}).value).then(function (v) {
+      if (bt) bt.disabled = false;
+      if (!$('#carVehRes')) return;
+      if (!v.ok) {
+        veh = null;
+        res.innerHTML = '<span class="vehbad">' + esc(VEH_ERR[v.err] || VEH_ERR.unavailable) + '</span>';
+        return;
+      }
+      veh = vehKeep(v);
+      vehReg = vehNorm(($('#car-reg') || {}).value);
+      var fill = function (k, val) {
+        var e = $('#car-' + k);
+        if (e && val) e.value = val;
+      };
+      if (!($('#car-make') || {}).value) fill('make', vehTitle(v.make));
+      fill('mot', v.motExpiry);
+      fill('tax', v.taxDue);
+      res.innerHTML =
+        '<b>The DVLA says:</b><br>' +
+        vehLines(v).join('<br>') +
+        '<br><span class="muted">Make, MOT and road tax dates are filled in below. Check them and press Save.</span>';
+    });
+  };
+  $('#carVeh').onclick = vehRun;
+  /* a new car is checked as soon as its registration is typed (the demo and the tests use the button, so nothing changes under them) */
+  if (!id && !window.CD_DEMO)
+    $('#car-reg').addEventListener('change', function () {
+      var r = vehNorm(this.value);
+      if (r.length >= 5 && r !== vehReg)
+        vehOn().then(function (on) {
+          if (on) vehRun();
+        });
+    });
   $('#carRead').onclick = function () {
     $('#carFile').click();
   };
@@ -652,6 +851,8 @@ function carOpen(id) {
       model: model,
       remDone: Object.assign({}, c.remDone || {})
     };
+    /* what the DVLA said stays with the car while its registration is the one that was checked */
+    if (veh && vehNorm(reg) === (vehReg || vehNorm(c.reg))) nc.dvla = veh;
     CAR_F.forEach(function (f) {
       var v = g(f[0]);
       nc[f[0]] = v;
@@ -679,6 +880,7 @@ function asChips(c, ks, t) {
             esc(f[1].replace(/ (due|renewal)$/, '')) +
             ' ' +
             esc(fd(d)) +
+            (d < t ? ' · expired' : '') +
             '</span>'
         : '';
     })
@@ -702,9 +904,13 @@ function carPageHTML() {
     (carReg(c) && (c.make || c.model) ? esc([c.make, c.model].filter(Boolean).join(' ')) : 'Car') +
     '</h2><span class="aschips">' +
     (asChips(c, CAR_F, iso(TODAY)) || '<small>No dates added yet</small>') +
-    '</span><p class="asact" style="margin:12px 0 0"><button type="button" class="btn ghost sm" data-ascar="' +
+    '</span>' +
+    carDvlaHtml(c) +
+    '<p class="asact" style="margin:12px 0 0"><button type="button" class="btn ghost sm" data-ascar="' +
     esc(c.id) +
-    '">Edit details and dates</button><button type="button" class="btn ghost sm danger" data-ascardel="' +
+    '">Edit details and dates</button><span id="carVehBox" hidden> <button type="button" class="btn ghost sm" data-ascarveh="' +
+    esc(c.id) +
+    '">Check with DVLA again</button></span><button type="button" class="btn ghost sm danger" data-ascardel="' +
     esc(c.id) +
     '">Delete</button></p></section>' +
     '<section class="ass" style="margin-top:14px"><h2>Documents</h2><div id="dsInline" data-id="' +
@@ -762,7 +968,9 @@ function assetsHTML() {
             : '') +
           '<span class="aschips">' +
           (due(c, CAR_F) || '<small>No dates added yet</small>') +
-          '</span></span><span class="asgo" aria-hidden="true">&rsaquo;</span></button>'
+          '</span>' +
+          carDvlaRow(c) +
+          '</span><span class="asgo" aria-hidden="true">&rsaquo;</span></button>'
         );
       })
       .join('');
@@ -852,6 +1060,41 @@ document.addEventListener(
       view = 'assets';
       render();
       window.scrollTo(0, 0);
+      return;
+    }
+    if ((b = t.closest('[data-ascarveh]'))) {
+      var vid = b.getAttribute('data-ascarveh'),
+        vc = carItems.filter(function (x) {
+          return x.id === vid;
+        })[0];
+      if (vc) {
+        b.disabled = true;
+        toast('Checking with the DVLA…');
+        vehLookup(vc.reg).then(function (v) {
+          b.disabled = false;
+          if (!v.ok) {
+            toast(VEH_ERR[v.err] || VEH_ERR.unavailable);
+            return;
+          }
+          var nc = Object.assign({}, vc, { dvla: vehKeep(v), remDone: Object.assign({}, vc.remDone || {}) });
+          if (!vc.make && v.make) nc.make = vehTitle(v.make);
+          [
+            ['mot', v.motExpiry],
+            ['tax', v.taxDue]
+          ].forEach(function (f) {
+            if (f[1] && f[1] !== vc[f[0]]) {
+              nc[f[0]] = f[1];
+              delete nc.remDone[f[0]];
+            }
+          });
+          carSave(
+            carItems.map(function (x) {
+              return x.id === vid ? nc : x;
+            })
+          );
+          toast('Updated from the DVLA');
+        });
+      }
       return;
     }
     if ((b = t.closest('[data-ascar]'))) {

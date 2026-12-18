@@ -1677,3 +1677,14 @@ input[type=time],input[type=date]{caret-color:#087B50}
 .app label,.app .f{color:#46586a}
 .app a:not(.btn),.app .dobage{color:#066042}
 #drawer #addApp.btn{color:#066042}
+/* DVLA check on a car */
+.vehres{margin-top:8px;padding:10px 12px;border:1px solid var(--line,#d9e2e8);border-radius:10px;background:#F2F8F5;font-size:14px;line-height:1.5}
+.vehbad{color:#A3261F}
+.dvla{margin:8px 0 0}
+.dvla small{margin-left:6px}
+.dvlarow{display:block;color:var(--muted,#58697A)}
+/* anything expired or overdue is solid red with a warning sign, so it cannot be missed (light, dark and the system setting) */
+.aschip.bad,.chip.bad{background:#C62828;color:#fff;border-color:#8E1B1B;font-weight:700}
+.aschip.bad::before,.chip.bad::before{content:"\26A0\FE0E\00a0"}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .aschip.bad,:root:not([data-theme="light"]) .chip.bad{background:#D32F2F;color:#fff;border-color:#FF8A80}}
+:root[data-theme="dark"] .aschip.bad,:root[data-theme="dark"] .chip.bad{background:#D32F2F;color:#fff;border-color:#FF8A80}
