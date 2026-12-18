@@ -8,8 +8,14 @@ await p.evaluate(()=>{window.CD_files={where:()=>'OneDrive',max:50*1048576,can:(
 ok('the button says Scan',await p.evaluate(()=>/^Scan$/.test(document.querySelector('[data-mrcam]').textContent.trim())));
 await p.click('[data-mrcam]');await p.waitForTimeout(1200);
 ok('the switch starts on Auto',await p.evaluate(()=>document.querySelector('#camAuto').textContent==='Auto'));
-await p.waitForTimeout(6000);
-ok('holding still scans by itself and opens the page sheet',await p.evaluate(()=>!document.querySelector('#camOv')&&!!document.querySelector('#scOv')));
+await p.waitForTimeout(5000);
+ok('holding still scans a page by itself and the camera stays open',await p.evaluate(()=>!!document.querySelector('#camOv')&&/Done · 1 page/.test(document.querySelector('#camRight').textContent)),await p.evaluate(()=>document.querySelector('#camRight').textContent));
+await p.waitForTimeout(4000);
+ok('it does not take the same page again while it is held still',await p.evaluate(()=>/Done · 1 page/.test(document.querySelector('#camRight').textContent)));
+await p.click('#camShot');await p.waitForTimeout(500);
+ok('pressing the shutter takes a second page',await p.evaluate(()=>/Done · 2 pages/.test(document.querySelector('#camRight').textContent)));
+await p.click('[data-camdone]');await p.waitForTimeout(3500);
+ok('Done closes the camera and opens the page sheet with both pages',await p.evaluate(()=>!document.querySelector('#camOv')&&!!document.querySelector('#scOv')&&document.querySelectorAll('#scOv .sclist li').length===2));
 await p.evaluate(()=>{var o=document.querySelector('#scOv');if(o)o.remove()});
 await p.click('[data-mrcam]');await p.waitForTimeout(1000);
 await p.click('#camAuto');

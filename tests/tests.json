@@ -858,5 +858,10 @@
   "name": "sitegoals",
   "file": "sitegoals.js",
   "kind": "browser"
+ },
+ {
+  "name": "scanfx",
+  "file": "scanfx.js",
+  "kind": "browser"
  }
 ]

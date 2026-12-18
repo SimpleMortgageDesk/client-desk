@@ -1558,7 +1558,10 @@ function mrPick(cam) {
   inp.accept = cam
     ? 'image/*'
     : '.pdf,.jpg,.jpeg,.png,.heic,.webp,.doc,.docx,.xls,.xlsx,.txt,image/*,application/pdf';
-  if (cam) inp.setAttribute('capture', 'environment');
+  if (cam) {
+    inp.setAttribute('capture', 'environment');
+    inp.setAttribute('data-multi', '1');
+  }
   if (!cam) inp.multiple = true;
   inp.style.display = 'none';
   var old = $('#mrFile');

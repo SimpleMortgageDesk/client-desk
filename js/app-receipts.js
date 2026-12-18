@@ -14,6 +14,7 @@ function scMake(pg, maxSide) {
     d,
     x;
   if (pg.bright !== false) scBrighten(c);
+  scFilter(c, pg.filter);
   for (r = 0; r < pg.rot; r++) {
     d = scCanvas(c.height, c.width);
     x = d.getContext('2d');
@@ -126,7 +127,29 @@ function scRowHtml(pg, i, n, dis) {
     (i + 1) +
     '</b><span class="muted">' +
     st +
-    '</span><div class="scbtns">' +
+    '</span><div class="scfil" role="group" aria-label="Colour of page ' +
+    (i + 1) +
+    '">' +
+    [
+      ['', 'Colour'],
+      ['grey', 'Greyscale'],
+      ['bw', 'Black and white']
+    ]
+      .map(function (f) {
+        return (
+          '<button type="button" class="btn ghost sm"' +
+          dis +
+          ' data-scfil="' +
+          f[0] +
+          '" aria-pressed="' +
+          ((pg.filter || '') === f[0]) +
+          '">' +
+          f[1] +
+          '</button>'
+        );
+      })
+      .join('') +
+    '</div><div class="scbtns">' +
     (pg.quad
       ? '<button type="button" class="btn ghost sm"' +
         dis +
@@ -140,7 +163,9 @@ function scRowHtml(pg, i, n, dis) {
     (pg.bright === false ? 'Brighten' : 'Undo brighten') +
     '</button><button type="button" class="btn ghost sm"' +
     dis +
-    ' data-scact="rot">Rotate</button>' +
+    ' data-scact="rot">Rotate</button><button type="button" class="btn ghost sm"' +
+    dis +
+    ' data-scact="adj">Adjust corners</button>' +
     (i > 0 ? '<button type="button" class="btn ghost sm"' + dis + ' data-scact="up">Earlier</button>' : '') +
     (i < n - 1
       ? '<button type="button" class="btn ghost sm"' + dis + ' data-scact="down">Later</button>'
@@ -149,6 +174,124 @@ function scRowHtml(pg, i, n, dis) {
     dis +
     ' data-scact="rm">Remove</button></div></div></li>'
   );
+}
+/* "Adjust corners": the page is shown whole with four handles on the corners the app found; drag them to the real corners of the document */
+function scAdjust(pg) {
+  var src = pg.src,
+    q0 = pg.quad
+      ? pg.quad.map(function (p) {
+          return [p[0], p[1]];
+        })
+      : null,
+    inset = function () {
+      var mx = src.width * 0.08,
+        my = src.height * 0.08;
+      return [
+        [mx, my],
+        [src.width - mx, my],
+        [src.width - mx, src.height - my],
+        [mx, src.height - my]
+      ];
+    },
+    q = q0 || inset(),
+    drag = -1;
+  overlay(
+    'scAdjOv',
+    '<div class="dhd"><h2>Adjust the corners</h2></div><p class="muted" style="margin:4px 0 10px">Drag each green dot to a corner of the document. The part inside the lines is saved.</p><canvas id="scAdjCv" style="width:100%;display:block;touch-action:none;border-radius:8px;background:#222"></canvas><div class="add" style="justify-content:space-between;margin:10px 0 0"><button type="button" class="btn ghost" data-adjx="cancel">Cancel</button><button type="button" class="btn ghost" data-adjx="reset">Start again</button><button type="button" class="btn" data-adjx="ok">Use these corners</button></div>',
+    true
+  );
+  var cv = $('#scAdjCv'),
+    W = Math.min(600, Math.max(260, (cv.parentNode.clientWidth || 340) - 4)),
+    k = W / src.width,
+    H = Math.round(src.height * k),
+    dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(W * dpr);
+  cv.height = Math.round(H * dpr);
+  cv.style.height = H + 'px';
+  cv.style.width = W + 'px';
+  var draw = function () {
+    var x = cv.getContext('2d');
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    x.clearRect(0, 0, W, H);
+    x.drawImage(src, 0, 0, W, H);
+    x.beginPath();
+    q.forEach(function (p, i) {
+      if (i) x.lineTo(p[0] * k, p[1] * k);
+      else x.moveTo(p[0] * k, p[1] * k);
+    });
+    x.closePath();
+    x.fillStyle = 'rgba(46,204,113,.12)';
+    x.fill();
+    x.lineWidth = 2.5;
+    x.strokeStyle = '#2ecc71';
+    x.stroke();
+    q.forEach(function (p) {
+      x.beginPath();
+      x.arc(p[0] * k, p[1] * k, 13, 0, 6.2832);
+      x.fillStyle = '#2ecc71';
+      x.fill();
+      x.lineWidth = 3;
+      x.strokeStyle = '#fff';
+      x.stroke();
+    });
+  };
+  var pos = function (e) {
+    var r = cv.getBoundingClientRect();
+    return [((e.clientX - r.left) / r.width) * src.width, ((e.clientY - r.top) / r.height) * src.height];
+  };
+  cv.addEventListener('pointerdown', function (e) {
+    var p = pos(e),
+      best = -1,
+      bd = (44 / k) * (44 / k);
+    q.forEach(function (c, i) {
+      var d = (c[0] - p[0]) * (c[0] - p[0]) + (c[1] - p[1]) * (c[1] - p[1]);
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    });
+    drag = best;
+    if (drag >= 0) {
+      try {
+        cv.setPointerCapture(e.pointerId);
+      } catch (x) {}
+      e.preventDefault();
+    }
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (drag < 0) return;
+    var p = pos(e);
+    q[drag] = [Math.max(0, Math.min(src.width, p[0])), Math.max(0, Math.min(src.height, p[1]))];
+    draw();
+  });
+  var up = function () {
+    drag = -1;
+  };
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', up);
+  draw();
+  var ov = $('#scAdjOv');
+  ov.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-adjx]') : null;
+    if (!b) return;
+    var a = b.getAttribute('data-adjx');
+    if (a === 'reset') {
+      q = q0
+        ? q0.map(function (p) {
+            return [p[0], p[1]];
+          })
+        : inset();
+      draw();
+      return;
+    }
+    if (a === 'ok') {
+      pg.quad = q;
+      pg.crop = true;
+      pg.thumb = scThumb(pg);
+    }
+    closeOv('scAdjOv');
+    scDraw();
+  });
 }
 var scName = '';
 function scDraw(msg) {
@@ -273,8 +416,10 @@ function scMore(mode) {
   inp.id = 'scFile';
   inp.accept = 'image/*';
   inp.style.display = 'none';
-  if (mode === 'camera') inp.setAttribute('capture', 'environment');
-  else inp.multiple = true;
+  if (mode === 'camera') {
+    inp.setAttribute('capture', 'environment');
+    inp.setAttribute('data-multi', '1');
+  } else inp.multiple = true;
   var old = $('#scFile');
   if (old) old.remove();
   document.body.appendChild(inp);
@@ -336,7 +481,7 @@ function scSave() {
 document.addEventListener('click', function (e) {
   var b =
     e.target && e.target.closest
-      ? e.target.closest('[data-scact],[data-scadd],[data-scsave],[data-sccancel]')
+      ? e.target.closest('[data-scact],[data-scadd],[data-scsave],[data-sccancel],[data-scfil]')
       : null;
   if (!b || !b.closest('#scOv')) return;
   e.preventDefault();
@@ -363,7 +508,13 @@ document.addEventListener('click', function (e) {
   var a = b.getAttribute('data-scact'),
     pg = scPages[i],
     t;
-  if (a === 'crop') {
+  if (b.hasAttribute('data-scfil')) {
+    pg.filter = b.getAttribute('data-scfil');
+    pg.thumb = scThumb(pg);
+  } else if (a === 'adj') {
+    scAdjust(pg);
+    return;
+  } else if (a === 'crop') {
     pg.crop = !pg.crop;
     pg.thumb = scThumb(pg);
   } else if (a === 'bright') {
@@ -561,6 +712,7 @@ function rcPick(mode) {
   if (mode === 'camera') {
     inp.accept = 'image/*';
     inp.setAttribute('capture', 'environment');
+    inp.setAttribute('data-multi', '1');
   } else {
     inp.accept = 'image/*,application/pdf';
     inp.multiple = true;

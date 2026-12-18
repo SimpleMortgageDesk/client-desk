@@ -581,6 +581,42 @@ function scWarp(src, q, maxSide) {
 /* auto brighten: a photo taken in poor light comes out grey, so stretch the brightness until the paper is white.
    The paper is the brightest large area, so its brightness (the 90th percentile) is mapped to white and the darkest bit to black. The same
    stretch is used on red, green and blue so colours stay true. A page that is already bright is left alone, and the stretch is capped. */
+/* the colour choice for a page: grey (shades of grey) or bw (black ink on white paper; each spot is compared with the paper round it, so shadows do not turn black) */
+function scFilter(c, mode) {
+  if (mode !== 'grey' && mode !== 'bw') return;
+  try {
+    var w = c.width,
+      h = c.height,
+      x = c.getContext('2d'),
+      im = x.getImageData(0, 0, w, h),
+      d = im.data,
+      n = w * h,
+      i,
+      bl = null;
+    if (mode === 'bw') {
+      var sw = Math.max(1, Math.round(w / 24)),
+        sh = Math.max(1, Math.round(h / 24)),
+        sm = scCanvas(sw, sh),
+        sx = sm.getContext('2d');
+      sx.imageSmoothingQuality = 'high';
+      sx.drawImage(c, 0, 0, sw, sh);
+      var big = scCanvas(w, h),
+        bx = big.getContext('2d');
+      bx.imageSmoothingQuality = 'high';
+      bx.drawImage(sm, 0, 0, w, h);
+      bl = bx.getImageData(0, 0, w, h).data;
+    }
+    for (i = 0; i < n * 4; i += 4) {
+      var g = (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114) | 0;
+      if (bl) {
+        var loc = bl[i] * 0.299 + bl[i + 1] * 0.587 + bl[i + 2] * 0.114;
+        g = g > loc * 0.86 ? 255 : 0;
+      }
+      d[i] = d[i + 1] = d[i + 2] = g;
+    }
+    x.putImageData(im, 0, 0);
+  } catch (e) {}
+}
 function scBrighten(c) {
   try {
     var w = c.width,
@@ -720,7 +756,7 @@ function camOpen(inp, fallback) {
   o.setAttribute('aria-modal', 'true');
   o.setAttribute('aria-label', 'Camera');
   o.innerHTML =
-    '<video id="camVid" autoplay playsinline muted></video><canvas id="camLine"></canvas><div id="camTop" role="status">Opening the camera…</div><button type="button" id="camAuto" data-camauto="1"></button><div id="camBar"><button type="button" class="cb" data-camx="1">Cancel</button><button type="button" id="camShot" data-camshot="1" aria-label="Take the photo"></button><button type="button" class="cb" data-camnative="1">Phone camera</button></div>';
+    '<video id="camVid" autoplay playsinline muted></video><canvas id="camLine"></canvas><div id="camTop" role="status">Opening the camera…</div><button type="button" id="camAuto" data-camauto="1"></button><div id="camBar"><button type="button" class="cb" data-camx="1">Cancel</button><button type="button" id="camShot" data-camshot="1" aria-label="Take the photo"></button><button type="button" class="cb" data-camnative="1" id="camRight">Phone camera</button></div>';
   document.body.appendChild(o);
   var vid = o.querySelector('#camVid'),
     st = {
@@ -732,6 +768,9 @@ function camOpen(inp, fallback) {
       miss: 0,
       auto: camAutoGet(),
       still: 0,
+      multi: inp.hasAttribute && inp.hasAttribute('data-multi'),
+      files: [],
+      needMove: false,
       vid: vid,
       cv: o.querySelector('#camLine'),
       top: o.querySelector('#camTop'),
@@ -811,7 +850,18 @@ function camScan(st) {
   )
     st.still++;
   else st.still = 0;
-  if (st.auto && st.still >= 5) {
+  if (st.needMove) {
+    /* after a page is taken, wait until the paper is moved away or changed, so the same page is not taken twice */
+    var moved =
+      !st.quad ||
+      !prev ||
+      st.quad.some(function (pt, i) {
+        return Math.abs(pt[0] - prev[i][0]) + Math.abs(pt[1] - prev[i][1]) > w * 0.04;
+      });
+    if (moved) st.needMove = false;
+    st.still = 0;
+  }
+  if (st.auto && st.still >= 5 && !st.needMove) {
     st.still = 0;
     camShoot();
     return;
@@ -851,12 +901,48 @@ function camScan(st) {
       x.arc(pt[0], pt[1], 3.5, 0, 6.2832);
       x.fill();
     });
-    st.top.textContent = st.auto
-      ? 'Document found. Hold still and it is scanned by itself.'
-      : 'Document found. Press the green button to scan the part inside the border.';
+    st.top.textContent =
+      (st.files.length ? st.files.length + (st.files.length === 1 ? ' page' : ' pages') + ' scanned. ' : '') +
+      (st.needMove
+        ? 'Now show the next page.'
+        : st.auto
+          ? 'Document found. Hold still and it is scanned by itself.'
+          : 'Document found. Press the green button to scan the part inside the border.');
   } else
     st.top.textContent =
       'Hold the phone over the document, on a plain surface, so the whole page is in view.';
+}
+/* the right-hand button: "Phone camera" until a page has been scanned, then "Done" with the page count */
+function camMultiShow(st) {
+  var b = document.getElementById('camRight'),
+    sh = document.getElementById('camShot');
+  if (!b) return;
+  if (st.files.length) {
+    b.textContent = 'Done · ' + st.files.length + (st.files.length === 1 ? ' page' : ' pages');
+    b.setAttribute('data-camdone', '1');
+    b.removeAttribute('data-camnative');
+    b.style.background = '#2ecc71';
+    b.style.color = '#08301b';
+    if (sh) sh.setAttribute('aria-label', 'Scan the next page');
+  }
+}
+function camDone() {
+  var st = camSt;
+  if (!st || !st.files.length) return;
+  var files = st.files,
+    inp = st.inp,
+    fb = st.fallback;
+  camClose();
+  try {
+    var dt = new DataTransfer();
+    files.forEach(function (f) {
+      dt.items.add(f);
+    });
+    inp.files = dt.files;
+    inp.dispatchEvent(new Event('change', { bubbles: true }));
+  } catch (e) {
+    fb();
+  }
 }
 function camShoot() {
   var st = camSt;
@@ -874,6 +960,24 @@ function camShoot() {
       var f = new File([b], 'photo-' + Date.now() + '.jpg', { type: 'image/jpeg' }),
         inp = st.inp,
         fb = st.fallback;
+      if (st.multi) {
+        /* stay in the camera: keep this page, show a count, and wait for the next page or Done */
+        st.files.push(f);
+        st.needMove = true;
+        st.still = 0;
+        camMultiShow(st);
+        var fl = document.createElement('div');
+        fl.style.cssText =
+          'position:absolute;inset:0;background:#fff;opacity:.7;pointer-events:none;transition:opacity .25s';
+        document.getElementById('camOv').appendChild(fl);
+        setTimeout(function () {
+          fl.style.opacity = '0';
+        }, 30);
+        setTimeout(function () {
+          fl.remove();
+        }, 320);
+        return;
+      }
       camClose();
       try {
         var dt = new DataTransfer();
@@ -905,7 +1009,8 @@ function camShoot() {
 document.addEventListener('click', function (e) {
   var t = e.target;
   if (!t || !t.closest || !t.closest('#camOv')) return;
-  if (t.closest('[data-camauto]')) {
+  if (t.closest('[data-camdone]')) camDone();
+  else if (t.closest('[data-camauto]')) {
     if (camSt) {
       camSt.auto = !camSt.auto;
       camSt.still = 0;

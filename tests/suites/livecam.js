@@ -15,7 +15,9 @@ const px=await p.evaluate(()=>{const c=document.querySelector('#camLine');const 
 ok('the green border is drawn over the picture',px>100,px);
 ok('the message says the document is found and only the inside will be saved',await p.evaluate(()=>/Document found[\s\S]*border/.test(document.querySelector('#camTop').innerText)));
 await p.screenshot({path:process.env.BSHOT||'/dev/null'}).catch(()=>{});
-await p.click('#camShot');await p.waitForTimeout(3500);
+await p.click('#camShot');await p.waitForTimeout(600);
+ok('the camera stays open after a page and shows Done with the count',await p.evaluate(()=>!!document.querySelector('#camOv')&&/Done · 1 page/.test(document.querySelector('#camRight').textContent)));
+await p.click('[data-camdone]');await p.waitForTimeout(3500);
 ok('the shutter closes the camera and opens the PDF page, cropped to the document',await p.evaluate(()=>!document.querySelector('#camOv')&&!!document.querySelector('#scOv')&&/Cropped to the document/.test(document.querySelector('#scOv').innerText)));
 ok('the camera is switched off afterwards',await p.evaluate(()=>window.__camQuad===null&&!window.camSt||camSt===null));
 await p.fill('#scName','Camera test');await p.evaluate(()=>document.querySelector('[data-scsave]').click());await p.waitForTimeout(3500);

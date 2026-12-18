@@ -1738,3 +1738,6 @@ input[type=time],input[type=date]{caret-color:#087B50}
 .budgf input{display:block;width:100%;box-sizing:border-box;min-height:40px;margin-top:2px;font:inherit;color:inherit}
 .budbar{height:10px;background:#e3eae7;border-radius:6px;overflow:hidden;margin:4px 0}.budbar i{display:block;height:100%;background:#0A6B50}
 .budok{color:#1b7a46;font-weight:600}.budwarn{color:#8A5A00;font-weight:600}
+
+.scfil{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}.scfil .btn{min-height:32px}
+.scfil .btn[aria-pressed="true"]{background:var(--acc,#0A6B50);color:#fff;border-color:var(--acc,#0A6B50)}

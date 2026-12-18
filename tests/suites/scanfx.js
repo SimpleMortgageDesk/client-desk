@@ -1,0 +1,38 @@
+const {chromium,devices}=require('playwright');
+(async()=>{const b=await chromium.launch();const R=[];const ok=(n,c,d)=>{R.push(!!c);console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(d||'')))};
+const ctx=await b.newContext({...devices['iPhone 13'],serviceWorkers:'block'});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('http://localhost:8766/?test=landlord');await p.waitForTimeout(2500);
+await p.evaluate(()=>{
+ window.mkPhoto=()=>new Promise(res=>{const c=document.createElement('canvas');c.width=1200;c.height=900;const x=c.getContext('2d');x.fillStyle='rgb(40,30,22)';x.fillRect(0,0,1200,900);
+  x.save();x.translate(600,450);x.rotate(0.06);x.fillStyle='rgb(235,228,200)';x.fillRect(-280,-380,560,760);x.fillStyle='#c33';for(let i=0;i<16;i++)x.fillRect(-230,-330+i*40,380+((i*37)%120),12);x.restore();
+  c.toBlob(b=>res(new File([b],'p.png',{type:'image/jpeg'})),'image/jpeg',.95)});
+ window.stats=(cv)=>{const x=cv.getContext('2d'),d=x.getImageData(0,0,cv.width,cv.height).data;let col=0,grey=0,mid=0,n=0;for(let i=0;i<d.length;i+=40){n++;if(Math.abs(d[i]-d[i+1])>25||Math.abs(d[i+1]-d[i+2])>25)col++;else grey++;if(d[i]>60&&d[i]<200&&Math.abs(d[i]-d[i+1])<6)mid++}return {col:col/n,mid:mid/n}};
+});
+await p.evaluate(async()=>{const f=await mkPhoto();scOpen({files:[f],source:'file',dest:'Test',ask:'',done:()=>{}})});await p.waitForTimeout(2500);
+ok('each page has a choice of Colour, Greyscale and Black and white',await p.evaluate(()=>[...document.querySelectorAll('#scOv .scfil button')].map(x=>x.textContent).join()==='Colour,Greyscale,Black and white'));
+ok('Colour is chosen to start with',await p.evaluate(()=>document.querySelector('#scOv .scfil [data-scfil=""]').getAttribute('aria-pressed')==='true'));
+const base=await p.evaluate(()=>stats(scMake(scPages[0],600)));
+ok('colour keeps the coloured ink',base.col>0.01,JSON.stringify(base));
+await p.click('#scOv [data-scfil="grey"]');await p.waitForTimeout(500);
+const g=await p.evaluate(()=>({f:scPages[0].filter,s:stats(scMake(scPages[0],600))}));
+ok('Greyscale removes the colour',g.f==='grey'&&g.s.col<0.001,JSON.stringify(g));
+await p.click('#scOv [data-scfil="bw"]');await p.waitForTimeout(500);
+const w=await p.evaluate(()=>{const c=scMake(scPages[0],600),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let bl=0,wh=0,o=0;for(let i=0;i<d.length;i+=4){if(d[i]===0)bl++;else if(d[i]===255)wh++;else o++}return {f:scPages[0].filter,bl:bl,wh:wh,o:o}});
+ok('Black and white has only black and white, mostly white paper',w.f==='bw'&&w.o===0&&w.wh>w.bl*2&&w.bl>200,JSON.stringify(w));
+ok('the button for the chosen colour is marked',await p.evaluate(()=>document.querySelector('#scOv .scfil [data-scfil="bw"]').getAttribute('aria-pressed')==='true'));
+await p.click('#scOv [data-scfil=""]');await p.waitForTimeout(400);
+// adjust corners
+const q0=await p.evaluate(()=>JSON.stringify(scPages[0].quad));
+await p.click('#scOv [data-scact="adj"]');await p.waitForSelector('#scAdjCv');await p.waitForTimeout(300);
+ok('Adjust corners opens a picture with four dots',await p.evaluate(()=>!!document.querySelector('#scAdjCv')&&document.querySelectorAll('#scAdjOv [data-adjx]').length===3));
+const geo=await p.evaluate(()=>{const c=document.querySelector('#scAdjCv'),r=c.getBoundingClientRect(),q=scPages[0].quad,k=r.width/scPages[0].src.width;return {x:r.left+q[0][0]*k,y:r.top+q[0][1]*k,r:r.left,t:r.top}});
+await p.mouse.move(geo.x,geo.y);await p.mouse.down();await p.mouse.move(geo.x+40,geo.y+60,{steps:6});await p.mouse.up();
+await p.click('#scAdjOv [data-adjx="ok"]');await p.waitForTimeout(800);
+const q1=await p.evaluate(()=>JSON.stringify(scPages[0].quad));
+ok('dragging a corner and pressing Use these corners changes the crop',q1!==q0&&await p.evaluate(()=>!document.querySelector('#scAdjOv')&&!!document.querySelector('#scOv')),q0+' -> '+q1);
+await p.click('#scOv [data-scact="adj"]');await p.waitForSelector('#scAdjCv');await p.click('#scAdjOv [data-adjx="cancel"]');await p.waitForTimeout(300);
+ok('Cancel leaves the crop as it was',await p.evaluate((q)=>JSON.stringify(scPages[0].quad)===q&&!document.querySelector('#scAdjOv'),q1));
+ok('no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ok('no script errors',er.length===0,er.join('|'));
+await p.screenshot({path:process.env.BSHOT||'/dev/null'}).catch(()=>{});
+await b.close();process.exit(R.every(Boolean)?0:1)})();
