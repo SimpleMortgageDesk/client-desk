@@ -29,7 +29,7 @@ for(const [dn,o,ph] of [['pc',{viewport:{width:1400,height:900}},false],['phone'
  await p.click('#carForm button[type=submit]');ok('empty car refused',await p.evaluate(()=>/registration, or the make and model/.test(document.getElementById('carErr').innerText)));
  await p.fill('#car-reg','ab12 cde');await p.fill('#car-make','Ford');await p.fill('#car-model','Focus');await p.fill('#car-mot',dIn(12));await p.fill('#car-ins',dIn(200));await p.fill('#car-tax',dIn(-3));
  await p.screenshot({path:'full/car-form.png'});await p.click('#carForm button[type=submit]');await p.waitForTimeout(500);
- const row=await p.evaluate(()=>{const r=document.querySelector('[data-ascarpage]');return r?{t:r.innerText.replace(/\s+/g,' '),bad:[...r.querySelectorAll('.aschip.bad')].map(x=>x.textContent),warn:[...r.querySelectorAll('.aschip.warn')].map(x=>x.textContent)}:null});
+ const row=await p.evaluate(()=>{const r=document.querySelector('[data-ascarpage]');return r?{t:r.innerText.replace(/\s+/g,' '),bad:[...r.querySelectorAll('.aschip.bad')].map(x=>x.textContent),warn:[...r.querySelectorAll('.aschip.warn,.aschip.soon')].map(x=>x.textContent)}:null});
  ok('car appears in the list with registration in capitals, make and model',!!row&&/AB12 CDE/.test(row.t)&&/Ford Focus/.test(row.t),JSON.stringify(row));
  ok('its dates show, coloured when due soon or overdue',!!row&&row.warn.some(x=>/MOT/.test(x))&&row.bad.some(x=>/Road tax/.test(x)),JSON.stringify(row));
  // reminders

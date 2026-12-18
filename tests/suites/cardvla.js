@@ -33,7 +33,7 @@ for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:390
  await p.evaluate(()=>document.getElementById('carX').click());
  // an expired date is solid red with a warning sign
  await p.evaluate(()=>{const t=iso(TODAY);carItems=[{id:'cx',reg:'EX11 PRD',mot:addDays(t,-20),tax:addDays(t,90),remDone:{}}];carPageId='cx';view='mycar';render()});await p.waitForTimeout(500);
- const ex=await p.evaluate(()=>{const cs=[...document.querySelectorAll('.aschip')];const m=cs.find(x=>/MOT/.test(x.innerText)),t=cs.find(x=>/Road tax/.test(x.innerText));return {mot:m&&m.innerText,bg:m&&getComputedStyle(m).backgroundColor,fg:m&&getComputedStyle(m).color,tax:t&&getComputedStyle(t).backgroundColor}});
+ const ex=await p.evaluate(()=>{const chip=h=>{const c=[...document.querySelectorAll('.hcard')].find(x=>x.querySelector('h3').innerText===h);return c&&c.querySelector('.chip')};const m=chip('MOT'),t=chip('Road tax');return {mot:m&&m.innerText,bg:m&&getComputedStyle(m).backgroundColor,fg:m&&getComputedStyle(m).color,tax:t&&getComputedStyle(t).backgroundColor}});
  ok(L+'an expired MOT says expired, in white on solid red',/expired/.test(ex.mot||'')&&ex.bg==='rgb(198, 40, 40)'&&ex.fg==='rgb(255, 255, 255)',JSON.stringify(ex));
  ok(L+'a date still in the future is not red',ex.tax!=='rgb(198, 40, 40)');
  ok(L+'no script errors',er.length===0,er.join('|'));await ctx.close()}

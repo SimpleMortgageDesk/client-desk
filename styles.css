@@ -1683,8 +1683,30 @@ input[type=time],input[type=date]{caret-color:#087B50}
 .dvla{margin:8px 0 0}
 .dvla small{margin-left:6px}
 .dvlarow{display:block;color:var(--muted,#58697A)}
-/* anything expired or overdue is solid red with a warning sign, so it cannot be missed (light, dark and the system setting) */
-.aschip.bad,.chip.bad{background:#C62828;color:#fff;border-color:#8E1B1B;font-weight:700}
-.aschip.bad::before,.chip.bad::before{content:"\26A0\FE0E\00a0"}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .aschip.bad,:root:not([data-theme="light"]) .chip.bad{background:#D32F2F;color:#fff;border-color:#FF8A80}}
-:root[data-theme="dark"] .aschip.bad,:root[data-theme="dark"] .chip.bad{background:#D32F2F;color:#fff;border-color:#FF8A80}
+/* My home: one column, a section at a time */
+.homegrid{grid-template-columns:1fr!important}
+.hsug{margin:6px 0 10px;padding:9px 12px;border-radius:10px;font-size:14px;line-height:1.45;border:1px solid var(--line,#d9e2e8);background:#fff}
+.hsug.warn{background:#FFE8CC;border-color:#F57C00;color:#7A3300}
+.hsug.soon{background:#FDECEA;border-color:#C62828;color:#A3261F}
+.hsug.bad{background:#C62828;border-color:#8E1B1B;color:#fff}
+.hsug.bad b::before{content:"\26A0\FE0E\00a0"}
+/* the date colours for a residential home and a car only: orange within 60 days, red within 14 days, solid red with a warning sign once expired */
+.homepage .chip.warn,.homegrid .chip.warn,.aschip.warn,.hsug.warn{background:#FFE8CC;border-color:#F57C00;color:#7A3300;font-weight:600}
+.homepage .chip.soon,.homegrid .chip.soon,.aschip.soon,.hsug.soon{background:#FDECEA;border-color:#C62828;color:#A3261F;font-weight:700}
+.homepage .chip.bad,.homegrid .chip.bad,.aschip.bad,.hsug.bad{background:#C62828;color:#fff;border-color:#8E1B1B;font-weight:700}
+.homepage .chip.bad::before,.homegrid .chip.bad::before,.aschip.bad::before{content:"\26A0\FE0E\00a0"}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .homepage .chip.warn,:root:not([data-theme="light"]) .homegrid .chip.warn,:root:not([data-theme="light"]) .aschip.warn,:root:not([data-theme="light"]) .hsug.warn{background:#4A2A06;border-color:#FFB74D;color:#FFE0B2}:root:not([data-theme="light"]) .homepage .chip.soon,:root:not([data-theme="light"]) .homegrid .chip.soon,:root:not([data-theme="light"]) .aschip.soon,:root:not([data-theme="light"]) .hsug.soon{background:#4A1512;border-color:#FF8A80;color:#FFD4CE}:root:not([data-theme="light"]) .homepage .chip.bad,:root:not([data-theme="light"]) .homegrid .chip.bad,:root:not([data-theme="light"]) .aschip.bad,:root:not([data-theme="light"]) .hsug.bad{background:#D32F2F;color:#fff;border-color:#FF8A80}}
+:root[data-theme="dark"] .homepage .chip.warn,:root[data-theme="dark"] .homegrid .chip.warn,:root[data-theme="dark"] .aschip.warn,:root[data-theme="dark"] .hsug.warn{background:#4A2A06;border-color:#FFB74D;color:#FFE0B2}:root[data-theme="dark"] .homepage .chip.soon,:root[data-theme="dark"] .homegrid .chip.soon,:root[data-theme="dark"] .aschip.soon,:root[data-theme="dark"] .hsug.soon{background:#4A1512;border-color:#FF8A80;color:#FFD4CE}:root[data-theme="dark"] .homepage .chip.bad,:root[data-theme="dark"] .homegrid .chip.bad,:root[data-theme="dark"] .aschip.bad,:root[data-theme="dark"] .hsug.bad{background:#D32F2F;color:#fff;border-color:#FF8A80}
+/* Budget planner */
+.budhd{display:flex;justify-content:space-between;align-items:center;gap:10px}.budhd h2{margin:0;font-size:20px}
+.budsum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 14px}
+.budsum>div{border:1px solid var(--line,#d9e2e8);border-radius:12px;padding:10px 12px;background:#fff}
+.budsum span{display:block;font-size:13px;color:var(--muted,#58697A)}.budsum b{display:block;font-size:22px}.budsum small{color:var(--muted,#58697A)}
+.budsum .budleft.pos,.hrow .budleft.pos{color:#1b7a46}.budsum .budleft.neg{background:#C62828;color:#fff;border-color:#8E1B1B}.budsum .budleft.neg span,.budsum .budleft.neg small{color:#fff}.hrow .budleft.neg{color:#C62828}
+.budgrp{border:1px solid var(--line,#d9e2e8);border-radius:12px;padding:8px 12px 12px;margin:0 0 12px;background:#fff}
+.budgh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.budgh h3{margin:6px 0;font-size:16px}.budgt{font-weight:700}
+.budrow{display:grid;grid-template-columns:minmax(120px,2fr) 110px 150px 100px 40px;gap:8px;align-items:center;margin:0 0 6px}
+.budrow input,.budrow select{width:100%;box-sizing:border-box;min-height:38px}
+.budm{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.budfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+@media (max-width:640px){.budsum{grid-template-columns:1fr}.budrow{grid-template-columns:1fr 1fr 40px}.budrow .budl{grid-column:1/3}.budrow .budm{grid-column:1/2;text-align:left}}

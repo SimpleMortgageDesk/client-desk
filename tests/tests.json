@@ -808,5 +808,25 @@
   "name": "cardvla",
   "file": "cardvla.js",
   "kind": "browser"
+ },
+ {
+  "name": "homecol",
+  "file": "homecol.js",
+  "kind": "browser"
+ },
+ {
+  "name": "carcol",
+  "file": "carcol.js",
+  "kind": "browser"
+ },
+ {
+  "name": "colscope",
+  "file": "colscope.js",
+  "kind": "browser"
+ },
+ {
+  "name": "budget",
+  "file": "budget.js",
+  "kind": "browser"
  }
 ]

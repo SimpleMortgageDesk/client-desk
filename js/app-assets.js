@@ -34,6 +34,7 @@ var DS_SLOTS = {
   car: [
     ['insurance', 'Insurance certificate', 'ins', 'Insurance renewal', 'insurance', ''],
     ['mot', 'MOT certificate', 'mot', 'MOT due', 'MOT', ''],
+    ['tax', 'Road tax document', 'tax', 'Road tax due', 'road tax', ''],
     ['service', 'Service record', 'service', 'Service due', 'service', 'is due'],
     ['v5', 'V5C logbook', '', '', '', ''],
     ['other', 'Other document', '', '', '', '']
@@ -875,7 +876,7 @@ function asChips(c, ks, t) {
       var d = c[f[0]];
       return d && /^\d{4}-\d{2}-\d{2}$/.test(d)
         ? '<span class="aschip' +
-            (d < t ? ' bad' : diff(d) <= 30 ? ' warn' : '') +
+            (d < t ? ' bad' : diff(d) <= 14 ? ' soon' : diff(d) <= 60 ? ' warn' : '') +
             '">' +
             esc(f[1].replace(/ (due|renewal)$/, '')) +
             ' ' +
@@ -886,7 +887,20 @@ function asChips(c, ks, t) {
     })
     .join('');
 }
-/* one car on its own page, like a rental property: its dates, Edit and Delete, and its documents */
+/* the suggested next step for each date on a car */
+var CAR_SUG = {
+  mot: ['MOT', 'is due', 'ran out', 'Book your MOT test.', 'Your MOT has run out. Book a test now.'],
+  tax: ['Road tax', 'is due', 'was due', 'Renew your road tax.', 'Renew your road tax now.'],
+  ins: [
+    'Car insurance',
+    'renews',
+    'renewal date passed',
+    'Check your renewal price and compare quotes before it renews.',
+    'Check you are still covered and renew it now.'
+  ],
+  service: ['Service', 'is due', 'was due', 'Book your service.', 'Book your service now.']
+};
+/* one car on its own page, in one column: about the car, then MOT, road tax, insurance and service, each with its date, a suggestion and an Add document button, then all its documents */
 function carPageHTML() {
   var c = carItems.filter(function (x) {
     return x.id === carPageId;
@@ -895,29 +909,76 @@ function carPageHTML() {
     view = 'assets';
     return assetsHTML();
   }
-  var id = '__car:' + c.id;
+  var id = '__car:' + c.id,
+    t = iso(TODAY),
+    v = c.dvla || null,
+    row = function (l, val) {
+      return val ? '<div class="hrow"><span>' + esc(l) + '</span><b>' + val + '</b></div>' : '';
+    },
+    chip = function (d) {
+      return d && /^\d{4}-\d{2}-\d{2}$/.test(d)
+        ? '<span class="chip ' + etone(d) + '">' + esc(fd(d)) + (d < t ? ' · expired' : '') + '</span>'
+        : '<span class="muted">Not added</span>';
+    },
+    card = function (title, body, btn) {
+      return (
+        '<section class="hcard"><div class="hcardhd"><h3>' +
+        esc(title) +
+        '</h3>' +
+        (btn || '') +
+        '</div>' +
+        body +
+        '</section>'
+      );
+    },
+    addDoc = function (slot, label) {
+      return (
+        '<button type="button" class="btn sm" data-cardoc="' +
+        esc(slot) +
+        '">' +
+        esc(label || 'Add document') +
+        '</button>'
+      );
+    },
+    dated = function (key, label, slot, sug) {
+      return card(
+        label,
+        dateSug(c[key], CAR_SUG[key]) + row(sug || label, chip(c[key])),
+        slot ? addDoc(slot) : ''
+      );
+    };
   return (
     '<div class="pagehead"><h1>' +
     carPlate(c) +
     '</h1><button type="button" class="btn backbtn" data-asback="1">&larr; Back to My Properties and Cars</button></div>' +
-    '<section class="ass"><h2>' +
-    (carReg(c) && (c.make || c.model) ? esc([c.make, c.model].filter(Boolean).join(' ')) : 'Car') +
-    '</h2><span class="aschips">' +
-    (asChips(c, CAR_F, iso(TODAY)) || '<small>No dates added yet</small>') +
-    '</span>' +
-    carDvlaHtml(c) +
-    '<p class="asact" style="margin:12px 0 0"><button type="button" class="btn ghost sm" data-ascar="' +
-    esc(c.id) +
-    '">Edit details and dates</button><span id="carVehBox" hidden> <button type="button" class="btn ghost sm" data-ascarveh="' +
-    esc(c.id) +
-    '">Check with DVLA again</button></span><button type="button" class="btn ghost sm danger" data-ascardel="' +
-    esc(c.id) +
-    '">Delete</button></p></section>' +
-    '<section class="ass" style="margin-top:14px"><h2>Documents</h2><div id="dsInline" data-id="' +
+    '<div class="homegrid">' +
+    card(
+      'About your car',
+      row('Make and model', esc([c.make, c.model].filter(Boolean).join(' '))) +
+        (v
+          ? row('Colour', esc(vehTitle(v.colour))) +
+            row('Year', esc(v.year || '')) +
+            row('Fuel', esc(vehTitle(v.fuel)))
+          : '') +
+        carDvlaHtml(c),
+      '<span><button type="button" class="btn ghost sm" data-ascar="' +
+        esc(c.id) +
+        '">Edit details and dates</button> <span id="carVehBox" hidden><button type="button" class="btn ghost sm" data-ascarveh="' +
+        esc(c.id) +
+        '">Check with DVLA again</button></span> <button type="button" class="btn ghost sm danger" data-ascardel="' +
+        esc(c.id) +
+        '">Delete</button></span>'
+    ) +
+    dated('mot', 'MOT', 'mot', 'MOT due') +
+    dated('tax', 'Road tax', 'tax', 'Road tax due') +
+    dated('ins', 'Insurance', 'insurance', 'Insurance renewal') +
+    dated('service', 'Service', 'service', 'Service due') +
+    '<section class="hcard"><div class="hcardhd"><h3>Documents</h3></div><div id="dsInline" data-id="' +
     esc(id) +
     '"><div id="dsBodyIn">' +
     dsBody(id) +
-    '</div></div></section>'
+    '</div></div></section>' +
+    '</div>'
   );
 }
 function assetsHTML() {
@@ -1060,6 +1121,14 @@ document.addEventListener(
       view = 'assets';
       render();
       window.scrollTo(0, 0);
+      return;
+    }
+    if ((b = t.closest('[data-cardoc]'))) {
+      dsPick('__car:' + carPageId, b.getAttribute('data-cardoc'), false);
+      return;
+    }
+    if ((b = t.closest('[data-hmadd]'))) {
+      homeAddDoc(b.getAttribute('data-hmadd'));
       return;
     }
     if ((b = t.closest('[data-ascarveh]'))) {

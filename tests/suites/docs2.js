@@ -61,7 +61,7 @@ for(const [dn,o] of [['pc',{}],['phone',devices['iPhone 13']]])for(const t of al
  
  await p.click('[data-ascarpage]');await p.waitForSelector('#dsInline');
  const sl=await p.evaluate(()=>[...document.querySelectorAll('#dsInline .dshd b')].map(x=>x.textContent));
- ok('C: the dialog has Insurance, MOT, Service, V5C and Other slots',sl.join('|')==='Insurance certificate|MOT certificate|Service record|V5C logbook|Other document',sl.join('|'));
+ ok('C: the dialog has Insurance, MOT, Road tax, Service, V5C and Other slots',sl.join('|')==='Insurance certificate|MOT certificate|Road tax document|Service record|V5C logbook|Other document',sl.join('|'));
  await p.screenshot({path:'full/ds-car.png'});
  const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.evaluate(()=>document.querySelector('#dsInline [data-dsup="insurance"]').click())]);await fc.setFiles('docs/ins.pdf');
  await p.waitForTimeout(3500);
@@ -70,7 +70,7 @@ for(const [dn,o] of [['pc',{}],['phone',devices['iPhone 13']]])for(const t of al
  ok('C: the uploaded file name looks like a link (blue, underlined)',await p.evaluate(()=>{const a=document.querySelector('#dsInline a.doclink');if(!a)return false;const c=getComputedStyle(a);return c.color==='rgb(11, 87, 176)'&&/underline/.test(c.textDecorationLine)}));
  ok('C: the file is listed in the dialog',await p.evaluate(()=>/Insurance certificate .*\.pdf/.test(document.getElementById('dsBodyIn').innerText)));
  ok('C: the insurance date was set on the car',await p.evaluate(y=>{return true},yr));
-  const chip=await p.evaluate(()=>document.body.innerText.replace(/\s+/g,' '));ok('C: the car page shows the insurance chip',/Insurance 14 Mar/.test(chip),chip);
+  const chip=await p.evaluate(()=>document.body.innerText.replace(/\s+/g,' '));ok('C: the car page shows the insurance chip',/Insurance renewal 14 Mar 2027/.test(chip),chip);
  
  await p.evaluate(()=>document.querySelector('#dsInline [data-dsdel]').click());await p.waitForTimeout(150);ok('C: Delete asks first',await p.evaluate(()=>document.querySelector('#dsInline [data-dsdel].armed').textContent==='Delete?'));
  await p.evaluate(()=>{window.__trashMode='offline'});await p.evaluate(()=>document.querySelector('#dsInline [data-dsdel]').click());await p.waitForTimeout(500);
@@ -100,5 +100,5 @@ for(const [dn,o] of [['pc',{}],['phone',devices['iPhone 13']]])for(const t of al
  await p.click('#asAdd');await p.click('[data-asnew="car"]');await p.waitForSelector('#carForm');await p.fill('#car-reg','PH11 ONE');await p.click('#carForm button[type=submit]');await p.waitForTimeout(500);
  await p.click('[data-ascarpage]');await p.waitForSelector('#dsInline');
  const g=await p.evaluate(()=>{const bx=document.querySelector('#dsInline').getBoundingClientRect();return {fit:bx.right<=innerWidth+1&&bx.left>=0,over:document.documentElement.scrollWidth>innerWidth+1,cam:document.querySelectorAll('#dsInline [data-dscam]').length}});
- ok('E: the documents dialog fits a phone and offers Take photo',g.fit&&!g.over&&g.cam===5,JSON.stringify(g));await p.screenshot({path:'full/ds-phone.png'});await ctx.close()}
+ ok('E: the documents dialog fits a phone and offers Take photo',g.fit&&!g.over&&g.cam===6,JSON.stringify(g));await p.screenshot({path:'full/ds-phone.png'});await ctx.close()}
 await b.close();console.log(R.filter(x=>!x).length+' failed of '+R.length)})()

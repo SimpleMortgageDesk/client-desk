@@ -170,6 +170,86 @@ function homeWrite(d) {
   renderSide();
 }
 var HOME_DUE = { dealEnd: 1, ercEnd: 1, termEnd: 1, insRenewal: 1, energyEnd: 1, boilerDue: 1, eicrDue: 1 };
+/* what each section can take, and the suggested next step when one of its dates is close or past */
+var HOME_ADD = {
+  'Your home': ['other'],
+  'Mortgage': ['mortgage'],
+  'Insurance and bills': ['insurance', 'energy'],
+  'Safety and upkeep': ['boiler', 'eicr']
+};
+var HOME_SUG = {
+  dealEnd: [
+    'Mortgage deal',
+    'ends',
+    'ended',
+    'Talk to your lender or a mortgage adviser about a new deal before it ends.',
+    'You may now be on your lender’s standard rate. Talk to your lender or a mortgage adviser about a new deal.'
+  ],
+  insRenewal: [
+    'Home insurance',
+    'renews',
+    'renewal date passed',
+    'Check your renewal price and compare quotes before it renews.',
+    'Check you are still covered and renew it now.'
+  ],
+  energyEnd: [
+    'Energy deal',
+    'ends',
+    'ended',
+    'Compare energy deals now, or you may be moved to a more expensive rate.',
+    'You may now be on a more expensive rate. Compare deals and switch.'
+  ],
+  boilerDue: [
+    'Boiler service',
+    'is due',
+    'was due',
+    'Book your boiler service.',
+    'Book your boiler service now.'
+  ],
+  eicrDue: [
+    'Electrical check',
+    'is due',
+    'was due',
+    'Book an electrical safety check.',
+    'Book an electrical safety check now.'
+  ]
+};
+function homeSuggest(h, title) {
+  var keys = {
+    'Mortgage': ['dealEnd'],
+    'Insurance and bills': ['insRenewal', 'energyEnd'],
+    'Safety and upkeep': ['boilerDue', 'eicrDue']
+  }[title];
+  return (keys || [])
+    .map(function (k) {
+      return dateSug(homeV(h, k), HOME_SUG[k]);
+    })
+    .join('');
+}
+/* Add document on a section: straight to the file chooser, or a choice first when the section takes more than one kind */
+function homeAddDoc(title) {
+  var ks = HOME_ADD[title] || ['other'],
+    slots = DS_SLOTS.home,
+    nm = function (k) {
+      return (slots.filter(function (x) {
+        return x[0] === k;
+      })[0] || ['', 'Document'])[1];
+    };
+  if (ks.length === 1) return dsPick('__home', ks[0], false);
+  docAsk(
+    'Add a document',
+    'What is it? We read the date from it and suggest the reminder.',
+    ks.map(function (k, i) {
+      return {
+        pri: i === 0,
+        label: '<b>' + esc(nm(k)) + '</b>',
+        go: function () {
+          dsPick('__home', k, false);
+        }
+      };
+    })
+  );
+}
 function homeRows(h, g) {
   var out = g[1]
     .map(function (x) {
@@ -180,7 +260,7 @@ function homeRows(h, g) {
       var val =
         t === 'date'
           ? HOME_DUE[k]
-            ? '<span class="chip ' + tone(v) + '">' + esc(fd(v)) + '</span>'
+            ? '<span class="chip ' + etone(v) + '">' + esc(fd(v)) + '</span>'
             : esc(fd(v))
           : t === 'money'
             ? esc(money(v))
@@ -206,7 +286,7 @@ function homeCard(pg) {
     ltv = bal && val ? Math.round((bal / val) * 1000) / 10 : null,
     eq = val ? val - bal : null;
   var chip = function (d, l) {
-    return d ? '<span class="chip ' + tone(d) + '">' + esc(l) + ' ' + fd(d) + '</span>' : '';
+    return d ? '<span class="chip ' + etone(d) + '">' + esc(l) + ' ' + fd(d) + '</span>' : '';
   };
   var fact = function (l, v) {
     return v ? '<div class="hf"><span>' + esc(l) + '</span><b>' + v + '</b></div>' : '';
@@ -227,9 +307,14 @@ function homeCard(pg) {
       '</h3>' +
       (extra || '') +
       '</div>' +
+      homeSuggest(h, t) +
       body +
       '</section>'
     );
+  };
+  /* every section has its own Add document button */
+  var addBtn = function (t) {
+    return '<button type="button" class="btn sm" data-hmadd="' + esc(t) + '">Add document</button>';
   };
   var expBody = el.length
     ? '<p class="muted" style="margin:0 0 6px;font-size:13px">Tax year ' +
@@ -292,7 +377,7 @@ function homeCard(pg) {
     '</section>' +
     '<div class="homegrid">' +
     HOME_F.map(function (g) {
-      return card(g[0] === 'Your home' ? 'About your home' : g[0], homeRows(h, g));
+      return card(g[0] === 'Your home' ? 'About your home' : g[0], homeRows(h, g), addBtn(g[0]));
     }).join('') +
     card(
       'Documents',
@@ -318,14 +403,15 @@ function homeCard(pg) {
               })
               .join('')
         : '<p class="muted" style="margin:0">Insurance, boiler and electrical certificates and your mortgage papers. Upload them here and we read the date and remind you.</p>',
-      '<button type="button" class="btn ghost sm" data-dsopen="__home">' +
-        ((h.files || []).length ? 'Open' : 'Add') +
+      '<button type="button" class="btn sm" data-dsopen="__home">' +
+        ((h.files || []).length ? 'Open all' : 'Add document') +
         '</button>'
     ) +
+    budCard() +
     card(
       'Receipts and expenses',
       expBody,
-      '<button type="button" class="btn ghost sm" data-homeexp="1">Open</button>'
+      '<button type="button" class="btn sm" data-homeexp="1">Add receipt</button>'
     ) +
     (h.notes ? card('Notes', '<p style="margin:0;white-space:pre-wrap">' + esc(h.notes) + '</p>') : '') +
     '</div></div>'

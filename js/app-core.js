@@ -1188,6 +1188,31 @@ function kdNext(r) {
   var n = diff(r.date);
   return n >= 0 ? r.date : addDays(r.date, Math.ceil(-n / 30) * 30);
 }
+/* colour for a date something expires or renews on: expired is solid red, within two weeks red, within 60 days orange */
+function etone(date) {
+  var n = diff(date);
+  return n < 0 ? 'bad' : n <= 14 ? 'soon' : n <= 60 ? 'warn' : '';
+}
+/* the suggested next step for something that ends within 60 days or has ended: s = [what, "ends", "ended", suggestion before, suggestion after] */
+function dateSug(d, s) {
+  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d) || diff(d) > 60 || !s) return '';
+  var n = diff(d);
+  return (
+    '<div class="hsug ' +
+    etone(d) +
+    '"><b>' +
+    esc(s[0]) +
+    ' ' +
+    (n < 0
+      ? esc(s[2]) + ' ' + -n + ' day' + (n === -1 ? '' : 's') + ' ago'
+      : esc(s[1]) + ' in ' + n + ' day' + (n === 1 ? '' : 's')) +
+    ' (' +
+    esc(fd(d)) +
+    ').</b> ' +
+    esc(n < 0 ? s[4] : s[3]) +
+    '</div>'
+  );
+}
 function tone(date) {
   var n = diff(date);
   return n < 0 ? 'bad' : n <= 7 ? 'warn' : '';
