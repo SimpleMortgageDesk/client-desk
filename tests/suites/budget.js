@@ -4,6 +4,7 @@ for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:390
  for(const tr of ['gas','landlord','general']){
   const ctx=await b.newContext({viewport:vp,serviceWorkers:'block'});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
   await p.goto('http://localhost:8766/?test='+tr);await p.waitForTimeout(2600);const L=mode+' '+tr+': ';
+  if(tr!=='landlord'){ok(L+'the Budget planner is only for home owners: it is not offered to this trade',await p.evaluate(()=>![...document.querySelectorAll('#sideTools .sbtn, #mnuPanel button, #nav button, #nav2 button')].some(b=>/Budget planner/.test(b.innerText))&&!menuEntries().some(i=>i[0]==='budget')));ok(L+'no script errors',er.length===0,er.join('|'));await ctx.close();continue}
   await p.evaluate(()=>{HOME=Object.assign({},HOME,{addr1:'9 Home Close',postcode:'AB1 2CD',ownership:'Owned with a mortgage',payment:820,files:[]});delete HOME.budget;budData=null;view='myhome';render()});await p.waitForTimeout(500);
   ok(L+'the Budget planner is in the left menu (and no longer a card on the home page)',await p.evaluate(()=>!![...document.querySelectorAll('#sideTools .sbtn, #mnuPanel button, #nav button')].some(b=>/Budget planner/.test(b.innerText))&&![...document.querySelectorAll('.homegrid .hcard h3')].some(h=>h.innerText==='Budget planner')));
   await p.evaluate(()=>document.querySelector('#sideTools [data-v="budget"],#mnuPanel [data-v="budget"],#nav [data-v="budget"]').click());await p.waitForSelector('#budOv');await p.waitForTimeout(300);

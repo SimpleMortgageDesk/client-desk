@@ -93,8 +93,8 @@ function renderNav() {
     }).length;
   if (!T.tenancyMode && !mgNav)
     items.unshift(['assets', 'My Properties and Cars'], ['myrecords', 'My Records and Receipts']);
-  /* the Budget planner is a tool in the left menu for everyone */
-  items.push(['budget', 'Budget planner']);
+  /* the Budget planner is for home owners only (the Home owner / Landlord trade): a tool in the left menu */
+  if (T.tenancyMode) items.push(['budget', 'Budget planner']);
   var tools = {
     budget: 1,
     assets: T.tenancyMode ? 0 : 1,
