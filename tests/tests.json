@@ -853,5 +853,10 @@
   "name": "budgoals",
   "file": "budgoals.js",
   "kind": "browser"
+ },
+ {
+  "name": "sitegoals",
+  "file": "sitegoals.js",
+  "kind": "browser"
  }
 ]

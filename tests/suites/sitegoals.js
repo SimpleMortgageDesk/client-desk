@@ -1,0 +1,31 @@
+const {chromium,devices}=require('playwright');
+(async()=>{const b=await chromium.launch();const R=[];const ok=(n,c,d)=>{R.push(!!c);console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(d||'')))};
+for(const [mode,opt] of [['phone',{...devices['iPhone 13']}],['computer',{viewport:{width:1200,height:900}}]]){
+const ctx=await b.newContext(opt);const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));const L=mode+': ';
+await p.goto('http://localhost:8766/calculators/budget-planner.html');await p.waitForTimeout(800);
+ok(L+'two tabs: Budget and Savings goals',await p.evaluate(()=>[...document.querySelectorAll('#budget [data-btab]')].map(x=>x.textContent).join()==='Budget,Savings goals'));
+ok(L+'the goals are hidden on the Budget tab',await p.evaluate(()=>document.querySelector('#budGoals').hidden&&!document.querySelector('#budPlan').hidden));
+const set=(label,val)=>p.evaluate(([label,val])=>{const r=[...document.querySelectorAll('#budPlan .budrow')].find(r=>r.querySelector('.budl').value===label);const a=r.querySelector('.buda');a.value=val;a.dispatchEvent(new Event('input',{bubbles:true}))},[label,val]);
+await set('Take-home pay','2000');await set('Mortgage or rent','1500');
+await p.click('[data-btab="goals"]');await p.waitForTimeout(150);
+ok(L+'the Savings goals tab shows one goal ready, and the budget lines are hidden',await p.evaluate(()=>!document.querySelector('#budGoals').hidden&&document.querySelector('#budPlan').hidden&&document.querySelectorAll('#budGoals .budgoal:not(.budavail)').length===1));
+const ym=m=>{const d=new Date();d.setMonth(d.getMonth()+m);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const fill=(i,c,v)=>p.evaluate(([i,c,v])=>{const e=document.querySelectorAll('#budGoals .budgoal:not(.budavail)')[i].querySelector('.'+c);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))},[i,c,v]);
+await fill(0,'gname','Boiler');await fill(0,'gtarget','3200');await fill(0,'gsaved','800');await fill(0,'gby',ym(10));
+ok(L+'it works out £240.00 a month',await p.evaluate(()=>/Put aside £240\.00 a month/.test(document.querySelector('#budGoals .gres').innerText)));
+ok(L+'the amount you can save comes from what is left over (£500.00) and it fits',await p.evaluate(()=>document.querySelector('#goalAvail').placeholder==='500'&&/Fits in the £500\.00 a month/.test(document.querySelector('#goalSum').innerText)),await p.evaluate(()=>document.querySelector('#goalSum').innerText+'|'+document.querySelector('#goalAvail').placeholder));
+await p.fill('#goalAvail','100');await p.waitForTimeout(100);
+ok(L+'typing your own amount changes the check',await p.evaluate(()=>/You would need £140\.00 more a month/.test(document.querySelector('#goalSum').innerText)));
+await p.fill('#goalAvail','');await p.click('[data-gadd]');await fill(1,'gname','Car');await fill(1,'gtarget','2000');
+ok(L+'a goal with no date says how many months (4)',await p.evaluate(()=>/About 4 months/.test(document.querySelectorAll('#budGoals .gres')[1].innerText)));
+for(let i=0;i<6;i++)await p.evaluate(()=>{const a=document.querySelector('#goalAdd');a&&!a.hidden&&a.click()});
+ok(L+'no more than five goals',await p.evaluate(()=>document.querySelectorAll('#budGoals .budgoal:not(.budavail)').length===5&&document.querySelector('#goalAdd').hidden));
+ok(L+'nothing is stored unless the box is ticked',await p.evaluate(()=>localStorage.getItem(BUD.key)===null));
+await p.click('[data-btab="plan"]');await p.evaluate(()=>{const k=document.getElementById('budkeep');k.checked=true;k.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(200);
+await p.reload();await p.waitForTimeout(600);
+ok(L+'after ticking Remember, the goals come back after reloading',await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem(BUD.key));return s.goals.length===5&&s.goals[0].name==='Boiler'&&document.querySelector('#budGoals .gname').value==='Boiler'}));
+await p.click('[data-btab="goals"]');
+ok(L+'no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ok(L+'no script errors',er.length===0,er.join('|'));
+await ctx.close();}
+await b.close();process.exit(R.every(Boolean)?0:1)})();

@@ -182,3 +182,16 @@ nav.links a,header .acts .btn{white-space:nowrap}
   .pbgrp td:last-child{font-weight:700}
   .pbgrp small{color:#666;font-size:10.5pt}
 }
+
+.budtabs{display:flex;gap:6px;margin:0 0 14px;border-bottom:2px solid var(--line)}
+.budtabs button{flex:1;min-height:46px;border:0;background:none;font:600 17px inherit;font-family:inherit;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer}
+.budtabs button[aria-selected="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+.budgoal{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;background:#fff;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.budgoal .full{grid-column:1/-1}
+.budgoal label{display:block;font-size:14px;color:var(--muted)}
+.budgoal input{display:block;width:100%;box-sizing:border-box;min-height:42px;margin-top:2px;font:inherit;color:var(--ink);padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+.budavail{display:block;margin-top:14px}.budavail small{display:block;margin-top:6px;color:var(--muted)}
+.budbar{height:10px;background:#e3eae7;border-radius:6px;overflow:hidden;margin:4px 0}.budbar i{display:block;height:100%;background:#0A6B50}
+.budok{color:#1b7a46;font-weight:600}.budwarn{color:#8A5A00;font-weight:600}
+@media (min-width:700px){.budgoal{grid-template-columns:2fr 1fr 1fr 1fr}.budgoal .full{grid-column:auto}.budgoal label.full:first-child{grid-column:1/2}.budgoal .gres{grid-column:1/-1}.budavail{display:block}}
+@media print{.budtabs{display:none!important}}

@@ -695,7 +695,10 @@ function buildBudget() {
         : BUD.lines.map(function (x) {
             return { g: x[0], l: x[1], a: '', f: 'm' };
           });
+  var goals =
+    saved && saved.goals && saved.goals.length ? saved.goals : [{ name: '', target: '', by: '', saved: '' }];
   box.innerHTML =
+    '<div class="budtabs" role="tablist"><button type="button" role="tab" data-btab="plan" aria-selected="true">Budget</button><button type="button" role="tab" data-btab="goals" aria-selected="false">Savings goals</button></div><div id="budPlan">' +
     BUD.groups
       .map(function (g) {
         return (
@@ -720,7 +723,148 @@ function buildBudget() {
       .join('') +
     '<p class="budtools"><label class="chk" for="budkeep"><input id="budkeep" type="checkbox"' +
     (saved ? ' checked' : '') +
-    '> Remember my figures in this browser (they are never sent anywhere)</label> <button type="button" class="btn ghost sm" data-breset="1">Start again</button></p>';
+    '> Remember my figures in this browser (they are never sent anywhere)</label> <button type="button" class="btn ghost sm" data-breset="1">Start again</button></p></div><div id="budGoals" hidden>' +
+    '<p class="muted">Say what you are saving for and by when. We work out how much to put aside each month.</p><div id="goalList">' +
+    goals.map(goalRow).join('') +
+    '</div><button type="button" class="btn ghost sm" id="goalAdd" data-gadd="1">Add another goal</button>' +
+    '<div class="budgoal budavail"><label>You can save each month (£)<input id="goalAvail" type="number" inputmode="decimal" min="0" step="0.01" value="' +
+    esc(saved && saved.avail !== '' && saved.avail != null ? saved.avail : '') +
+    '"></label><small id="goalAvailNote"></small></div><div id="goalSum"></div></div>';
+}
+function goalRow(g) {
+  return (
+    '<div class="budgoal"><label class="full">What for<input class="gname" value="' +
+    esc(g.name || '') +
+    '" maxlength="60" placeholder="For example, new boiler"></label><label>Target (£)<input class="gtarget" type="number" inputmode="decimal" min="0" step="0.01" value="' +
+    esc(g.target === '' || g.target == null ? '' : g.target) +
+    '" placeholder="0.00"></label><label>Needed by<input class="gby" type="month" value="' +
+    esc(g.by || '') +
+    '"></label><label class="full">Saved so far (£)<input class="gsaved" type="number" inputmode="decimal" min="0" step="0.01" value="' +
+    esc(g.saved === '' || g.saved == null ? '' : g.saved) +
+    '" placeholder="0.00"></label><div class="gres full" role="status" aria-live="polite"></div></div>'
+  );
+}
+function readGoals() {
+  var out = [];
+  document.querySelectorAll('#budGoals .budgoal:not(.budavail)').forEach(function (r) {
+    out.push({
+      name: r.querySelector('.gname').value,
+      target: r.querySelector('.gtarget').value === '' ? '' : Math.max(0, +r.querySelector('.gtarget').value),
+      by: r.querySelector('.gby').value,
+      saved: r.querySelector('.gsaved').value === '' ? '' : Math.max(0, +r.querySelector('.gsaved').value)
+    });
+  });
+  return out;
+}
+/* what is still to save, divided by the whole months left, is the amount to put aside each month */
+function goalCalc(g, avail) {
+  var target = +g.target || 0,
+    saved = Math.max(0, +g.saved || 0),
+    left = Math.max(0, target - saved),
+    m = /^(\d{4})-(\d{2})$/.exec(g.by || ''),
+    now = new Date(),
+    months = m ? (+m[1] - now.getFullYear()) * 12 + (+m[2] - 1 - now.getMonth()) : null,
+    r = {
+      target: target,
+      saved: saved,
+      left: left,
+      months: months,
+      need: 0,
+      state: 'none',
+      pct: 0,
+      eta: null
+    };
+  if (!(target > 0)) return r;
+  r.pct = Math.min(100, Math.round((saved / target) * 100));
+  if (left <= 0) r.state = 'done';
+  else if (months === null) {
+    r.state = 'nodate';
+    r.eta = avail > 0 ? Math.ceil(left / avail) : null;
+  } else if (months < 1) {
+    r.state = 'late';
+    r.need = left;
+  } else {
+    r.state = 'ok';
+    r.need = left / months;
+  }
+  return r;
+}
+function runGoals(base) {
+  var box = $('#budGoals');
+  if (!box) return;
+  var av = $('#goalAvail'),
+    custom = av && av.value !== '',
+    avail = custom ? Math.max(0, +av.value || 0) : Math.max(0, base),
+    goals = readGoals(),
+    need = 0,
+    n = 0;
+  if (av && !custom) av.placeholder = String(Math.round(Math.max(0, base) * 100) / 100);
+  var note = $('#goalAvailNote');
+  if (note)
+    note.textContent = custom
+      ? 'Your own figure. Empty the box to use what is left over from the Budget tab.'
+      : 'Filled in from what is left over on the Budget tab. Type a different amount if you plan to save more or less.';
+  document.querySelectorAll('#budGoals .budgoal:not(.budavail)').forEach(function (r, i) {
+    var c = goalCalc(goals[i], avail),
+      html = '';
+    if (c.state === 'ok' || c.state === 'late') {
+      need += c.need;
+      n++;
+    }
+    if (c.state === 'none') html = '<small>Put in a target to see how much to put aside.</small>';
+    else {
+      html =
+        '<div class="budbar" aria-hidden="true"><i style="width:' +
+        c.pct +
+        '%"></i></div><small>' +
+        gbp(c.saved) +
+        ' of ' +
+        gbp(c.target) +
+        ' (' +
+        c.pct +
+        '%)</small><br>';
+      if (c.state === 'done') html += '<b class="budok">Goal reached</b>';
+      else if (c.state === 'nodate')
+        html += c.eta
+          ? '<b>About ' +
+            c.eta +
+            (c.eta === 1 ? ' month' : ' months') +
+            '</b> <small>if you put aside ' +
+            gbp(avail) +
+            ' a month. Or choose a date to see the monthly amount.</small>'
+          : '<small>Choose a date to see how much to put aside each month.</small>';
+      else if (c.state === 'late')
+        html +=
+          '<b>That date has passed.</b> <small>Still to save: ' +
+          gbp(c.left) +
+          '. Choose a later date.</small>';
+      else
+        html +=
+          '<b>Put aside ' +
+          gbp(c.need) +
+          ' a month</b> <small>for ' +
+          c.months +
+          (c.months === 1 ? ' month' : ' months') +
+          '</small>';
+    }
+    r.querySelector('.gres').innerHTML = html;
+  });
+  var msg = !n
+    ? 'Put in a target and a date to see how much to put aside.'
+    : need <= avail + 0.005
+      ? '<span class="budok">Fits in the ' + gbp(avail) + ' a month you can save.</span>'
+      : '<span class="budwarn">You would need ' +
+        gbp(need - avail) +
+        ' more a month. You can save ' +
+        gbp(avail) +
+        '.</span>';
+  $('#goalSum').innerHTML =
+    '<div class="budsum"><div><span>To put aside</span><b>' +
+    gbp(need) +
+    '</b><small>a month for all goals</small></div></div><p>' +
+    msg +
+    '</p>';
+  return goals;
 }
 function readBudget() {
   var out = [];
@@ -850,16 +994,74 @@ function runBudget() {
                 : '';
             })
             .join(''));
+  var goals = runGoals(left),
+    gv = $('#goalAvail');
+  /* the printout also lists the savings goals that have been filled in */
+  if (ps && goals) {
+    var gp = goals.filter(function (x) {
+      return +x.target > 0;
+    });
+    if (gp.length)
+      ps.innerHTML +=
+        '<section class="pbgrp"><h3><span>Savings goals</span></h3><table><thead><tr><th>What for</th><th>Saved so far</th><th>To put aside</th></tr></thead><tbody>' +
+        gp
+          .map(function (x) {
+            var c = goalCalc(x, 0);
+            return (
+              '<tr><td>' +
+              esc(x.name || 'Goal') +
+              '</td><td>' +
+              gbp(c.saved) +
+              ' of ' +
+              gbp(c.target) +
+              '</td><td>' +
+              (c.state === 'ok' || c.state === 'late'
+                ? gbp(c.need) + ' a month'
+                : c.state === 'done'
+                  ? 'Reached'
+                  : '') +
+              '</td></tr>'
+            );
+          })
+          .join('') +
+        '</tbody></table></section>';
+  }
   /* only if the visitor ticked the box, the figures are kept in this browser */
   try {
     if ($('#budkeep') && $('#budkeep').checked)
-      localStorage.setItem(BUD.key, JSON.stringify({ lines: lines }));
+      localStorage.setItem(
+        BUD.key,
+        JSON.stringify({ lines: lines, goals: goals || [], avail: gv ? gv.value : '' })
+      );
     else localStorage.removeItem(BUD.key);
   } catch (e) {}
 }
 function budClick(e) {
-  var t = e.target && e.target.closest ? e.target.closest('[data-badd],[data-breset]') : null;
+  var t =
+    e.target && e.target.closest
+      ? e.target.closest('[data-badd],[data-breset],[data-btab],[data-gadd]')
+      : null;
   if (!t) return;
+  if (t.hasAttribute('data-btab')) {
+    var gt = t.getAttribute('data-btab') === 'goals';
+    $('#budPlan').hidden = gt;
+    $('#budGoals').hidden = !gt;
+    if ($('#out')) $('#out').hidden = gt;
+    document.querySelectorAll('#budget [data-btab]').forEach(function (b) {
+      b.setAttribute('aria-selected', String(b === t));
+    });
+    return;
+  }
+  if (t.hasAttribute('data-gadd')) {
+    if (document.querySelectorAll('#budGoals .budgoal:not(.budavail)').length < 5) {
+      var gd = document.createElement('div');
+      gd.innerHTML = goalRow({});
+      $('#goalList').appendChild(gd.firstChild);
+    }
+    $('#goalAdd').hidden = document.querySelectorAll('#budGoals .budgoal:not(.budavail)').length >= 5;
+    runBudget();
+    return;
+  }
   if (t.hasAttribute('data-badd')) {
     var sec = t.closest('.budgrp'),
       d = document.createElement('div');
