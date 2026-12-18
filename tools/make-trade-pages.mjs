@@ -182,7 +182,7 @@ ${trust}
 <div class="hero">
   <div class="wrap">
     <div>
-      <span class="pill"><b>First year free.</b> No card needed.</span>
+      ${t.tid === 'landlord' ? '<div class="freebox" role="note" aria-label="Pricing"><span class="fb1"><b>Free forever</b> for home owners only</span><span class="fb2">Landlords: first year free, no card needed.</span></div>' : '<span class="pill"><b>First year free.</b> No card needed.</span>'}
       <h1>${t.h1}</h1>
       <p class="lead">${esc(t.lead)}</p>
       <div class="cta">
@@ -239,7 +239,7 @@ ${faqHtml(faqs)}
   <div class="wrap">
     <div class="final">
       <h2>Start knowing nothing is missed</h2>
-      <p>Sign in with your email account and start in a minute. The first year is free and needs no card.</p>
+      <p>Sign in with your email account and start in a minute. ${t.tid === 'landlord' ? 'Free forever for home owners, and a free first year for landlords, with no card needed.' : 'The first year is free and needs no card.'}</p>
       <div class="cta">
         <a class="btn pri" href="/?p=register&trade=${t.tid}">Start free</a>
       </div>
@@ -264,6 +264,7 @@ const urls = [
   '/calculators/stamp-duty',
   '/calculators/mortgage-payment',
   '/calculators/income-tax',
+  '/calculators/budget-planner',
   '/about',
   '/download',
   '/support',

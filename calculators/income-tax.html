@@ -60,6 +60,10 @@ header .acts{margin-left:auto;display:flex;gap:10px}
 .hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:start}
 .brandlogo{flex:none}
 .pill{display:inline-block;max-width:100%;background:var(--soft);color:var(--acc);font-weight:600;font-size:13px;line-height:1.4;padding:7px 14px;border-radius:16px;letter-spacing:.1px}
+.freebox{display:flex;flex-wrap:wrap;align-items:stretch;border-radius:16px;overflow:hidden;box-shadow:0 6px 22px rgba(10,107,80,.22);max-width:100%;margin:0 0 6px}
+.freebox .fb1{background:var(--acc);color:#fff;padding:12px 18px;font-size:clamp(18px,2.2vw,22px);font-weight:600;line-height:1.25;display:flex;align-items:center}
+.freebox .fb1 b{font-weight:800;margin-right:.3em}
+.freebox .fb2{background:var(--soft);color:var(--acc);padding:12px 16px;font-size:15px;font-weight:600;line-height:1.35;display:flex;align-items:center;flex:1 1 240px}
 .pill b{font-weight:800}.pill a{color:var(--acc);font-weight:700;white-space:nowrap}
 h1{font-size:clamp(34px,5vw,54px);line-height:1.08;margin:16px 0 18px;letter-spacing:-1px}
 h1 em{font-style:normal;color:var(--acc)}
@@ -236,13 +240,13 @@ footer .r{margin-left:auto}
 .pick a.top:hover{background:#D3EDE1;color:#0A5A43}
 </style>
 <link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202612111200">
+<link rel="stylesheet" href="/calculators/calc.css?v=202612181300">
 </head>
 <body data-calc="pay">
 <header>
   <div class="wrap">
     <a class="brand" href="/home"><svg class="brandlogo" width="26" height="26" viewBox="0 0 80 80" aria-hidden="true"><rect x="6" y="14" width="68" height="56" rx="8" fill="#0A6B50"/><rect x="28" y="6" width="24" height="14" rx="4" fill="none" stroke="#0A6B50" stroke-width="6"/><rect x="18" y="34" width="44" height="6" rx="3" fill="#fff"/><rect x="18" y="48" width="30" height="6" rx="3" fill="#9fd8c0"/></svg><span data-brand><span class="bn-my">My</span><span class="bn-simple">Simple</span><span class="bn-desk">Desk</span></span></a>
-    <nav class="links" aria-label="Free tools"><a class="ft" href="/calculators/">Free tools</a><a href="/calculators/stamp-duty">Stamp duty calculator</a><a href="/calculators/mortgage-payment">Mortgage payment calculator</a><a href="/calculators/income-tax">Income tax calculator</a></nav>
+    <nav class="links" aria-label="Free tools"><a class="ft" href="/calculators/">Free tools</a><a href="/calculators/stamp-duty">Stamp duty</a><a href="/calculators/mortgage-payment">Mortgage payment</a><a href="/calculators/income-tax">Income tax</a><a href="/calculators/budget-planner">Budget planner</a></nav>
     <div class="acts">
       <a class="btn sec sm" href="/?p=login">Log in</a>
       <a class="btn pri sm" href="/?p=register">Register</a>
@@ -286,7 +290,7 @@ footer .r{margin-left:auto}
       <details><summary>How is self-employed tax different?</summary><p>You pay income tax on your profit and Class 4 National Insurance on profits over £12,570. You pay it through your yearly Self Assessment tax return rather than from a payslip, so it helps to set money aside as you earn.</p></details>
     </div>
     <div class="stamp"><div><h2>Self-employed? Keep your jobs, customers, quotes, invoices and receipts in one place.</h2><p>MySimpleDesk is a simple app for landlords, home owners and tradespeople. Your records are saved in your own OneDrive or Google Drive, and the first year is free.</p></div><a class="btn pri" href="/home">See how it works</a></div>
-    <div class="more"><b>More free calculators:</b> <a href="/calculators/stamp-duty">Stamp duty calculator</a><a href="/calculators/mortgage-payment">Mortgage payment calculator</a></div>
+    <div class="more"><b>More free calculators:</b> <a href="/calculators/stamp-duty">Stamp duty calculator</a><a href="/calculators/mortgage-payment">Mortgage payment calculator</a><a href="/calculators/budget-planner">Household budget planner</a></div>
   </div>
 </div>
 </main>
@@ -328,7 +332,7 @@ footer .r{margin-left:auto}
   try { if (localStorage.getItem('cd.tok2')) document.querySelectorAll('a[href^="/?p="]').forEach(function (a) { a.href = '/'; }); } catch (e) {}
 })();
 </script>
-<script src="/calculators/calc.js?v=202612111200"></script>
+<script src="/calculators/calc.js?v=202612181300"></script>
 <script src="/site/lively.js?v=1" defer></script>
 </body>
 </html>

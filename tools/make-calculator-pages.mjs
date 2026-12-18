@@ -21,7 +21,7 @@ const icons = home
   .replace('href="manifest.webmanifest"', 'href="/manifest.webmanifest"')
   .replace('href="apple-touch-icon.png', 'href="/apple-touch-icon.png');
 const NAV =
-  '<nav class="links" aria-label="Free tools"><a class="ft" href="/calculators/">Free tools</a><a href="/calculators/stamp-duty">Stamp duty calculator</a><a href="/calculators/mortgage-payment">Mortgage payment calculator</a><a href="/calculators/income-tax">Income tax calculator</a></nav>';
+  '<nav class="links" aria-label="Free tools"><a class="ft" href="/calculators/">Free tools</a><a href="/calculators/stamp-duty">Stamp duty</a><a href="/calculators/mortgage-payment">Mortgage payment</a><a href="/calculators/income-tax">Income tax</a><a href="/calculators/budget-planner">Budget planner</a></nav>';
 const header = cut('<header>', '</header>')
   .replace('href="#top"', 'href="/home"')
   .replace(/<nav class="links"[\s\S]*?<\/nav>/, NAV)
@@ -155,6 +155,40 @@ const PAGES = [
       ]
     ],
     cta: 'Self-employed? Keep your jobs, customers, quotes, invoices and receipts in one place.'
+  },
+  {
+    slug: 'budget-planner',
+    key: 'budget',
+    name: 'Household budget planner',
+    title: 'Household budget planner: what comes in, what goes out, what is left | MySimpleDesk',
+    desc: 'A free monthly budget planner for your home. Put in what comes in and what goes out, weekly, monthly or yearly, and see what is left over each month and each year. Free, nothing to sign up for.',
+    h1: 'Household budget planner',
+    lead: 'Put in what comes in and what goes out, and see what is left over each month and each year. Weekly, monthly and yearly amounts are turned into monthly figures for you. Free, and nothing you type leaves your device.',
+    form: '<div id="budget"></div>',
+    info: `<h2>How to use it</h2>
+<ol><li>Put in what comes in each month: pay, other income, benefits and pensions.</li>
+<li>Go down the other groups and put in each bill and cost. Choose how often it is paid: weekly, every 4 weeks, monthly, every 3 months or yearly.</li>
+<li>Look at what is left over, or what you are short. Change a line and the figures change straight away.</li></ol>
+<h2>How the figures are worked out</h2>
+<p>Everything is turned into a monthly amount so that it can be added up. A weekly amount is multiplied by 52 and divided by 12. An amount paid every 4 weeks is multiplied by 13 and divided by 12. A quarterly amount is divided by 3, and a yearly amount by 12.</p>
+<h2>Your figures stay with you</h2>
+<p>Everything is worked out in your browser. Nothing you type is sent to us. If you tick the box, your figures are kept in this browser only, and you can clear them with Start again.</p>`,
+    faqs: [
+      ['Is the budget planner free?', 'Yes. It is free to use here, with nothing to sign up for.'],
+      [
+        'Are my figures sent anywhere?',
+        'No. The sums are done in your browser. Your figures are only kept on your device if you tick the box to remember them.'
+      ],
+      [
+        'Why are weekly amounts multiplied by 52 and divided by 12?',
+        'A year has 52 weeks, so a weekly bill is 52 payments a year. Dividing by 12 gives the amount to put aside each month.'
+      ],
+      [
+        'Can I keep my budget with my home records?',
+        'Yes. The MySimpleDesk app has the same budget planner for your own home, saved in your own OneDrive or Google Drive next to your mortgage, insurance and bills. It is free for home owners.'
+      ]
+    ],
+    cta: 'Own your home? Keep your budget with your mortgage, insurance and bills, and be reminded before anything runs out.'
   }
 ];
 
@@ -214,7 +248,7 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 ${configTag}
 ${style}
 <link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202612111200">
+<link rel="stylesheet" href="/calculators/calc.css?v=202612181300">
 </head>
 <body data-calc="${p.key}">
 ${header}
@@ -223,7 +257,7 @@ ${header}
   <p class="crumbs"><a href="/home">MySimpleDesk</a> &rsaquo; <a href="/calculators/">Free tools</a></p>
   <h1>${p.h1}</h1>
   <p class="lead">${p.lead}</p>
-  <section class="cbox cfig" style="--cols:${{ stamp: 3, mortgage: 4, pay: 3 }[p.key]}" aria-label="${esc(p.name)}">
+  <section class="cbox cfig" style="--cols:${{ stamp: 3, mortgage: 4, pay: 3, budget: 1 }[p.key]}" aria-label="${esc(p.name)}">
     <h2 class="chead">Your figures</h2>
     <p id="ratesnote" class="ratesnote" role="status" hidden></p>
     <form class="fields" aria-label="${esc(p.name)}">
@@ -247,7 +281,7 @@ ${p.faqs.map(([q, a]) => `      <details><summary>${esc(q)}</summary><p>${esc(a)
 </main>
 ${footer}
 ${script}</script>
-<script src="/calculators/calc.js?v=202612111200"></script>
+<script src="/calculators/calc.js?v=202612181300"></script>
 <script src="/site/lively.js?v=1" defer></script>
 </body>
 </html>
@@ -259,16 +293,19 @@ ${script}</script>
 /* the "Free tools" page: a short list of the calculators */
 {
   const url = SITE + '/calculators/';
-  const title = 'Free tools: stamp duty, mortgage payment and income tax calculators | MySimpleDesk';
+  const title =
+    'Free tools: stamp duty, mortgage payment, income tax and household budget planner | MySimpleDesk';
   const desc =
-    'Free calculators for stamp duty, mortgage payments and income tax and take-home pay. Nothing to sign up for, and nothing you type leaves your device.';
+    'Free calculators for stamp duty, mortgage payments and income tax and take-home pay, and a household budget planner. Nothing to sign up for, and nothing you type leaves your device.';
   const blurbs = {
     'stamp-duty':
       'How much stamp duty you pay on a home in England, Northern Ireland, Scotland or Wales, for home movers, first-time buyers, second homes and companies.',
     'mortgage-payment':
       'Your monthly payment on a repayment or interest-only mortgage, and what it would be if the rate rose.',
     'income-tax':
-      'Your income tax, National Insurance, student loan and what you keep after pension in 2026/27, employed or self-employed.'
+      'Your income tax, National Insurance, student loan and what you keep after pension in 2026/27, employed or self-employed.',
+    'budget-planner':
+      'What comes in and what goes out each month, in four groups, with what is left over each month and each year. Print it or keep it in your browser.'
   };
   const ld = JSON.stringify({
     '@context': 'https://schema.org',
@@ -316,7 +353,7 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 ${configTag}
 ${style}
 <link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202612111200">
+<link rel="stylesheet" href="/calculators/calc.css?v=202612181300">
 </head>
 <body>
 ${header}

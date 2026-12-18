@@ -47,7 +47,7 @@ for(const [mode,o] of [['desk',{viewport:{width:1280,height:900}}],['phone',{...
  const c=await b.newContext({serviceWorkers:'block',...o});const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
  await p.goto(BASE+'/calculators/');await p.waitForTimeout(500);
  const m=await p.evaluate(()=>({cards:[...document.querySelectorAll('.toolcard')].map(a=>a.getAttribute('href')),over:document.documentElement.scrollWidth-innerWidth,h1:document.querySelector('h1').textContent,title:document.title,menu:[...document.querySelectorAll('header nav a')].map(a=>a.textContent)}));
- ok('sitecalcs: Free tools page '+mode+': lists the three calculators with no sideways scrolling',m.cards.length===3&&m.over<=0&&m.h1==='Free tools'&&/Free tools/.test(m.title),JSON.stringify(m));
+ ok('sitecalcs: Free tools page '+mode+': lists the calculators and the budget planner with no sideways scrolling',m.cards.length===4&&m.over<=0&&m.h1==='Free tools'&&/Free tools/.test(m.title),JSON.stringify(m));
  const codes=[];for(const h of m.cards){const r=await p.request.get(BASE+h+'.html');codes.push(r.status())}
  ok('sitecalcs: Free tools page '+mode+': every calculator link opens',codes.every(x=>x===200),codes.join());
  ok('sitecalcs: Free tools page '+mode+': no script errors',er.length===0,er.join('|'));

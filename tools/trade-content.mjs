@@ -4,11 +4,11 @@ export const TRADES = [
     slug: 'landlords',
     tid: 'landlord',
     slide: 'Home owners and landlords',
-    name: 'landlords',
-    title: 'Landlord diary and task app',
-    h1: 'Never miss a rent date, a gas safety certificate or a <em>tenancy renewal</em>.',
-    lead: 'A simple diary and to-do list for landlords. Tenants, rent, safety certificates and renewals for each property sit in one place, and you are reminded before anything runs out.',
-    desc: 'A simple app for landlords: tenants, rent paid and overdue, gas safety, EICR and EPC dates, tenancy agreements and reminders. Saved in your own OneDrive or Google Drive. First year free.',
+    name: 'home owners and landlords',
+    title: 'Home owner and landlord diary and task app',
+    h1: 'Never miss a renewal, a safety certificate or a <em>rent date</em>.',
+    lead: 'A simple diary, to-do list and budget planner for home owners and landlords. Your own home, your cars and any rental properties sit in one place, and you are reminded before anything runs out.',
+    desc: 'A simple app for home owners and landlords: your own home and cars, a budget planner, tenants, rent paid and overdue, gas safety, EICR and EPC dates, tenancy agreements and reminders. Saved in your own OneDrive or Google Drive. Free forever for home owners; first year free for landlords.',
     day: {
       title: 'A Tuesday with three rental properties',
       rows: [
@@ -46,11 +46,22 @@ export const TRADES = [
         ['Buildings and landlord insurance renewal dates', 'Mortgage product end dates']
       ],
       [
+        'Your own home and cars',
+        [
+          'Mortgage deal end, insurance, energy, boiler and MOT dates',
+          'A budget planner for what comes in and goes out each month'
+        ]
+      ],
+      [
         'A diary and to-do list',
         ['Book viewings and inspections', 'The day before, the app prompts you to remind the person']
       ]
     ],
     faqs: [
+      [
+        'Is it really free for home owners?',
+        'Yes. Home owners use the app free, for ever, for their own home. If you let out a property or use it for work, the first year is free with no card needed, then the price is shown before you pay anything.'
+      ],
       [
         'Is the tenancy agreement legal advice?',
         'No. The agreements are templates for England that follow current government guidance. Always have important documents checked by a solicitor.'

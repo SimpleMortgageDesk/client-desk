@@ -582,7 +582,7 @@ function printSummary() {
       '</table>';
 }
 function savePdf() {
-  printSummary();
+  if (document.body.getAttribute('data-calc') !== 'budget') printSummary();
   var old = document.title;
   document.title = (document.querySelector('h1') || {}).textContent + ' result';
   var back = function () {
@@ -618,15 +618,274 @@ function staleNotice() {
   el.textContent = msg;
   el.hidden = !msg;
 }
+/* ---------- household budget planner ---------- */
+/* The same lines, groups and "how often" sums as the Budget planner inside the app (js/app-budget.js): tests/suites/sitebudget.js checks
+   the two give the same figures. Nothing typed here leaves the device; the figures are only kept in this browser if the visitor ticks the box. */
+var BUD = {
+  key: 'mysimpledesk.budget.v1',
+  freq: [
+    ['m', 'Monthly', 1],
+    ['w', 'Weekly', 52 / 12],
+    ['f', 'Every 4 weeks', 13 / 12],
+    ['q', 'Every 3 months', 1 / 3],
+    ['y', 'Yearly', 1 / 12]
+  ],
+  groups: [
+    ['inc', 'Money coming in'],
+    ['house', 'Your home'],
+    ['living', 'Living costs'],
+    ['debt', 'Debts and savings']
+  ],
+  lines: [
+    ['inc', 'Take-home pay'],
+    ['inc', 'Other income'],
+    ['inc', 'Benefits and pensions'],
+    ['house', 'Mortgage or rent'],
+    ['house', 'Council tax'],
+    ['house', 'Home insurance'],
+    ['house', 'Gas and electricity'],
+    ['house', 'Water'],
+    ['house', 'Broadband and phone'],
+    ['house', 'TV licence'],
+    ['house', 'Repairs and upkeep'],
+    ['living', 'Food and household'],
+    ['living', 'Transport and fuel'],
+    ['living', 'Children and childcare'],
+    ['living', 'Health and personal'],
+    ['living', 'Leisure and holidays'],
+    ['debt', 'Loans and credit cards'],
+    ['debt', 'Savings']
+  ]
+};
+function budMonthly(a, f) {
+  var x = BUD.freq.filter(function (q) {
+    return q[0] === f;
+  })[0];
+  return (isFinite(+a) ? +a : 0) * (x ? x[2] : 1);
+}
+function budRow(g, l, a, f) {
+  return (
+    '<div class="budrow"><input class="budl" value="' +
+    esc(l) +
+    '" aria-label="What it is" maxlength="60"><input class="buda" type="number" inputmode="decimal" min="0" step="0.01" value="' +
+    esc(a === '' || a == null ? '' : a) +
+    '" aria-label="Amount in pounds" placeholder="0.00"><select class="budf" aria-label="How often">' +
+    BUD.freq
+      .map(function (q) {
+        return '<option value="' + q[0] + '"' + (q[0] === f ? ' selected' : '') + '>' + q[1] + '</option>';
+      })
+      .join('') +
+    '</select><span class="budm" aria-label="A month"></span><button type="button" class="btn ghost sm" data-bdel="1" aria-label="Remove this line">&times;</button></div>'
+  );
+}
+function budSaved() {
+  try {
+    return JSON.parse(localStorage.getItem(BUD.key) || 'null');
+  } catch (e) {
+    return null;
+  }
+}
+function buildBudget() {
+  var box = $('#budget');
+  if (!box) return;
+  var saved = budSaved(),
+    lines =
+      saved && saved.lines && saved.lines.length
+        ? saved.lines
+        : BUD.lines.map(function (x) {
+            return { g: x[0], l: x[1], a: '', f: 'm' };
+          });
+  box.innerHTML =
+    BUD.groups
+      .map(function (g) {
+        return (
+          '<section class="budgrp" data-bg="' +
+          g[0] +
+          '"><div class="budgh"><h3>' +
+          esc(g[1]) +
+          '</h3><span class="budgt"></span></div>' +
+          lines
+            .filter(function (l) {
+              return l.g === g[0];
+            })
+            .map(function (l) {
+              return budRow(l.g, l.l, l.a, l.f);
+            })
+            .join('') +
+          '<button type="button" class="btn ghost sm" data-badd="' +
+          g[0] +
+          '">Add a line</button></section>'
+        );
+      })
+      .join('') +
+    '<p class="budtools"><label class="chk" for="budkeep"><input id="budkeep" type="checkbox"' +
+    (saved ? ' checked' : '') +
+    '> Remember my figures in this browser (they are never sent anywhere)</label> <button type="button" class="btn ghost sm" data-breset="1">Start again</button></p>';
+}
+function readBudget() {
+  var out = [];
+  document.querySelectorAll('#budget .budgrp').forEach(function (sec) {
+    sec.querySelectorAll('.budrow').forEach(function (r) {
+      out.push({
+        g: sec.getAttribute('data-bg'),
+        l: r.querySelector('.budl').value,
+        a: r.querySelector('.buda').value === '' ? '' : Math.max(0, +r.querySelector('.buda').value),
+        f: r.querySelector('.budf').value
+      });
+    });
+  });
+  return out;
+}
+function runBudget() {
+  var lines = readBudget(),
+    g = { inc: 0, house: 0, living: 0, debt: 0 };
+  lines.forEach(function (l) {
+    g[l.g] += budMonthly(l.a, l.f);
+  });
+  document.querySelectorAll('#budget .budrow').forEach(function (r, i) {
+    var m = budMonthly(lines[i].a, lines[i].f);
+    r.querySelector('.budm').textContent = lines[i].a > 0 ? gbp(m) : '';
+  });
+  document.querySelectorAll('#budget .budgrp').forEach(function (sec) {
+    sec.querySelector('.budgt').textContent = gbp(g[sec.getAttribute('data-bg')]) + ' a month';
+  });
+  var inc = g.inc,
+    out = g.house + g.living + g.debt,
+    left = inc - out,
+    any = lines.some(function (l) {
+      return l.a > 0;
+    }),
+    res = $('#out');
+  var pct = function (x) {
+    return inc > 0 ? Math.round((x / inc) * 100) + '% of what comes in' : '';
+  };
+  if (res)
+    res.innerHTML = !any
+      ? '<p class="muted">Put in what comes in and what goes out, and you will see what is left over each month and each year.</p>'
+      : '<div class="budsum"><div><span>Money coming in</span><b>' +
+        gbp(inc) +
+        '</b><small>a month</small></div><div><span>Going out</span><b>' +
+        gbp(out) +
+        '</b><small>a month</small></div><div class="budleft ' +
+        (left < 0 ? 'neg' : 'pos') +
+        '"><span>' +
+        (left < 0 ? 'Short' : 'Left over') +
+        '</span><b>' +
+        gbp(Math.abs(left)) +
+        '</b><small>a month · ' +
+        gbp(Math.abs(left) * 12) +
+        ' a year</small></div></div><table class="budtab"><thead><tr><th>Where it goes</th><th>A month</th><th>A year</th><th></th></tr></thead><tbody>' +
+        BUD.groups
+          .slice(1)
+          .map(function (q) {
+            return (
+              '<tr><td>' +
+              esc(q[1]) +
+              '</td><td>' +
+              gbp(g[q[0]]) +
+              '</td><td>' +
+              gbp(g[q[0]] * 12) +
+              '</td><td>' +
+              esc(pct(g[q[0]])) +
+              '</td></tr>'
+            );
+          })
+          .join('') +
+        '</tbody></table>' +
+        (left < 0
+          ? '<p class="budnote">More goes out than comes in. Look at the biggest group above first.</p>'
+          : '');
+  /* the printout: every line that has an amount */
+  var ps = $('#printsum');
+  if (ps)
+    ps.innerHTML =
+      '<h2>MySimpleDesk: Household budget planner</h2><p>Worked out on ' +
+      new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) +
+      '. A planning guide only.</p><p><b>Money coming in:</b> ' +
+      gbp(inc) +
+      ' a month · <b>Going out:</b> ' +
+      gbp(out) +
+      ' a month · <b>' +
+      (left < 0 ? 'Short' : 'Left over') +
+      ':</b> ' +
+      gbp(Math.abs(left)) +
+      ' a month (' +
+      gbp(Math.abs(left) * 12) +
+      ' a year)</p>' +
+      BUD.groups
+        .map(function (q) {
+          var rows = lines.filter(function (l) {
+            return l.g === q[0] && l.a > 0;
+          });
+          return rows.length
+            ? '<h3>' +
+                esc(q[1]) +
+                ' · ' +
+                gbp(g[q[0]]) +
+                ' a month</h3><table>' +
+                rows
+                  .map(function (l) {
+                    var f = BUD.freq.filter(function (x) {
+                      return x[0] === l.f;
+                    })[0];
+                    return (
+                      '<tr><td>' +
+                      esc(l.l) +
+                      '</td><td>' +
+                      gbp(l.a) +
+                      ' ' +
+                      esc(f ? f[1].toLowerCase() : '') +
+                      '</td><td>' +
+                      gbp(budMonthly(l.a, l.f)) +
+                      ' a month</td></tr>'
+                    );
+                  })
+                  .join('') +
+                '</table>'
+            : '';
+        })
+        .join('');
+  /* only if the visitor ticked the box, the figures are kept in this browser */
+  try {
+    if ($('#budkeep') && $('#budkeep').checked)
+      localStorage.setItem(BUD.key, JSON.stringify({ lines: lines }));
+    else localStorage.removeItem(BUD.key);
+  } catch (e) {}
+}
+function budClick(e) {
+  var t = e.target && e.target.closest ? e.target.closest('[data-badd],[data-bdel],[data-breset]') : null;
+  if (!t) return;
+  if (t.hasAttribute('data-bdel')) t.closest('.budrow').remove();
+  else if (t.hasAttribute('data-badd')) {
+    var sec = t.closest('.budgrp'),
+      d = document.createElement('div');
+    d.innerHTML = budRow(sec.getAttribute('data-bg'), '', '', 'm');
+    sec.insertBefore(d.firstChild, t);
+    sec.querySelectorAll('.budl')[sec.querySelectorAll('.budl').length - 1].focus();
+  } else if (t.hasAttribute('data-breset')) {
+    try {
+      localStorage.removeItem(BUD.key);
+    } catch (x) {}
+    buildBudget();
+  }
+  runBudget();
+}
 function start() {
   var which = document.body.getAttribute('data-calc'),
-    run = { stamp: runStamp, mortgage: runMortgage, pay: runPay }[which];
+    run = { stamp: runStamp, mortgage: runMortgage, pay: runPay, budget: runBudget }[which];
   if (!run) return;
   document.addEventListener('submit', function (e) {
     e.preventDefault();
   });
+  if (which === 'budget') {
+    buildBudget();
+    document.addEventListener('click', budClick);
+  }
   document.addEventListener('click', function (e) {
-    if (e.target && e.target.closest && e.target.closest('#savepdf')) savePdf();
+    if (e.target && e.target.closest && e.target.closest('#savepdf')) {
+      if (which === 'budget') runBudget();
+      savePdf();
+    }
   });
   document.addEventListener('input', run);
   document.addEventListener('change', function () {
@@ -651,5 +910,6 @@ if (typeof window !== 'undefined')
     incomeTax: incomeTax,
     classOne: classOne,
     classFour: classFour,
+    budMonthly: budMonthly,
     RATES: RATES
   };

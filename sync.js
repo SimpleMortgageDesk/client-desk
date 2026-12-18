@@ -4559,7 +4559,7 @@
         '<div class="mdl">' +
         hdr('login') +
         '<h1>Free to start. No card needed.</h1>' +
-        '<p class="lead"><b>Free for home owners.</b> Landlords: first year free.</p>' +
+        '<p class="lead"><b>Free forever for home owners only.</b> Landlords and professionals: first year free.</p>' +
         '<form id="rgEmailForm" novalidate>' +
         '<p style="margin:0 0 6px;color:#2b3b47;font-size:15px">Type your email address. We will take you to the right place to sign in, with no new password to make.</p>' +
         '<label style="font-size:14px">Your email address<input id="rgEm" type="email" name="username" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="120" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #CFCBC2;border-radius:9px;background:#F3F2EE;font:15px system-ui;margin:5px 0 8px;font-weight:400"></label>' +
@@ -7043,7 +7043,7 @@
             })
             .join('') +
           '</select></label>' +
-          '<label id="vdLLw" style="display:none;text-align:left;margin:-4px 0 12px;font-size:14px;color:#d6e2dc;cursor:pointer"><input type="checkbox" id="vdLL" style="width:auto;margin:0 8px 0 0;vertical-align:-2px">I am also a landlord or home owner</label>'
+          '<label id="vdLLw" style="display:none;text-align:left;margin:-4px 0 12px;font-size:14px;color:#d6e2dc;cursor:pointer"><input type="checkbox" id="vdLL" style="width:auto;margin:0 8px 0 0;vertical-align:-2px">I am also a home owner / landlord</label>'
         : '') +
       '<button type="submit" id="vdGo" style="width:100%;padding:13px;font-size:16px;border:0;border-radius:9px;background:#0A6B50;color:#fff;cursor:pointer;font-weight:600">Finish and open ' +
       esc(APPN) +

@@ -1559,7 +1559,7 @@
   };
 
   T.landlord = {
-    short: 'Landlord',
+    short: 'Home owner / Landlord',
     label: 'Home owner / Landlord',
     noun: ['Property', 'Properties'],
     person: ['Tenant', 'Tenants'],

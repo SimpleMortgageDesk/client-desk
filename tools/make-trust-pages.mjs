@@ -114,7 +114,7 @@ const PAGES = [
     <h2>6. Not advice</h2>
     <p>MySimpleDesk is a diary and record keeper. Reminders, dates read from documents, calculations, reports and templates (including tenancy agreements and invoices) are there to help you. They are not legal, financial, mortgage, tax or professional advice. Check anything important yourself, and have important documents checked by a suitable professional such as a solicitor.</p>
     <h2>7. Price</h2>
-    <p>Home owners can use the app free. Landlords and professionals get the first year free with no card needed. After that, the price is shown before you pay anything, and you can leave at any time. We will tell you before any price you have agreed to changes.</p>
+    <p>Home owners can use the app free, for ever. That is for your own home: if you let out a property or use the app for work, you are a landlord or professional. Landlords and professionals get the first year free with no card needed. After that, the price is shown before you pay anything, and you can leave at any time. We will tell you before any price you have agreed to changes.</p>
     <h2>8. Availability and changes</h2>
     <p>We work to keep the app running, but we cannot promise it will always be available or error free, and it may depend on services we do not control (such as Microsoft, Google, your internet connection and your device). We may improve, change or remove features, and we will try to give notice of changes that matter to you.</p>
     <h2>9. Our responsibility</h2>

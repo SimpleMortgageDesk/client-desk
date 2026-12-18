@@ -828,5 +828,10 @@
   "name": "budget",
   "file": "budget.js",
   "kind": "browser"
+ },
+ {
+  "name": "sitebudget",
+  "file": "sitebudget.js",
+  "kind": "browser"
  }
 ]
