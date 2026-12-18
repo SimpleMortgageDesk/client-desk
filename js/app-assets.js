@@ -52,6 +52,8 @@ var DS_SLOTS = {
     ],
     ['mortgage', 'Mortgage offer or statement', 'dealEnd', 'Mortgage deal ends', 'mortgage deal', ''],
     ['energy', 'Energy contract', 'energyEnd', 'Energy deal ends', 'energy contract', ''],
+    ['phone', 'Phone contract', 'phoneEnd', 'Phone contract ends', 'phone contract', ''],
+    ['broadband', 'Broadband contract', 'bbandEnd', 'Broadband contract ends', 'broadband contract', ''],
     ['other', 'Other document', '', '', '', '']
   ]
 };
@@ -191,6 +193,49 @@ function dsBody(id) {
       '</section>';
   });
   return h;
+}
+/* the documents of one section: the ones saved under these kinds, each with Share, Download and Delete (the Add document button is in the section's heading) */
+function secDocs(id, keys, subj) {
+  var s = subj || dsSubj(id) || {},
+    fl = (s.files || [])
+      .filter(function (f) {
+        return keys.indexOf(f.k) > -1;
+      })
+      .slice()
+      .reverse();
+  return (
+    '<div class="secdocs" data-id="' +
+    esc(id) +
+    '"><div class="sdh">Documents</div>' +
+    (fl.length
+      ? fl
+          .map(function (f) {
+            return (
+              '<div class="sdf"><span class="sdn"><a class="doclink" href="' +
+              esc(f.url) +
+              '" target="_blank" rel="noopener">' +
+              esc(f.name) +
+              '</a>' +
+              (f.at ? ' <small class="muted">' + esc(fd(iso(new Date(f.at)))) + '</small>' : '') +
+              '</span><span class="sda"><button type="button" class="btn ghost sm" data-dsshare="' +
+              esc(f.id) +
+              '" aria-label="Share ' +
+              esc(f.name) +
+              '">Share</button><button type="button" class="btn ghost sm" data-dsdl="' +
+              esc(f.id) +
+              '" aria-label="Download ' +
+              esc(f.name) +
+              '">Download</button><button type="button" class="btn ghost sm danger" data-dsdel="' +
+              esc(f.id) +
+              '" aria-label="Delete ' +
+              esc(f.name) +
+              '">Delete</button></span></div>'
+            );
+          })
+          .join('')
+      : '<small class="muted">No documents yet. Press Add document and we read the date from it.</small>') +
+    '</div>'
+  );
 }
 function dsDraw(id) {
   var b = $('#dsBody'),
@@ -388,7 +433,7 @@ document.addEventListener(
       dsOpen(b.getAttribute('data-dsopen'));
       return;
     }
-    var ov = t.closest('#dsOv,#dsInline');
+    var ov = t.closest('#dsOv,#dsInline,.secdocs');
     if (!ov) return;
     var id = ov.getAttribute('data-id');
     if (ov.id === 'dsOv' && (t.closest('[data-dsclose]') || t === ov)) {
@@ -920,9 +965,11 @@ function carPageHTML() {
         ? '<span class="chip ' + etone(d) + '">' + esc(fd(d)) + (d < t ? ' · expired' : '') + '</span>'
         : '<span class="muted">Not added</span>';
     },
-    card = function (title, body, btn) {
+    card = function (title, body, btn, col) {
       return (
-        '<section class="hcard"><div class="hcardhd"><h3>' +
+        '<section class="hcard hc ' +
+        (col || 'hc1') +
+        '"><div class="hcardhd"><h3>' +
         esc(title) +
         '</h3>' +
         (btn || '') +
@@ -940,11 +987,12 @@ function carPageHTML() {
         '</button>'
       );
     },
-    dated = function (key, label, slot, sug) {
+    dated = function (key, label, slot, sug, col, keys) {
       return card(
         label,
-        dateSug(c[key], CAR_SUG[key]) + row(sug || label, chip(c[key])),
-        slot ? addDoc(slot) : ''
+        dateSug(c[key], CAR_SUG[key]) + row(sug || label, chip(c[key])) + secDocs(id, keys, c),
+        slot ? addDoc(slot) : '',
+        col
       );
     };
   return (
@@ -960,24 +1008,21 @@ function carPageHTML() {
             row('Year', esc(v.year || '')) +
             row('Fuel', esc(vehTitle(v.fuel)))
           : '') +
-        carDvlaHtml(c),
-      '<span><button type="button" class="btn ghost sm" data-ascar="' +
+        carDvlaHtml(c) +
+        secDocs(id, ['v5', 'other'], c),
+      '<span><button type="button" class="btn sm" data-cardoc="v5">Add document</button> <button type="button" class="btn ghost sm" data-ascar="' +
         esc(c.id) +
         '">Edit details and dates</button> <span id="carVehBox" hidden><button type="button" class="btn ghost sm" data-ascarveh="' +
         esc(c.id) +
         '">Check with DVLA again</button></span> <button type="button" class="btn ghost sm danger" data-ascardel="' +
         esc(c.id) +
-        '">Delete</button></span>'
+        '">Delete</button></span>',
+      'hc1'
     ) +
-    dated('mot', 'MOT', 'mot', 'MOT due') +
-    dated('tax', 'Road tax', 'tax', 'Road tax due') +
-    dated('ins', 'Insurance', 'insurance', 'Insurance renewal') +
-    dated('service', 'Service', 'service', 'Service due') +
-    '<section class="hcard"><div class="hcardhd"><h3>Documents</h3></div><div id="dsInline" data-id="' +
-    esc(id) +
-    '"><div id="dsBodyIn">' +
-    dsBody(id) +
-    '</div></div></section>' +
+    dated('mot', 'MOT', 'mot', 'MOT due', 'hc4', ['mot']) +
+    dated('tax', 'Road tax', 'tax', 'Road tax due', 'hc5', ['tax']) +
+    dated('ins', 'Insurance', 'insurance', 'Insurance renewal', 'hc2', ['insurance']) +
+    dated('service', 'Service', 'service', 'Service due', 'hc3', ['service']) +
     '</div>'
   );
 }

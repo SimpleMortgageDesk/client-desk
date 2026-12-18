@@ -156,3 +156,29 @@ nav.links a,header .acts .btn{white-space:nowrap}
 .budtab{width:100%;border-collapse:collapse}.budtab th,.budtab td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}.budtab th:first-child,.budtab td:first-child{text-align:left}
 .budnote{background:#FDECEA;border:1px solid #C62828;border-radius:10px;padding:9px 12px;color:#A3261F}
 @media (max-width:700px){.budsum{grid-template-columns:1fr}.budrow{grid-template-columns:1fr 1fr 44px}.budrow .budl{grid-column:1/4}.budrow .budm{grid-column:1/3;text-align:left}}
+
+/* the budget planner printout: roomy and clear (the on-screen results are left out, the printout has its own) */
+@media print{
+  @page{margin:16mm 14mm}
+  body[data-calc="budget"] #out,body[data-calc="budget"] .pdfbar{display:none!important}
+  body[data-calc="budget"] .printonly{font-size:12.5pt;line-height:1.5;color:#1b2a35}
+  .pbhead{border-bottom:3px solid #0A6B50;padding-bottom:10px;margin-bottom:18px}
+  .pbbrand{display:block;font-size:11pt;font-weight:700;color:#0A6B50;letter-spacing:.3px;margin-bottom:4px}
+  body[data-calc="budget"] .printonly h2{font-size:24pt;margin:0 0 4px}
+  body[data-calc="budget"] .printonly .pbhead p{font-size:11pt;color:#555;margin:0}
+  .pbnone{font-size:13pt;color:#555;margin:30px 0}
+  .pbsum{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 22px}
+  .pbsum>div{border:1.5px solid #bbb;border-radius:10px;padding:12px 14px}
+  .pbsum span{display:block;font-size:10.5pt;color:#555}
+  .pbsum b{display:block;font-size:19pt;margin:2px 0}
+  .pbsum small{font-size:10pt;color:#555}
+  .pbsum .pos b{color:#1b7a46}.pbsum .neg{border-color:#C62828;background:#FDECEA}.pbsum .neg b{color:#A3261F}
+  .pbgrp{margin:0 0 12px;break-inside:avoid}
+  .pbgrp h3{display:flex;justify-content:space-between;align-items:baseline;font-size:14pt;margin:0 0 6px;padding:6px 0;border-bottom:2px solid #0A6B50}
+  .pbgrp table{width:100%;border-collapse:collapse;font-size:12pt}
+  .pbgrp th{font-size:10pt;text-transform:uppercase;letter-spacing:.4px;color:#666;text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid #ccc}
+  .pbgrp th:nth-child(n+2),.pbgrp td:nth-child(n+2){text-align:right}
+  .pbgrp td{padding:8px;border-bottom:1px solid #e3e3e3}
+  .pbgrp td:last-child{font-weight:700}
+  .pbgrp small{color:#666;font-size:10.5pt}
+}

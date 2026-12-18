@@ -226,6 +226,10 @@ function evClickNav(e) {
     return true;
   }
   var nv = t.closest('#nav button,#nav2 button,#sideTools button[data-v],#mnuPanel button[data-v]');
+  if (nv && nv.dataset.v === 'budget') {
+    budOpen();
+    return true;
+  }
   if (nv && nv.dataset.v === 'bookappt') {
     apOpen(null, iso(TODAY));
     return true;

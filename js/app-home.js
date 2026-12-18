@@ -41,9 +41,23 @@ var HOME_F = [
     [
       ['insurer', 'Home insurer', 'text'],
       ['insRenewal', 'Insurance renewal', 'date'],
-      ['energy', 'Energy supplier', 'text'],
+      ['insCost', 'Insurance cost (a year)', 'money'],
+      ['councilBand', 'Council tax band', 'sel', ['', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']],
+      ['councilTax', 'Council tax (a year)', 'money']
+    ]
+  ],
+  [
+    'Gas / Electricity and Phone, Broadband',
+    [
+      ['energy', 'Gas and electricity supplier', 'text'],
+      ['energyCost', 'Gas and electricity cost (a month)', 'money'],
       ['energyEnd', 'Energy deal ends', 'date'],
-      ['councilBand', 'Council tax band', 'sel', ['', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']]
+      ['phone', 'Phone provider', 'text'],
+      ['phoneCost', 'Phone cost (a month)', 'money'],
+      ['phoneEnd', 'Phone contract ends', 'date'],
+      ['bband', 'Broadband provider', 'text'],
+      ['bbandCost', 'Broadband cost (a month)', 'money'],
+      ['bbandEnd', 'Broadband contract ends', 'date']
     ]
   ],
   [
@@ -94,6 +108,8 @@ function homeEvents() {
   add('dealEnd', homeV(h, 'dealEnd'), 'Mortgage deal ends', 4);
   add('insRenewal', homeV(h, 'insRenewal'), 'Home insurance renewal', 2);
   add('energyEnd', homeV(h, 'energyEnd'), 'Energy deal ends', 2);
+  add('phoneEnd', homeV(h, 'phoneEnd'), 'Phone contract ends', 2);
+  add('bbandEnd', homeV(h, 'bbandEnd'), 'Broadband contract ends', 2);
   add('boilerDue', homeV(h, 'boilerDue'), 'Boiler service due', 2);
   add('eicrDue', homeV(h, 'eicrDue'), 'Electrical check due', 2);
   expItems(h, 'home').forEach(function (i) {
@@ -169,13 +185,34 @@ function homeWrite(d) {
   renderNav();
   renderSide();
 }
-var HOME_DUE = { dealEnd: 1, ercEnd: 1, termEnd: 1, insRenewal: 1, energyEnd: 1, boilerDue: 1, eicrDue: 1 };
+var HOME_DUE = {
+  dealEnd: 1,
+  ercEnd: 1,
+  termEnd: 1,
+  insRenewal: 1,
+  energyEnd: 1,
+  phoneEnd: 1,
+  bbandEnd: 1,
+  boilerDue: 1,
+  eicrDue: 1
+};
 /* what each section can take, and the suggested next step when one of its dates is close or past */
 var HOME_ADD = {
   'Your home': ['other'],
+  'About your home': ['other'],
   'Mortgage': ['mortgage'],
-  'Insurance and bills': ['insurance', 'energy'],
+  'Insurance and bills': ['insurance'],
+  'Gas / Electricity and Phone, Broadband': ['energy', 'phone', 'broadband'],
   'Safety and upkeep': ['boiler', 'eicr']
+};
+/* each section has its own colour (light), so the page is easy to tell apart at a glance */
+var HOME_COL = {
+  'About your home': 'hc1',
+  'Mortgage': 'hc2',
+  'Insurance and bills': 'hc3',
+  'Gas / Electricity and Phone, Broadband': 'hc6',
+  'Safety and upkeep': 'hc4',
+  'Receipts and expenses': 'hc5'
 };
 var HOME_SUG = {
   dealEnd: [
@@ -199,6 +236,20 @@ var HOME_SUG = {
     'Compare energy deals now, or you may be moved to a more expensive rate.',
     'You may now be on a more expensive rate. Compare deals and switch.'
   ],
+  phoneEnd: [
+    'Phone contract',
+    'ends',
+    'ended',
+    'Check for a cheaper deal, or ask for a better price, before it ends.',
+    'You may now be paying more than you need to. Check for a cheaper deal.'
+  ],
+  bbandEnd: [
+    'Broadband contract',
+    'ends',
+    'ended',
+    'Check for a cheaper deal, or ask for a better price, before it ends.',
+    'You may now be paying more than you need to. Check for a cheaper deal.'
+  ],
   boilerDue: [
     'Boiler service',
     'is due',
@@ -217,7 +268,8 @@ var HOME_SUG = {
 function homeSuggest(h, title) {
   var keys = {
     'Mortgage': ['dealEnd'],
-    'Insurance and bills': ['insRenewal', 'energyEnd'],
+    'Insurance and bills': ['insRenewal'],
+    'Gas / Electricity and Phone, Broadband': ['energyEnd', 'phoneEnd', 'bbandEnd'],
     'Safety and upkeep': ['boilerDue', 'eicrDue']
   }[title];
   return (keys || [])
@@ -302,13 +354,16 @@ function homeCard(pg) {
       }, 0);
   var card = function (t, body, extra) {
     return (
-      '<section class="hcard"><div class="hcardhd"><h3>' +
+      '<section class="hcard hc ' +
+      (HOME_COL[t] || 'hc1') +
+      '"><div class="hcardhd"><h3>' +
       esc(t) +
       '</h3>' +
       (extra || '') +
       '</div>' +
       homeSuggest(h, t) +
       body +
+      (HOME_ADD[t] ? secDocs('__home', HOME_ADD[t], h) : '') +
       '</section>'
     );
   };
@@ -372,6 +427,8 @@ function homeCard(pg) {
     chip(homeV(h, 'insRenewal'), 'Insurance renewal') +
     chip(homeV(h, 'boilerDue'), 'Boiler service') +
     chip(homeV(h, 'energyEnd'), 'Energy deal ends') +
+    chip(homeV(h, 'phoneEnd'), 'Phone contract ends') +
+    chip(homeV(h, 'bbandEnd'), 'Broadband contract ends') +
     '</div>' +
     advBox(homeV(h, 'dealEnd'), 'Mortgage deal on your home') +
     '</section>' +
@@ -379,35 +436,6 @@ function homeCard(pg) {
     HOME_F.map(function (g) {
       return card(g[0] === 'Your home' ? 'About your home' : g[0], homeRows(h, g), addBtn(g[0]));
     }).join('') +
-    card(
-      'Documents',
-      (h.files || []).length
-        ? '<p class="muted" style="margin:0 0 6px;font-size:13px">' +
-            (h.files || []).length +
-            ' document' +
-            ((h.files || []).length === 1 ? '' : 's') +
-            ' saved in your ' +
-            esc((window.CD_files && window.CD_files.where && window.CD_files.where()) || 'file storage') +
-            '</p>' +
-            (h.files || [])
-              .slice(-3)
-              .reverse()
-              .map(function (f) {
-                return (
-                  '<div class="hrow"><span><a class="doclink" href="' +
-                  esc(f.url) +
-                  '" target="_blank" rel="noopener">' +
-                  esc(f.name) +
-                  '</a></span></div>'
-                );
-              })
-              .join('')
-        : '<p class="muted" style="margin:0">Insurance, boiler and electrical certificates and your mortgage papers. Upload them here and we read the date and remind you.</p>',
-      '<button type="button" class="btn sm" data-dsopen="__home">' +
-        ((h.files || []).length ? 'Open all' : 'Add document') +
-        '</button>'
-    ) +
-    budCard() +
     card(
       'Receipts and expenses',
       expBody,

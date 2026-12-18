@@ -767,14 +767,14 @@ function runBudget() {
         '</b><small>a month</small></div><div><span>Going out</span><b>' +
         gbp(out) +
         '</b><small>a month</small></div><div class="budleft ' +
-        (left < 0 ? 'neg' : 'pos') +
+        (inc > 0 ? (left < 0 ? 'neg' : 'pos') : 'none') +
         '"><span>' +
-        (left < 0 ? 'Short' : 'Left over') +
+        (inc > 0 && left < 0 ? 'Short' : 'Left over') +
         '</span><b>' +
-        gbp(Math.abs(left)) +
-        '</b><small>a month · ' +
-        gbp(Math.abs(left) * 12) +
-        ' a year</small></div></div><table class="budtab"><thead><tr><th>Where it goes</th><th>A month</th><th>A year</th><th></th></tr></thead><tbody>' +
+        (inc > 0 ? gbp(Math.abs(left)) : '—') +
+        '</b><small>' +
+        (inc > 0 ? 'a month · ' + gbp(Math.abs(left) * 12) + ' a year' : 'put in what comes in') +
+        '</small></div></div><table class="budtab"><thead><tr><th>Where it goes</th><th>A month</th><th>A year</th><th></th></tr></thead><tbody>' +
         BUD.groups
           .slice(1)
           .map(function (q) {
@@ -795,56 +795,61 @@ function runBudget() {
         (left < 0
           ? '<p class="budnote">More goes out than comes in. Look at the biggest group above first.</p>'
           : '');
-  /* the printout: every line that has an amount */
+  /* the printout: a clear title, three boxes with the totals, then each group's lines in a table (nothing is printed as zeros when nothing is entered) */
   var ps = $('#printsum');
   if (ps)
     ps.innerHTML =
-      '<h2>MySimpleDesk: Household budget planner</h2><p>Worked out on ' +
+      '<div class="pbhead"><span class="pbbrand">MySimpleDesk</span><h2>Household budget planner</h2><p>Worked out on ' +
       new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) +
-      '. A planning guide only.</p><p><b>Money coming in:</b> ' +
-      gbp(inc) +
-      ' a month · <b>Going out:</b> ' +
-      gbp(out) +
-      ' a month · <b>' +
-      (left < 0 ? 'Short' : 'Left over') +
-      ':</b> ' +
-      gbp(Math.abs(left)) +
-      ' a month (' +
-      gbp(Math.abs(left) * 12) +
-      ' a year)</p>' +
-      BUD.groups
-        .map(function (q) {
-          var rows = lines.filter(function (l) {
-            return l.g === q[0] && l.a > 0;
-          });
-          return rows.length
-            ? '<h3>' +
-                esc(q[1]) +
-                ' · ' +
-                gbp(g[q[0]]) +
-                ' a month</h3><table>' +
-                rows
-                  .map(function (l) {
-                    var f = BUD.freq.filter(function (x) {
-                      return x[0] === l.f;
-                    })[0];
-                    return (
-                      '<tr><td>' +
-                      esc(l.l) +
-                      '</td><td>' +
-                      gbp(l.a) +
-                      ' ' +
-                      esc(f ? f[1].toLowerCase() : '') +
-                      '</td><td>' +
-                      gbp(budMonthly(l.a, l.f)) +
-                      ' a month</td></tr>'
-                    );
-                  })
-                  .join('') +
-                '</table>'
-            : '';
-        })
-        .join('');
+      '. A planning guide only.</p></div>' +
+      (!any
+        ? '<p class="pbnone">No figures have been entered yet.</p>'
+        : '<div class="pbsum"><div><span>Money coming in</span><b>' +
+          gbp(inc) +
+          '</b><small>a month</small></div><div><span>Going out</span><b>' +
+          gbp(out) +
+          '</b><small>a month</small></div><div class="' +
+          (left < 0 ? 'neg' : 'pos') +
+          '"><span>' +
+          (left < 0 ? 'Short' : 'Left over') +
+          '</span><b>' +
+          gbp(Math.abs(left)) +
+          '</b><small>a month · ' +
+          gbp(Math.abs(left) * 12) +
+          ' a year</small></div></div>' +
+          BUD.groups
+            .map(function (q) {
+              var rows = lines.filter(function (l) {
+                return l.g === q[0] && l.a > 0;
+              });
+              return rows.length
+                ? '<section class="pbgrp"><h3><span>' +
+                    esc(q[1]) +
+                    '</span><span>' +
+                    gbp(g[q[0]]) +
+                    ' a month</span></h3><table><thead><tr><th>What</th><th>Amount</th><th>A month</th></tr></thead><tbody>' +
+                    rows
+                      .map(function (l) {
+                        var f = BUD.freq.filter(function (x) {
+                          return x[0] === l.f;
+                        })[0];
+                        return (
+                          '<tr><td>' +
+                          esc(l.l) +
+                          '</td><td>' +
+                          gbp(l.a) +
+                          ' <small>' +
+                          esc(f ? f[1].toLowerCase() : '') +
+                          '</small></td><td>' +
+                          gbp(budMonthly(l.a, l.f)) +
+                          '</td></tr>'
+                        );
+                      })
+                      .join('') +
+                    '</tbody></table></section>'
+                : '';
+            })
+            .join(''));
   /* only if the visitor ticked the box, the figures are kept in this browser */
   try {
     if ($('#budkeep') && $('#budkeep').checked)

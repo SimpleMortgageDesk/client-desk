@@ -93,7 +93,10 @@ function renderNav() {
     }).length;
   if (!T.tenancyMode && !mgNav)
     items.unshift(['assets', 'My Properties and Cars'], ['myrecords', 'My Records and Receipts']);
+  /* the Budget planner is a tool in the left menu for everyone */
+  items.push(['budget', 'Budget planner']);
   var tools = {
+    budget: 1,
     assets: T.tenancyMode ? 0 : 1,
     myrecords: T.tenancyMode ? 0 : 1,
     logout: 1,
@@ -171,7 +174,7 @@ function renderNav() {
   /* landlords: To do, Reminders, My Properties and Cars, then My Records and Receipts */
   if (T.tenancyMode) {
     items = items.concat([['myrecords', 'My Records and Receipts']]);
-    var LRK = { todo: 0, reminders: 1, tasks: 2, assets: 3, myrecords: 4 };
+    var LRK = { todo: 0, reminders: 1, tasks: 2, assets: 3, myrecords: 4, budget: 9 };
     items = items
       .map(function (i, ix) {
         return { i: i, r: i[0] in LRK ? LRK[i[0]] : 5, ix: ix };
@@ -1123,6 +1126,7 @@ function tabTip(v) {
       bookappt: 'Book an appointment.',
       myrecords: 'Receipts and records you photograph or upload, each with a name, kept in your own storage.',
       sharediary: 'Let people see when you are free and book a time with you.',
+      budget: 'Plan what comes in and goes out each month, and see what is left over.',
       readdoc: 'Read a document or a photo of one on this device.',
       acctset: 'Your details, business settings and security.',
       logout: 'Sign out of this device.'

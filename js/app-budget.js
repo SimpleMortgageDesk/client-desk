@@ -36,15 +36,51 @@ var BUD_DEFAULT = [
   ['debt', 'Loans and credit cards'],
   ['debt', 'Savings']
 ];
-var budTimer = 0;
-/* the lines for this home: what was saved, or the starting list (with the mortgage payment filled in from the home's details) */
+var budTimer = 0,
+  budData = null;
+/* the figures that come from the residential home: which budget line takes which figure, and how often it is paid */
+var BUD_SRC = {
+  'Mortgage or rent': 'pay',
+  'Council tax': 'council',
+  'Home insurance': 'ins',
+  'Gas and electricity': 'energy',
+  'Broadband and phone': 'comms'
+};
+function budSource(src) {
+  var h = HOME || {},
+    n = function (k) {
+      return +h[k] > 0 ? +h[k] : 0;
+    };
+  if (src === 'pay') return n('payment') ? { a: n('payment'), f: 'm' } : null;
+  if (src === 'council') return n('councilTax') ? { a: n('councilTax'), f: 'y' } : null;
+  if (src === 'ins') return n('insCost') ? { a: n('insCost'), f: 'y' } : null;
+  if (src === 'energy') return n('energyCost') ? { a: n('energyCost'), f: 'm' } : null;
+  if (src === 'comms')
+    return n('phoneCost') + n('bbandCost') ? { a: n('phoneCost') + n('bbandCost'), f: 'm' } : null;
+  return null;
+}
+/* the lines for this home: what was saved, or the starting list; lines that match a figure on the home page are filled in from it until the person changes them */
 function budLines() {
-  var b = HOME && HOME.budget;
-  if (b && b.lines && b.lines.length) return b.lines;
-  return BUD_DEFAULT.map(function (x, i) {
-    var pay = x[1] === 'Mortgage or rent' && HOME && +HOME.payment > 0 ? +HOME.payment : '';
-    return { id: 'b' + i, g: x[0], l: x[1], a: pay, f: 'm' };
+  var b = budData || (HOME && HOME.budget),
+    lines =
+      b && b.lines && b.lines.length
+        ? JSON.parse(JSON.stringify(b.lines))
+        : BUD_DEFAULT.map(function (x, i) {
+            return { id: 'b' + i, g: x[0], l: x[1], a: '', f: 'm' };
+          });
+  lines.forEach(function (l) {
+    if (!l.src && BUD_SRC[l.l]) l.src = BUD_SRC[l.l];
+    var s = l.src ? budSource(l.src) : null;
+    if (s && (l.auto || l.a === '' || l.a == null)) {
+      l.a = s.a;
+      l.f = s.f;
+      l.auto = true;
+    } else if (l.auto && !s) {
+      l.a = '';
+      l.auto = false;
+    }
   });
+  return lines;
 }
 function budMonthly(l) {
   var f = BUD_FREQ.filter(function (x) {
@@ -70,52 +106,22 @@ function budMoney(n) {
     Math.abs(n).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
   );
 }
-/* the card on the home page */
-function budCard() {
-  var set = !!(
-      HOME &&
-      HOME.budget &&
-      (HOME.budget.lines || []).some(function (l) {
-        return +l.a > 0;
-      })
-    ),
-    t = budTotals(budLines()),
-    body = set
-      ? '<div class="hrow"><span>Money coming in</span><b>' +
-        esc(budMoney(t.inc)) +
-        ' a month</b></div><div class="hrow"><span>Going out</span><b>' +
-        esc(budMoney(t.out)) +
-        ' a month</b></div><div class="hrow"><span>' +
-        (t.left < 0 ? 'Short each month' : 'Left over each month') +
-        '</span><b class="budleft ' +
-        (t.left < 0 ? 'neg' : 'pos') +
-        '">' +
-        esc(budMoney(Math.abs(t.left))) +
-        '</b></div>'
-      : '<p class="muted" style="margin:0">Plan what comes in and what goes out each month, and see what is left over. Your mortgage payment is filled in for you.</p>';
-  return (
-    '<section class="hcard"><div class="hcardhd"><h3>Budget planner</h3><button type="button" class="btn sm" data-budopen="1">' +
-    (set ? 'Open' : 'Plan my budget') +
-    '</button></div>' +
-    body +
-    '</section>'
-  );
-}
 function budSummary(t) {
+  var none = !(t.inc > 0);
   return (
     '<div class="budsum"><div><span>Money coming in</span><b>' +
     esc(budMoney(t.inc)) +
     '</b><small>a month</small></div><div><span>Going out</span><b>' +
     esc(budMoney(t.out)) +
     '</b><small>a month</small></div><div class="budleft ' +
-    (t.left < 0 ? 'neg' : 'pos') +
+    (none ? 'none' : t.left < 0 ? 'neg' : 'pos') +
     '"><span>' +
-    (t.left < 0 ? 'Short' : 'Left over') +
+    (none ? 'Left over' : t.left < 0 ? 'Short' : 'Left over') +
     '</span><b>' +
-    esc(budMoney(Math.abs(t.left))) +
-    '</b><small>a month · ' +
-    esc(budMoney(Math.abs(t.left) * 12)) +
-    ' a year</small></div></div>'
+    (none ? '—' : esc(budMoney(Math.abs(t.left)))) +
+    '</b><small>' +
+    (none ? 'put in what comes in' : 'a month · ' + esc(budMoney(Math.abs(t.left) * 12)) + ' a year') +
+    '</small></div></div>'
   );
 }
 function budRow(l) {
@@ -130,8 +136,10 @@ function budRow(l) {
     BUD_FREQ.map(function (f) {
       return '<option value="' + f[0] + '"' + (l.f === f[0] ? ' selected' : '') + '>' + f[1] + '</option>';
     }).join('') +
-    '</select><span class="budm" aria-label="A month">' +
+    '</select><span class="budm" aria-label="A month"><span class="bv">' +
     (+l.a > 0 ? esc(budMoney(budMonthly(l))) : '') +
+    '</span>' +
+    (l.auto ? '<small class="budsrc">from My home</small>' : '') +
     '</span><button type="button" class="btn ghost sm" data-bdel="' +
     esc(l.id) +
     '" aria-label="Remove ' +
@@ -178,8 +186,12 @@ function budDraw() {
 function budSave() {
   clearTimeout(budTimer);
   budTimer = setTimeout(function () {
-    if (!HOME || !budDraft) return;
-    homeWrite(Object.assign({}, HOME, { budget: { lines: budDraft, at: Date.now() } }));
+    if (!budDraft) return;
+    budData = { lines: budDraft, at: Date.now() };
+    if (typeof setCol !== 'undefined' && setCol)
+      write('set-budget', function () {
+        return setCol.doc('budget').set(budData);
+      });
     var s = $('#budSaved');
     if (s) s.textContent = 'Saved';
   }, 500);
@@ -196,63 +208,88 @@ function budRefresh() {
     if (x) x.textContent = budMoney(t.g[k]) + ' a month';
   });
   budDraft.forEach(function (l) {
-    var r = document.querySelector('#budOv [data-bid="' + l.id + '"] .budm');
+    var r = document.querySelector('#budOv [data-bid="' + l.id + '"] .budm .bv'),
+      sr = document.querySelector('#budOv [data-bid="' + l.id + '"] .budsrc');
     if (r) r.textContent = +l.a > 0 ? budMoney(budMonthly(l)) : '';
+    if (sr && !l.auto) sr.remove();
   });
 }
 function budOpen() {
-  if (!HOME || !HOME.addr1) return;
   budDraft = JSON.parse(JSON.stringify(budLines()));
   budDraw();
 }
 function budPrint() {
   var t = budTotals(budDraft),
-    rows = BUD_GROUPS.map(function (g) {
+    st = 'style="',
+    box = function (l, v, sm, c) {
       return (
-        '<h3>' +
-        esc(g[1]) +
-        ' · ' +
-        esc(budMoney(t.g[g[0]])) +
-        ' a month</h3><table style="width:100%;border-collapse:collapse">' +
-        budDraft
-          .filter(function (l) {
-            return l.g === g[0] && +l.a > 0;
-          })
-          .map(function (l) {
-            var f = BUD_FREQ.filter(function (x) {
-              return x[0] === l.f;
-            })[0];
-            return (
-              '<tr><td style="padding:3px 0">' +
-              esc(l.l) +
-              '</td><td style="text-align:right">' +
-              esc(budMoney(l.a)) +
-              ' ' +
-              esc(f ? f[1].toLowerCase() : '') +
-              '</td><td style="text-align:right">' +
-              esc(budMoney(budMonthly(l))) +
-              ' a month</td></tr>'
-            );
-          })
-          .join('') +
-        '</table>'
+        '<div style="border:1.5px solid ' +
+        (c === 'neg' ? '#C62828' : '#bbb') +
+        ';' +
+        (c === 'neg' ? 'background:#FDECEA;' : '') +
+        'border-radius:10px;padding:12px 14px"><div style="font-size:13px;color:#555">' +
+        l +
+        '</div><div style="font-size:24px;font-weight:700;margin:2px 0;color:' +
+        (c === 'neg' ? '#A3261F' : c === 'pos' ? '#1b7a46' : '#1b2a35') +
+        '">' +
+        esc(v) +
+        '</div><div style="font-size:12px;color:#555">' +
+        sm +
+        '</div></div>'
       );
+    },
+    groups = BUD_GROUPS.map(function (g) {
+      var rows = budDraft.filter(function (l) {
+        return l.g === g[0] && +l.a > 0;
+      });
+      return rows.length
+        ? '<section style="margin:0 0 22px;break-inside:avoid"><h3 style="display:flex;justify-content:space-between;align-items:baseline;font-size:17px;margin:0 0 6px;padding:6px 0;border-bottom:2px solid #0A6B50"><span>' +
+            esc(g[1]) +
+            '</span><span>' +
+            esc(budMoney(t.g[g[0]])) +
+            ' a month</span></h3><table style="width:100%;border-collapse:collapse;font-size:15px"><thead><tr><th style="text-align:left;font-size:12px;text-transform:uppercase;color:#666;padding:6px 8px;border-bottom:1px solid #ccc">What</th><th style="text-align:right;font-size:12px;text-transform:uppercase;color:#666;padding:6px 8px;border-bottom:1px solid #ccc">Amount</th><th style="text-align:right;font-size:12px;text-transform:uppercase;color:#666;padding:6px 8px;border-bottom:1px solid #ccc">A month</th></tr></thead><tbody>' +
+            rows
+              .map(function (l) {
+                var f = BUD_FREQ.filter(function (x) {
+                  return x[0] === l.f;
+                })[0];
+                return (
+                  '<tr><td style="padding:8px;border-bottom:1px solid #e3e3e3">' +
+                  esc(l.l) +
+                  '</td><td style="padding:8px;border-bottom:1px solid #e3e3e3;text-align:right">' +
+                  esc(budMoney(l.a)) +
+                  ' <small style="color:#666">' +
+                  esc(f ? f[1].toLowerCase() : '') +
+                  '</small></td><td style="padding:8px;border-bottom:1px solid #e3e3e3;text-align:right;font-weight:700">' +
+                  esc(budMoney(budMonthly(l))) +
+                  '</td></tr>'
+                );
+              })
+              .join('') +
+            '</tbody></table></section>'
+        : '';
     }).join('');
   printHtml(
-    '<div style="font:14px system-ui,sans-serif;max-width:720px;margin:0 auto"><h1 style="font-size:22px">Budget planner · ' +
+    '<div ' +
+      st +
+      'font:15px/1.5 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:14mm 10mm;color:#1b2a35;background:#fff"><div style="border-bottom:3px solid #0A6B50;padding-bottom:10px;margin-bottom:18px"><div style="font-size:13px;font-weight:700;color:#0A6B50">MySimpleDesk</div><h1 style="font-size:28px;margin:2px 0">Budget planner · ' +
       esc(String((HOME && HOME.addr1) || '').split(/[\n,]/)[0]) +
-      '</h1><p><b>Money coming in:</b> ' +
-      esc(budMoney(t.inc)) +
-      ' a month<br><b>Going out:</b> ' +
-      esc(budMoney(t.out)) +
-      ' a month<br><b>' +
-      (t.left < 0 ? 'Short' : 'Left over') +
-      ':</b> ' +
-      esc(budMoney(Math.abs(t.left))) +
-      ' a month (' +
-      esc(budMoney(Math.abs(t.left) * 12)) +
-      ' a year)</p>' +
-      rows +
+      '</h1><div style="font-size:13px;color:#555">Printed on ' +
+      esc(new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })) +
+      '. A planning guide only.</div></div>' +
+      (groups
+        ? '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 22px">' +
+          box('Money coming in', budMoney(t.inc), 'a month') +
+          box('Going out', budMoney(t.out), 'a month') +
+          box(
+            t.left < 0 ? 'Short' : 'Left over',
+            budMoney(Math.abs(t.left)),
+            'a month · ' + esc(budMoney(Math.abs(t.left) * 12)) + ' a year',
+            t.left < 0 ? 'neg' : 'pos'
+          ) +
+          '</div>' +
+          groups
+        : '<p style="font-size:16px;color:#555;margin:30px 0">No figures have been entered yet.</p>') +
       '</div>'
   );
 }
@@ -297,6 +334,7 @@ document.addEventListener('input', function (e) {
   if (!l) return;
   var k = el.getAttribute('data-bf');
   l[k] = k === 'a' ? (el.value === '' ? '' : Math.max(0, +el.value)) : el.value;
+  if (k === 'a') l.auto = false;
   budRefresh();
   budSave();
 });
@@ -308,6 +346,7 @@ document.addEventListener('change', function (e) {
       })[0];
     if (l) {
       l.f = e.target.value;
+      l.auto = false;
       budRefresh();
       budSave();
     }

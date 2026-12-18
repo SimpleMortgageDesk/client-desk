@@ -27,7 +27,8 @@ for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:390
  ok(L+'after a reload the figures are still there',await p.evaluate(()=>[...document.querySelectorAll('#budget .budrow')].some(r=>r.querySelector('.budl').value==='Take-home pay'&&r.querySelector('.buda').value==='2400')&&document.getElementById('budkeep').checked));
  await p.evaluate(()=>document.querySelector('[data-breset]').click());await p.waitForTimeout(300);
  ok(L+'Start again clears the figures and what was kept',await p.evaluate(()=>localStorage.getItem(BUD.key)===null&&![...document.querySelectorAll('#budget .buda')].some(a=>a.value!=='')));
- ok(L+'the print summary lists the lines',await p.evaluate(()=>{const a=[...document.querySelectorAll('#budget .budrow')].find(r=>r.querySelector('.budl').value==='Take-home pay').querySelector('.buda');a.value='1000';a.dispatchEvent(new Event('input',{bubbles:true}));return /Take-home pay/.test(document.getElementById('printsum').innerText)}));
+ ok(L+'with nothing entered the printout says so instead of printing zeros',await p.evaluate(()=>/No figures have been entered yet/.test(document.getElementById('printsum').innerText)&&!document.querySelector('#printsum .pbsum')));
+ ok(L+'the print summary lists the lines',await p.evaluate(()=>{const a=[...document.querySelectorAll('#budget .budrow')].find(r=>r.querySelector('.budl').value==='Take-home pay').querySelector('.buda');a.value='1000';a.dispatchEvent(new Event('input',{bubbles:true}));return /Take-home pay/.test(document.getElementById('printsum').innerText)&&!!document.querySelector('#printsum .pbsum')&&!!document.querySelector('#printsum .pbgrp table')}));
  ok(L+'no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  ok(L+'nothing was sent anywhere',posts.length===0,posts.join('|'));
  ok(L+'no script errors',er.length===0,er.join('|'));await ctx.close()}

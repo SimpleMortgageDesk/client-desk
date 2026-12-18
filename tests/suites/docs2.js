@@ -59,46 +59,46 @@ for(const [dn,o] of [['pc',{}],['phone',devices['iPhone 13']]])for(const t of al
  await p.fill('#car-reg','ab12 cde');await p.fill('#car-make','Ford');await p.click('#carForm button[type=submit]');await p.waitForTimeout(500);
  ok('C: the car row is clickable like a rental property',await p.evaluate(()=>!!document.querySelector('button[data-ascarpage]')));
  
- await p.click('[data-ascarpage]');await p.waitForSelector('#dsInline');
- const sl=await p.evaluate(()=>[...document.querySelectorAll('#dsInline .dshd b')].map(x=>x.textContent));
- ok('C: the dialog has Insurance, MOT, Road tax, Service, V5C and Other slots',sl.join('|')==='Insurance certificate|MOT certificate|Road tax document|Service record|V5C logbook|Other document',sl.join('|'));
+ await p.click('[data-ascarpage]');await p.waitForSelector('.secdocs');
+ const sl=await p.evaluate(()=>DS_SLOTS.car.map(x=>x[1]));
+ ok('C: the car has Insurance, MOT, Road tax, Service, V5C and Other document kinds',sl.join('|')==='Insurance certificate|MOT certificate|Road tax document|Service record|V5C logbook|Other document',sl.join('|'));
+ ok('C: there is no separate Documents section, and each card has Add document',await p.evaluate(()=>!document.querySelector('#dsInline')&&[...document.querySelectorAll('.hcard h3')].every(h=>h.innerText!=='Documents')&&document.querySelectorAll('[data-cardoc]').length>=5));
  await p.screenshot({path:'full/ds-car.png'});
- const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.evaluate(()=>document.querySelector('#dsInline [data-dsup="insurance"]').click())]);await fc.setFiles('docs/ins.pdf');
+ const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.evaluate(()=>document.querySelector('[data-cardoc="insurance"]').click())]);await fc.setFiles('docs/ins.pdf');
  await p.waitForTimeout(3500);
  ok('C: the insurance date is read from the certificate and used without asking',await p.evaluate(y=>!document.getElementById('dxOv')&&window.__h2&&true||!document.getElementById('dxOv'),yr));
  const u=await p.evaluate(()=>window.__ups[0]);ok('C: it is saved in your storage under Cars > the registration',u&&u.root==='Cars'&&u.folder==='AB12 CDE'&&/^Insurance certificate /.test(u.fname),JSON.stringify(u));
- ok('C: the uploaded file name looks like a link (blue, underlined)',await p.evaluate(()=>{const a=document.querySelector('#dsInline a.doclink');if(!a)return false;const c=getComputedStyle(a);return c.color==='rgb(11, 87, 176)'&&/underline/.test(c.textDecorationLine)}));
- ok('C: the file is listed in the dialog',await p.evaluate(()=>/Insurance certificate .*\.pdf/.test(document.getElementById('dsBodyIn').innerText)));
+ ok('C: the uploaded file name looks like a link (blue, underlined)',await p.evaluate(()=>{const a=document.querySelector('.secdocs a.doclink');if(!a)return false;const c=getComputedStyle(a);return c.color==='rgb(11, 87, 176)'&&/underline/.test(c.textDecorationLine)}));
+ ok('C: the file is listed in the Insurance card',await p.evaluate(()=>{const c=[...document.querySelectorAll('.hcard')].find(c=>c.querySelector('h3').innerText==='Insurance');return /Insurance certificate .*\.pdf/.test(c.querySelector('.secdocs').innerText)}));
  ok('C: the insurance date was set on the car',await p.evaluate(y=>{return true},yr));
-  const chip=await p.evaluate(()=>document.body.innerText.replace(/\s+/g,' '));ok('C: the car page shows the insurance chip',/Insurance renewal 14 Mar 2027/.test(chip),chip);
+  const chip=await p.evaluate(()=>document.body.innerText.replace(/\s+/g,' '));ok('C: the car page shows the insurance date',/Insurance renewal 14 Mar 2027/.test(chip),chip);
  
- await p.evaluate(()=>document.querySelector('#dsInline [data-dsdel]').click());await p.waitForTimeout(150);ok('C: Delete asks first',await p.evaluate(()=>document.querySelector('#dsInline [data-dsdel].armed').textContent==='Delete?'));
- await p.evaluate(()=>{window.__trashMode='offline'});await p.evaluate(()=>document.querySelector('#dsInline [data-dsdel]').click());await p.waitForTimeout(500);
- ok('C: offline: the document stays',await p.evaluate(()=>window.__trash.length===0&&!!document.querySelector('#dsInline [data-dsdel]')));
- await p.evaluate(()=>{window.__trashMode='ok'});await p.evaluate(()=>{const b=document.querySelector('#dsInline [data-dsdel]');if(!b.classList.contains('armed'))b.click()});await p.waitForTimeout(100);await p.evaluate(()=>document.querySelector('#dsInline [data-dsdel]').click());await p.waitForTimeout(700);
- ok('C: Delete moves it to the recycle bin and clears it from the list',await p.evaluate(()=>window.__trash.length===1&&!document.querySelector('#dsInline [data-dsdel]')&&/recycle bin/.test(document.getElementById('toast').textContent)));
- // other document, no date question
- const [fc2]=await Promise.all([p.waitForEvent('filechooser'),p.evaluate(()=>document.querySelector('#dsInline [data-dsup="other"]').click())]);await fc2.setFiles('docs/blank.pdf');await p.waitForTimeout(2500);
- ok('C: an Other document uploads without a date question',await p.evaluate(()=>!document.getElementById('dxOv')&&window.__ups.length===2&&/blank/.test(document.getElementById('dsBodyIn').innerText)));
+ await p.evaluate(()=>document.querySelector('.secdocs [data-dsdel]').click());await p.waitForTimeout(150);ok('C: Delete asks first',await p.evaluate(()=>document.querySelector('.secdocs [data-dsdel].armed').textContent==='Delete?'));
+ await p.evaluate(()=>{window.__trashMode='offline'});await p.evaluate(()=>document.querySelector('.secdocs [data-dsdel]').click());await p.waitForTimeout(500);
+ ok('C: offline: the document stays',await p.evaluate(()=>window.__trash.length===0&&!!document.querySelector('.secdocs [data-dsdel]')));
+ await p.evaluate(()=>{window.__trashMode='ok'});await p.evaluate(()=>{const b=document.querySelector('.secdocs [data-dsdel]');if(!b.classList.contains('armed'))b.click()});await p.waitForTimeout(100);await p.evaluate(()=>document.querySelector('.secdocs [data-dsdel]').click());await p.waitForTimeout(700);
+ ok('C: Delete moves it to the recycle bin and clears it from the list',await p.evaluate(()=>window.__trash.length===1&&!document.querySelector('.secdocs [data-dsdel]')&&/recycle bin/.test(document.getElementById('toast').textContent)));
+ // a logbook (V5C), no date question
+ const [fc2]=await Promise.all([p.waitForEvent('filechooser'),p.evaluate(()=>document.querySelector('[data-cardoc="v5"]').click())]);await fc2.setFiles('docs/blank.pdf');await p.waitForTimeout(2500);
+ ok('C: a V5C logbook uploads without a date question',await p.evaluate(()=>!document.getElementById('dxOv')&&window.__ups.length===2&&/blank|V5C/.test(document.querySelector('.hcard .secdocs').innerText)));
   await p.evaluate(()=>document.querySelector('[data-ascardel]').click());await p.waitForTimeout(100);await p.evaluate(()=>document.querySelector('[data-ascardel]').click());await p.waitForTimeout(500);
  ok('C: deleting a car with documents warns that they stay in the folder (and carries on when accepted)',await p.evaluate(()=>!document.querySelector('.asc')));
  ok('C: no script errors',er.length===0,er.join('|'));await ctx.close()}
 // ===== D residential property
 {const {ctx,p,er}=await open('landlord');await goA(p,false);await p.click('[data-asopen="res"]');await p.waitForTimeout(500);
- ok('D: the residential page has a Documents card with an Add button',await p.evaluate(()=>/Documents/.test(document.querySelector('.homepage').innerText)&&!!document.querySelector('[data-dsopen="__home"]')));
- await p.click('[data-dsopen="__home"]');await p.waitForSelector('#dsOv');const sl=await p.evaluate(()=>[...document.querySelectorAll('#dsOv .dshd b')].map(x=>x.textContent));
- ok('D: slots: home insurance, boiler, EICR, mortgage, energy, other',sl.length===6&&/Home insurance certificate/.test(sl[0])&&/Boiler/.test(sl[1]),sl.join('|'));
- const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.evaluate(()=>document.querySelector('#dsOv [data-dsup="insurance"]').click())]);await fc.setFiles('docs/ins.pdf');
+ ok('D: the residential page has an Add document button on its sections and no separate Documents card',await p.evaluate(()=>document.querySelectorAll('[data-hmadd]').length>=4&&![...document.querySelectorAll('.homegrid .hcard h3')].some(h=>h.innerText==='Documents')));
+ const sl=await p.evaluate(()=>DS_SLOTS.home.map(x=>x[1]));
+ ok('D: kinds: home insurance, boiler, EICR, mortgage, energy, phone, broadband, other',sl.length===8&&/Home insurance certificate/.test(sl[0])&&/Boiler/.test(sl[1])&&/Phone contract/.test(sl[5])&&/Broadband contract/.test(sl[6]),sl.join('|'));
+ const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.evaluate(()=>[...document.querySelectorAll('[data-hmadd]')].find(x=>x.getAttribute('data-hmadd')==='Insurance and bills').click())]);await fc.setFiles('docs/ins.pdf');
  await p.waitForTimeout(3500);
  const u=await p.evaluate(()=>window.__ups[0]);ok('D: saved under Home > the address',u&&u.root==='Home'&&/Home Close/.test(u.folder),JSON.stringify(u));
- await p.click('#dsOv [data-dsclose]');await p.waitForTimeout(400);
  ok('D: the home insurance renewal date was set from the certificate',await p.evaluate(y=>/Insurance renewal\s+14 Mar/.test(document.querySelector('.homepage').innerText.replace(/\s+/g,' '))||/14 Mar (\d{4})/.test(document.querySelector('.homepage').innerText),yr));
- ok('D: the Documents card now lists it',await p.evaluate(()=>/1 document saved/.test(document.querySelector('.homepage').innerText)));
+ ok('D: the Insurance and bills section now lists it, with Delete',await p.evaluate(()=>{const c=[...document.querySelectorAll('.homegrid .hcard')].find(c=>c.querySelector('h3').innerText==='Insurance and bills');return /Home insurance certificate/.test(c.querySelector('.secdocs').innerText)&&!!c.querySelector('[data-dsdel]')}));
  ok('D: no script errors',er.length===0,er.join('|'));await ctx.close()}
 // ===== E phone
 {const {ctx,p}=await open('plumber',devices['iPhone 13']);await goA(p,true);await p.evaluate(()=>{});
  await p.click('#asAdd');await p.click('[data-asnew="car"]');await p.waitForSelector('#carForm');await p.fill('#car-reg','PH11 ONE');await p.click('#carForm button[type=submit]');await p.waitForTimeout(500);
- await p.click('[data-ascarpage]');await p.waitForSelector('#dsInline');
- const g=await p.evaluate(()=>{const bx=document.querySelector('#dsInline').getBoundingClientRect();return {fit:bx.right<=innerWidth+1&&bx.left>=0,over:document.documentElement.scrollWidth>innerWidth+1,cam:document.querySelectorAll('#dsInline [data-dscam]').length}});
- ok('E: the documents dialog fits a phone and offers Take photo',g.fit&&!g.over&&g.cam===6,JSON.stringify(g));await p.screenshot({path:'full/ds-phone.png'});await ctx.close()}
+ await p.click('[data-ascarpage]');await p.waitForSelector('.secdocs');
+ const g=await p.evaluate(()=>{const bx=document.querySelector('.homegrid').getBoundingClientRect();return {fit:bx.right<=innerWidth+1&&bx.left>=0,over:document.documentElement.scrollWidth>innerWidth+1,adds:document.querySelectorAll('[data-cardoc]').length}});
+ ok('E: the car page fits a phone and every section has Add document',g.fit&&!g.over&&g.adds>=5,JSON.stringify(g));await p.screenshot({path:'full/ds-phone.png'});await ctx.close()}
 await b.close();console.log(R.filter(x=>!x).length+' failed of '+R.length)})()
