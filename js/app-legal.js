@@ -53,7 +53,19 @@ function overlay(id, html, wide) {
     o.className = 'mkov';
     document.body.appendChild(o);
   }
-  o.innerHTML = '<div class="mkpanel dpanel' + (wide ? ' dwide' : '') + '" role="dialog">' + html + '</div>';
+  o.innerHTML =
+    '<div class="mkpanel dpanel' +
+    (wide ? ' dwide' : '') +
+    '" role="dialog" aria-modal="true">' +
+    html +
+    '</div>';
+  /* a dialog needs a name for screen readers: its first heading */
+  var pn = o.firstChild,
+    hd = pn && pn.querySelector('h1,h2,h3');
+  if (hd) {
+    hd.id = hd.id || id + 'Ttl';
+    pn.setAttribute('aria-labelledby', hd.id);
+  } else pn.setAttribute('aria-label', 'Window');
   return o;
 }
 function closeOv(id) {

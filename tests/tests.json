@@ -770,11 +770,6 @@
   "kind": "browser"
  },
  {
-  "name": "invdocx",
-  "file": "invdocx.js",
-  "kind": "browser"
- },
- {
   "name": "bkcheckmonth",
   "file": "bkcheckmonth.js",
   "kind": "browser"
@@ -787,6 +782,21 @@
  {
   "name": "checklist",
   "file": "checklist.js",
+  "kind": "browser"
+ },
+ {
+  "name": "a11y",
+  "file": "a11y.js",
+  "kind": "browser"
+ },
+ {
+  "name": "invdocx",
+  "file": "invdocx.js",
+  "kind": "browser"
+ },
+ {
+  "name": "invbill",
+  "file": "invbill.js",
   "kind": "browser"
  }
 ]

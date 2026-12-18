@@ -140,3 +140,23 @@ document.addEventListener('click', function (e) {
   } else closeOv('menuOv');
 });
 window.CD_menuCustom = menuOpen;
+/* every page needs a main heading for screen readers: when the page being shown has none of its own, a hidden one names it */
+(function () {
+  var v = document.getElementById('view'),
+    h = document.getElementById('pageH1');
+  if (!v || !h || !window.MutationObserver) return;
+  var timer = 0,
+    title = function () {
+      var n = (navLast && navLast.items) || [];
+      for (var i = 0; i < n.length; i++) if (n[i][0] === view) return String(n[i][1]).replace(/<[^>]*>/g, '');
+      return document.title || 'MySimpleDesk';
+    };
+  new MutationObserver(function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      var own = v.querySelector('h1');
+      h.hidden = !!own;
+      if (!own) h.textContent = title();
+    }, 50);
+  }).observe(v, { childList: true, subtree: false });
+})();

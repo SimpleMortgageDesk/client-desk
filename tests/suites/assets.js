@@ -21,7 +21,7 @@ for(const [dn,o,ph] of [['pc',{viewport:{width:1400,height:900}},false],['phone'
  await p.click('#asAdd');const items=await p.evaluate(()=>[...document.querySelectorAll('#asMenu button')].map(x=>x.textContent));
  ok('Add offers Residential Property, Investment Property and Car',items.join('|')==='Residential Property|Investment Property|Car',items.join('|'));
  await p.keyboard.press('Escape');ok('Escape closes the menu',await p.evaluate(()=>document.getElementById('asMenu').hidden));
- await p.click('#asAdd');await p.click('h1');ok('clicking elsewhere closes it',await p.evaluate(()=>document.getElementById('asMenu').hidden));await ctx.close()}
+ await p.click('#asAdd');await p.click('#view h1');ok('clicking elsewhere closes it',await p.evaluate(()=>document.getElementById('asMenu').hidden));await ctx.close()}
 // 3 cars: add, validate, list, edit, delete
 {const {ctx,p,er}=await open('landlord');await goAssets(p,false);
  await p.click('#asAdd');await p.click('[data-asnew="car"]');await p.waitForSelector('#carForm');

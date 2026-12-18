@@ -9,7 +9,7 @@ for(const [name,opt] of [['pc',{viewport:{width:1280,height:800}}],['phone',devi
  ok(name+': car row and residential row are both whole-row buttons',tag.join()==='BUTTON,BUTTON',tag);
  ok(name+': car row has no loose buttons inside',await p.evaluate(()=>!document.querySelector('[data-ascarpage] button')));
  await p.click('[data-ascarpage]');await p.waitForTimeout(400);
- const pg=await p.evaluate(()=>({v:window.view,h:document.querySelector('h1').textContent,hh:document.querySelector('h1').outerHTML,docs:!!document.querySelector('#dsInline .dsslot'),edit:!!document.querySelector('[data-ascar]'),del:!!document.querySelector('[data-ascardel]'),over:document.documentElement.scrollWidth>innerWidth+1,nav:/My Properties and Cars/.test((document.querySelector('[aria-current=page]')||{}).textContent||'')}));
+ const pg=await p.evaluate(()=>({v:window.view,h:document.querySelector('#view h1').textContent,hh:document.querySelector('#view h1').outerHTML,docs:!!document.querySelector('#dsInline .dsslot'),edit:!!document.querySelector('[data-ascar]'),del:!!document.querySelector('[data-ascardel]'),over:document.documentElement.scrollWidth>innerWidth+1,nav:/My Properties and Cars/.test((document.querySelector('[aria-current=page]')||{}).textContent||'')}));
  ok(name+': row opens the car page with documents, Edit and Delete',pg.v==='mycar'&&pg.h==='AB12 CDE'&&pg.docs&&pg.edit&&pg.del,JSON.stringify(pg));
  ok(name+': no sideways scroll, nav still highlights My Properties and Cars',!pg.over&&pg.nav,JSON.stringify(pg));
  await p.screenshot({path:'carpage-'+name+'.png'});

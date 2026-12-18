@@ -1520,7 +1520,7 @@ function remindersHTML() {
       return x[2](diff(e.date));
     });
     if (!items.length) return;
-    h += '<div class="group"><h3 class="' + x[1] + '">' + x[0] + ' · ' + items.length + '</h3>';
+    h += '<div class="group"><h2 class="' + x[1] + '">' + x[0] + ' · ' + items.length + '</h2>';
     items.forEach(function (e) {
       var rowH =
         '<div class="evrow"><button class="ev" ' +
