@@ -183,18 +183,22 @@ function budDraw() {
     true
   );
 }
+/* save now: used by the half-second timer, and straight away when the window is closed or the app is put away, so nothing typed is lost */
+function budFlush() {
+  clearTimeout(budTimer);
+  budTimer = 0;
+  if (!budDraft) return;
+  budData = { lines: budDraft, at: Date.now() };
+  if (typeof setCol !== 'undefined' && setCol)
+    write('set-budget', function () {
+      return setCol.doc('budget').set(budData);
+    });
+  var s = $('#budSaved');
+  if (s) s.textContent = 'Saved';
+}
 function budSave() {
   clearTimeout(budTimer);
-  budTimer = setTimeout(function () {
-    if (!budDraft) return;
-    budData = { lines: budDraft, at: Date.now() };
-    if (typeof setCol !== 'undefined' && setCol)
-      write('set-budget', function () {
-        return setCol.doc('budget').set(budData);
-      });
-    var s = $('#budSaved');
-    if (s) s.textContent = 'Saved';
-  }, 500);
+  budTimer = setTimeout(budFlush, 500);
   var s = $('#budSaved');
   if (s) s.textContent = 'Saving…';
 }
@@ -301,7 +305,10 @@ document.addEventListener('click', function (e) {
     : null;
   if (!t) return;
   if (t.hasAttribute('data-budopen')) return budOpen();
-  if (t.hasAttribute('data-budx')) return closeOv('budOv');
+  if (t.hasAttribute('data-budx')) {
+    if (budTimer) budFlush();
+    return closeOv('budOv');
+  }
   if (t.hasAttribute('data-budprint')) return budPrint();
   if (t.hasAttribute('data-bdel')) {
     var id = t.getAttribute('data-bdel');
@@ -351,4 +358,12 @@ document.addEventListener('change', function (e) {
       budSave();
     }
   }
+});
+
+/* typing then leaving at once (switching app, locking the phone, closing the tab): save what is pending */
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'hidden' && budTimer) budFlush();
+});
+window.addEventListener('pagehide', function () {
+  if (budTimer) budFlush();
 });

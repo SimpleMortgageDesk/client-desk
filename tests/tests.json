@@ -843,5 +843,10 @@
   "name": "autoscan",
   "file": "autoscan.js",
   "kind": "browser"
+ },
+ {
+  "name": "budsave",
+  "file": "budsave.js",
+  "kind": "browser"
  }
 ]

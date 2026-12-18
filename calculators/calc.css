@@ -155,7 +155,7 @@ nav.links a,header .acts .btn{white-space:nowrap}
 .budsum .budleft.pos b{color:#1b7a46}.budsum .budleft.neg{background:#C62828;color:#fff;border-color:#8E1B1B}.budsum .budleft.neg span,.budsum .budleft.neg small,.budsum .budleft.neg b{color:#fff}
 .budtab{width:100%;border-collapse:collapse}.budtab th,.budtab td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}.budtab th:first-child,.budtab td:first-child{text-align:left}
 .budnote{background:#FDECEA;border:1px solid #C62828;border-radius:10px;padding:9px 12px;color:#A3261F}
-@media (max-width:700px){.budsum{grid-template-columns:1fr}.budrow{grid-template-columns:1fr 1fr 44px}.budrow .budl{grid-column:1/4}.budrow .budm{grid-column:1/3;text-align:left}}
+@media (max-width:700px){.budsum{grid-template-columns:1fr}.budrow{grid-template-columns:1fr 1fr 44px}.budrow .budl{grid-column:1/-1}.budrow .buda{grid-column:1;grid-row:2}.budrow .budf{grid-column:2;grid-row:2}.budrow>button{grid-column:3;grid-row:2}.budrow .budm{grid-column:1/-1;grid-row:3;text-align:left}}
 
 /* the budget planner printout: roomy and clear (the on-screen results are left out, the printout has its own) */
 @media print{

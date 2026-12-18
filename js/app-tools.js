@@ -976,15 +976,11 @@ function renderSide() {
   }
   if (!navLast) renderNav();
   if (!navLast) return;
-  var bt = bdCounts(bdPeople().list).today,
-    dcn = typeof dueCount === 'function' ? dueCount() : 0,
-    items = navLast.vis.filter(function (i) {
-      return (
-        navLast.tools[i[0]] &&
-        MENU_NO.indexOf(i[0]) < 0 &&
-        !(i[0] === 'clients' && menuPos.clients !== 'side')
-      );
-    });
+  var items = navLast.vis.filter(function (i) {
+    return (
+      navLast.tools[i[0]] && MENU_NO.indexOf(i[0]) < 0 && !(i[0] === 'clients' && menuPos.clients !== 'side')
+    );
+  });
   /* My Properties and Cars and My Records and Receipts come first when they are on the left */
   items.sort(function (a, b) {
     var r = function (x) {
@@ -1011,16 +1007,7 @@ function renderSide() {
             : '') +
           '>' +
           i[1] +
-          (i[0] === 'birthdays' && bt
-            ? '<span class="badge" style="background:#fde4ee;color:#c2185b">' + bt + ' today</span>'
-            : '') +
-          (i[0] === 'todo' && tdDue() ? '<span class="badge">' + tdDue() + ' today</span>' : '') +
-          (i[0] === 'reminders' && dcn ? '<span class="badge">' + dcn + ' overdue</span>' : '') +
-          (i[0] === 'appointments' && apTodayN()
-            ? '<span class="badge" style="background:var(--accent-soft,#dbe9f8);color:var(--side-ink,var(--accent))">' +
-              apTodayN() +
-              ' today</span>'
-            : '') +
+          navBadge(i[0], true) +
           '</button>'
         );
       })

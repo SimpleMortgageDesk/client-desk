@@ -3,6 +3,30 @@
    All the app-*.js files share one page: they are loaded in this order by index.html and use each other's functions. */
 /* ---------- render shell ---------- */
 /* landlords: Notebook and Book appointment sit under More, in the top menu (phone) and the side menu (computer) */
+/* the little count beside a menu name (overdue, today) - one place, used by the top menu and the left menu */
+function navBadge(k, side) {
+  var dc = k === 'reminders' ? dueCount() : 0,
+    t;
+  if (k === 'reminders') return dc ? '<span class="badge">' + dc + ' overdue</span>' : '';
+  if (k === 'tasks' && !side) {
+    t = allTasks().filter(function (x) {
+      return trBucket(x) === 'over';
+    }).length;
+    return t ? '<span class="badge">' + t + ' overdue</span>' : '';
+  }
+  if (k === 'todo') return tdDue() ? '<span class="badge">' + tdDue() + ' today</span>' : '';
+  if (k === 'birthdays') {
+    t = bdCounts(bdPeople().list).today;
+    return t ? '<span class="badge" style="background:#fde4ee;color:#c2185b">' + t + ' today</span>' : '';
+  }
+  if (k === 'appointments')
+    return apTodayN()
+      ? '<span class="badge" style="background:var(--accent-soft,#dbe9f8);color:var(--side-ink,var(--accent))">' +
+          apTodayN() +
+          ' today</span>'
+      : '';
+  return '';
+}
 function renderNav() {
   renderSwitch();
   rcptBar();
@@ -87,10 +111,6 @@ function renderNav() {
       ['reminders', 'Reminders']
     );
   }
-  var dc = dueCount(),
-    tdc = allTasks().filter(function (x) {
-      return trBucket(x) === 'over';
-    }).length;
   if (!T.tenancyMode && !mgNav)
     items.unshift(['assets', 'My Properties and Cars'], ['myrecords', 'My Records and Receipts']);
   /* the Budget planner is for home owners only (the Home owner / Landlord trade): a tool in the left menu */
@@ -225,19 +245,7 @@ function renderNav() {
           '>' +
           i[1] +
           (i[0] === 'myhome' ? homeSmall(true) : '') +
-          (i[0] === 'reminders' && dc ? '<span class="badge">' + dc + ' overdue</span>' : '') +
-          (i[0] === 'tasks' && tdc ? '<span class="badge">' + tdc + ' overdue</span>' : '') +
-          (i[0] === 'todo' && tdDue() ? '<span class="badge">' + tdDue() + ' today</span>' : '') +
-          (i[0] === 'birthdays' && bdCounts(bdPeople().list).today
-            ? '<span class="badge" style="background:#fde4ee;color:#c2185b">' +
-              bdCounts(bdPeople().list).today +
-              ' today</span>'
-            : '') +
-          (i[0] === 'appointments' && apTodayN()
-            ? '<span class="badge" style="background:var(--accent-soft,#dbe9f8);color:var(--side-ink,var(--accent))">' +
-              apTodayN() +
-              ' today</span>'
-            : '') +
+          navBadge(i[0], false) +
           '</button>'
         );
       })

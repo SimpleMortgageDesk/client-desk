@@ -251,7 +251,7 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 ${configTag}
 ${style}
 <link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202612181300">
+<link rel="stylesheet" href="/calculators/calc.css?v=202612182000">
 </head>
 <body data-calc="${p.key}">
 ${header}
@@ -356,7 +356,7 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 ${configTag}
 ${style}
 <link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202612181300">
+<link rel="stylesheet" href="/calculators/calc.css?v=202612182000">
 </head>
 <body>
 ${header}
