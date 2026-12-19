@@ -39,6 +39,13 @@ const trust = cut('<div class="trustbar"', '</div>\n</div>').replace(
   'href="#privacy"',
   'href="/home#privacy"'
 );
+/* the "I am a" dropdown is copied from the home page; on each trade page that trade is already chosen */
+const pickHtml = cut('<p class="pick">', '</p>');
+const PICK_SLUG = { plumbers: 'builders', electricians: 'builders' };
+const pickFor = (slug) =>
+  pickHtml
+    .replace(' selected>', '>')
+    .replace('value="/for/' + (PICK_SLUG[slug] || slug) + '">', 'value="/for/' + (PICK_SLUG[slug] || slug) + '" selected>');
 const footer = cut('<footer>', '</footer>').replace('href="privacy.html"', 'href="/privacy"');
 let script = cut('<script>\n(function () {', '})();\n')
   .replace(/\n  document\.title = [^\n]*/, '')
@@ -193,6 +200,7 @@ ${trust}
     <div>
       ${t.tid === 'landlord' ? '<div class="freebox" role="note" aria-label="Pricing"><span class="fb1"><b>Free forever</b> for home owners only</span><span class="fb2">Landlords: first year free, no card needed.</span></div>' : '<span class="pill"><b>First year free.</b> No card needed.</span>'}
       <h1>${t.h1}</h1>
+      ${pickFor(t.slug)}
       <p class="lead">${esc(t.lead)}</p>
       <div class="cta">
         <a class="btn pri" href="/?p=register&trade=${t.tid}">Start free</a>
