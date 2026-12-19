@@ -15,7 +15,8 @@ let opened=false;const first=p.locator('[data-open]:visible').first();if(await f
 await p.waitForSelector('#drawer fieldset legend',{timeout:10000}).catch(()=>{});await p.waitForTimeout(900);
 await p.evaluate(()=>document.querySelectorAll('#drawer fieldset > legend button').forEach(b=>{if(/^Show$/.test(b.textContent.trim()))b.click()}));await p.waitForTimeout(300);
 const dr=await p.locator('#drawer').innerText();const legends=await p.$$eval('#drawer fieldset legend',e=>e.map(x=>x.innerText.replace(/\s*(Show|Hide)\s*$/,'').trim()));
-ok(tag+' record opens clean with sections',dr.length>200&&!/undefined|NaN|\[object/.test(dr)&&legends.length>=4,legends.length+' sections: '+legends.join(' | ').slice(0,200));
+const diag=await p.evaluate(()=>({view:typeof view==='undefined'?'?':view,w:innerWidth,url:location.pathname+location.search,openBtns:document.querySelectorAll('[data-open]').length,drawerShown:!!document.querySelector('#drawer')&&!document.querySelector('#drawer').hidden&&document.querySelector('#drawer').offsetParent!==null,fieldsets:document.querySelectorAll('#drawer fieldset').length,legendsAny:document.querySelectorAll('#drawer legend').length,head:(document.querySelector('#drawer')?document.querySelector('#drawer').innerText:'').replace(/\s+/g,' ').slice(0,160)}));
+ok(tag+' record opens clean with sections',dr.length>200&&!/undefined|NaN|\[object/.test(dr)&&legends.length>=4,legends.length+' sections: '+legends.join(' | ').slice(0,200)+' || opened='+opened+' len='+dr.length+' '+JSON.stringify(diag));
 const dash=!(await p.locator('#drawer').innerText()).match(/tenan/i)||id==='landlord'||id==='gas'||true;
 await p.click('#saveCloseBtn').catch(()=>{});await p.waitForTimeout(300);
 ok(tag+' no script errors',er.length===0,er.slice(0,2).join(' | '));
