@@ -8,6 +8,7 @@ for(const [mode,o] of [['computer',{viewport:{width:1280,height:900}}],['phone',
  ok(L+'every trade page has a choice in it, including garages',['accountants','mortgage-advisers','gas-engineers','builders','garages','hairdressers-and-beauticians','driving-instructors','solicitors','architects-and-designers','travel-agents','self-employed'].every(sl=>opts.some(x=>x[1]==='/for/'+sl)),JSON.stringify(opts.map(x=>x[1])));
  ok(L+'the dropdown is easy to see and use (at least 48px tall, text 16px or more)',await p.evaluate(()=>{const s=document.getElementById('tradePick'),r=s.getBoundingClientRect(),f=parseFloat(getComputedStyle(s).fontSize);return r.height>=48&&f>=16}));
  ok(L+'it does not push the page sideways',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ if(mode==='phone')ok(L+'the Start free button is fully on the first screen, straight after the dropdown',await p.evaluate(()=>{const h=[...document.querySelectorAll('a')].find(a=>/^Start free/i.test(a.innerText.trim())&&a.offsetParent),sel=document.getElementById('tradePick');if(!h)return false;const r=h.getBoundingClientRect(),q=sel.getBoundingClientRect();return r.bottom<=innerHeight&&r.top>=q.bottom-1&&r.top-q.bottom<40}));
  await p.selectOption('#tradePick','/for/garages');await p.waitForURL(/\/for\/garages/,{timeout:5000}).catch(()=>{});
  ok(L+'choosing Garage opens the garages page',/\/for\/garages/.test(p.url()),p.url());
  ok(L+'no script errors',er.length===0,er.join('|'));await ctx.close()}
