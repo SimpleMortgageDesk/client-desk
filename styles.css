@@ -651,7 +651,8 @@ header.top .in{padding-block:12px}}
 .lglist{list-style:none;margin:0;padding:0}
 .lglist li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line,#D4DBDF)}
 .lglist li:first-child{border-top:0}
-.lglist .reglink{display:block;margin-top:3px;font-size:12.5px;font-weight:600;color:var(--brand,#0b7a53);text-decoration:underline}
+.lglist .reglink{display:block;margin-top:8px;padding:8px 12px;font-size:13.5px;font-weight:600;color:var(--brand,#0b7a53);text-decoration:none;border:1.5px solid var(--brand,#0b7a53);border-radius:8px;background:transparent}
+.lglist .reglink:hover,.lglist .reglink:focus-visible{background:rgba(11,122,83,.08)}
 .lglist li i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:4px;background:#2f8f6b}
 .lglist li.lg-warn i{background:#d99a00}
 .lglist li.lg-bad i{background:#b3261e}
