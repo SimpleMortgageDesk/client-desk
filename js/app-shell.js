@@ -1736,6 +1736,56 @@ function updStrip() {
   });
   if (T.tenancyMode) lgRefresh(c);
 }
+/* the job type list for trades that let people type their own: the ready-made jobs, then "Other (type your own)" with a box for the name.
+   The real value is a hidden box (so saving works as usual); the list and the name box only set it. */
+function typeOtherHtml(c) {
+  var cur = c.type || '',
+    list = TYPES.filter(function (t) {
+      return t !== 'Other';
+    }),
+    own = !!cur && list.indexOf(cur) < 0,
+    opts = list
+      .map(function (t) {
+        return '<option value="' + esc(t) + '"' + (t === cur ? ' selected' : '') + '>' + esc(t) + '</option>';
+      })
+      .join('');
+  return (
+    '<label class="f">Type<select id="f-typeSel">' +
+    opts +
+    '<option value="__other"' +
+    (own ? ' selected' : '') +
+    '>Other (type your own)</option></select></label><label class="f" id="f-typeOtherWrap"' +
+    (own ? '' : ' hidden') +
+    '>Name of the job<input id="f-typeOther" type="text" maxlength="60" autocomplete="off" placeholder="For example, Cam belt and water pump" value="' +
+    esc(own && cur !== 'Other' ? cur : '') +
+    '"></label><input type="hidden" id="f-type" data-f="type" value="' +
+    esc(cur) +
+    '">'
+  );
+}
+function typeOtherSync() {
+  var s = $('#f-typeSel'),
+    t = $('#f-type'),
+    w = $('#f-typeOtherWrap'),
+    o = $('#f-typeOther');
+  if (!s || !t) return;
+  var own = s.value === '__other';
+  if (w) w.hidden = !own;
+  t.value = own ? (o && o.value.trim()) || 'Other' : s.value;
+  t.dispatchEvent(new Event('input', { bubbles: true }));
+}
+document.addEventListener('change', function (e) {
+  if (e.target && e.target.id === 'f-typeSel') {
+    typeOtherSync();
+    if (e.target.value === '__other') {
+      var o = $('#f-typeOther');
+      if (o) o.focus();
+    }
+  }
+});
+document.addEventListener('input', function (e) {
+  if (e.target && e.target.id === 'f-typeOther') typeOtherSync();
+});
 function typeOpts(cur) {
   var l = TYPES.slice();
   if (cur && l.indexOf(cur) < 0) l.push(cur);
@@ -1879,7 +1929,7 @@ function sectionsHtml(c) {
         secFs(s.id, esc(s.title)) +
         (i === 0
           ? sel('stage', 'Stage', odd ? c.stage : stageOf(c), so) +
-            sel('type', 'Type', c.type, typeOpts(c.type))
+            (T.typeOther ? typeOtherHtml(c) : sel('type', 'Type', c.type, typeOpts(c.type)))
           : '') +
         s.fields
           .map(function (f) {

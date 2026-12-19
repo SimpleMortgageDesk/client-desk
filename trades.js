@@ -1229,14 +1229,22 @@
       'MOT',
       'Full service',
       'Interim service',
+      'Oil and filter change',
       'Brakes',
       'Tyres',
+      'Wheel alignment',
       'Clutch',
-      'Diagnostics',
+      'Exhaust',
+      'Battery',
+      'Suspension',
+      'Timing belt or chain',
       'Air conditioning',
+      'Diagnostics',
       'Bodywork',
       'Other'
     ],
+    typeOther: true,
+    openSecs: ['the vehicle', 'notes'],
     sections: [
       {
         id: 'vehicle',

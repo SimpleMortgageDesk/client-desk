@@ -653,6 +653,10 @@ function openDrawer(id, draft) {
     colOpen['property documents'] = true;
   } else
     colOpen.applicants = true; /* only the personal details start open; every other section is folded away until it is needed */
+  /* a trade can also start some sections open (the garage: the vehicle and the notes box) */
+  (T.openSecs || []).forEach(function (k) {
+    colOpen[k] = true;
+  });
   lkOpen = false;
   curLinks = ((c && c.links) || []).map(function (l) {
     return { id: l.id, cid: l.cid, rel: l.rel };

@@ -19,4 +19,35 @@ ok(L+'a job opens with the vehicle, work and billing sections',/the vehicle/i.te
 ok(L+'there are ready-made messages: MOT, service, quote, ready, review',await p.evaluate(()=>CD_T().msgs.map(m=>m.title).join()==='MOT reminder,Service reminder,Quote waiting for your OK,Your car is ready,Ask for a review'));
 ok(L+'no script errors',er.length===0,er.join('|'));
 await ctx.close()}
+// the job list: ready-made jobs, and "Other (type your own)" with a box for the name
+{const ctx=await b.newContext({viewport:{width:1280,height:900},serviceWorkers:'block'});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('http://localhost:8766/?test=garage');await p.waitForTimeout(2800);await p.evaluate(()=>{view='cases';render()});await p.waitForTimeout(500);
+await p.evaluate(()=>{const r=[...document.querySelectorAll('[data-open]')].find(x=>/B\. Test/.test(x.innerText));r&&r.click()});await p.waitForTimeout(1000);
+await p.evaluate(()=>document.querySelectorAll('#drawer fieldset > legend button').forEach(b=>{if(/^Show$/.test(b.textContent.trim()))b.click()}));await p.waitForTimeout(300);
+const opts=await p.evaluate(()=>[...document.querySelectorAll('#f-typeSel option')].map(o=>o.textContent));
+ok('the job list has the 15 ready-made garage jobs, then Other (type your own)',JSON.stringify(opts)===JSON.stringify(['MOT','Full service','Interim service','Oil and filter change','Brakes','Tyres','Wheel alignment','Clutch','Exhaust','Battery','Suspension','Timing belt or chain','Air conditioning','Diagnostics','Bodywork','Other (type your own)']),JSON.stringify(opts));
+ok('an existing job shows its own type (Brakes) and no name box',await p.evaluate(()=>document.querySelector('#f-typeSel').value==='Brakes'&&document.querySelector('#f-typeOtherWrap').hidden&&document.querySelector('#f-type').value==='Brakes'));
+await p.selectOption('#f-typeSel','__other');await p.waitForTimeout(200);
+ok('choosing Other (type your own) shows a box for the job name',await p.evaluate(()=>!document.querySelector('#f-typeOtherWrap').hidden&&document.querySelector('#f-type').value==='Other'));
+await p.fill('#f-typeOther','Cam belt and water pump');await p.waitForTimeout(200);
+ok('what is typed becomes the job type',await p.evaluate(()=>document.querySelector('#f-type').value==='Cam belt and water pump'&&collectForm().type==='Cam belt and water pump'));
+await p.evaluate(()=>{[...document.querySelectorAll('button')].find(b=>/^Save$/.test(b.innerText.trim())).click()});await p.waitForTimeout(900);
+await p.evaluate(()=>{view='cases';render()});await p.waitForTimeout(600);
+ok('the job list shows the typed name',/Cam belt and water pump/.test(await p.evaluate(()=>document.body.innerText)));
+await p.evaluate(()=>{const r=[...document.querySelectorAll('[data-open]')].find(x=>/B\. Test|Cam belt/.test(x.innerText));r&&r.click()});await p.waitForTimeout(1000);
+await p.evaluate(()=>document.querySelectorAll('#drawer fieldset > legend button').forEach(b=>{if(/^Show$/.test(b.textContent.trim()))b.click()}));await p.waitForTimeout(300);
+ok('opening it again shows Other (type your own) with the name filled in',await p.evaluate(()=>document.querySelector('#f-typeSel').value==='__other'&&document.querySelector('#f-typeOther').value==='Cam belt and water pump'&&!document.querySelector('#f-typeOtherWrap').hidden));
+await p.selectOption('#f-typeSel','MOT');await p.waitForTimeout(200);
+ok('going back to a ready-made job hides the box and uses that job',await p.evaluate(()=>document.querySelector('#f-typeOtherWrap').hidden&&document.querySelector('#f-type').value==='MOT'));
+ok('no script errors',er.length===0,er.join('|'));await ctx.close()}
+// the notes box is open on every job
+{const ctx=await b.newContext({viewport:{width:1280,height:900},serviceWorkers:'block'});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('http://localhost:8766/?test=garage');await p.waitForTimeout(2800);await p.evaluate(()=>{view='cases';render()});await p.waitForTimeout(500);
+await p.evaluate(()=>{const r=[...document.querySelectorAll('[data-open]')].find(x=>/B\. Test/.test(x.innerText));r&&r.click()});await p.waitForTimeout(1000);
+ok('a job opens with the vehicle section and the notes box already showing (nothing to press first)',await p.evaluate(()=>{const v=e=>!!e&&e.offsetParent!==null&&!e.closest('.col-closed');return v(document.querySelector('#ntText'))&&v(document.querySelector('#f-typeSel'))}));
+await p.fill('#ntText','Customer wants the old discs kept. Rang at 9, no answer.');await p.click('#ntAdd');await p.waitForTimeout(800);
+ok('a note typed in the box is added to the job',await p.evaluate(()=>/old discs kept/.test(document.querySelector('#liveNotes').innerText)&&/notes \(1\)/i.test(document.querySelector("#liveNotes").innerText)),await p.evaluate(()=>document.querySelector('#liveNotes').innerText.slice(0,120)));
+await p.evaluate(()=>{view='cases';render()});await p.waitForTimeout(500);await p.evaluate(()=>{const r=[...document.querySelectorAll('[data-open]')].find(x=>/B\. Test/.test(x.innerText));r&&r.click()});await p.waitForTimeout(1000);
+ok('the note is still there when the job is opened again',await p.evaluate(()=>/old discs kept/.test(document.querySelector('#liveNotes').innerText)));
+ok('no script errors',er.length===0,er.join('|'));await ctx.close()}
 await b.close();process.exit(R.every(Boolean)?0:1)})();
