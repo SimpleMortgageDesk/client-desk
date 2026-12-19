@@ -27,7 +27,13 @@ await S({ event: 'signup', email: 'new@example.com', name: 'New Person', mobile:
 r = await st('new@example.com', { k: K }); ok('registered entry exists but unconfirmed: still blocked', r.gate === 'confirm', JSON.stringify(r));
 // 7 confirm via the emailed link
 const link = new URL(sent[0].text.match(/https?:\/\/\S+/)[0]);
-x = await ver.onRequestGet({ request: new Request(link.href), env }); ok('the emailed link confirms', x.status === 200 && /confirmed/i.test(await x.text()));
+x = await ver.onRequestGet({ request: new Request(link.href), env }); const pg = await x.text();
+ok('opening the emailed link only shows a Confirm button', x.status === 200 && /Confirm my email/.test(pg));
+r = await st('new@example.com', { k: K }); ok('and opening it (as an email scanner does) confirms nothing', r.gate === 'confirm', JSON.stringify(r));
+const fm = (o) => ver.onRequestPost({ env, request: new Request('https://mysimpledesk.co.uk/api/verify', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/x-www-form-urlencoded', Origin: 'https://mysimpledesk.co.uk', 'Sec-Fetch-Site': 'same-origin' }, o.h || {}), body: new URLSearchParams(o.b).toString() }) });
+x = await fm({ b: { t: link.searchParams.get('t'), e: 'someone-else@example.com' } }); ok('the button with another address does nothing', !/Email confirmed/.test(await x.text()));
+x = await fm({ b: { t: link.searchParams.get('t'), e: link.searchParams.get('e') }, h: { Origin: 'https://evil.example' } }); ok('another website cannot press the button', x.status === 403);
+x = await fm({ b: { t: link.searchParams.get('t'), e: link.searchParams.get('e') } }); ok('pressing the button confirms', x.status === 200 && /Email confirmed/.test(await x.text()));
 r = await st('new@example.com', { k: K }); ok('after confirming: gate is allow', r.gate === 'allow' && r.status === 'confirmed', JSON.stringify(r));
 // 8 a different, unconfirmed account typed into the same call cannot ride on it
 r = await st('other@example.com'); ok('another email is not let in by that confirmation', r.gate === 'register');

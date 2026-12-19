@@ -90,9 +90,12 @@ export async function sweep(env, now) {
       .bind(now - KEEP_DAYS * 864e5)
       .all();
     for (const r of old.results || []) {
+      /* the record is only removed once the file is really gone; if the file could not be deleted, the record stays so the next sweep tries again */
       try {
         await env.RECEIPTS.delete(r.r2key);
-      } catch (e) {}
+      } catch (e) {
+        continue;
+      }
       await env.DB.prepare('DELETE FROM rcpt_files WHERE id = ?1').bind(r.id).run();
     }
   } catch (e) {}

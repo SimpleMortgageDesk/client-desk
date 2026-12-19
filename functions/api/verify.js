@@ -1,6 +1,7 @@
 /* POST /api/verify   {action:'start', email, name}  -> emails a confirmation link (once a minute, 5 a day per address)
                       {action:'status', email}       -> {status:'confirmed'|'pending'|'none'}
-   GET  /api/verify?t=TOKEN&e=EMAIL                   -> the link in the email: marks the address as confirmed
+   GET  /api/verify?t=TOKEN&e=EMAIL                   -> the link in the email: shows a "Confirm my email" button (opening it changes nothing)
+   POST /api/verify (the button's form: t, e)         -> marks the address as confirmed
    Needs: the D1 database bound as DB (already used by sign-up) and a secret RESEND_API_KEY (Settings > Variables and Secrets).
    Optional variable MAIL_FROM, default "MySimpleDesk <support@mysimpledesk.co.uk>".
    Only an address that has asked for a link can be 'pending'. People who registered before this existed have no row, so are never locked out.
@@ -132,6 +133,53 @@ export async function onRequestGet({ request, env }) {
       'Link problem',
       '<h1>This link has expired or is not valid</h1><p>Go back to the app and press <b>Send the email again</b>.</p><a class="b" href="/?p=login">Open the app</a>'
     );
+  /* opening the link only shows a button: some email programs open every link to scan it, and that must not confirm the address by itself */
+  const attr = (v) =>
+    String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  return page(
+    'Confirm your email',
+    '<h1>Confirm your email</h1><p>Press the button to confirm <b>' +
+      attr(e) +
+      '</b>.</p><form method="post" action="/api/verify"><input type="hidden" name="t" value="' +
+      attr(t) +
+      '"><input type="hidden" name="e" value="' +
+      attr(e) +
+      '"><button class="b" type="submit" style="border:0;cursor:pointer;font:inherit">Confirm my email</button></form>'
+  );
+}
+/* the button above: this is what actually confirms the address */
+async function confirmByForm({ request, env }) {
+  const u = new URL(request.url);
+  let f;
+  try {
+    f = await request.formData();
+  } catch (x) {
+    return page(
+      'Link problem',
+      '<h1>This link is not valid</h1><p>Open the latest email we sent you and use that link.</p>'
+    );
+  }
+  const t = String(f.get('t') || ''),
+    e = clean(f.get('e'), 160).toLowerCase();
+  if (!/^[a-f0-9]{64}$/.test(t) || !EMAIL.test(e))
+    return page(
+      'Link problem',
+      '<h1>This link is not valid</h1><p>Open the latest email we sent you and use that link, or register again.</p>'
+    );
+  await table(env.DB);
+  const row = await env.DB.prepare('SELECT token_hash, sent_at, confirmed_at FROM verify WHERE email = ?1')
+    .bind(e)
+    .first();
+  if (row && row.confirmed_at)
+    return page(
+      'Confirmed',
+      '<h1>Already confirmed</h1><p>Your email address is confirmed. You can log in.</p><a class="b" href="/?p=login">Log in</a>'
+    );
+  if (!row || row.token_hash !== (await sha(t)) || Date.now() - Date.parse(row.sent_at) > 48 * 3600e3)
+    return page(
+      'Link problem',
+      '<h1>This link has expired or is not valid</h1><p>Go back to the app and press <b>Send the email again</b>.</p><a class="b" href="/?p=login">Open the app</a>'
+    );
   await env.DB.prepare('UPDATE verify SET confirmed_at = ?2, token_hash = NULL WHERE email = ?1')
     .bind(e, new Date().toISOString())
     .run();
@@ -156,6 +204,8 @@ export async function onRequestPost({ request, env }) {
   if (!origin || oh !== new URL(request.url).host) return json({ error: 'forbidden' }, 403);
   const site = request.headers.get('Sec-Fetch-Site');
   if (site && site !== 'same-origin') return json({ error: 'forbidden' }, 403);
+  if (/^application\/x-www-form-urlencoded/i.test(request.headers.get('Content-Type') || ''))
+    return confirmByForm({ request, env });
   const raw = await request.text();
   if (raw.length > 8000) return json({ error: 'too large' }, 413);
   let d;

@@ -53,6 +53,9 @@ r=await one(id,jwt({sub:'sub-2',preferred_username:'b@outlook.com'}));t('another
 r=await one(id);t('downloading needs proof of sign-in',r.status===401);
 r=await one(id,jwt({}));const body=Buffer.from(await r.arrayBuffer());t('the accountant downloads the PDF',r.status===200&&r.headers.get('Content-Type')==='application/pdf'&&body.slice(0,5).toString()==='%PDF-');
 r=await one(id,jwt({}),'DELETE');t('once saved, it is deleted from our server',r.status===200&&store.size===1&&!d.prepare('SELECT 1 FROM rcpt_files WHERE id=?').get(id));
+{const real=RECEIPTS.delete;RECEIPTS.delete=async()=>{throw new Error('r2 down')};const left=store.size;
+const id2=d.prepare('SELECT id FROM rcpt_files').get().id;r=await one(id2,jwt({}),'DELETE');
+t('if the file cannot be deleted, the record is kept and the owner is told to try again',r.status===502&&store.size===left&&!!d.prepare('SELECT 1 FROM rcpt_files WHERE id=?').get(id2));RECEIPTS.delete=real;}
 r=await one('../../x',jwt({}));t('a made-up file name is refused',r.status===404);
 // ---- revoke and expiry
 r=await link({t:TOK,action:'revoke'},jwt({}));t('revoking a link works',r.status===200);
@@ -73,6 +76,8 @@ r=await info('x');t('a code that is too short is 404',r.status===404);
 r=await up({t:SH,pages:'1',file:pdf()});t('a short code can send a file',r.status===200);
 await link({t:SH,label:'Asim',action:'revoke'},jwt({}));r=await info(SH);t('a switched-off short code is 410',r.status===410);
 // ---- old files go
+{const real=RECEIPTS.delete;RECEIPTS.delete=async()=>{throw new Error('r2 down')};d.prepare('UPDATE rcpt_files SET created=? WHERE owner=?').run(Date.now()-40*864e5,'sub-1');
+await U.sweep(env,Date.now());t('an expired file that could not be deleted keeps its record, so the next sweep tries again',d.prepare('SELECT COUNT(*) n FROM rcpt_files').get().n>=1);RECEIPTS.delete=real;}
 d.prepare('UPDATE rcpt_files SET created=? WHERE owner=?').run(Date.now()-40*864e5,'sub-1');
 await U.sweep(env,Date.now());t('files older than 30 days are deleted',d.prepare('SELECT COUNT(*) n FROM rcpt_files').get().n===0&&store.size===0,String(store.size));
 console.log(R.filter(x=>!x).length?'SOME FAILED':'ALL PASSED',R.length,'checks');

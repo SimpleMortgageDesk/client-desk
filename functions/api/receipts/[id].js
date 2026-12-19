@@ -16,9 +16,12 @@ export async function onRequest({ request, env, params }) {
     .first();
   if (!row) return json({ error: 'not found' }, 404);
   if (request.method === 'DELETE') {
+    /* only forget the record once the file is really deleted, so nothing is left behind unseen */
     try {
       await env.RECEIPTS.delete(row.r2key);
-    } catch (e) {}
+    } catch (e) {
+      return json({ error: 'could not delete, try again' }, 502);
+    }
     await env.DB.prepare('DELETE FROM rcpt_files WHERE id = ?1').bind(id).run();
     return json({ ok: true });
   }

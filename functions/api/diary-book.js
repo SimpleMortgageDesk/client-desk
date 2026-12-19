@@ -28,6 +28,10 @@ export async function onRequestPost({ request, env }) {
     blob = typeof d.blob === 'string' ? d.blob : '';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !whole(s, 0, 1435) || !whole(e, 5, 1440) || s % 5 || e % 5)
     return json({ error: 'bad request' }, 400);
+  /* a date that looks right but is not on the calendar (31 February) is refused */
+  const chk = new Date(day + 'T00:00:00Z');
+  if (isNaN(chk.getTime()) || chk.toISOString().slice(0, 10) !== day)
+    return json({ error: 'bad request' }, 400);
   if (e - s < 15 || e - s > 240) return json({ error: 'bad length' }, 400);
   if (!/^[A-Za-z0-9_-]{16,6000}$/.test(blob)) return json({ error: 'bad request' }, 400);
   const ln = localNow(snap.tz, now);
@@ -48,10 +52,16 @@ export async function onRequestPost({ request, env }) {
     .first();
   if (mine && mine.n >= 30) return json({ error: 'too many' }, 429);
   const id = await hex(o.m.owner + '|' + now + '|' + Math.random(), 24);
-  await env.DB.prepare(
-    'INSERT INTO dsh_book (id, owner, token, label, d, s, e, blob, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)'
+  /* the check and the booking are ONE statement, so two people choosing the same time at the same moment cannot both get it:
+     the row is only added if nothing already waiting overlaps it */
+  const res = await env.DB.prepare(
+    'INSERT INTO dsh_book (id, owner, token, label, d, s, e, blob, created) ' +
+      'SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9 ' +
+      'WHERE NOT EXISTS (SELECT 1 FROM dsh_book WHERE owner = ?2 AND d = ?5 AND s < ?7 AND e > ?6)'
   )
     .bind(id, o.m.owner, o.t, clean(o.m.label, 40), day, s, e, blob, now)
     .run();
+  const changes = res && (res.meta ? res.meta.changes : res.changes);
+  if (!changes) return json({ error: 'taken' }, 409);
   return json({ ok: true, id });
 }

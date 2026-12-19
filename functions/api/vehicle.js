@@ -39,7 +39,11 @@ export async function onRequestPost({ request, env }) {
   try {
     r = await fetch(env.DVLA_URL || URL_DVLA, {
       method: 'POST',
-      headers: { 'x-api-key': env.DVLA_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: {
+        'x-api-key': env.DVLA_API_KEY,
+        'Content-Type': 'application/json',
+        Accept: 'application/json'
+      },
       body: JSON.stringify({ registrationNumber: reg })
     });
   } catch (e) {

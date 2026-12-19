@@ -68,6 +68,11 @@ r=await bk({});j=await r.json();t('a free slot is booked',r.status===200&&j.ok&&
 r=await bk({s:540,e:570});t('the same slot cannot be booked twice',r.status===409);
 r=await bk({s:555,e:585});t('an overlapping slot is refused',r.status===409);
 r=await bk({s:600,e:630});t('a slot the owner already has is refused',r.status===409);
+// two people at the same moment: the second one's checks saw an empty list (as if the first booking had not landed yet), but the booking itself must still be refused
+{const orig=DB.prepare;DB.prepare=q=>/SELECT d, s, e FROM dsh_book/.test(q)?{bind:()=>({all:async()=>({results:[]}),first:async()=>null,run:async()=>({})})}:orig(q);
+const n0=d.prepare('SELECT COUNT(*) n FROM dsh_book').get().n;r=await bk({s:540,e:570});DB.prepare=orig;
+t('a booking that slipped past the checks at the same moment is still refused',r.status===409&&d.prepare('SELECT COUNT(*) n FROM dsh_book').get().n===n0);}
+const badDay=S.addDays(today,1).slice(0,5)+'02-31';r=await bk({d:badDay,s:600,e:630});t('a date that is not on the calendar (31 February) is refused',r.status===400);
 r=await bk({s:480,e:510});t('a time before opening hours is refused',r.status===409);
 r=await bk({s:990,e:1050});t('a time that ends after closing is refused',r.status===409);
 r=await bk({d:far,s:600,e:630});t('a date too far ahead is refused',r.status===409);

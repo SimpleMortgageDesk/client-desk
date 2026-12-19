@@ -14,6 +14,16 @@ for (const f of fs.readdirSync('js').filter((f) => /^app-.*\.js$/.test(f))) {
       for (const d of n.declarations) if (d.id.type === 'Identifier') shared[d.id.name] = 'writable';
   }
 }
+/* the names defined by the scanner file, for the pages that load it on its own */
+const scanNames = {};
+for (const n of espree.parse(fs.readFileSync('js/app-scan.js', 'utf8'), {
+  ecmaVersion: 2022,
+  sourceType: 'script'
+}).body) {
+  if (n.type === 'FunctionDeclaration') scanNames[n.id.name] = 'readonly';
+  if (n.type === 'VariableDeclaration')
+    for (const d of n.declarations) if (d.id.type === 'Identifier') scanNames[d.id.name] = 'readonly';
+}
 const browser = {
   ...globals.browser,
   XLSX: 'readonly',
@@ -29,8 +39,21 @@ export default [
     languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: { ...browser, ...shared } }
   },
   {
-    files: ['sync.js', 'trades.js', 'config.js', 'testdata.js', 'receipts.js'],
+    files: [
+      'sync.js',
+      'trades.js',
+      'config.js',
+      'testdata.js',
+      'diary.js',
+      'calculators/calc.js',
+      'site/lively.js'
+    ],
     languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: browser }
+  },
+  {
+    /* the client documents page loads js/app-scan.js first, so it can use the scanner's functions */
+    files: ['receipts.js'],
+    languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: { ...browser, ...scanNames } }
   },
   {
     files: ['sw.js'],

@@ -24,5 +24,7 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0
           for i in 1 2 3; do npx playwright install --with-deps chromium && break; echo "install failed, trying again"; sleep 20; done
+      - name: Install LibreOffice (the Word download test opens the file in it)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-writer
       - name: Run the tests
         run: node tests/run.mjs --jobs 3 ${{ github.event_name == 'schedule' && '--slow' || '' }}
