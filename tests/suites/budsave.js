@@ -4,6 +4,7 @@ const ctx=await b.newContext({...devices['iPhone 13'],serviceWorkers:'block'});c
 await p.goto('http://localhost:8766/?test=landlord');await p.waitForTimeout(2600);
 await p.evaluate(()=>{window.__w=[];window.setCol={doc:()=>({set:async d=>{window.__w.push(JSON.parse(JSON.stringify(d)));return true}})};budData=null;view='budget';render()});await p.waitForTimeout(300);
 await p.evaluate(()=>document.querySelector('#mnuBtn').click());await p.evaluate(()=>document.querySelector('#mnuPanel [data-v="budget"]').click());await p.waitForSelector('#budOv');await p.waitForTimeout(300);
+const open=async()=>{await p.evaluate(()=>document.querySelector('#mnuBtn').click());await p.evaluate(()=>document.querySelector('#mnuPanel [data-v="budget"]').click());await p.waitForSelector('#budOv');await p.waitForTimeout(300)};
 const type=(label,val)=>p.evaluate(([label,val])=>{const r=[...document.querySelectorAll('#budOv .budrow')].find(r=>r.querySelector('.budl').value===label);const a=r.querySelector('.buda');a.value=val;a.dispatchEvent(new Event('input',{bubbles:true}))},[label,val]);
 await type('Take-home pay','1850');
 ok('it says Saving while the half second wait runs',await p.evaluate(()=>/Saving/.test(document.querySelector('#budSaved').textContent)));
@@ -20,5 +21,13 @@ await type('Water','40');
 await p.evaluate(()=>{Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'))});
 ok('putting the app away straight after typing saves it',await p.evaluate((n1)=>window.__w.length>n1&&window.__w[window.__w.length-1].lines.some(l=>l.l==='Water'&&+l.a===40),n1));
 ok('on a phone the amount box is wide enough to read',await p.evaluate(()=>document.querySelector('#budOv .buda').getBoundingClientRect().width>90));
+// figures arriving from another device after the planner was already opened (the phone was still fetching them)
+await p.evaluate(()=>document.querySelector('#budOv [data-budx]').click());await p.waitForTimeout(200);
+await p.evaluate(()=>{budData=null;HOME=Object.assign({},HOME);delete HOME.budget});await open();
+await p.evaluate(()=>{budData={lines:BUD_DEFAULT.map((x,i)=>({id:'b'+i,g:x[0],l:x[1],a:x[1]==='Take-home pay'?3100:'',f:'m'})),goals:[],at:Date.now()};budSyncIn()});await p.waitForTimeout(300);
+ok('figures that arrive from another device while the planner is open appear by themselves',await p.evaluate(()=>[...document.querySelectorAll('#budOv .budrow')].some(r=>r.querySelector('.budl').value==='Take-home pay'&&r.querySelector('.buda').value==='3100')));
+ok('it says when they were last saved',await p.evaluate(()=>/Last saved/.test(document.querySelector('#budSaved').textContent)));
+await p.evaluate(()=>{const a=[...document.querySelectorAll('#budOv .budrow')].find(r=>r.querySelector('.budl').value==='Water').querySelector('.buda');a.value='55';a.dispatchEvent(new Event('input',{bubbles:true}));budData=Object.assign({},budData,{lines:budData.lines.map(l=>l.l==='Take-home pay'?Object.assign({},l,{a:1}):l)});budSyncIn()});await p.waitForTimeout(200);
+ok('but what is being typed is never replaced by the incoming copy',await p.evaluate(()=>[...document.querySelectorAll('#budOv .budrow')].find(r=>r.querySelector('.budl').value==='Water').querySelector('.buda').value==='55'));
 ok('no script errors',er.length===0,er.join('|'));
 await b.close();process.exit(R.every(Boolean)?0:1)})();

@@ -37,6 +37,7 @@ var BUD_DEFAULT = [
   ['debt', 'Savings']
 ];
 var budTimer = 0,
+  budDirty = false,
   budData = null,
   budTab = 'plan',
   budGoals = [],
@@ -196,6 +197,19 @@ function budRow(l) {
     '</span></div>'
   );
 }
+/* when the figures were last saved, so it is clear which device wrote them */
+function budStamp() {
+  var b = budData || (HOME && HOME.budget),
+    at = b && +b.at;
+  if (!at) return '';
+  var d = new Date(at);
+  return (
+    'Last saved ' +
+    esc(d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })) +
+    ' at ' +
+    esc(d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }))
+  );
+}
 var budDraft = null;
 function budGoalHtml(g) {
   return (
@@ -342,7 +356,9 @@ function budDraw() {
         '</h2><button type="button" class="btn ghost" data-budx="1">Done</button></div>' +
         tabs +
         budGoalsHtml() +
-        '<div class="budfoot"><span id="budSaved" class="muted" role="status" aria-live="polite"></span></div>',
+        '<div class="budfoot"><span id="budSaved" class="muted" role="status" aria-live="polite">' +
+        budStamp() +
+        '</span></div>',
       true
     );
     budGoalsRefresh();
@@ -379,7 +395,9 @@ function budDraw() {
           '">Add a line</button></section>'
         );
       }).join('') +
-      '<div class="budfoot"><span id="budSaved" class="muted" role="status" aria-live="polite"></span><button type="button" class="btn ghost" data-budprint="1">Print</button></div>',
+      '<div class="budfoot"><span id="budSaved" class="muted" role="status" aria-live="polite">' +
+      budStamp() +
+      '</span><button type="button" class="btn ghost" data-budprint="1">Print</button></div>',
     true
   );
 }
@@ -397,6 +415,7 @@ function budFlush() {
   if (s) s.textContent = 'Saved';
 }
 function budSave() {
+  budDirty = true;
   clearTimeout(budTimer);
   budTimer = setTimeout(budFlush, 500);
   var s = $('#budSaved');
@@ -425,6 +444,16 @@ function budOpen() {
   budCount = !!b.count;
   budAvail = b.avail === '' || b.avail == null ? '' : +b.avail;
   budTab = 'plan';
+  budDirty = false;
+  budDraw();
+}
+/* the figures arrive from the person's storage (this device may still have been fetching them when the planner was opened): if nothing has been typed yet, show them */
+function budSyncIn() {
+  if (!$('#budOv') || budDirty || !budData || !budData.lines) return;
+  budDraft = JSON.parse(JSON.stringify(budLines()));
+  budGoals = JSON.parse(JSON.stringify(budData.goals || []));
+  budCount = !!budData.count;
+  budAvail = budData.avail === '' || budData.avail == null ? '' : +budData.avail;
   budDraw();
 }
 function budGoalsPrint() {

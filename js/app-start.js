@@ -69,6 +69,7 @@ claude.use('db').then(function (d) {
         return x.id === 'budget';
       })[0];
       budData = dbd && dbd.data().lines ? dbd.data() : null;
+      if (typeof budSyncIn === 'function') budSyncIn();
       if (view === 'myrecords' && !$('#mrNameOv') && !$('#scOv') && !mrBusy) render();
       if ((view === 'assets' || view === 'mycar') && !$('#carOv')) render();
       renderRem();

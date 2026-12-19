@@ -12,7 +12,7 @@ ok(tag+' every menu page loads clean ('+views.length+')',bad.length===0,bad.join
 // open sample / new record
 const cv=p.locator('button:is([data-v="cases"],[data-v="assets"]):visible').first();if(await cv.count()){await cv.click();await p.waitForTimeout(300)}
 let opened=false;const first=p.locator('[data-open]:visible').first();if(await first.count()){await first.click();opened=true}else{await p.locator('#newBtn').first().click()}
-await p.waitForTimeout(900);
+await p.waitForSelector('#drawer fieldset legend',{timeout:10000}).catch(()=>{});await p.waitForTimeout(900);
 await p.evaluate(()=>document.querySelectorAll('#drawer fieldset > legend button').forEach(b=>{if(/^Show$/.test(b.textContent.trim()))b.click()}));await p.waitForTimeout(300);
 const dr=await p.locator('#drawer').innerText();const legends=await p.$$eval('#drawer fieldset legend',e=>e.map(x=>x.innerText.replace(/\s*(Show|Hide)\s*$/,'').trim()));
 ok(tag+' record opens clean with sections',dr.length>200&&!/undefined|NaN|\[object/.test(dr)&&legends.length>=4,legends.length+' sections: '+legends.join(' | ').slice(0,200));

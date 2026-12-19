@@ -861,7 +861,7 @@ function apCard(a, showDate) {
     '</div></div>'
   );
 }
-function apHTML(home) {
+function apHTML(home, quiet) {
   var y = apMonth.y,
     mo = apMonth.m,
     first = new Date(y, mo, 1),
@@ -915,9 +915,11 @@ function apHTML(home) {
     '<div class="aphead"><h2>' +
     first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) +
     '</h2><button type="button" class="btn ghost sm" data-apmonth="-1" aria-label="Previous month">‹ Prev</button><button type="button" class="btn ghost sm" data-apmonth="0">Today</button><button type="button" class="btn ghost sm" data-apmonth="1" aria-label="Next month">Next ›</button>' +
-    (home
-      ? '<button type="button" class="btn" data-shdopen="1" style="margin-left:auto">Share your diary</button><button type="button" class="btn" data-apnew="1">Book appointment</button>'
-      : '<button type="button" class="btn" data-apnew="1" style="margin-left:auto">Book appointment</button>') +
+    (quiet
+      ? ''
+      : home
+        ? '<button type="button" class="btn" data-shdopen="1" style="margin-left:auto">Share your diary</button><button type="button" class="btn" data-apnew="1">Book appointment</button>'
+        : '<button type="button" class="btn" data-apnew="1" style="margin-left:auto">Book appointment</button>') +
     '</div>';
   if (home && (T.tenancyMode || T.calTab)) {
     var wl = apSorted(
@@ -1032,7 +1034,9 @@ function apHTML(home) {
     : '<div class="muted" style="margin-bottom:10px">Nothing booked on this day.</div>';
   return h + '</div></div>';
 }
+/* the Today and next 7 days panel: on the To do page it is only a view of what is booked, so Share your diary and Book appointment are left to Today and Calendar */
 function apHome() {
+  var quiet = view === 'todo';
   if (homeMonth)
     return (
       '<div class="aphead" style="margin-bottom:6px"><h2 style="font-size:' +
@@ -1042,7 +1046,7 @@ function apHome() {
       '</h2><button type="button" class="btn ghost sm" data-hmtog="0">' +
       (T.id === 'mortgage' ? 'Back to agenda' : 'List view') +
       '</button></div>' +
-      apHTML(true)
+      apHTML(true, quiet)
     );
   var tI = iso(TODAY),
     h =
@@ -1050,7 +1054,10 @@ function apHome() {
       (T.tenancyMode
         ? '<button type="button" class="btn ghost sm" data-hmtog="1">Calendar view</button>'
         : '') +
-      '<button type="button" class="btn" data-shdopen="1" style="margin-left:auto">Share your diary</button><button type="button" class="btn" data-apnew="1">Book appointment</button></div>',
+      (quiet
+        ? ''
+        : '<button type="button" class="btn" data-shdopen="1" style="margin-left:auto">Share your diary</button><button type="button" class="btn" data-apnew="1">Book appointment</button>') +
+      '</div>',
     any = 0;
   for (var i = 0; i < 8; i++) {
     var di = addDays(tI, i),
