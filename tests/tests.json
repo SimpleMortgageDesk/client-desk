@@ -878,5 +878,10 @@
   "name": "garage",
   "file": "garage.js",
   "kind": "browser"
+ },
+ {
+  "name": "tradepick",
+  "file": "tradepick.js",
+  "kind": "browser"
  }
 ]

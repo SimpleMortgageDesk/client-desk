@@ -1,0 +1,14 @@
+const {chromium,devices}=require('playwright');
+(async()=>{const b=await chromium.launch();const R=[];const ok=(n,c,d)=>{R.push(!!c);console.log((c?'PASS ':'FAIL ')+n+(c?'':' '+(d||'')))};
+for(const [mode,o] of [['computer',{viewport:{width:1280,height:900}}],['phone',{...devices['iPhone 13']}]]){
+ const ctx=await b.newContext({serviceWorkers:'block',...o});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));const L=mode+': ';
+ await p.goto('http://localhost:8766/home.html');await p.waitForTimeout(1200);
+ const opts=await p.evaluate(()=>[...document.querySelectorAll('#tradePick option')].map(o=>[o.textContent.trim(),o.value]));
+ ok(L+'one "Choose your trade" dropdown, labelled "I am a"',opts[0][0].startsWith('Choose')&&await p.evaluate(()=>!!document.querySelector('label[for=tradePick]')&&document.querySelectorAll('.pick a').length===0));
+ ok(L+'every trade page has a choice in it, including garages',['accountants','mortgage-advisers','gas-engineers','builders','garages','hairdressers-and-beauticians','driving-instructors','solicitors','architects-and-designers','travel-agents','self-employed'].every(sl=>opts.some(x=>x[1]==='/for/'+sl)),JSON.stringify(opts.map(x=>x[1])));
+ ok(L+'the dropdown is easy to see and use (at least 48px tall, text 16px or more)',await p.evaluate(()=>{const s=document.getElementById('tradePick'),r=s.getBoundingClientRect(),f=parseFloat(getComputedStyle(s).fontSize);return r.height>=48&&f>=16}));
+ ok(L+'it does not push the page sideways',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ await p.selectOption('#tradePick','/for/garages');await p.waitForURL(/\/for\/garages/,{timeout:5000}).catch(()=>{});
+ ok(L+'choosing Garage opens the garages page',/\/for\/garages/.test(p.url()),p.url());
+ ok(L+'no script errors',er.length===0,er.join('|'));await ctx.close()}
+await b.close();process.exit(R.every(Boolean)?0:1)})();

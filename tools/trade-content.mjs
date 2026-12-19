@@ -504,6 +504,62 @@ export const TRADES = [
     ]
   },
   {
+    slug: 'garages',
+    tid: 'garage',
+    slide: 'Garages and car repairs',
+    name: 'garages and car repairers',
+    title: 'Garage and car repair job book with MOT and service reminders',
+    h1: 'Never miss an <em>MOT</em>, a service or an unpaid invoice.',
+    lead: 'A simple job book for garages and car repairers. Customers, vehicles and jobs by stage, with a reminder for each customer’s MOT, service and road tax, and invoices that get chased.',
+    desc: 'A simple app for garages and car repairers: customers and vehicles, jobs by stage, MOT, service and road tax reminders, quotes and invoices, warranty dates and ready-made messages. Saved in your own OneDrive or Google Drive. First year free.',
+    day: {
+      title: 'A day in the workshop',
+      rows: [
+        ['8:00', 'Today shows the cars booked in and which jobs are waiting for parts.'],
+        ['10:30', 'You open a job and see the registration, the quote and what is still to do.'],
+        [
+          '14:00',
+          'A customer’s MOT is due next month, so you send a ready-made reminder from your own phone.'
+        ],
+        ['17:00', 'You mark a car ready to collect and send a message. The invoice is filed with the job.']
+      ]
+    },
+    cards: [
+      [
+        'Customers and vehicles',
+        ['A record for each customer and their car', 'Registration, make and model at a glance']
+      ],
+      [
+        'Jobs by stage',
+        ['Booked in, waiting for parts, ready to collect and paid', 'See what is in the workshop today']
+      ],
+      [
+        'MOT and service reminders',
+        ['MOT, service and road tax dates for each car', 'A ready-made message to send the customer']
+      ],
+      [
+        'Quotes and invoices',
+        ['Quotes and invoices with parts and labour', 'See who has not paid and for how long']
+      ],
+      ['Warranty dates', ['A 12-month warranty date worked out for you', 'A reminder before it ends']],
+      [
+        'A diary with reminders',
+        ['Book MOTs and services in the diary', 'A prompt the day before to remind the customer']
+      ]
+    ],
+    faqs: [
+      [
+        'Does it send reminders to my customers?',
+        'The app shows you who is due and opens a message ready to send by WhatsApp, text or email. You press send from your own phone, so nothing goes out without you.'
+      ],
+      ['Where are my customers’ details kept?', 'In your own OneDrive or Google Drive, not on our servers.'],
+      [
+        'Can I use it on my phone in the workshop?',
+        'Yes. Open it in your phone’s browser or add it to your home screen like an app.'
+      ]
+    ]
+  },
+  {
     slug: 'architects-and-designers',
     tid: 'architect',
     slide: 'Architects and designers',

@@ -3,14 +3,14 @@ const {chromium,devices}=require('playwright');
 for(const [mode,o] of [['computer',{viewport:{width:1280,height:900}}],['phone',{...devices['iPhone 13']}]]){
  const ctx=await b.newContext({serviceWorkers:'block',...o});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
  await p.goto('http://localhost:8766/home.html');await p.waitForTimeout(1500);
- const chips=await p.evaluate(()=>[...document.querySelectorAll('.pick a')].map(a=>a.innerText.replace(/\s+/g,' ').trim()));
- ok(mode+': "I am a" has one Home owner or landlord button, not two',chips.includes('Home owner or landlord')&&!chips.includes('Home owner')&&!chips.includes('Landlord'),JSON.stringify(chips));
+ const chips=await p.evaluate(()=>[...document.querySelectorAll('#tradePick option')].map(a=>a.textContent.replace(/\s+/g,' ').replace(/ \(new\)$/,' NEW').trim()));
+ ok(mode+': "I am a" is one dropdown with one Home owner or landlord choice, not two',chips.includes('Home owner or landlord')&&!chips.includes('Home owner')&&!chips.includes('Landlord'),JSON.stringify(chips));
  ok(mode+': Solicitor and Travel agent are on the home screen, Travel agent marked New',chips.includes('Solicitor')&&chips.some(c=>/^Travel agent NEW$/i.test(c)),JSON.stringify(chips));
- ok(mode+': there is no separate Home trades button: those trades are under Other trade',!chips.includes('Home trades')&&chips.includes('Other trade'),JSON.stringify(chips));
+ ok(mode+': there is no separate Home trades button: those trades are under Other trade',!chips.includes('Home trades')&&chips.some(c=>/^Other trade/.test(c)),JSON.stringify(chips));
  const lst=await p.evaluate(()=>document.querySelector('#trades').innerText.replace(/\s+/g,' '));
  ok(mode+': the list of trades has Home owners and landlords, Travel agents (New), and ends with Other trades naming plumbers, electricians and builders',/Home owners and landlords/.test(lst)&&/Travel agents NEW/i.test(lst)&&/Other trades: Plumbers, Electricians, Builders and general trades and other self-employed businesses$/.test(lst)&&!/ Landlords ·/.test(lst),lst);
  const sl=await p.evaluate(()=>({n:document.querySelectorAll('.mock .slide').length,dots:document.querySelectorAll('.dots .dot').length,names:[...document.querySelectorAll('.mock .slide')].map(s=>s.getAttribute('aria-label')),first:document.querySelector('.mock .slide.on').getAttribute('aria-label')}));
- ok(mode+': the slider has 13 slides and 13 dots, starting with Home owners and landlords, with Travel agents in it',sl.n===13&&sl.dots===13&&/^1 of 13: Home owners and landlords$/.test(sl.first)&&sl.names.some(x=>/Travel agents/.test(x))&&!sl.names.some(x=>/: Landlords$|families/.test(x)),JSON.stringify(sl));
+ ok(mode+': the slider has 14 slides and 14 dots, starting with Home owners and landlords, with Travel agents in it',sl.n===14&&sl.dots===14&&/^1 of 14: Home owners and landlords$/.test(sl.first)&&sl.names.some(x=>/Travel agents/.test(x))&&!sl.names.some(x=>/: Landlords$|families/.test(x)),JSON.stringify(sl));
  ok(mode+': the slides for plumbers, electricians and builders follow Other self-employed businesses',await p.evaluate(()=>{const n=[...document.querySelectorAll('.mock .slide')].map(s=>s.getAttribute('aria-label').replace(/^\d+ of \d+: /,''));const o=n.indexOf('Other self-employed businesses');return o===9||o>-1&&n.slice(o+1).join('|')==='Plumbers|Electricians|Builders and general trades'}));
  ok(mode+': no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
  ok(mode+': no script errors',er.length===0,er.join('|'));
