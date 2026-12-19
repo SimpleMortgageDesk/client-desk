@@ -21,7 +21,7 @@ const overlay=p=>p.evaluate(()=>{const o=document.getElementById('mdVerify');ret
  ok('A: Home owner / Landlord is already chosen as the starting trade',await p.evaluate(()=>document.getElementById('vdTrade').value==='landlord'&&document.getElementById('vdLLw').style.display==='none'));
  ok('A: a new person is asked only for mobile and what they do (name prefilled)',await p.evaluate(()=>!!document.getElementById('vdForm')&&document.getElementById('vdName').value==='Test User'&&!!document.getElementById('vdPhone')&&!!document.getElementById('vdTrade')&&!document.getElementById('vdMail')&&/Welcome to/.test(document.getElementById('mdVerify').innerText)&&/test@example.com/.test(document.getElementById('mdVerify').innerText)));
  ok('A: no confirmation email was sent to them',!calls.some(c=>c.action==='start'));
- const opts=await p.$$eval('#vdTrade option',o=>o.map(x=>x.textContent+(x.disabled?' [disabled]':'')));ok('A: every profession is a real choice on the details screen',opts.filter(x=>/coming soon|disabled/.test(x)).length===0&&opts.length===12&&opts.includes('Travel agent'),opts.join(' | '));
+ const opts=await p.$$eval('#vdTrade option',o=>o.map(x=>x.textContent+(x.disabled?' [disabled]':'')));ok('A: every profession is a real choice on the details screen',opts.filter(x=>/coming soon|disabled/.test(x)).length===0&&opts.length===13&&opts.includes('Travel agent'),opts.join(' | '));
  await p.screenshot({path:'full/details-pc.png'});
  const sub=async()=>{await p.click('#vdGo');await p.waitForTimeout(350);return p.evaluate(()=>document.getElementById('vdErr').innerText)};
  await p.fill('#vdName','');let m=await sub();ok('A: empty name refused',/full name/.test(m),m);

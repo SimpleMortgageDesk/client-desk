@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');const fs=require('fs');const R=[];const ok=(n,v,i)=>R.push([v?'PASS':'FAIL',n,i||'']);
-const IDS=['landlord','gas','accountant','plumber','electrician','builder','beauty','driving','architect','solicitor','mortgage','general'];
+const IDS=['landlord','gas','accountant','plumber','electrician','builder','garage','beauty','driving','architect','solicitor','mortgage','general'];
 (async()=>{const b=await chromium.launch();
 for(const id of IDS){const ctx=await b.newContext({viewport:{width:1366,height:900},serviceWorkers:'block',acceptDownloads:true});ctx.setDefaultTimeout(8000);const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));p.on('dialog',d=>d.accept());
 await p.route('**/js/app-start.js*',r=>{let s=fs.readFileSync((process.env.REPO+'/js/app-start.js'),'utf8');r.fulfill({contentType:'application/javascript',body:s+'\n'+'window.__c=function(){return casesAll};'})});

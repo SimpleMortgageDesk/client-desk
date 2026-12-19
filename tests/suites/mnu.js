@@ -1,5 +1,5 @@
 const {chromium,devices}=require('playwright');const R=[];const ok=(n,v,i)=>R.push([v?'PASS':'FAIL',n,i||'']);
-const IDS=['landlord','gas','accountant','mortgage','solicitor','architect','plumber','electrician','builder','beauty','driving','general','both'];
+const IDS=['landlord','gas','accountant','mortgage','solicitor','architect','plumber','electrician','builder','garage','beauty','driving','general','both'];
 (async()=>{const b=await chromium.launch();
 for(const id of IDS){const ctx=await b.newContext(Object.assign({serviceWorkers:'block'},devices['iPhone 13']));const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));p.on('dialog',d=>d.accept());
 await p.goto('http://localhost:8766/?test='+id,{waitUntil:'load'});await p.waitForTimeout(2500);const tag=id;

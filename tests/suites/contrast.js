@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');
-const IDS=['landlord','gas','accountant','plumber','electrician','builder','beauty','driving','architect','solicitor','mortgage','general'];
+const IDS=['landlord','gas','accountant','plumber','electrician','builder','garage','beauty','driving','architect','solicitor','mortgage','general'];
 (async()=>{const b=await chromium.launch();const bad=[];let n=0;
 for(const scheme of ['light','dark']){for(const id of IDS){const p=await (await b.newContext({viewport:{width:1366,height:900},colorScheme:scheme,serviceWorkers:'block'})).newPage();await p.goto('http://localhost:8766/?test='+id,{waitUntil:'load'});await p.waitForTimeout(2200);
 await p.evaluate(()=>{const el=[...document.querySelectorAll('button:is([data-v="cases"],[data-v="assets"])')].find(x=>x.offsetParent);if(el)el.click()});await p.waitForTimeout(300);

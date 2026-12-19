@@ -331,6 +331,61 @@ window.CD_testData = function (kind, D, now) {
       dbs: D(200)
     });
   }
+  if (kind === 'garage') {
+    put('cases', 'g1', {
+      clientNo: 'C001',
+      type: 'MOT',
+      stage: 'booked',
+      applicants: [{ name: 'A. Sample', phone: '07700900111', email: 'a.sample@example.com' }],
+      regNo: 'AB12 CDE',
+      makeModel: 'Ford Fiesta',
+      fuel: 'Petrol',
+      motExpiry: D(12),
+      serviceDue: D(40),
+      taxDue: D(70),
+      bookedIn: D(3),
+      quote: 55
+    });
+    put('cases', 'g2', {
+      clientNo: 'C002',
+      type: 'Brakes',
+      stage: 'parts',
+      applicants: [{ name: 'B. Test', phone: '07700900222' }],
+      regNo: 'XY34 ZAB',
+      makeModel: 'Vauxhall Astra',
+      fuel: 'Diesel',
+      mileageIn: 68400,
+      motExpiry: D(150),
+      promised: D(2),
+      workDone: 'Front pads and discs. Waiting for discs.',
+      quote: 320
+    });
+    put('cases', 'g3', {
+      clientNo: 'C003',
+      type: 'Full service',
+      stage: 'invoiced',
+      applicants: [{ name: 'C. Demo', phone: '07700900333' }],
+      regNo: 'LM56 NOP',
+      makeModel: 'Toyota Yaris',
+      fuel: 'Hybrid',
+      motExpiry: D(-5),
+      completedDate: D(-10),
+      quote: 210,
+      invoiceNo: 'INV-1001',
+      invoiceAmount: 210,
+      invoiceDate: D(-9),
+      payDue: D(21)
+    });
+    put('appointments', 'a1', {
+      caseId: 'g1',
+      date: D(3),
+      time: '09:00',
+      dur: 60,
+      type: 'MOT',
+      who: 'A. Sample',
+      status: 'booked'
+    });
+  }
   if (kind === 'accountant') {
     put('cases', 'a1', {
       clientNo: 'C001',

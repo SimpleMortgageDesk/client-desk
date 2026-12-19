@@ -873,5 +873,10 @@
   "name": "apbuttons",
   "file": "apbuttons.js",
   "kind": "browser"
+ },
+ {
+  "name": "garage",
+  "file": "garage.js",
+  "kind": "browser"
  }
 ]

@@ -1203,6 +1203,145 @@
     msgs: tradeMsgs('next job')
   };
 
+  T.garage = {
+    short: 'Garage',
+    flatPrice: '£1.99',
+    jobDocs: true,
+    docRoot: 'Jobs',
+    docHint: 'Upload or photograph quotes, job sheets and invoices. Photos are saved as one PDF.',
+    label: 'Garage or car repairs',
+    noun: ['Job', 'Jobs'],
+    person: ['Customer', 'Customers'],
+    peopleTitle: 'Customer',
+    dob: false,
+    stages: [
+      { id: 'booked', label: 'Booked in' },
+      { id: 'quote', label: 'Quote sent' },
+      { id: 'progress', label: 'In progress' },
+      { id: 'parts', label: 'Waiting for parts' },
+      { id: 'ready', label: 'Ready to collect' },
+      { id: 'invoiced', label: 'Invoiced' },
+      { id: 'paid', label: 'Paid' }
+    ],
+    defaultStage: 'booked',
+    doneStage: 'paid',
+    types: [
+      'MOT',
+      'Full service',
+      'Interim service',
+      'Brakes',
+      'Tyres',
+      'Clutch',
+      'Diagnostics',
+      'Air conditioning',
+      'Bodywork',
+      'Other'
+    ],
+    sections: [
+      {
+        id: 'vehicle',
+        title: 'The vehicle',
+        fields: [
+          { k: 'regNo', l: 'Registration', t: 'text' },
+          { k: 'makeModel', l: 'Make and model', t: 'text' },
+          { k: 'fuel', l: 'Fuel', t: 'sel', o: ['', 'Petrol', 'Diesel', 'Hybrid', 'Electric', 'Other'] },
+          { k: 'mileageIn', l: 'Mileage when it came in', t: 'num' },
+          { k: 'motExpiry', l: 'MOT expires', t: 'date' },
+          { k: 'serviceDue', l: 'Next service due', t: 'date' },
+          { k: 'taxDue', l: 'Road tax due', t: 'date' }
+        ]
+      },
+      {
+        id: 'work',
+        title: 'The work and warranty',
+        fields: [
+          { k: 'bookedIn', l: 'Booked in for', t: 'date' },
+          { k: 'promised', l: 'Promised for', t: 'date' },
+          { k: 'completedDate', l: 'Completed on', t: 'date' },
+          {
+            k: 'warrantyEnd',
+            l: 'Warranty ends (12 months. You can change it)',
+            t: 'date',
+            auto: { from: 'completedDate', m: 12 }
+          },
+          { k: 'workDone', l: 'Work to do or done, and parts used', t: 'area' },
+          {
+            k: 'courtesy',
+            l: 'Courtesy car or lift home',
+            t: 'sel',
+            o: ['', 'No', 'Courtesy car', 'Lift home']
+          }
+        ]
+      },
+      billing()
+    ],
+    reminders: [
+      { k: 'motExpiry', l: 'MOT due' },
+      { k: 'serviceDue', l: 'Service due' },
+      { k: 'taxDue', l: 'Road tax due' },
+      { k: 'promised', l: 'Promised for', unless: ['completedDate'] },
+      { k: 'warrantyEnd', l: 'Warranty ends' },
+      PAY_REM
+    ],
+    value: { k: 'quote', l: 'Quoted work' },
+    addr: 'regNo',
+    sub: 'makeModel',
+    subRef: 'invoiceNo',
+    cols: [
+      ['type', 'Type'],
+      ['stage', 'Stage'],
+      ['regNo', 'Registration'],
+      ['quote', 'Quote'],
+      ['task', 'Next task due'],
+      ['review', 'Next key date'],
+      ['note', 'Latest note']
+    ],
+    strip: [
+      ['regNo', 'Registration'],
+      ['quote', 'Quote'],
+      ['next', 'Next key date']
+    ],
+    apptTypes: ['MOT', 'Service', 'Repair', 'Diagnostics', 'Tyres', 'Collection', 'Other'],
+    apptSubject: 'Job',
+    taskHint: 'order parts',
+    reviewWord: 'Due',
+    dontRecord:
+      'Do not type bank or card details, or anyone’s health details here. Keep it to what you need for the work.',
+    msgFoot: FOOT,
+    msgs: [
+      {
+        id: 'd1',
+        title: 'MOT reminder',
+        subject: 'Your MOT is due',
+        text: 'Hello{name},\n\nA quick reminder that the MOT on your car is coming up. Reply to this message with a day and time that suits you and I will book it in.\n\nThank you.\n\n{sig}\n\n{foot}'
+      },
+      {
+        id: 'd2',
+        title: 'Service reminder',
+        subject: 'Your service is due',
+        text: 'Hello{name},\n\nYour car is due its next service. Reply with a day and time that suits you and I will book you in.\n\nThank you.\n\n{sig}\n\n{foot}'
+      },
+      {
+        id: 'd3',
+        title: 'Quote waiting for your OK',
+        subject: 'Your quote',
+        text: 'Hello{name},\n\nI have sent you the quote for the work on your car. Reply to say you are happy for me to go ahead, or give me a call if you have any questions.\n\nThank you.\n\n{sig}\n\n{foot}'
+      },
+      {
+        id: 'd4',
+        title: 'Your car is ready',
+        subject: 'Your car is ready to collect',
+        text: 'Hello{name},\n\nGood news, your car is ready to collect. Reply or call me if you would like to arrange a time.\n\nThank you.\n\n{sig}\n\n{foot}'
+      },
+      {
+        id: 'd5',
+        title: 'Ask for a review',
+        subject: 'How did we do?',
+        text: 'Hello{name},\n\nThank you for bringing your car to me. If you were happy with the work, a short review would help my small business a great deal.\n\nThank you.\n\n{sig}\n\n{foot}'
+      }
+    ]
+  };
+
   T.beauty = {
     short: 'Hair and beauty salon',
     flatPrice: '£1.99',
@@ -1988,6 +2127,7 @@
     'plumber',
     'electrician',
     'builder',
+    'garage',
     'beauty',
     'driving',
     'architect',

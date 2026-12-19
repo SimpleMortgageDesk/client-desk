@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');
-const IDS=['mortgage','landlord','gas','accountant','plumber','electrician','builder','beauty','driving','architect','solicitor','general','both'];
+const IDS=['mortgage','landlord','gas','accountant','plumber','electrician','builder','garage','beauty','driving','architect','solicitor','general','both'];
 (async()=>{const b=await chromium.launch();let f=0;
 for(const id of IDS){const p=await (await b.newContext({serviceWorkers:'block',viewport:{width:1300,height:1000}})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
 await p.goto('http://localhost:8766/?test='+id);await p.waitForTimeout(2300);

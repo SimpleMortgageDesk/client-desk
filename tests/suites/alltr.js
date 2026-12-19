@@ -1,5 +1,5 @@
 const {chromium,devices}=require('playwright');
-const IDS=['landlord','gas','accountant','mortgage','solicitor','architect','plumber','electrician','builder','beauty','driving','general'];
+const IDS=['landlord','gas','accountant','mortgage','solicitor','architect','plumber','electrician','builder','garage','beauty','driving','general'];
 const R=[];const ok=(n,v,i)=>R.push([v?'PASS':'FAIL',n,i||'']);
 (async()=>{const b=await chromium.launch();
 for(const [label,opts] of [['COMPUTER',{viewport:{width:1280,height:900}}],['PHONE',devices['iPhone 13']]]){
