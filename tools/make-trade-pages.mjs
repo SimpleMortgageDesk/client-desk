@@ -45,7 +45,10 @@ const PICK_SLUG = { plumbers: 'builders', electricians: 'builders' };
 const pickFor = (slug) =>
   pickHtml
     .replace(' selected>', '>')
-    .replace('value="/for/' + (PICK_SLUG[slug] || slug) + '">', 'value="/for/' + (PICK_SLUG[slug] || slug) + '" selected>');
+    .replace(
+      'value="/for/' + (PICK_SLUG[slug] || slug) + '">',
+      'value="/for/' + (PICK_SLUG[slug] || slug) + '" selected>'
+    );
 const footer = cut('<footer>', '</footer>').replace('href="privacy.html"', 'href="/privacy"');
 let script = cut('<script>\n(function () {', '})();\n')
   .replace(/\n  document\.title = [^\n]*/, '')
