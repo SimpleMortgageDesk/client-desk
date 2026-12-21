@@ -755,7 +755,7 @@ function carOpen(id) {
     '<label class="dxf">Registration<input id="car-reg" maxlength="12" autocomplete="off" style="text-transform:uppercase" placeholder="For example: AB12 CDE" value="' +
     esc(c.reg || '') +
     '"></label>' +
-    '<div id="carVehRow" hidden style="margin:-6px 0 12px"><button type="button" class="btn ghost sm" id="carVeh">Check with DVLA</button> <span class="muted" style="font-size:12px">Fills in the make, road tax and MOT dates.</span><div id="carVehRes" role="status" aria-live="polite" class="vehres" hidden></div></div>' +
+    '<div id="carVehRow" hidden style="margin:-6px 0 12px"><button type="button" class="btn ghost sm" id="carVeh">Check with DVLA</button> <span class="muted" style="font-size:12px">Done by itself once the full registration is typed. It fills in the make, road tax and MOT dates.</span><div id="carVehRes" role="status" aria-live="polite" class="vehres" hidden></div></div>' +
     '<div class="carrow"><label class="dxf">Make<input id="car-make" maxlength="40" autocomplete="off" placeholder="Ford" value="' +
     esc(c.make || '') +
     '"></label><label class="dxf">Model<input id="car-model" maxlength="40" autocomplete="off" placeholder="Focus" value="' +
@@ -834,15 +834,34 @@ function carOpen(id) {
     });
   };
   $('#carVeh').onclick = vehRun;
-  /* a new car is checked as soon as its registration is typed (the demo and the tests use the button, so nothing changes under them) */
-  if (!id && !window.CD_DEMO)
-    $('#car-reg').addEventListener('change', function () {
-      var r = vehNorm(this.value);
-      if (r.length >= 5 && r !== vehReg)
+  /* the car is checked by itself, a moment after a complete registration has been typed or pasted (not while it is half typed),
+     and only once for each registration. The button stays for checking again. */
+  var vehLast = vehReg,
+    vehTimer = 0,
+    vehFull = function (r) {
+      return (
+        /^[A-Z]{2}[0-9]{2}[A-Z]{3}$/.test(r) ||
+        /^[A-Z][0-9]{1,3}[A-Z]{3}$/.test(r) ||
+        /^[A-Z]{3}[0-9]{1,3}[A-Z]$/.test(r)
+      );
+    },
+    vehAuto = function () {
+      clearTimeout(vehTimer);
+      var r = vehNorm(($('#car-reg') || {}).value);
+      if (!vehFull(r) || r === vehReg || r === vehLast) return;
+      vehTimer = setTimeout(function () {
+        var now = vehNorm(($('#car-reg') || {}).value);
+        if (now !== r) return;
         vehOn().then(function (on) {
-          if (on) vehRun();
+          if (on && $('#car-reg') && vehNorm($('#car-reg').value) === r) {
+            vehLast = r;
+            vehRun();
+          }
         });
-    });
+      }, 700);
+    };
+  $('#car-reg').addEventListener('input', vehAuto);
+  $('#car-reg').addEventListener('change', vehAuto);
   $('#carRead').onclick = function () {
     $('#carFile').click();
   };

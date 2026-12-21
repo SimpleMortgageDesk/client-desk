@@ -883,5 +883,10 @@
   "name": "tradepick",
   "file": "tradepick.js",
   "kind": "browser"
+ },
+ {
+  "name": "cardvlaauto",
+  "file": "cardvlaauto.js",
+  "kind": "browser"
  }
 ]

@@ -38,12 +38,15 @@ ok('a registration the DVLA does not know gives 404', r.status === 404, r.status
 answer(429, {});
 r = await call({ reg: 'BUSY11' }, env);
 ok('the DVLA being busy gives 429', r.status === 429, r.status);
+answer(403, {});
+r = await call({ reg: 'KEY111' }, env);
+ok('a refused key says so (so it can be diagnosed), and is not a 502', r.status === 424 && /refused the key \(403\)/.test(await r.text()), r.status);
 answer(500, {});
 r = await call({ reg: 'DOWN11' }, env);
-ok('a DVLA fault gives 502', r.status === 502, r.status);
+ok('a DVLA fault gives 424, with the reason', r.status === 424, r.status);
 globalThis.fetch = async () => { throw new Error('network'); };
 r = await call({ reg: 'NET111' }, env);
-ok('no connection gives 502', r.status === 502, r.status);
+ok('no connection gives 424, with the reason', r.status === 424, r.status);
 answer(200, { make: 'FORD' });
 let last = 0;
 for (let i = 0; i < 45; i++) { const rq = new Request('https://mysimpledesk.co.uk/api/vehicle', { method: 'POST', headers: { Origin: 'https://mysimpledesk.co.uk', 'CF-Connecting-IP': '10.77.0.1' }, body: JSON.stringify({ reg: 'LIM111' }) }); last = (await veh.onRequestPost({ request: rq, env })).status; }

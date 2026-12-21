@@ -47,16 +47,19 @@ export async function onRequestPost({ request, env }) {
       body: JSON.stringify({ registrationNumber: reg })
     });
   } catch (e) {
-    return json({ error: 'unavailable' }, 502);
+    /* 424, not 502: Cloudflare replaces a 502 with its own plain page, which hides the reason */
+    return json({ error: 'unavailable', why: 'could not reach DVLA' }, 424);
   }
   if (r.status === 404 || r.status === 400) return json({ error: 'not found' }, 404);
   if (r.status === 429) return json({ error: 'busy' }, 429);
-  if (!r.ok) return json({ error: 'unavailable' }, 502);
+  if (r.status === 401 || r.status === 403)
+    return json({ error: 'unavailable', why: 'DVLA refused the key (' + r.status + ')' }, 424);
+  if (!r.ok) return json({ error: 'unavailable', why: 'DVLA answered ' + r.status }, 424);
   let v = {};
   try {
     v = await r.json();
   } catch (e) {
-    return json({ error: 'unavailable' }, 502);
+    return json({ error: 'unavailable', why: 'DVLA reply not readable' }, 424);
   }
   const d = (x) => (DATE.test(String(x || '')) ? String(x) : '');
   return json({
