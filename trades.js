@@ -1244,6 +1244,7 @@
       'Other'
     ],
     typeOther: true,
+    jobSheet: true,
     openSecs: ['the vehicle', 'notes'],
     sections: [
       {

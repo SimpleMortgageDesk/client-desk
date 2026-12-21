@@ -76,6 +76,10 @@ function evClickRecord(e, t) {
     apClose();
     return true;
   }
+  if (t.id === 'jobSheetBtn') {
+    jobSheetPrint();
+    return true;
+  }
   if (t.id === 'bookBtn') {
     apOpen(null, iso(TODAY), openId);
     return true;

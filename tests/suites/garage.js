@@ -50,4 +50,21 @@ ok('a note typed in the box is added to the job',await p.evaluate(()=>/old discs
 await p.evaluate(()=>{view='cases';render()});await p.waitForTimeout(500);await p.evaluate(()=>{const r=[...document.querySelectorAll('[data-open]')].find(x=>/B\. Test/.test(x.innerText));r&&r.click()});await p.waitForTimeout(1000);
 ok('the note is still there when the job is opened again',await p.evaluate(()=>/old discs kept/.test(document.querySelector('#liveNotes').innerText)));
 ok('no script errors',er.length===0,er.join('|'));await ctx.close()}
+// the job sheet
+{const ctx=await b.newContext({viewport:{width:1280,height:900},serviceWorkers:'block'});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+await p.goto('http://localhost:8766/?test=garage');await p.waitForTimeout(2800);await p.evaluate(()=>{window.__pr=0;window.print=()=>{window.__pr++}});
+await p.evaluate(()=>{view='cases';render()});await p.waitForTimeout(500);
+await p.evaluate(()=>{const r=[...document.querySelectorAll('[data-open]')].find(x=>/B\. Test/.test(x.innerText));r&&r.click()});await p.waitForTimeout(1000);
+ok('an open garage job has a Job sheet button in its More menu (the top row stays short)',await p.evaluate(()=>{const b=document.getElementById('jobSheetBtn');return !!b&&!!b.closest('#moreMenu')}));
+await p.click('#moreBtn');await p.click('#jobSheetBtn');await p.waitForTimeout(400);
+const t=await p.evaluate(()=>({h:document.getElementById('printArea')?document.getElementById('printArea').innerText:'',pr:window.__pr,printing:document.body.classList.contains('printing')}));
+ok('it opens the print window with the sheet',t.pr===1&&/JOB SHEET/.test(t.h),JSON.stringify(t).slice(0,150));
+ok('the sheet has the customer, the vehicle and the job',/B\. Test/.test(t.h)&&/XY34 ZAB/.test(t.h)&&/Vauxhall Astra/.test(t.h)&&/Brakes/.test(t.h)&&/68,400/.test(t.h)&&/Front pads and discs/.test(t.h),t.h.slice(0,300));
+ok('it shows the quote, and has places for parts, extra work and signatures',/£320/.test(t.h)&&/parts and labour/i.test(t.h)&&/extra work agreed/i.test(t.h)&&/I authorise the work described above/.test(t.h)&&/vehicle collected/i.test(t.h));
+ok('it uses what is typed on the screen even before it is saved',await p.evaluate(async()=>{const f=document.getElementById('f-regNo');f.value='ZZ99 TST';f.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('jobSheetBtn').click();await new Promise(r=>setTimeout(r,300));return /ZZ99 TST/.test(document.getElementById('printArea').innerText)}));
+ok('no script errors',er.length===0,er.join('|'));await ctx.close()}
+{const ctx=await b.newContext({viewport:{width:1280,height:900},serviceWorkers:'block'});const p=await ctx.newPage();
+await p.goto('http://localhost:8766/?test=builder');await p.waitForTimeout(2800);await p.evaluate(()=>{view='cases';render()});await p.waitForTimeout(500);
+await p.evaluate(()=>{const r=document.querySelector('[data-open]');r&&r.click()});await p.waitForTimeout(1000);
+ok('other trades do not get a Job sheet button',await p.evaluate(()=>!document.getElementById('jobSheetBtn')));await ctx.close()}
 await b.close();process.exit(R.every(Boolean)?0:1)})();

@@ -568,6 +568,9 @@ function openDrawer(id, draft) {
     (function () {
       if (!id || T.tenancyMode) return '';
       var m = '';
+      if (T.jobSheet && id)
+        m +=
+          '<button type="button" class="btn ghost" id="jobSheetBtn" title="Print a job sheet for this job, or save it as a PDF">Job sheet</button>';
       if (T.jobDocs && !T.noExp)
         m += '<button type="button" class="btn ghost" id="expBtn">Receipts and expenses</button>';
       if (
