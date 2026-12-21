@@ -4,23 +4,16 @@
    All the app-*.js files share one page and are loaded in the order index.html lists. */
 function cdOpenProfile(C, setup) {
   var $ = C.$,
-    LOCK_MS = C.LOCK_MS,
     SNAME = C.SNAME,
     TR = C.TR,
-    acctMode = C.acctMode,
     esc = C.esc,
     lockable = C.lockable,
     ls = C.ls,
     lset = C.lset,
     markAct = C.markAct,
     mem = C.mem,
-    openPin = C.openPin,
-    pinSet = C.pinSet,
     profGet = C.profGet,
     profPush = C.profPush,
-    pwList = C.pwList,
-    pwOk = C.pwOk,
-    pwRules = C.pwRules,
     reFresh = C.reFresh,
     reGate = C.reGate,
     toast = C.toast,
@@ -53,8 +46,7 @@ function cdOpenProfile(C, setup) {
     var ph = p.phone || p._ph || ls('cd.bkwa') || '',
       acc = (tok() || {}).account || {},
       lk = !setup && !!(p.name || p.phone || p.biz || p.email) && !reFresh(),
-      dis = lk ? ' disabled' : '',
-      needPw = !lockable();
+      dis = lk ? ' disabled' : '';
     ov.innerHTML =
       '<div style="background:#fff;color:#101C26;width:min(520px,100%);max-height:92vh;overflow:auto;border-radius:12px;padding:22px 24px;font:14px system-ui,sans-serif;box-shadow:0 8px 30px rgba(16,28,38,.3)">' +
       '<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:20px">' +
@@ -131,24 +123,9 @@ function cdOpenProfile(C, setup) {
       (setup
         ? ''
         : '<p style="margin:-6px 0 10px;color:#58697A;font-size:12px">Your email address cannot be changed once you are registered, because it is the account where your client documents are kept.</p>') +
-      (needPw
-        ? '<label>Password <span style="color:#b3261e">*</span></label>' +
-          '<label style="display:flex;gap:8px;align-items:center;margin:4px 0;font-size:13.5px"><input type="radio" name="prMode" value="pw" checked> Create a password for this app</label>' +
-          '<label style="display:flex;gap:8px;align-items:center;margin:4px 0 8px;font-size:13.5px"><input type="radio" name="prMode" value="acct"> Use the password of my ' +
-          (C.getPROV() === 'google' ? 'Gmail' : 'Outlook') +
-          ' account</label>' +
-          '<div id="prPwBox"><input id="prPw" type="password" autocomplete="new-password" maxlength="128" placeholder="New password" style="' +
-          inp +
-          '"><div id="prPwChk" style="margin-top:-6px">' +
-          pwList('', p) +
-          '</div><label>Repeat password <span style="color:#b3261e">*</span></label><input id="prPw2" type="password" autocomplete="new-password" maxlength="128" style="' +
-          inp +
-          '"></div>'
-        : acctMode()
-          ? '<p style="margin:0 0 10px;font-size:13px"><b>Password:</b> your ' +
-            (C.getPROV() === 'google' ? 'Gmail' : 'Outlook') +
-            ' account password. <a href="#" data-p="pw">Use an app password instead</a></p>'
-          : '<p style="margin:0 0 10px;font-size:13px"><b>App password:</b> set. <a href="#" data-p="pw">Change password</a></p>') +
+      '<p style="margin:0 0 10px;font-size:13px"><b>Log in:</b> with your ' +
+      (C.getPROV() === 'google' ? 'Gmail' : 'Outlook') +
+      ' account. To lock this device when you are away, set a quick PIN in Settings.</p>' +
       '<p style="margin:4px 0 10px;font-size:13px"><a href="#" data-p="biz"><b>Business details, logo and invoice settings</b></a>: your business address, logo, VAT number and how customers pay you, shown on quotes and invoices.</p>' +
       (setup ? '' : '<p style="margin:4px 0 10px;font-size:13px"></p>') +
       '<button class="btn" data-p="save"' +
@@ -192,23 +169,6 @@ function cdOpenProfile(C, setup) {
   ov.addEventListener('mousedown', function (e) {
     if (e.target === ov && !setup) ov.remove();
   });
-  ov.addEventListener('change', function (e) {
-    if (e.target.name === 'prMode') {
-      var bx = $('prPwBox');
-      if (bx) bx.style.display = e.target.value === 'acct' ? 'none' : '';
-    }
-  });
-  ov.addEventListener('input', function (e) {
-    if (e.target.id === 'prPw' || e.target.id === 'prName' || e.target.id === 'prMail') {
-      var c = $('prPwChk'),
-        pw = $('prPw');
-      if (c && pw)
-        c.innerHTML = pwList(pw.value, {
-          name: ($('prName') || {}).value,
-          email: ($('prMail') || {}).value
-        });
-    }
-  });
   ov.addEventListener('click', async function (e) {
     var b = e.target.closest && e.target.closest('[data-p]');
     if (!b) return;
@@ -230,10 +190,6 @@ function cdOpenProfile(C, setup) {
       }
       ov.remove();
       if (window.CD_openBiz) window.CD_openBiz();
-    } else if (b === 'pw') {
-      e.preventDefault();
-      ov.remove();
-      openPin();
     } else if (b === 'unlock') {
       reGate('profile');
     } else if (b === 'save') {
@@ -264,34 +220,8 @@ function cdOpenProfile(C, setup) {
           return;
         }
       }
-      var md = ov.querySelector('input[name=prMode]:checked');
-      if (!lockable() && md && md.value === 'acct') {
+      if (!lockable()) {
         lset('cd.auth', 'acct');
-        markAct();
-      } else if (!lockable()) {
-        var pw1 = ($('prPw') || {}).value || '',
-          pw2 = ($('prPw2') || {}).value || '';
-        if (!pwOk(pw1, { name: nm, email: mail })) {
-          var miss = pwRules(pw1, { name: nm, email: mail })
-            .filter(function (r) {
-              return !r[0];
-            })
-            .map(function (r) {
-              return r[1].toLowerCase();
-            });
-          say('The password still needs: ' + miss.join('; ') + '.', 'prPw');
-          return;
-        }
-        if (pw1 !== pw2) {
-          say('The two passwords do not match. Type the same password in both boxes.', 'prPw2');
-          return;
-        }
-        try {
-          await pinSet(pw1);
-        } catch (x) {
-          say('This browser cannot store a password here.');
-          return;
-        }
         markAct();
       }
       var prof = {
@@ -307,7 +237,7 @@ function cdOpenProfile(C, setup) {
       C.setnoAcct(false);
       if (setup) {
         ov.remove();
-        toast('Profile created. The app now locks after ' + LOCK_MS / 60000 + ' minutes with no activity.');
+        toast('Profile created. Set a quick PIN in Settings to lock this device when you are away.');
         return;
       }
       draw('Profile saved.' + (ph ? ' Your number is now locked and is used in the backup section.' : ''));

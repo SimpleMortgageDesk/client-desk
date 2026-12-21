@@ -4083,12 +4083,8 @@
         markAct: markAct,
         mem: mem,
         openPin: openPin,
-        pinSet: pinSet,
         profGet: profGet,
         profPush: profPush,
-        pwList: pwList,
-        pwOk: pwOk,
-        pwRules: pwRules,
         reFresh: reFresh,
         reGate: reGate,
         toast: toast,
@@ -4321,7 +4317,7 @@
   }
   /* ---------- open without signing in: the copy kept on this device, behind the app PIN ---------- */
   function offlineChoices() {
-    return { dev: !!pinData() && Object.keys(mem.cases).length > 0, dir: mirOn() };
+    return { dev: (!!pinData() || !!qpinData()) && Object.keys(mem.cases).length > 0, dir: mirOn() };
   }
   function offlineHtml() {
     var oc = offlineChoices();
@@ -4363,7 +4359,7 @@
       }
       if (!Object.keys(mem.cases).length) return false;
     }
-    if (pinData()) lset('cd.locked', '1');
+    if (pinData() || qpinData()) lset('cd.locked', '1');
     var o = $('mdSign');
     if (o) o.remove();
     bootOk = true;
@@ -4923,17 +4919,6 @@
         fl.scrollIntoView({ block: 'center' });
       } else if (m) t.scrollIntoView({ block: 'start' });
     };
-    f.addEventListener('input', function (e) {
-      if (o.querySelector('#rgPwChk') && /^rg(Pw|Name|Mail)$/.test(e.target.id))
-        o.querySelector('#rgPwChk').innerHTML = pwList(val('rgPw') && o.querySelector('#rgPw').value, {
-          name: val('rgName'),
-          email: val('rgMail')
-        });
-    });
-    f.addEventListener('change', function (e) {
-      if (e.target.name === 'rgMode' && o.querySelector('#rgPwBox'))
-        o.querySelector('#rgPwBox').style.display = modeNow() === 'acct' ? 'none' : '';
-    });
     f.addEventListener('submit', async function (e) {
       e.preventDefault();
       if (e.submitter && e.submitter.getAttribute('data-rgpick')) return;
@@ -5025,28 +5010,6 @@
         trade2: trade2,
         t: Date.now()
       };
-      if (mode === 'pw') {
-        var p1 = o.querySelector('#rgPw').value,
-          p2 = o.querySelector('#rgPw2').value;
-        if (!pwOk(p1, { name: nm, email: mail })) {
-          var miss = pwRules(p1, { name: nm, email: mail })
-            .filter(function (x) {
-              return !x[0];
-            })
-            .map(function (x) {
-              return x[1].toLowerCase();
-            });
-          return say('The password still needs: ' + miss.join('; ') + '.', 'rgPw');
-        }
-        if (p1 !== p2)
-          return say('The two passwords do not match. Type the same password in both boxes.', 'rgPw2');
-        try {
-          var salt = crypto.getRandomValues(new Uint8Array(16));
-          reg.pin = { kind: 'pw', s: b64(salt), h: await pinHash(p1, salt) };
-        } catch (x) {
-          return say('This browser cannot store a password. Try another browser.');
-        }
-      }
       say('');
       var proceed = async function (pick) {
         reg.prov = pick;
@@ -5715,65 +5678,6 @@
   var locked = false,
     LOCK_MS = Math.max(0.05, +(CFG.lockMinutes || 15)) * 60000,
     pinFails = 0;
-  function pwRules(pw, p) {
-    pw = String(pw || '');
-    p = p || {};
-    var low = pw.toLowerCase();
-    var bits = [
-      String(p.name || '')
-        .toLowerCase()
-        .split(/\s+/),
-      String(p.email || '')
-        .toLowerCase()
-        .split('@')[0]
-    ]
-      .join(',')
-      .split(/[^a-z0-9]+/)
-      .filter(function (w) {
-        return w.length >= 3;
-      });
-    var common =
-      /^(password|passw0rd|qwerty|letmein|welcome|admin|iloveyou|monkey|dragon|football|abc123|123456)/i;
-    return [
-      [pw.length >= 10, 'At least 10 characters'],
-      [/[a-z]/.test(pw), 'A lower-case letter'],
-      [/[A-Z]/.test(pw), 'An upper-case letter'],
-      [/\d/.test(pw), 'A number'],
-      [/[^A-Za-z0-9]/.test(pw), 'A symbol, such as ! ? # or %'],
-      [
-        !!pw &&
-          !bits.some(function (w) {
-            return low.indexOf(w) > -1;
-          }) &&
-          !common.test(pw),
-        'Not your name, email or a common password'
-      ]
-    ];
-  }
-  function pwOk(pw, p) {
-    return pwRules(pw, p).every(function (r) {
-      return r[0];
-    });
-  }
-  function pwList(pw, p) {
-    return (
-      '<ul style="list-style:none;padding:0;margin:2px 0 10px;font-size:12.5px">' +
-      pwRules(pw, p)
-        .map(function (r) {
-          return (
-            '<li style="color:' +
-            (r[0] ? '#1b5e20' : '#8a4b00') +
-            '">' +
-            (r[0] ? '✓ ' : '○ ') +
-            r[1] +
-            '</li>'
-          );
-        })
-        .join('') +
-      '</ul>'
-    );
-  }
-  window.CD_pwOk = pwOk;
   function pinData() {
     try {
       return JSON.parse(ls('cd.pin') || 'null');
@@ -5837,12 +5741,6 @@
       )
     );
   }
-  async function pinSet(pin) {
-    var salt = crypto.getRandomValues(new Uint8Array(16));
-    lset('cd.pin', JSON.stringify({ kind: 'pw', s: b64(salt), h: await pinHash(pin, salt) }));
-    lset('cd.auth', null);
-    profPush();
-  }
   async function qpinSet(pin) {
     var salt = crypto.getRandomValues(new Uint8Array(16));
     lset('cd.qpin', JSON.stringify({ s: b64(salt), h: await pinHash(pin, salt), n: pin.length }));
@@ -5850,6 +5748,24 @@
   async function qpinCheck(pin) {
     var d = qpinData();
     return !!d && (await pinHash(pin, unb64(d.s))) === d.h;
+  }
+  /* the old app password is retired: when a person who has one unlocks, they choose a PIN and from then on log in with their Microsoft or Google account */
+  function finishSwitch(silent) {
+    lset('cd.pin', null);
+    lset('cd.auth', 'acct');
+    lset('cd.locked', null);
+    profPush();
+    if (!silent)
+      toast(
+        'Done. You now log in with your ' +
+          (PROV === 'google' ? 'Gmail' : 'Outlook') +
+          ' account, and your PIN unlocks this device. Your old password is gone.'
+      );
+  }
+  function migratePw() {
+    if (!pinData() || locked || $('mdQpin') || $('mdLock')) return;
+    if (qpinData()) finishSwitch(true);
+    else openQPin('force');
   }
   async function pinCheck(pin) {
     var d = pinData();
@@ -6093,6 +6009,7 @@
   function openQPin(first) {
     if ($('mdQpin')) return;
     var has = !!qpinData(),
+      switching = first === 'force' || first === 'switch',
       ov = document.createElement('div');
     ov.id = 'mdQpin';
     ov.style.cssText =
@@ -6102,12 +6019,22 @@
     ov.innerHTML =
       '<form role="dialog" aria-modal="true" aria-labelledby="qpT" style="background:#fff;color:#101C26;width:min(400px,100%);border-radius:14px;padding:22px 22px 18px;box-shadow:0 12px 40px rgba(16,28,38,.35)" autocomplete="off">' +
       '<h2 id="qpT" style="margin:0 0 6px;font-size:20px">' +
-      (first ? 'Protect this device with a PIN?' : has ? 'Change your PIN' : 'Set a quick PIN') +
+      (switching
+        ? 'Choose a PIN to replace your password'
+        : first
+          ? 'Protect this device with a PIN?'
+          : has
+            ? 'Change your PIN'
+            : 'Set a quick PIN') +
       '</h2>' +
       '<p style="margin:0 0 12px;color:#58697A;font-size:14px;line-height:1.45">' +
-      (first
-        ? 'You stay logged in on this device, so a PIN keeps your records private if someone else picks it up. '
-        : '') +
+      (switching
+        ? 'The app password is being retired. You now log in with your ' +
+          (PROV === 'google' ? 'Gmail' : 'Outlook') +
+          ' account, and a PIN unlocks this device. '
+        : first
+          ? 'You stay logged in on this device, so a PIN keeps your records private if someone else picks it up. '
+          : '') +
       'Choose 4 to 6 digits. The app locks after ' +
       LOCK_MS / 60000 +
       ' minutes with no activity and you unlock it with your PIN. It works on this device only.</p>' +
@@ -6120,10 +6047,14 @@
       '<p id="qpM" role="alert" style="min-height:18px;margin:0 0 8px;color:#A3261F;font-size:13px;font-weight:600"></p>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="submit" style="flex:1;min-width:120px;padding:12px;border:0;border-radius:9px;background:#0A6B50;color:#fff;font:600 15px system-ui;cursor:pointer">' +
       (has ? 'Save new PIN' : 'Set PIN') +
-      '</button><button type="button" id="qpX" style="flex:1;min-width:120px;padding:12px;border:1px solid #C9D2D7;border-radius:9px;background:#fff;color:#101C26;font:600 15px system-ui;cursor:pointer">' +
-      (first ? 'Not now' : 'Cancel') +
-      '</button></div>' +
-      (has
+      '</button>' +
+      (first === 'force'
+        ? ''
+        : '<button type="button" id="qpX" style="flex:1;min-width:120px;padding:12px;border:1px solid #C9D2D7;border-radius:9px;background:#fff;color:#101C26;font:600 15px system-ui;cursor:pointer">' +
+          (first === true ? 'Not now' : 'Cancel') +
+          '</button>') +
+      '</div>' +
+      (has && !switching
         ? '<p style="margin:14px 0 0;padding-top:12px;border-top:1px solid #E3E8EB"><button type="button" id="qpR" style="background:none;border:0;color:#A3261F;font:600 14px system-ui;cursor:pointer;padding:0">Remove my PIN</button></p>'
         : '') +
       '</form>';
@@ -6142,11 +6073,12 @@
     function close() {
       ov.remove();
     }
-    $('qpX').onclick = function () {
-      if (first) lset('cd.pinAsk', String(Date.now()));
-      close();
-    };
-    if (has)
+    if ($('qpX'))
+      $('qpX').onclick = function () {
+        if (first === true) lset('cd.pinAsk', String(Date.now()));
+        close();
+      };
+    if (has && !switching)
       $('qpR').onclick = function () {
         lset('cd.qpin', null);
         close();
@@ -6179,15 +6111,20 @@
       }
       lset('cd.pinAsk', null);
       close();
+      if (switching) {
+        finishSwitch();
+        return;
+      }
       toast('PIN set. This device locks after ' + LOCK_MS / 60000 + ' minutes with no activity.');
     });
   }
-  /* offered once after logging in on your own device when nothing locks it; "Not now" asks again after a week */
+  /* offered after logging in on your own device until a PIN is set; "Not now" asks again after a week (a person who still has an old app password is asked to swap it at their next unlock instead) */
   function pinOffer() {
     if (
       !tok() ||
       SHARED ||
-      lockable() ||
+      qpinData() ||
+      pinData() ||
       locked ||
       $('mdLock') ||
       $('mdVerify') ||
@@ -6220,6 +6157,7 @@
         app.inert = false;
       } catch (e) {}
     }
+    setTimeout(migratePw, 400);
   }
   function checkLock() {
     if (!locked && tok() && lockDue()) lockNow();
@@ -6617,13 +6555,8 @@
           email: reg.email
         })
       );
-      if (reg.mode === 'pw' && reg.pin) {
-        lset('cd.pin', JSON.stringify(reg.pin));
-        lset('cd.auth', null);
-      } else {
-        lset('cd.pin', null);
-        lset('cd.auth', 'acct');
-      }
+      lset('cd.pin', null);
+      lset('cd.auth', 'acct');
       markAct();
       profPush();
       if (reg.trade) {
@@ -7389,131 +7322,9 @@
       setTimeout(pinWarnMaybe, 1500);
     }
   }
+  /* the old "app password" window is gone: a person who still has a password is taken to the PIN window to swap it; everyone else sets a quick PIN */
   function openPin() {
-    var ov = document.createElement('div');
-    ov.style.cssText =
-      'position:fixed;inset:0;z-index:250;background:rgba(8,14,18,.55);display:flex;align-items:center;justify-content:center;padding:16px';
-    document.body.appendChild(ov);
-    var inS =
-      'width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #c9d3da;border-radius:6px;font-size:15px;margin:4px 0 6px';
-    function draw(msg, good) {
-      var has = !!pinData(),
-        mins = LOCK_MS / 60000;
-      ov.innerHTML =
-        '<div style="background:#fff;color:#101C26;width:min(460px,100%);max-height:92vh;overflow:auto;border-radius:12px;padding:22px 24px;font:14px system-ui,sans-serif;box-shadow:0 8px 30px rgba(16,28,38,.3)">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:20px">' +
-        (has ? 'Change app password' : 'Set app password') +
-        '</h2><button class="btn ghost" data-p="close">Close</button></div>' +
-        '<p style="margin:12px 0;color:#58697A">The app locks itself after ' +
-        mins +
-        ' minutes with no activity. You unlock it with this password.</p>' +
-        (has
-          ? '<label>Current password<input id="pnCur" type="password" autocomplete="current-password" maxlength="128" style="' +
-            inS +
-            '"></label>'
-          : '') +
-        '<label>New password<input id="pnNew" type="password" autocomplete="new-password" maxlength="128" style="' +
-        inS +
-        '"></label><div id="pnChk">' +
-        pwList('', profGet()) +
-        '</div>' +
-        '<label>Repeat new password<input id="pnNew2" type="password" autocomplete="new-password" maxlength="128" style="' +
-        inS +
-        '"></label>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px"><button class="btn" data-p="save">' +
-        (has ? 'Change password' : 'Set password') +
-        '</button>' +
-        (has ? '<button class="btn ghost" data-p="lock">Lock now</button>' : '') +
-        '</div>' +
-        (has
-          ? '<div style="margin-top:16px;padding-top:14px;border-top:1px solid #E3E8EB"><b>Prefer one password?</b><p style="margin:4px 0 8px;color:#58697A;font-size:13px">Remove the app password and log in with your ' +
-            (PROV === 'google' ? 'Gmail' : 'Outlook') +
-            ' account only. Type your current password above first. This applies to all your devices.</p><button class="btn ghost" data-p="remove">Remove app password</button></div>'
-          : '') +
-        '<p id="pnMsg" style="min-height:18px;margin:12px 0 0;color:' +
-        (good ? '#1b5e20' : '#b3261e') +
-        '">' +
-        esc(msg || '') +
-        '</p>' +
-        '<p style="margin:8px 0 0;color:#58697A;font-size:12px">You use this password to log in and to unlock the app. It is kept only as a one-way scrambled code, on this device and in your own ' +
-        SNAME() +
-        ', so it works on all your devices. The password itself is never stored or sent anywhere.</p></div>';
-    }
-    draw('');
-    ov.addEventListener('input', function (e) {
-      if (e.target.id === 'pnNew') {
-        var c = $('pnChk');
-        if (c) c.innerHTML = pwList(e.target.value, profGet());
-      }
-    });
-    ov.addEventListener('mousedown', function (e) {
-      if (e.target === ov) ov.remove();
-    });
-    ov.addEventListener('click', async function (e) {
-      var b = e.target.closest && e.target.closest('[data-p]');
-      if (!b) return;
-      var a = b.getAttribute('data-p');
-      if (a === 'close') {
-        ov.remove();
-        return;
-      }
-      if (a === 'lock') {
-        ov.remove();
-        lockNow();
-        return;
-      }
-      var cur = $('pnCur'),
-        has = !!pinData();
-      if (has) {
-        var okc = false;
-        try {
-          okc = await pinCheck(cur ? cur.value : '');
-        } catch (x) {}
-        if (!okc) {
-          draw('Current password is wrong.');
-          return;
-        }
-      }
-      if (a === 'remove') {
-        lset('cd.pin', null);
-        lset('cd.auth', 'acct');
-        lset('cd.locked', null);
-        profPush();
-        markAct();
-        ov.remove();
-        toast(
-          'App password removed. You now log in with your ' +
-            (PROV === 'google' ? 'Gmail' : 'Outlook') +
-            ' account only.'
-        );
-        return;
-      }
-      if (a === 'save') {
-        var n1 = $('pnNew').value,
-          n2 = $('pnNew2').value;
-        if (!pwOk(n1, profGet())) {
-          draw('The new password is not strong enough. See the checklist.');
-          return;
-        }
-        if (n1 !== n2) {
-          draw('The two passwords do not match.');
-          return;
-        }
-        try {
-          await pinSet(n1);
-        } catch (x) {
-          draw('This browser cannot store a password here.');
-          return;
-        }
-        markAct();
-        draw(
-          has
-            ? 'Password changed.'
-            : 'Password set. The app locks after ' + LOCK_MS / 60000 + ' minutes of no activity.',
-          true
-        );
-      }
-    });
+    openQPin(pinData() ? 'switch' : false);
   }
   function checkIdle() {
     if (idleBusy || !tok() || !isIdle()) return;
@@ -8442,7 +8253,8 @@
   }
   /* Google accounts confirm sensitive changes with the app password (Google cannot be asked to re-check the account password). */
   function pwGate(next) {
-    if (!pinData()) {
+    var qp = qpinData();
+    if (!pinData() && !qp) {
       lset('cd.reauthOk', String(Date.now()));
       reopenTarget(next);
       return;
@@ -8451,7 +8263,11 @@
     ov.style.cssText =
       'position:fixed;inset:0;z-index:260;background:rgba(8,14,18,.55);display:flex;align-items:center;justify-content:center;padding:16px';
     ov.innerHTML =
-      '<form style="background:#fff;width:min(380px,100%);border-radius:12px;padding:22px;font:14px system-ui,sans-serif;color:#101C26"><h3 style="margin:0 0 8px">Confirm it is you</h3><p style="margin:0 0 10px;color:#58697A">Type your app password to change this.</p><input id="cdPg" type="password" autocomplete="current-password" style="width:100%;padding:10px;border:1px solid #D4DBDF;border-radius:8px;box-sizing:border-box"><div id="cdPgMsg" style="color:#A3261F;min-height:16px;margin:8px 0"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn ghost" id="cdPgX">Cancel</button><button class="btn" type="submit">Confirm</button></div></form>';
+      '<form style="background:#fff;width:min(380px,100%);border-radius:12px;padding:22px;font:14px system-ui,sans-serif;color:#101C26"><h3 style="margin:0 0 8px">Confirm it is you</h3><p style="margin:0 0 10px;color:#58697A">' +
+      (qp ? 'Type your PIN to change this.' : 'Type your app password to change this.') +
+      '</p><input id="cdPg" type="password"' +
+      (qp ? ' inputmode="numeric" autocomplete="off"' : ' autocomplete="current-password"') +
+      ' style="width:100%;padding:10px;border:1px solid #D4DBDF;border-radius:8px;box-sizing:border-box"><div id="cdPgMsg" style="color:#A3261F;min-height:16px;margin:8px 0"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn ghost" id="cdPgX">Cancel</button><button class="btn" type="submit">Confirm</button></div></form>';
     document.body.appendChild(ov);
     setTimeout(function () {
       var i = $('cdPg');
@@ -8462,11 +8278,11 @@
     };
     ov.querySelector('form').addEventListener('submit', async function (e) {
       e.preventDefault();
-      if (await pinCheck($('cdPg').value)) {
+      if (qp ? await qpinCheck($('cdPg').value.replace(/\D/g, '')) : await pinCheck($('cdPg').value)) {
         ov.remove();
         lset('cd.reauthOk', String(Date.now()));
         reopenTarget(next);
-      } else $('cdPgMsg').textContent = 'That password is not right.';
+      } else $('cdPgMsg').textContent = qp ? 'That PIN is not right.' : 'That password is not right.';
     });
   }
   /* ---------- test link (?test=landlord or ?test=gas): sample data in memory only ---------- */

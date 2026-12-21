@@ -888,5 +888,20 @@
   "name": "cardvlaauto",
   "file": "cardvlaauto.js",
   "kind": "browser"
+ },
+ {
+  "name": "autorecords",
+  "file": "autorecords.js",
+  "kind": "browser"
+ },
+ {
+  "name": "regphone",
+  "file": "regphone.js",
+  "kind": "browser"
+ },
+ {
+  "name": "pinswitch",
+  "file": "pinswitch.js",
+  "kind": "browser"
  }
 ]

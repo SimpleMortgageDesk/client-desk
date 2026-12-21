@@ -1246,6 +1246,7 @@
     typeOther: true,
     jobSheet: true,
     motLink: true,
+    dvla: true,
     openSecs: ['the vehicle', 'notes'],
     sections: [
       {

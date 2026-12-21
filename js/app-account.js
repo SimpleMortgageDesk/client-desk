@@ -13,7 +13,6 @@ async function cdOpenAccount(C) {
     SNAME = C.SNAME,
     ST = C.ST,
     TR = C.TR,
-    acctMode = C.acctMode,
     calMg = C.calMg,
     calOn = C.calOn,
     collection = C.collection,
@@ -27,7 +26,6 @@ async function cdOpenAccount(C) {
     kdSchedule = C.kdSchedule,
     kdState = C.kdState,
     kdSync = C.kdSync,
-    lockable = C.lockable,
     ls = C.ls,
     lset = C.lset,
     openAcctDelete = C.openAcctDelete,
@@ -113,31 +111,16 @@ async function cdOpenAccount(C) {
     };
     var syncTxt = esc((($('syncState') || {}).textContent || '').trim()) || 'Ready';
     var pend = pending() ? pending() + ' change(s) waiting to upload.' : 'Everything is uploaded.';
+    /* the old app password is retired: anyone who still has one is asked to swap it for a PIN; everyone else just has the quick PIN */
     var sec = pinData()
       ? row(
-          'App password ' + on(true),
-          'Asked when you log in. The app locks after ' + LOCK_MS / 60000 + ' minutes with no activity.',
-          btn('pin', 'Change')
+          'App password ' + on(true, 'Being retired'),
+          'Choose a PIN to replace it. You then log in with your ' +
+            (isG ? 'Gmail' : 'Outlook') +
+            ' account, and the PIN unlocks this device.',
+          btn('pin', 'Switch to a PIN', 1)
         )
-      : acctMode()
-        ? row(
-            'Password ' + on(true, isG ? 'Gmail' : 'Outlook'),
-            'You unlock with your ' +
-              (isG ? 'Gmail' : 'Outlook') +
-              ' account password. The app locks after ' +
-              LOCK_MS / 60000 +
-              ' minutes with no activity.',
-            btn('pin', 'Use an app password')
-          )
-        : row(
-            'App password ' + on(false, 'Not set'),
-            '' +
-              (qpinData()
-                ? '<span>Optional. Your quick PIN already locks this device.</span>'
-                : '<span class="cds-warn">Anyone who picks up this device while you are signed in can see your records.</span>') +
-              '',
-            btn('pin', 'Set password', 1)
-          );
+      : '';
     var qrow = qpinData()
       ? row(
           'Quick PIN ' + on(true),
@@ -148,8 +131,8 @@ async function cdOpenAccount(C) {
         )
       : row(
           'Quick PIN ' + on(false, 'Not set'),
-          'A 4 to 6 digit number that unlocks this device quickly. It works on this device only.',
-          btn('qpin', 'Set PIN', !pinData() && !acctMode())
+          '<span class="cds-warn">Set a PIN: without one, anyone who picks up this device while you are signed in can see your records. It is 4 to 6 digits and works on this device only.</span>',
+          btn('qpin', 'Set PIN', 1)
         );
     ov.innerHTML =
       '<div class="cds" role="dialog" aria-modal="true" aria-labelledby="cdsT">' +
@@ -377,10 +360,10 @@ async function cdOpenAccount(C) {
               : 'This is your own device, so you stay logged in until ' +
                 idleLabel() +
                 ' have passed with no use of the app.') +
-              (lockable()
+              (qpinData() || pinData()
                 ? ' The screen also locks after ' +
                   LOCK_MS / 60000 +
-                  ' minutes with no activity until you enter your app password.'
+                  ' minutes with no activity until you enter your PIN.'
                 : ' To protect it if someone else picks it up, set a quick PIN under Security: the screen then locks after ' +
                   LOCK_MS / 60000 +
                   ' minutes.') +

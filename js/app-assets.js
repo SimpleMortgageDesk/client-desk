@@ -587,6 +587,14 @@ function vehOn() {
       });
   return vehOnP;
 }
+/* a complete UK registration (the current style, or the older prefix and suffix styles), not one that is half typed */
+function vehFull(r) {
+  return (
+    /^[A-Z]{2}[0-9]{2}[A-Z]{3}$/.test(r) ||
+    /^[A-Z][0-9]{1,3}[A-Z]{3}$/.test(r) ||
+    /^[A-Z]{3}[0-9]{1,3}[A-Z]$/.test(r)
+  );
+}
 function vehNorm(reg) {
   return String(reg || '')
     .toUpperCase()
@@ -845,13 +853,6 @@ function carOpen(id) {
      and only once for each registration. The button stays for checking again. */
   var vehLast = vehReg,
     vehTimer = 0,
-    vehFull = function (r) {
-      return (
-        /^[A-Z]{2}[0-9]{2}[A-Z]{3}$/.test(r) ||
-        /^[A-Z][0-9]{1,3}[A-Z]{3}$/.test(r) ||
-        /^[A-Z]{3}[0-9]{1,3}[A-Z]$/.test(r)
-      );
-    },
     vehAuto = function () {
       clearTimeout(vehTimer);
       var r = vehNorm(($('#car-reg') || {}).value);
@@ -2002,4 +2003,80 @@ document.addEventListener('click', function (e) {
         )
     );
   }
+});
+
+/* garage jobs: the vehicle is filled in from the DVLA by itself once a complete registration is typed in the job (make, fuel, MOT and road tax dates) */
+var jobVehTimer = 0,
+  jobVehLast = '';
+function jobVehFuel(f) {
+  f = String(f || '').toUpperCase();
+  return /HYBRID/.test(f)
+    ? 'Hybrid'
+    : /ELECTRIC/.test(f)
+      ? 'Electric'
+      : /DIESEL/.test(f)
+        ? 'Diesel'
+        : /PETROL/.test(f)
+          ? 'Petrol'
+          : f
+            ? 'Other'
+            : '';
+}
+function jobVehRun(reg) {
+  var inp = $('#f-regNo');
+  if (!inp) return;
+  var res = $('#jobVehRes');
+  if (!res) {
+    res = document.createElement('div');
+    res.id = 'jobVehRes';
+    res.className = 'muted';
+    res.setAttribute('role', 'status');
+    res.style.cssText = 'grid-column:1/-1;font-size:13px;margin:-4px 0 6px';
+    var host = inp.closest('label') || inp.parentNode;
+    host.parentNode.insertBefore(res, host.nextSibling);
+  }
+  res.textContent = 'Checking with the DVLA…';
+  vehLookup(reg).then(function (v) {
+    var r2 = $('#jobVehRes');
+    if (!r2 || vehNorm(($('#f-regNo') || {}).value) !== reg) return;
+    if (!v.ok) {
+      r2.innerHTML = '<span class="vehbad">' + esc(VEH_ERR[v.err] || VEH_ERR.unavailable) + '</span>';
+      return;
+    }
+    var put = function (k, val, onlyIfEmpty) {
+      var e = $('#f-' + k);
+      if (!e || !val || (onlyIfEmpty && e.value)) return;
+      e.value = val;
+      e.dispatchEvent(new Event('input', { bubbles: true }));
+      e.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    put('makeModel', vehTitle(v.make), true);
+    put('fuel', jobVehFuel(v.fuel), false);
+    put('motExpiry', v.motExpiry, false);
+    put('taxDue', v.taxDue, false);
+    r2.innerHTML =
+      '<b>The DVLA says:</b> ' +
+      vehLines(v).slice(0, 3).join(' · ') +
+      '<br><span class="muted">The make, fuel and the MOT and road tax dates are filled in. Add the model yourself.</span>';
+  });
+}
+document.addEventListener('focusin', function (e) {
+  if (e.target && e.target.id === 'f-regNo') e.target.setAttribute('data-regat', vehNorm(e.target.value));
+});
+document.addEventListener('input', function (e) {
+  var el = e.target;
+  if (!el || el.id !== 'f-regNo' || !T.dvla) return;
+  clearTimeout(jobVehTimer);
+  var r = vehNorm(el.value);
+  if (!vehFull(r) || r === jobVehLast || r === el.getAttribute('data-regat')) return;
+  jobVehTimer = setTimeout(function () {
+    var now = $('#f-regNo');
+    if (!now || vehNorm(now.value) !== r) return;
+    vehOn().then(function (on) {
+      if (on && $('#f-regNo') && vehNorm($('#f-regNo').value) === r) {
+        jobVehLast = r;
+        jobVehRun(r);
+      }
+    });
+  }, 700);
 });

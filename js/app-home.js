@@ -2090,6 +2090,33 @@ function dcSave(quiet) {
     if (!c.feeAmount) o.feeAmount = t.total;
     if (c.feeMode !== 'fee') o.feeMode = 'fee';
   }
+  /* the job moves on by itself: a quote makes it "Quote sent", an invoice "Invoiced", and a paid invoice "Paid" (never backwards) */
+  var stIds = (T.stages || []).map(function (x) {
+      return x.id;
+    }),
+    stNow = stIds.indexOf(c.stage),
+    stWant = '',
+    stMoved = '';
+  if (T.id !== 'mortgage' && stIds.indexOf('invoiced') > -1 && c.stage !== 'lost') {
+    if (d.kind === 'quote' && d.status !== 'declined' && stIds.indexOf('quote') > -1) stWant = 'quote';
+    if (d.kind === 'invoice' && d.status !== 'cancelled') {
+      var live3 = list.filter(function (x) {
+        return x.kind === 'invoice' && x.status !== 'cancelled';
+      });
+      stWant =
+        live3.length &&
+        live3.every(function (x) {
+          return x.status === 'paid';
+        }) &&
+        stIds.indexOf('paid') > -1
+          ? 'paid'
+          : 'invoiced';
+    }
+    if (stWant && stIds.indexOf(stWant) > stNow) {
+      o.stage = stWant;
+      stMoved = STAGE_LABEL[stWant] || stWant;
+    }
+  }
   patch(c.id, o);
   if (openId === c.id && $('#caseForm')) {
     Object.keys(o).forEach(function (k) {
@@ -2115,7 +2142,12 @@ function dcSave(quiet) {
   }
   dcDoc = JSON.parse(JSON.stringify(d));
   if (!quiet) {
-    toast((d.kind === 'quote' ? 'Quote ' : 'Invoice ') + d.number + ' saved');
+    toast(
+      (d.kind === 'quote' ? 'Quote ' : 'Invoice ') +
+        d.number +
+        ' saved' +
+        (stMoved ? '. The job is now ' + stMoved : '')
+    );
     dcRender();
   }
   setTimeout(function () {
