@@ -521,7 +521,10 @@ export const TRADES = [
           '14:00',
           'A customer’s MOT is due next month, so you send a ready-made reminder from your own phone.'
         ],
-        ['17:00', 'You mark a car ready to collect and send a message. The invoice is filed with the job.']
+        [
+          '17:00',
+          'You print a job sheet for tomorrow’s first car, then mark one ready to collect and send a message.'
+        ]
       ]
     },
     cards: [
@@ -531,7 +534,10 @@ export const TRADES = [
       ],
       [
         'Jobs by stage',
-        ['Booked in, waiting for parts, ready to collect and paid', 'See what is in the workshop today']
+        [
+          'Booked in, waiting for parts, ready to collect and paid',
+          'Ready-made jobs from MOT to bodywork, or type your own'
+        ]
       ],
       [
         'MOT and service reminders',
@@ -543,8 +549,8 @@ export const TRADES = [
       ],
       ['Warranty dates', ['A 12-month warranty date worked out for you', 'A reminder before it ends']],
       [
-        'A diary with reminders',
-        ['Book MOTs and services in the diary', 'A prompt the day before to remind the customer']
+        'Job sheets and notes',
+        ['Print a job sheet with the customer, car and work', 'A notes box on every job']
       ]
     ],
     faqs: [
