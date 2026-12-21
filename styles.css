@@ -1742,3 +1742,5 @@ input[type=time],input[type=date]{caret-color:#087B50}
 
 .scfil{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}.scfil .btn{min-height:32px}
 .scfil .btn[aria-pressed="true"]{background:var(--acc,#0A6B50);color:#fff;border-color:var(--acc,#0A6B50)}
+
+.vehlink{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;color:var(--brand,#0b7a53);text-decoration:underline}

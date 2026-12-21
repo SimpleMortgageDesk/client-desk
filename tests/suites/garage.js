@@ -27,6 +27,7 @@ await p.evaluate(()=>document.querySelectorAll('#drawer fieldset > legend button
 const opts=await p.evaluate(()=>[...document.querySelectorAll('#f-typeSel option')].map(o=>o.textContent));
 ok('the job list has the 15 ready-made garage jobs, then Other (type your own)',JSON.stringify(opts)===JSON.stringify(['MOT','Full service','Interim service','Oil and filter change','Brakes','Tyres','Wheel alignment','Clutch','Exhaust','Battery','Suspension','Timing belt or chain','Air conditioning','Diagnostics','Bodywork','Other (type your own)']),JSON.stringify(opts));
 ok('an existing job shows its own type (Brakes) and no name box',await p.evaluate(()=>document.querySelector('#f-typeSel').value==='Brakes'&&document.querySelector('#f-typeOtherWrap').hidden&&document.querySelector('#f-type').value==='Brakes'));
+ok('the vehicle section has a link to the GOV.UK MOT history page',await p.evaluate(()=>{const a=document.querySelector('#caseForm a.vehlink');return !!a&&a.href==='https://www.gov.uk/check-mot-history'&&a.target==='_blank'&&/noopener/.test(a.rel)}));
 await p.selectOption('#f-typeSel','__other');await p.waitForTimeout(200);
 ok('choosing Other (type your own) shows a box for the job name',await p.evaluate(()=>!document.querySelector('#f-typeOtherWrap').hidden&&document.querySelector('#f-type').value==='Other'));
 await p.fill('#f-typeOther','Cam belt and water pump');await p.waitForTimeout(200);

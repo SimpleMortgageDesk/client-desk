@@ -1245,6 +1245,7 @@
     ],
     typeOther: true,
     jobSheet: true,
+    motLink: true,
     openSecs: ['the vehicle', 'notes'],
     sections: [
       {

@@ -641,6 +641,10 @@ function vehTitle(w) {
     });
 }
 /* what the DVLA said, in plain words */
+/* the official GOV.UK page where anyone can look up a vehicle's full MOT history (it asks for the registration there) */
+function motLink() {
+  return '<a class="vehlink" href="https://www.gov.uk/check-mot-history" target="_blank" rel="noopener noreferrer">Check the MOT history on GOV.UK &#8599;</a>';
+}
 function vehLines(v) {
   var out = [],
     who = [vehTitle(v.make), vehTitle(v.colour), v.year, vehTitle(v.fuel)].filter(Boolean).join(' · ');
@@ -661,6 +665,7 @@ function vehLines(v) {
           ? ' (the DVLA gave no date)'
           : '')
   );
+  out.push(motLink());
   return out;
 }
 var VEH_ERR = {
@@ -703,7 +708,7 @@ function carDvlaRow(c) {
 }
 function carDvlaHtml(c) {
   var v = c && c.dvla;
-  if (!v) return '';
+  if (!v) return c && c.reg ? '<p class="dvla">' + motLink() + '</p>' : '';
   var bad = /sorn|not taxed|untaxed/i.test(v.taxStatus || ''),
     motBad = /not valid/i.test(v.motStatus || '');
   return (
@@ -719,7 +724,9 @@ function carDvlaHtml(c) {
     '</span>' +
     '<small class="muted"> Checked with the DVLA ' +
     esc(fd(iso(new Date(v.at || Date.now())))) +
-    '</small></p>'
+    '</small><br>' +
+    motLink() +
+    '</p>'
   );
 }
 function carOpen(id) {

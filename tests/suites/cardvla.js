@@ -9,6 +9,7 @@ for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:390
  await p.fill('#car-reg','ab12 cde');await p.click('#carVeh');await p.waitForTimeout(500);
  const t=await p.evaluate(()=>document.getElementById('carVehRes').innerText);
  ok(L+'pressing it shows what the DVLA says',/The DVLA says/.test(t)&&/Road tax: Taxed/.test(t)&&/MOT: Valid/.test(t),t);
+ ok(L+'the DVLA answer has a link to the GOV.UK MOT history page, opening in a new tab',await p.evaluate(()=>{const a=document.querySelector('#carVehRes a.vehlink');return !!a&&a.href==='https://www.gov.uk/check-mot-history'&&a.target==='_blank'&&/noopener/.test(a.rel)}));
  const f=await p.evaluate(()=>({make:document.getElementById('car-make').value,mot:document.getElementById('car-mot').value,tax:document.getElementById('car-tax').value}));
  ok(L+'the make, MOT date and road tax date are filled in',f.make==='Ford'&&/^\d{4}-\d{2}-\d{2}$/.test(f.mot)&&/^\d{4}-\d{2}-\d{2}$/.test(f.tax),JSON.stringify(f));
  await p.evaluate(()=>document.querySelector('#carForm button[type=submit]').click());await p.waitForTimeout(700);

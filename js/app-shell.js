@@ -1936,6 +1936,7 @@ function sectionsHtml(c) {
             return fieldHtml(f, c);
           })
           .join('') +
+        (T.motLink && i === 0 ? '<div class="full" style="grid-column:1/-1">' + motLink() + '</div>' : '') +
         '</div></fieldset>'
       );
     })
