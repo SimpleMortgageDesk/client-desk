@@ -8,7 +8,7 @@ for(const [nm,opt] of [['pc',{viewport:{width:1280,height:900}}],['phone',device
   const tn=document.getElementById('tnFs'),dz=document.querySelector('[data-sec="docs"]');
   return {ids,after:!!(tn&&dz&&(tn.compareDocumentPosition(dz)&4)),adjacent:tn&&tn.nextElementSibling===dz,inMain:!!dz.closest('.llmain'),open:!dz.classList.contains('col-closed'),upload:!!dz.querySelector('[data-dz="other"] button, [data-dz="other"] label, [data-dz="other"] input')}});
  ok(nm+': Property documents sits directly under Tenants in the main column',g.adjacent&&g.inMain,JSON.stringify(g.ids));
- ok(nm+': it is open by default with its upload controls showing',g.open&&g.upload,JSON.stringify(g));
+ ok(nm+': every section of an existing property starts folded away, and Property documents still has its upload controls',g.ids.every(x=>x.closed)&&!g.open&&g.upload,JSON.stringify(g));
  await p.screenshot({path:'propdocs-'+nm+'.png',fullPage:false});
  ok(nm+': no script errors',er.length===0,er.join('|'));await ctx.close()}
 await b.close();console.log(R.filter(x=>!x).length+' failed of '+R.length)})()

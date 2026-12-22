@@ -652,8 +652,8 @@ function openDrawer(id, draft) {
     '</span></div></div>';
   colOpen = {};
   if (T.tenancyMode) {
-    colOpen[(T.sections[0].title || '').toLowerCase()] = 1;
-    colOpen['property documents'] = true;
+    /* an existing property opens with every section folded away; a new one shows the Property section so the address can be typed */
+    if (!id) colOpen[(T.sections[0].title || '').toLowerCase()] = 1;
   } else
     colOpen.applicants = true; /* only the personal details start open; every other section is folded away until it is needed */
   /* a trade can also start some sections open (the garage: the vehicle and the notes box) */

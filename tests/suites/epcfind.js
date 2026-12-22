@@ -23,6 +23,8 @@ const { chromium, devices } = require('playwright');
     await p.evaluate(() => {
       const f = document.getElementById('lgFs');
       if (f.classList.contains('col-closed')) f.querySelector('[data-coltoggle]').click();
+      const pr = document.querySelector('[data-sec="property"]');
+      if (pr.classList.contains('col-closed')) pr.querySelector('[data-coltoggle]').click();
       document.getElementById('lgDates').open = true;
     });
     await p.waitForTimeout(300);

@@ -30,6 +30,10 @@ const { chromium, devices } = require('playwright');
       const c = (window.cases || []).find((x) => x.id === openId);
       return c && c.clientNo;
     });
+    await p.evaluate(() => {
+      const f = document.querySelector('[data-sec="property"]');
+      if (f.classList.contains('col-closed')) f.querySelector('[data-coltoggle]').click();
+    });
     await p.fill('#f-bedrooms', '4');
     await p.waitForTimeout(2500);
     const after = await p.evaluate(() => {
@@ -37,6 +41,14 @@ const { chromium, devices } = require('playwright');
       return c && c.clientNo;
     });
     ok(nm + ': saving still keeps the hidden reference number', before === after, before + ' / ' + after);
+    await p.evaluate(() => {
+      document.querySelector('#newBtn,[data-act="new"]').click();
+    });
+    await p.waitForTimeout(800);
+    ok(
+      nm + ': a new property shows the Property section open so the address can be typed',
+      await p.locator('#f-propertyAddress').isVisible()
+    );
     ok(nm + ': no script errors', er.length === 0, er.join('|'));
     await ctx.close();
   }
