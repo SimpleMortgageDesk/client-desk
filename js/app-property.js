@@ -995,6 +995,7 @@ function llBody(c) {
               return fieldHtml(f, c);
             })
             .join('') +
+          (s.id === 'safety' ? epcBoxHtml() : '') +
           '</div></fieldset>'
         );
       })

@@ -483,6 +483,157 @@ function lgBox(c) {
     '</div></fieldset>'
   );
 }
+/* ---------- Find the EPC: the energy rating and date from the official GOV.UK register (England and Wales), through our server, which holds the token and keeps nothing ---------- */
+var epcOnP = null;
+function epcOn() {
+  if (window.CD_DEMO) return Promise.resolve(true);
+  if (!epcOnP)
+    epcOnP = fetch('/api/epc', { cache: 'no-store' })
+      .then(function (r) {
+        return r.ok ? r.json() : { on: false };
+      })
+      .then(function (j) {
+        return !!(j && j.on);
+      })
+      .catch(function () {
+        return false;
+      });
+  return epcOnP;
+}
+/* resolves to { ok, matches:[{cert,line1,band,date}] } or { err: 'bad' | 'busy' | 'unavailable' } */
+function epcLookup(postcode, address) {
+  if (window.CD_DEMO) {
+    /* the demo and the tests: invented answers, nothing is sent anywhere */
+    if (/nowhere/i.test(address)) return Promise.resolve({ ok: true, matches: [] });
+    return Promise.resolve({
+      ok: true,
+      matches: [
+        { cert: '0000-1111-2222-3333-4444', line1: address, band: 'D', date: addDays(iso(TODAY), -900) },
+        {
+          cert: '0000-1111-2222-3333-5555',
+          line1: 'Flat 2, ' + address,
+          band: 'B',
+          date: addDays(iso(TODAY), -300)
+        }
+      ]
+    });
+  }
+  return fetch('/api/epc', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ postcode: postcode, address: address })
+  }).then(
+    function (r) {
+      return r.json().then(
+        function (j) {
+          if (r.ok && j && j.ok) return j;
+          return { err: r.status === 400 ? 'bad' : r.status === 429 ? 'busy' : 'unavailable' };
+        },
+        function () {
+          return { err: 'unavailable' };
+        }
+      );
+    },
+    function () {
+      return { err: 'unavailable' };
+    }
+  );
+}
+function epcBoxHtml() {
+  epcOn().then(function (on) {
+    /* shown at first; hidden again as soon as we know the lookup is switched off */
+    var hide = function () {
+      var b = $('#epcBox');
+      if (b && !on) b.style.display = 'none';
+    };
+    hide();
+    setTimeout(hide, 300);
+  });
+  return (
+    '<div id="epcBox" style="margin:4px 0 10px"><button type="button" class="btn sm" id="epcFind">Find the EPC on the official register</button>' +
+    '<div id="epcRes" class="muted" role="status" style="font-size:13px;margin-top:6px"></div></div>'
+  );
+}
+function epcShow(res, ms) {
+  res.innerHTML =
+    '<b>Choose the right home:</b>' +
+    ms
+      .map(function (m, i) {
+        return (
+          '<button type="button" class="btn sm" data-epcpick="' +
+          i +
+          '" style="display:block;width:100%;text-align:left;margin:6px 0 0">' +
+          esc(m.line1) +
+          ' · rated <b>' +
+          esc(m.band) +
+          '</b>, registered ' +
+          esc(fd(m.date)) +
+          '</button>'
+        );
+      })
+      .join('');
+  res._ms = ms;
+}
+function epcPut(k, val) {
+  var e = $('#f-' + k);
+  if (!e) return;
+  e.value = val;
+  e.dispatchEvent(new Event('input', { bubbles: true }));
+  e.dispatchEvent(new Event('change', { bubbles: true }));
+}
+document.addEventListener('click', function (e) {
+  var t = e.target && e.target.closest ? e.target.closest('#epcFind,[data-epcpick]') : null;
+  if (!t) return;
+  var res = $('#epcRes');
+  if (!res) return;
+  if (t.id === 'epcFind') {
+    var pc = String(($('#f-postcode') || {}).value || '').trim(),
+      ad = String(($('#f-propertyAddress') || {}).value || '').trim();
+    if (!pc || !ad) {
+      res.textContent = 'Fill in the address line and the postcode above first.';
+      return;
+    }
+    var nat = regNation({ postcode: pc }).n;
+    if (nat === 'Scotland' || nat === 'Northern Ireland') {
+      res.textContent =
+        'This register covers England and Wales only. For this postcode use the link in the Legal to let box, or type the rating in yourself.';
+      return;
+    }
+    res.textContent = 'Looking on the official register…';
+    epcLookup(pc, ad).then(function (v) {
+      if (!v.ok) {
+        res.innerHTML =
+          '<span style="color:#b3261e">' +
+          (v.err === 'bad'
+            ? 'That postcode or address does not look right. Check them and try again.'
+            : v.err === 'busy'
+              ? 'Too many checks just now. Try again in a little while.'
+              : 'The register could not be reached. Try again later, or use the GOV.UK link below.') +
+          '</span>';
+        return;
+      }
+      if (!v.matches.length) {
+        res.textContent =
+          'No certificate found for that address. It may not have one, or it may be listed under a different spelling. You can type the rating in yourself.';
+        return;
+      }
+      epcShow(res, v.matches);
+    });
+    return;
+  }
+  var m = (res._ms || [])[+t.getAttribute('data-epcpick')];
+  if (!m) return;
+  epcPut('epcRating', m.band);
+  epcPut('epcDate', m.date);
+  res.innerHTML =
+    '<b>Filled in:</b> rated ' +
+    esc(m.band) +
+    ', registered ' +
+    esc(fd(m.date)) +
+    '. Certificate number ' +
+    esc(m.cert) +
+    '. The expiry date works itself out. Check it against the certificate on GOV.UK.';
+});
 function lgRefresh(c) {
   var b = $('#lgBody'),
     h = $('#lgChip');

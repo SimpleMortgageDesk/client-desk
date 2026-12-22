@@ -903,5 +903,15 @@
   "name": "pinswitch",
   "file": "pinswitch.js",
   "kind": "browser"
+ },
+ {
+  "name": "srv-epc",
+  "file": "epc.mjs",
+  "kind": "server"
+ },
+ {
+  "name": "epcfind",
+  "file": "epcfind.js",
+  "kind": "browser"
  }
 ]
