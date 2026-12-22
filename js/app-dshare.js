@@ -320,7 +320,7 @@ function dsMembers() {
         '<div class="shdmem"><b>' +
         esc(m.label) +
         '</b><span class="muted">added ' +
-        esc(fd(new Date(m.created).toISOString().slice(0, 10))) +
+        esc(fd(iso(new Date(m.created)))) +
         '</span><span class="shdact"><button type="button" class="btn ghost sm" data-shdlink="' +
         esc(m.t) +
         '">' +

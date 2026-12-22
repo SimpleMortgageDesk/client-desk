@@ -138,9 +138,11 @@ function num(v) {
 function money(n) {
   if (n == null || n === '') return '—';
   n = +n;
+  if (isNaN(n)) return '—';
+  /* the minus sign goes before the pound sign: -£5, not £-5 */
   return (
-    '£' +
-    n.toLocaleString('en-GB', {
+    (n < 0 ? '-£' : '£') +
+    Math.abs(n).toLocaleString('en-GB', {
       minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
       maximumFractionDigits: 2
     })

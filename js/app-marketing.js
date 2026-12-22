@@ -467,7 +467,7 @@ function mkExport() {
         c.group,
         MK_LABEL[c.consent || 'unknown'],
         c.notes,
-        c.added ? new Date(c.added).toISOString().slice(0, 10) : ''
+        c.added ? iso(new Date(c.added)) : ''
       ]
         .map(q)
         .join(',')
@@ -476,7 +476,7 @@ function mkExport() {
   var blob = new Blob(['﻿' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' }),
     a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'marketing-contacts-' + new Date().toISOString().slice(0, 10) + '.csv';
+  a.download = 'marketing-contacts-' + iso(new Date()) + '.csv';
   document.body.appendChild(a);
   a.click();
   setTimeout(function () {

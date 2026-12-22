@@ -918,5 +918,10 @@
   "name": "noprops",
   "file": "noprops.js",
   "kind": "browser"
+ },
+ {
+  "name": "moneyfmt",
+  "file": "moneyfmt.js",
+  "kind": "browser"
  }
 ]

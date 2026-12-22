@@ -33,7 +33,8 @@ function vatOn() {
   return BIZ.vatReg === 'yes';
 }
 function r2(n) {
-  return Math.round((+n || 0) * 100) / 100;
+  /* the tiny extra stops 1.005 rounding down to 1.00 because of the way computers store decimals */
+  return Math.round(((+n || 0) + (n < 0 ? -Number.EPSILON : Number.EPSILON)) * 100) / 100;
 }
 function gbp(n) {
   n = r2(n);
@@ -1083,7 +1084,8 @@ function mtdCard() {
   );
 }
 function gbp0(n) {
-  return '£' + Math.round(+n || 0).toLocaleString('en-GB');
+  n = Math.round(+n || 0);
+  return (n < 0 ? '-£' : '£') + Math.abs(n).toLocaleString('en-GB');
 }
 
 /* Rent statement for a tenancy (landlord): PDF, share and print. */

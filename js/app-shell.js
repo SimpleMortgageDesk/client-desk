@@ -427,7 +427,11 @@ function toolItems0(l) {
   });
 }
 function gbp2(n) {
-  return '£' + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  n = +n || 0;
+  return (
+    (n < 0 ? '-£' : '£') +
+    Math.abs(n).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  );
 }
 /* the Birthdays page is there for trades that ask for a date of birth, and for any trade once someone's date of birth has been saved (it is an optional box for everyone) */
 function dobAny() {
