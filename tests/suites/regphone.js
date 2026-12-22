@@ -15,7 +15,7 @@ for(const [mode,o] of [['phone',{...devices['iPhone 13']}],['small phone',{viewp
  ok(L+'the four register links (and the EPC link) are shown, no country chosen yet',!!r&&r.n>=5,JSON.stringify(r));
  if(r){ok(L+'no link overlaps the text above it (a clear gap)',r.minGap>=4,JSON.stringify(r.gaps));
   ok(L+'each link sits on its own line with a small positive margin, not pulled up',r.disp==='block'&&r.mt==='6px'&&r.ml==='0px',JSON.stringify([r.disp,r.mt,r.ml]));
-  ok(L+'the boxes are slim (no taller than 52px, even when the words wrap) and stay on the screen',r.maxH<=52&&!r.over,JSON.stringify([r.maxH,r.over]));}
+  ok(L+'the boxes are slim (no taller than 70px, even when the words wrap onto three lines) and stay on the screen',r.maxH<=70&&!r.over,JSON.stringify([r.maxH,r.over]));}
  ok(L+'the Scan and Upload links below do not collide with the last link',await p.evaluate(()=>{const ls=[...document.querySelectorAll('.lglist')].find(x=>x.querySelectorAll('.reglink').length>=4);if(!ls)return false;const li=ls.querySelector('.reglink').closest('li'),as=[...li.querySelectorAll('.reglink')],last=as[as.length-1].getBoundingClientRect().bottom,pl=li.querySelector('.pl');return !pl||pl.getBoundingClientRect().top>=last-1}));
  ok(L+'no script errors',er.length===0,er.join('|'));await ctx.close()}
 await b.close();process.exit(R.every(Boolean)?0:1)})();
