@@ -913,5 +913,10 @@
   "name": "epcfind",
   "file": "epcfind.js",
   "kind": "browser"
+ },
+ {
+  "name": "noprops",
+  "file": "noprops.js",
+  "kind": "browser"
  }
 ]

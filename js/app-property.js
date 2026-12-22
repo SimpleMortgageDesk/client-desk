@@ -965,9 +965,7 @@ function llBody(c) {
     .map(function (s, i) {
       return (
         secFs(s.id, esc(s.title)) +
-        (i === 0
-          ? fld('clientNo', 'Property reference', c.clientNo) + sel('type', 'Type', c.type, typeOpts(c.type))
-          : '') +
+        (i === 0 ? sel('type', 'Type', c.type, typeOpts(c.type)) : '') +
         s.fields
           .map(function (f) {
             return fieldHtml(f, c);
