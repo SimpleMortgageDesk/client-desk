@@ -983,21 +983,7 @@ function llBody(c) {
     '</div>' +
     '<aside class="llside">' +
     advBox(fv(c, 'btlFixedUntil'), 'Buy-to-let mortgage deal') +
-    lgBox(c) +
-    side
-      .map(function (s) {
-        return (
-          secFs(s.id, esc(s.title)) +
-          s.fields
-            .map(function (f) {
-              return fieldHtml(f, c);
-            })
-            .join('') +
-          (s.id === 'safety' ? epcBoxHtml() : '') +
-          '</div></fieldset>'
-        );
-      })
-      .join('') +
+    lgBox(c, side) +
     '</aside></div>'
   );
 }

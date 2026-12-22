@@ -160,6 +160,9 @@ const { chromium } = require('playwright');
     /landlordregistrationscotland\.gov\.uk/.test(href) && /_blank/.test(href) && /noopener/.test(href),
     href
   );
+  await p.evaluate(() => {
+    document.getElementById('lgDates').open = true;
+  });
   ok(
     'the new fields are on the form',
     await p.evaluate(

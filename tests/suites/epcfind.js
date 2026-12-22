@@ -21,12 +21,13 @@ const { chromium, devices } = require('playwright');
     });
     await p.waitForTimeout(800);
     await p.evaluate(() => {
-      const f = document.querySelector('[data-sec="safety"]');
+      const f = document.getElementById('lgFs');
       if (f.classList.contains('col-closed')) f.querySelector('[data-coltoggle]').click();
+      document.getElementById('lgDates').open = true;
     });
     await p.waitForTimeout(300);
     ok(
-      nm + ': the Find the EPC button shows in Certificates and safety',
+      nm + ': the Find the EPC button shows in the Legal to let box',
       await p.locator('#epcFind').isVisible()
     );
     await p.fill('#f-propertyAddress', '');

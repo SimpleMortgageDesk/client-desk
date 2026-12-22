@@ -1747,3 +1747,6 @@ input[type=time],input[type=date]{caret-color:#087B50}
 
 /* the register links in the property checklist: slim bordered boxes on their own line. On phones the general rule that enlarges every link (negative margin, extra padding) must not apply to them */
 .lglist a.reglink:not(.btn):not(.brand):not(.cds-btn){display:block;margin:6px 0 0;padding:6px 10px;border-width:1px;font-size:13px;line-height:1.3}
+
+.lgdates{margin-top:12px;border-top:1px solid var(--line,#e3e6ea);padding-top:8px}
+.lgdates>summary{cursor:pointer;font-weight:600;padding:8px 0}

@@ -230,7 +230,7 @@ function lgItems(c) {
     add(
       'Landlord registration',
       'warn',
-      'Choose where the property is (under Certificates and safety) and only the right register will show. Until then, here are all four:',
+      'Choose where the property is (under Enter or change the dates and details) and only the right register will show. Until then, here are all four:',
       ['England', 'Scotland', 'Wales', 'Northern Ireland'].map(function (n) {
         return { u: REG_INFO[n].u, t: n + ': ' + REG_INFO[n].t };
       })
@@ -254,7 +254,7 @@ function lgItems(c) {
           (rg.guess
             ? 'Country (' +
               rg.n +
-              ') guessed from the postcode. This can be wrong near a border, so check it and choose the country under Certificates and safety. '
+              ') guessed from the postcode. This can be wrong near a border, so check it and choose the country under Enter or change the dates and details. '
             : '') +
           rl.note,
         rgl
@@ -474,13 +474,34 @@ function lgInner(c) {
     '</ul><p class="muted" style="margin:8px 0 0;font-size:11.5px">A guide built from the dates you have entered, mainly for England. It is not legal advice.</p>'
   );
 }
-function lgBox(c) {
+/* One box for "Legal to let": the status list on top, and the dates and details it is built from under "Enter or change the dates and details".
+   sections are the landlord template's side sections (Certificates and safety); their fields are saved like any other field. */
+function lgBox(c, sections) {
+  var fields = (sections || [])
+    .map(function (s) {
+      return s.fields
+        .map(function (f) {
+          return fieldHtml(f, c);
+        })
+        .join('');
+    })
+    .join('');
+  var empty = !c.gsrDate && !c.eicrDate && !c.epcRating;
   return (
     '<fieldset data-sec="legal" id="lgFs"><legend>Legal to let <span class="lgsum" id="lgChip">' +
     lgChip(c) +
     '</span></legend><div id="lgBody">' +
     lgInner(c) +
-    '</div></fieldset>'
+    '</div>' +
+    (fields
+      ? '<details class="lgdates" id="lgDates"' +
+        (empty ? ' open' : '') +
+        '><summary>Enter or change the dates and details</summary><div class="grid">' +
+        fields +
+        epcBoxHtml() +
+        '</div></details>'
+      : '') +
+    '</fieldset>'
   );
 }
 /* ---------- Find the EPC: the energy rating and date from the official GOV.UK register (England and Wales), through our server, which holds the token and keeps nothing ---------- */
