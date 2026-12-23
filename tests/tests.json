@@ -923,5 +923,10 @@
   "name": "moneyfmt",
   "file": "moneyfmt.js",
   "kind": "browser"
+ },
+ {
+  "name": "homeowner",
+  "file": "homeowner.js",
+  "kind": "browser"
  }
 ]

@@ -1750,3 +1750,5 @@ input[type=time],input[type=date]{caret-color:#087B50}
 
 .lgdates{margin-top:12px;border-top:1px solid var(--line,#e3e6ea);padding-top:8px}
 .lgdates>summary{cursor:pointer;font-weight:600;padding:8px 0}
+.ashs .ashstep.done b{color:var(--muted,#5b6b78);font-weight:500;text-decoration:line-through}
+.ashs h2 small{font-weight:500;font-size:13px}

@@ -1053,34 +1053,129 @@ function carPageHTML() {
     '</div>'
   );
 }
+/* a home owner: the home owner / landlord kind of work with no rental properties yet */
+function isHomeOnly() {
+  return (
+    !!T.tenancyMode &&
+    loaded &&
+    !(casesAll || []).some(function (c) {
+      return c.stage !== 'lost';
+    })
+  );
+}
+/* the home owner's first screen: the next dates, and a short list of things to set up */
+var HOME_STEPS = [
+  ['addr1', 'Add your address'],
+  ['dealEnd', 'Add when your mortgage deal ends'],
+  ['insRenewal', 'Add your home insurance renewal date'],
+  ['boiler', 'Add when your boiler was last serviced']
+];
+function homeSteps() {
+  var h = HOME || {};
+  return HOME_STEPS.filter(function (x) {
+    /* no mortgage deal to record for someone who owns outright or rents */
+    return !(x[0] === 'dealEnd' && (h.ownership === 'Owned outright' || h.ownership === 'Renting'));
+  }).map(function (x) {
+    return { k: x[0], l: x[1], done: !!homeV(h, x[0]) };
+  });
+}
+function homeStartHtml(t) {
+  var steps = homeSteps(),
+    left = steps.filter(function (x) {
+      return !x.done;
+    }),
+    out = '';
+  if (left.length) {
+    out +=
+      '<section class="ass ashs" aria-labelledby="ashH"><h2 id="ashH">Set up your home <small class="muted">(' +
+      (steps.length - left.length) +
+      ' of ' +
+      steps.length +
+      ' done)</small></h2><p class="muted astip" style="margin-bottom:6px">It takes a couple of minutes. You will be reminded before each date.</p>' +
+      steps
+        .map(function (x) {
+          return (
+            '<button type="button" class="asrow ashstep' +
+            (x.done ? ' done' : '') +
+            '" data-hstep="' +
+            esc(x.k) +
+            '"><span class="asic" aria-hidden="true">' +
+            (x.done ? '&#9989;' : '&#9744;') +
+            '</span><span class="astx"><b>' +
+            esc(x.l) +
+            '</b></span><span class="asgo" aria-hidden="true">&rsaquo;</span></button>'
+          );
+        })
+        .join('') +
+      '</section>';
+  }
+  var ev = HOME && HOME.addr1 ? homeEvents() : [];
+  ev = ev
+    .filter(function (e) {
+      return e.exp;
+    })
+    .sort(function (a, b) {
+      return a.exp < b.exp ? -1 : 1;
+    })
+    .slice(0, 4);
+  if (ev.length)
+    out +=
+      '<section class="ass" aria-labelledby="ashN"><h2 id="ashN">Coming up</h2>' +
+      ev
+        .map(function (e) {
+          var d = diff(e.exp);
+          return (
+            '<button type="button" class="asrow" data-asopen="res"><span class="astx"><b>' +
+            esc(e.label.replace(/ \d{1,2} [A-Za-z]{3} \d{4}$/, '')) +
+            '</b><small>' +
+            esc(fd(e.exp)) +
+            '</small></span><span class="chip aschip ' +
+            etone(e.exp) +
+            '">' +
+            esc(d < 0 ? Math.abs(d) + ' days ago' : d === 0 ? 'today' : 'in ' + d + ' days') +
+            '</span><span class="asgo" aria-hidden="true">&rsaquo;</span></button>'
+          );
+        })
+        .join('') +
+      '</section>';
+  return out;
+}
 function assetsHTML() {
   var t = iso(TODAY),
     hasHome = !!(HOME && HOME.addr1),
     landlordOther = !T.tenancyMode && (TRADES || []).indexOf('landlord') > -1;
+  /* someone with no rental properties is a home owner: the page leads with their home, not with an empty landlord table */
+  var homeOnly = isHomeOnly();
   var h =
-    '<div class="pagehead"><h1>My Properties and Cars</h1><div class="asadd"><button type="button" class="btn" id="asAdd" aria-haspopup="true" aria-expanded="false" aria-controls="asMenu">Add</button>' +
+    '<div class="pagehead"><h1>' +
+    (homeOnly ? 'My home' : 'My Properties and Cars') +
+    '</h1><div class="asadd"><button type="button" class="btn" id="asAdd" aria-haspopup="true" aria-expanded="false" aria-controls="asMenu">Add</button>' +
     '<div id="asMenu" class="asmenu" role="menu" hidden><button type="button" role="menuitem" data-asnew="res">Residential Property</button><button type="button" role="menuitem" data-asnew="inv">Investment Property</button><button type="button" role="menuitem" data-asnew="car">Car</button></div></div></div><div class="aswrap">';
   var due = function (c, ks) {
     return asChips(c, ks, t);
   };
+  if (homeOnly) h += homeStartHtml(t);
   /* residential property */
-  h += '<section class="ass" aria-labelledby="asH1"><h2 id="asH1">Residential property</h2>';
-  if (hasHome) {
-    var hev = homeEvents().sort(function (a, b) {
-      return a.date < b.date ? -1 : 1;
-    })[0];
-    h +=
-      '<button type="button" class="asrow" data-asopen="res"><span class="asic" aria-hidden="true">&#127968;</span><span class="astx"><b>' +
-      esc(short(HOME.addr1)) +
-      '</b><small>' +
-      (hev
-        ? esc(hev.label) + (hev.date < t ? ' · overdue' : '')
-        : 'Open to add insurance, mortgage and service dates') +
-      '</small></span><span class="asgo" aria-hidden="true">&rsaquo;</span></button>';
-  } else
-    h +=
-      '<p class="muted astip">None yet. Press <b>Add</b>, then <b>Residential Property</b>, to keep your own home’s insurance, mortgage, boiler and energy dates.</p>';
-  h += '</section>';
+  /* a home owner who has not added the home yet sees the "Set up your home" list above instead */
+  if (!(homeOnly && !hasHome)) {
+    h += '<section class="ass" aria-labelledby="asH1"><h2 id="asH1">Residential property</h2>';
+    if (hasHome) {
+      var hev = homeEvents().sort(function (a, b) {
+        return a.date < b.date ? -1 : 1;
+      })[0];
+      h +=
+        '<button type="button" class="asrow" data-asopen="res"><span class="asic" aria-hidden="true">&#127968;</span><span class="astx"><b>' +
+        esc(short(HOME.addr1)) +
+        '</b><small>' +
+        (hev
+          ? esc(hev.label) + (hev.exp < t ? ' · overdue' : '')
+          : 'Open to add insurance, mortgage and service dates') +
+        '</small></span><span class="asgo" aria-hidden="true">&rsaquo;</span></button>';
+    } else
+      h +=
+        '<p class="muted astip">None yet. Press <b>Add</b>, then <b>Residential Property</b>, to keep your own home’s insurance, mortgage, boiler and energy dates.</p>';
+    h += '</section>';
+  }
   /* cars */
   h += '<section class="ass" aria-labelledby="asH2"><h2 id="asH2">Cars</h2>';
   if (carItems.length)
@@ -1112,13 +1207,32 @@ function assetsHTML() {
       '<p class="muted astip">None yet. Press <b>Add</b>, then <b>Car</b>, to be reminded about the MOT, insurance, road tax and service.</p>';
   h += '</section>';
   /* investment properties */
-  if (T.tenancyMode)
+  if (homeOnly)
+    h +=
+      '<section class="ass" aria-labelledby="asH3"><h2 id="asH3">Do you let out a property?</h2><p class="muted astip" style="margin-bottom:10px">Landlords can add rental properties here: tenants, rent, and gas, electrical and EPC dates.</p><button type="button" class="btn ghost" id="hoRental" data-asnew="inv">Add a rental property</button></section>';
+  else if (T.tenancyMode)
     h += '<section class="ass asinv" aria-label="Investment properties">' + casesHTML(true) + '</section>';
   else if (landlordOther)
     h +=
       '<section class="ass" aria-labelledby="asH3"><h2 id="asH3">Investment properties</h2><button type="button" class="asrow" data-asinv="open"><span class="asic" aria-hidden="true">&#127969;</span><span class="astx"><b>Your rental properties are in your Landlord view</b><small>Open it to see them or add one</small></span><span class="asgo" aria-hidden="true">&rsaquo;</span></button></section>';
   return h + '</div>';
 }
+/* a step in "Set up your home": open the home form with that box ready to type in */
+document.addEventListener('click', function (e) {
+  var b = e.target && e.target.closest ? e.target.closest('[data-hstep]') : null;
+  if (!b) return;
+  var k = b.getAttribute('data-hstep');
+  homeOpen();
+  setTimeout(function () {
+    var f = $('#hm-' + k);
+    if (f) {
+      try {
+        f.scrollIntoView({ block: 'center' });
+      } catch (x) {}
+      f.focus();
+    }
+  }, 120);
+});
 document.addEventListener(
   'click',
   function (e) {

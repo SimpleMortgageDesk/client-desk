@@ -41,6 +41,11 @@ function ckItems() {
     s: 'A folder on your computer and locked backups, so nothing is ever lost.',
     done: !!(ckSafe && (ckSafe.mir || ckSafe.last))
   });
+  /* a home owner has their own "Set up your home" list on the My home page: here only the backup line is useful */
+  if (isHomeOnly())
+    out = out.filter(function (x) {
+      return x.id === 'safety';
+    });
   return out;
 }
 function ckSave() {

@@ -6,55 +6,62 @@ export const TRADES = [
     slide: 'Home owners and landlords',
     name: 'home owners and landlords',
     title: 'Home owner and landlord diary and task app',
-    h1: 'Never miss a renewal, a safety certificate or a <em>rent date</em>.',
-    lead: 'A simple diary, to-do list and budget planner for home owners and landlords. Your own home, your cars and any rental properties sit in one place, and you are reminded before anything runs out.',
-    desc: 'A simple app for home owners and landlords: your own home and cars, a budget planner, tenants, rent paid and overdue, gas safety, EICR and EPC dates, tenancy agreements and reminders. Saved in your own OneDrive or Google Drive. Free forever for home owners; first year free for landlords.',
+    h1: 'Never miss a mortgage deal end, an insurance renewal or a <em>boiler service</em>.',
+    lead: 'A simple home organiser for home owners, with a landlord toolkit too. Your mortgage deal end date, insurance, bills, boiler service, cars and receipts sit in one place, and you are reminded before anything runs out. Free for ever for your own home.',
+    desc: 'A simple app for home owners and landlords: your mortgage deal end, home insurance, energy and boiler dates, your cars, a budget planner with savings goals, and receipts. Landlords can add tenants, rent, gas safety, EICR and EPC dates and tenancy agreements. Saved in your own OneDrive or Google Drive. Free forever for home owners; first year free for landlords.',
     day: {
-      title: 'A Tuesday with three rental properties',
+      title: 'A Tuesday as a home owner',
       rows: [
-        ['8:30', 'Today shows the gas safety certificate for one property runs out in 3 weeks.'],
+        ['8:30', 'Today shows your home insurance renews in 3 weeks, so there is time to compare prices.'],
         [
           '9:15',
-          'The rent view shows what is paid, due and overdue, including one rent that is 5 days late.'
+          'A reminder says your mortgage deal ends in 4 months, so you can look at your options early.'
         ],
-        ['12:40', 'You photograph a repair receipt. It is saved with the property it was for.'],
-        ['16:00', 'A viewing is booked through your shared diary and appears in your calendar.']
+        ['12:40', 'You photograph a boiler service receipt. It is saved with your home records.'],
+        ['16:00', 'The budget planner shows what is left this month and how close you are to a savings goal.']
       ]
     },
     cards: [
       [
-        'Rent, tenants and deposits',
-        ['Tenants, rent and deposit for each property', 'See what is paid, due and overdue at a glance']
-      ],
-      [
-        'Safety dates that do not slip',
-        ['Gas safety, EICR and EPC dates for each property', 'A reminder well before each one runs out']
-      ],
-      [
-        'Tenancy paperwork',
-        ['Tenancy agreement templates for England', 'Renewals and legal to let checks with reminders']
-      ],
-      [
-        'Reports for your accountant',
+        'Your own home',
         [
-          'Send a rent report to your accountant when you need to',
-          'Receipts kept with the property they belong to'
+          'Mortgage deal end, early repayment charge and term end dates',
+          'Home insurance, energy, phone and broadband renewal dates',
+          'Boiler service and electrical check reminders'
         ]
       ],
       [
-        'Insurance and renewals',
-        ['Buildings and landlord insurance renewal dates', 'Mortgage product end dates']
+        'Your cars',
+        [
+          'MOT, insurance, road tax and service dates',
+          'A quick DVLA check fills in the make, tax and MOT dates'
+        ]
       ],
       [
-        'Your own home and cars',
+        'Budget planner and savings goals',
+        ['What comes in and goes out each month', 'Savings goals that use what you have left over']
+      ],
+      [
+        'Receipts and documents',
+        ['Photograph receipts and scan documents', 'Kept together with your home, in your own drive']
+      ],
+      [
+        'If you let out a property too',
         [
-          'Mortgage deal end, insurance, energy, boiler and MOT dates',
-          'A budget planner for what comes in and goes out each month'
+          'Tenants, rent and deposit for each property, with what is paid, due and overdue',
+          'Gas safety, EICR and EPC dates, with a reminder well before each one runs out'
         ]
+      ],
+      [
+        'Tenancy paperwork and reports',
+        ['Tenancy agreement templates for England', 'Send a rent report to your accountant when you need to']
       ],
       [
         'A diary and to-do list',
-        ['Book viewings and inspections', 'The day before, the app prompts you to remind the person']
+        [
+          'Book viewings, inspections and visits from tradespeople',
+          'A reminder the day before an appointment'
+        ]
       ]
     ],
     faqs: [
@@ -63,12 +70,20 @@ export const TRADES = [
         'Yes. Home owners use the app free, for ever, for their own home. If you let out a property or use it for work, the first year is free with no card needed, then the price is shown before you pay anything.'
       ],
       [
+        'Do I need a mortgage to use it?',
+        'No. If you own your home outright or rent, just skip the mortgage boxes. Everything else works the same.'
+      ],
+      [
+        'Is this financial advice?',
+        'No. It reminds you of the dates you enter and links to official guidance. For advice about a mortgage or insurance, speak to your lender or a regulated adviser.'
+      ],
+      [
         'Is the tenancy agreement legal advice?',
         'No. The agreements are templates for England that follow current government guidance. Always have important documents checked by a solicitor.'
       ],
       [
         'Can I keep more than one property?',
-        'Yes. Each property has its own tenants, rent, certificates and renewal dates, and the Today screen shows what is due across all of them.'
+        'Yes. Each rental property has its own tenants, rent, certificates and renewal dates, and the Today screen shows what is due across all of them.'
       ]
     ]
   },
