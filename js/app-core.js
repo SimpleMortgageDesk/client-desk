@@ -213,8 +213,29 @@ function autoDate(s, a) {
   return r;
 }
 function autoOf(c, f) {
-  var s = fv(c, f.auto.from);
-  return s && /^\d{4}-\d{2}-\d{2}$/.test(s) ? autoDate(s, f.auto) : '';
+  var a = f.auto;
+  /* some dates are only worked out for some records (a visa only when one is needed, Self Assessment only for individuals and sole traders) */
+  if (a.when && a.when.in.indexOf(String((c && c[a.when.k]) || '')) < 0) return '';
+  if (a.next) return autoNext(c, a);
+  var s = fv(c, a.from);
+  return s && /^\d{4}-\d{2}-\d{2}$/.test(s) ? autoDate(s, a) : '';
+}
+/* a date that comes round every year, such as 31 January or 31 July: the next one from today, or, when the record names the tax year of the
+   latest return (for example 2025/26), the deadline for the year after it */
+function autoNext(c, a) {
+  var p = function (n) {
+    return String(n).padStart(2, '0');
+  };
+  var y = a.yearOf ? /(20\d\d)\s*\/\s*\d{2}/.exec(String((c && c[a.yearOf]) || '')) : null;
+  if (y) return +y[1] + a.plus + '-' + p(a.next[0][0]) + '-' + p(a.next[0][1]);
+  var t = iso(TODAY),
+    best = '';
+  for (var yy = TODAY.getFullYear(); yy <= TODAY.getFullYear() + 1; yy++)
+    a.next.forEach(function (m) {
+      var d = yy + '-' + p(m[0]) + '-' + p(m[1]);
+      if (d >= t && (!best || d < best)) best = d;
+    });
+  return best;
 }
 function fv(c, k) {
   var v = c ? c[k] : null;
@@ -576,18 +597,18 @@ function reviewItems(c, useStage) {
     .concat(expItems(c, 'case'))
     .concat(acMtdItems(c));
 }
-/* accountants: a sole trader in Making Tax Digital for Income Tax gets the next quarterly update worked out (5 Aug, 5 Nov, 5 Feb, 5 May) unless a date is typed in */
+/* accountants: a sole trader in Making Tax Digital for Income Tax gets the next quarterly update worked out (7 Aug, 7 Nov, 7 Feb, 7 May: the deadlines, which are two days after each update period ends) unless a date is typed in */
 function acMtdItems(c) {
   if (!T || T.id !== 'accountant' || c.stMtdQ) return [];
   var m = String(c.stMtd || ''),
     yr = /April (20\d\d)/.exec(m);
   if (!yr && !/voluntar/i.test(m)) return [];
-  var min = (yr ? yr[1] : '0000') + '-08-05',
+  var min = (yr ? yr[1] : '0000') + '-08-07',
     done = (c.remDone && c.remDone.mtdq) || '',
     y = TODAY.getFullYear(),
     cand = [];
   for (var yy = y - 1; yy <= y + 2; yy++)
-    ['02-05', '05-05', '08-05', '11-05'].forEach(function (d) {
+    ['02-07', '05-07', '08-07', '11-07'].forEach(function (d) {
       cand.push(yy + '-' + d);
     });
   cand.sort();

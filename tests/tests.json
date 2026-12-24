@@ -928,5 +928,10 @@
   "name": "homeowner",
   "file": "homeowner.js",
   "kind": "browser"
+ },
+ {
+  "name": "autodates",
+  "file": "autodates.js",
+  "kind": "browser"
  }
 ]

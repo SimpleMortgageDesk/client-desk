@@ -1516,7 +1516,8 @@ function remindersHTML() {
         '. Tasks are in the ' +
         (T.id === 'mortgage' ? 'To Do' : 'Tasks') +
         ' tab') +
-    '</span></div>';
+    '</span></div>' +
+    msgDueHtml();
   if (!ev.length)
     return (
       h +
@@ -1904,7 +1905,7 @@ function fieldHtml0(f, c) {
       '" type="date" data-auto="' +
       (v ? '0' : '1') +
       '" data-from="' +
-      f.auto.from +
+      (f.auto.from || '') +
       '" value="' +
       esc(fv(c, f.k)) +
       '"></label>'

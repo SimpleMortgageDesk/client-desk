@@ -404,13 +404,24 @@
           },
           {
             k: 'stMtdQ',
-            l: 'Next quarterly update due (5 Aug, 5 Nov, 5 Feb or 5 May. Left empty, it is worked out from the line above)',
+            l: 'Next quarterly update due (7 Aug, 7 Nov, 7 Feb or 7 May. Left empty, it is worked out from the line above)',
             t: 'date'
           },
           { k: 'stSaSubmitted', l: 'Latest tax return submitted on', t: 'date' },
           { k: 'stSaYear', l: 'Tax year of that return (for example 2025/26)', t: 'text' },
           { k: 'stPoa', l: 'Payments on account', t: 'sel', o: ['', 'Yes', 'No'] },
-          { k: 'stPoaDue', l: 'Next payment on account due (31 Jan or 31 Jul)', t: 'date' }
+          {
+            k: 'stPoaDue',
+            l: 'Next payment on account due (31 Jan or 31 Jul. Worked out when payments on account is Yes)',
+            t: 'date',
+            auto: {
+              next: [
+                [1, 31],
+                [7, 31]
+              ],
+              when: { k: 'stPoa', in: ['Yes'] }
+            }
+          }
         ]
       },
       {
@@ -437,7 +448,17 @@
             auto: { from: 'yearEnd', m: 12 }
           },
           { k: 'confirmationDue', l: 'Confirmation statement due', t: 'date' },
-          { k: 'saDue', l: 'Self Assessment return due (online: 31 January)', t: 'date' },
+          {
+            k: 'saDue',
+            l: 'Self Assessment return due (online: 31 January. Worked out for individuals, sole traders, partnerships and landlords)',
+            t: 'date',
+            auto: {
+              next: [[1, 31]],
+              yearOf: 'stSaYear',
+              plus: 3,
+              when: { k: 'bizType', in: ['Individual', 'Sole trader', 'Partnership', 'Landlord'] }
+            }
+          },
           { k: 'vatQuarterEnd', l: 'VAT period end (latest)', t: 'date' },
           {
             k: 'vatDue',
@@ -516,6 +537,8 @@
     reviewWord: 'Deadline',
     dontRecord:
       'Do not type UTR or NI numbers, bank details, passport numbers or HMRC log-ins here. Keep them in your practice software.',
+    /* messages that fall due before a date: tpl is one of this trade's messages, lead is how many days before the date it is time to send it (a negative number is days after) */
+    msgRules: [{ tpl: 'd1', k: 'saDue', lead: 56 }],
     msgFoot: FOOT,
     msgs: [
       {
@@ -1318,6 +1341,10 @@
     reviewWord: 'Due',
     dontRecord:
       'Do not type bank or card details, or anyone’s health details here. Keep it to what you need for the work.',
+    msgRules: [
+      { tpl: 'd1', k: 'motExpiry', lead: 28 },
+      { tpl: 'd2', k: 'serviceDue', lead: 28 }
+    ],
     msgFoot: FOOT,
     msgs: [
       {
@@ -2027,8 +2054,19 @@
           { k: 'departDate', l: 'Departure date', t: 'date' },
           { k: 'returnDate', l: 'Return date', t: 'date' },
           { k: 'bookingRef', l: 'Booking reference', t: 'text' },
-          { k: 'ticketBy', l: 'Tickets must be issued by', t: 'date' },
-          { k: 'visaBy', l: 'Visa or travel permission needed by', t: 'date' },
+          {
+            k: 'ticketBy',
+            l: 'Tickets must be issued by (28 days before departure, unless you change it)',
+            t: 'date',
+            auto: { from: 'departDate', d: -28 }
+          },
+          { k: 'visaNeeded', l: 'Visa or travel permission needed?', t: 'sel', o: ['', 'No', 'Yes'] },
+          {
+            k: 'visaBy',
+            l: 'Visa or travel permission needed by (10 weeks before departure, unless you change it)',
+            t: 'date',
+            auto: { from: 'departDate', d: -70, when: { k: 'visaNeeded', in: ['Yes'] } }
+          },
           {
             k: 'passportExpiry',
             l: 'Passport runs out (many countries need 6 months left after you return)',
@@ -2054,7 +2092,12 @@
           { k: 'price', l: 'Total price', t: 'money' },
           { k: 'deposit', l: 'Deposit', t: 'money' },
           { k: 'depositPaid', l: 'Deposit paid on', t: 'date' },
-          { k: 'balanceDue', l: 'Balance due on', t: 'date' },
+          {
+            k: 'balanceDue',
+            l: 'Balance due on (10 weeks before departure, unless you change it)',
+            t: 'date',
+            auto: { from: 'departDate', d: -70 }
+          },
           { k: 'paidDate', l: 'Paid in full on', t: 'date' }
         ]
       }
@@ -2097,6 +2140,11 @@
     taskHint: 'send the quote',
     reviewWord: 'Key date',
     dontRecord: 'Do not type card or bank details or passport numbers here.',
+    msgRules: [
+      { tpl: 'd2', k: 'balanceDue', lead: 14, unless: ['paidDate'] },
+      { tpl: 'd3', k: 'departDate', lead: 7 },
+      { tpl: 'd5', k: 'returnDate', lead: -3 }
+    ],
     msgFoot: FOOT,
     msgs: [
       {

@@ -293,3 +293,146 @@ setInterval(
 document.addEventListener('visibilitychange', function () {
   if (!document.hidden) rmRefresh();
 });
+
+/* ---------- Messages to send this week (every trade) ----------
+   At the top of the Reminders page: the appointment reminders for the next 7 days, and any ready-made message of this trade that falls due
+   before a date on a record (for example the balance reminder two weeks before the balance is due). A trade lists these in T.msgRules.
+   Nothing is sent by the app: each button opens WhatsApp or the email app with the message ready, and you press Send. */
+function msgPerson(c) {
+  var out = null;
+  (c.applicants || []).forEach(function (p) {
+    if (!out && (bdIntl(p.phone) || String(p.email || '').trim())) out = p;
+  });
+  return out;
+}
+function msgDueList() {
+  var t = iso(TODAY),
+    end = addDays(t, 7),
+    from = addDays(t, -14),
+    out = [];
+  (typeof appts !== 'undefined' ? appts : []).forEach(function (a) {
+    if ((a.status || 'booked') === 'booked' && !a.remindedAt && a.date >= t && a.date <= end)
+      out.push({ kind: 'appt', on: a.date, a: a });
+  });
+  (T.msgRules || []).forEach(function (r) {
+    var tp = mkTpls().filter(function (x) {
+      return x.id === r.tpl;
+    })[0];
+    if (!tp) return;
+    (casesAll || []).forEach(function (c) {
+      if (c.stage === 'lost') return;
+      var d = fv(c, r.k);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+      if (
+        (r.unless || []).some(function (k) {
+          return fv(c, k);
+        })
+      )
+        return;
+      var on = addDays(d, -r.lead),
+        key = r.tpl + '|' + d;
+      if (on > end || on < from || (c.msgDone && c.msgDone[key])) return;
+      var p = msgPerson(c);
+      if (!p) return;
+      out.push({ kind: 'msg', on: on < t ? t : on, c: c, tp: tp, key: key, p: p, due: d, rule: r });
+    });
+  });
+  return out.sort(function (a, b) {
+    return a.on < b.on ? -1 : a.on > b.on ? 1 : 0;
+  });
+}
+/* the words for the date a message is tied to, from the trade's own reminder list ("Balance due", "Departure") */
+function msgDateLabel(k) {
+  var r = (T.reminders || []).filter(function (x) {
+    return x.k === k;
+  })[0];
+  return r ? r.l : 'Date';
+}
+function msgDueHtml() {
+  var l = msgDueList();
+  if (!l.length) return '';
+  return (
+    '<section class="ass msgdue" aria-labelledby="mdH"><h2 id="mdH">Messages to send this week \u00b7 ' +
+    l.length +
+    '</h2><p class="muted astip" style="margin-bottom:6px">Each one opens WhatsApp or your email with the message ready. You check it and press Send. Only message people who expect to hear from you.</p>' +
+    l
+      .map(function (x, i) {
+        if (x.kind === 'appt')
+          return (
+            '<div class="msgrow"><div class="astx" style="flex:1"><b>' +
+            esc(apWho(x.a)) +
+            '</b><div class="muted" style="font-size:13px">Appointment reminder \u00b7 ' +
+            esc(waDay(x.a.date, true) + ' at ' + (x.a.time || '')) +
+            '</div></div><button type="button" class="btn sm" data-msgappt="' +
+            esc(x.a.id) +
+            '">Send reminder</button></div>'
+          );
+        var w = bdIntl(x.p.phone),
+          txt = mkFill(x.tp.text, { name: x.p.name || '' }),
+          sub = x.tp.subject || x.tp.title;
+        return (
+          '<div class="msgrow"><div class="astx" style="flex:1"><b>' +
+          esc(names(x.c)) +
+          '</b><div class="muted" style="font-size:13px">' +
+          esc(x.tp.title) +
+          ' \u00b7 ' +
+          esc(msgDateLabel(x.rule.k)) +
+          ' ' +
+          esc(fd(x.due)) +
+          '</div></div>' +
+          (w
+            ? '<a class="btn sm" data-msgsent="' +
+              i +
+              '" href="' +
+              esc('https://wa.me/' + w + '?text=' + encodeURIComponent(txt)) +
+              '" target="_blank" rel="noopener noreferrer">WhatsApp</a> '
+            : '') +
+          (String(x.p.email || '').trim()
+            ? '<a class="btn ghost sm" data-msgsent="' +
+              i +
+              '" href="' +
+              esc(
+                'mailto:' +
+                  String(x.p.email).trim() +
+                  '?subject=' +
+                  encodeURIComponent(sub) +
+                  '&body=' +
+                  encodeURIComponent(txt.replace(/\n/g, '\r\n'))
+              ) +
+              '">Email</a> '
+            : '') +
+          '<button type="button" class="btn ghost sm" data-msgdone="' +
+          i +
+          '" title="Hide this message">Done</button></div>'
+        );
+      })
+      .join('') +
+    '</section>'
+  );
+}
+function msgMark(i) {
+  var x = msgDueList()[i];
+  if (!x || x.kind !== 'msg') return;
+  var done = Object.assign({}, x.c.msgDone || {});
+  done[x.key] = Date.now();
+  patch(x.c.id, { msgDone: done });
+  setTimeout(function () {
+    if (view === 'reminders') render();
+  }, 150);
+}
+document.addEventListener('click', function (e) {
+  var b =
+    e.target && e.target.closest ? e.target.closest('[data-msgappt],[data-msgdone],[data-msgsent]') : null;
+  if (!b) return;
+  if (b.hasAttribute('data-msgappt')) {
+    var a = appts.filter(function (x) {
+      return x.id === b.getAttribute('data-msgappt');
+    })[0];
+    if (a) waOpen(a, 'remind');
+  } else if (b.hasAttribute('data-msgdone')) msgMark(+b.getAttribute('data-msgdone'));
+  else if (b.hasAttribute('data-msgsent'))
+    /* the link opens WhatsApp or the email; the line is marked as done once it has opened */
+    setTimeout(function () {
+      msgMark(+b.getAttribute('data-msgsent'));
+    }, 400);
+});

@@ -1752,3 +1752,6 @@ input[type=time],input[type=date]{caret-color:#087B50}
 .lgdates>summary{cursor:pointer;font-weight:600;padding:8px 0}
 .ashs .ashstep.done b{color:var(--muted,#5b6b78);font-weight:500;text-decoration:line-through}
 .ashs h2 small{font-weight:500;font-size:13px}
+.msgdue .msgrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line,#D4DBDF)}
+.msgdue h2+.astip+.msgrow{border-top:0}
+.msgdue a.btn{text-decoration:none}

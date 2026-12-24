@@ -138,7 +138,7 @@ document.addEventListener('input', function (e) {
       else {
         t.setAttribute('data-auto', '1');
         var src = $('#f-' + af.auto.from);
-        t.value = src && src.value ? autoDate(src.value, af.auto) : '';
+        t.value = src && src.value && af.auto.from ? autoDate(src.value, af.auto) : '';
       }
     }
     autoChain(t.getAttribute('data-f'), 0);
