@@ -933,5 +933,10 @@
   "name": "autodates",
   "file": "autodates.js",
   "kind": "browser"
+ },
+ {
+  "name": "recdark",
+  "file": "recdark.js",
+  "kind": "browser"
  }
 ]

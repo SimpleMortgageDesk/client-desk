@@ -7,7 +7,7 @@ export const TRADES = [
     name: 'home owners and landlords',
     title: 'Home owner and landlord diary and task app',
     h1: 'Never miss a mortgage deal end, an insurance renewal or a <em>boiler service</em>.',
-    lead: 'A simple home organiser for home owners, with a landlord toolkit too. Your mortgage deal end date, insurance, bills, boiler service, cars and receipts sit in one place, and you are reminded before anything runs out. Free for ever for your own home.',
+    lead: 'A simple diary and file organiser for home owners, with a landlord toolkit too. Your mortgage deal end date, insurance, bills, boiler service, cars and receipts sit in one place, and you are reminded before anything runs out. Free for ever for your own home.',
     desc: 'A simple app for home owners and landlords: your mortgage deal end, home insurance, energy and boiler dates, your cars, a budget planner with savings goals, and receipts. Landlords can add tenants, rent, gas safety, EICR and EPC dates and tenancy agreements. Saved in your own OneDrive or Google Drive. Free forever for home owners; first year free for landlords.',
     day: {
       title: 'A Tuesday as a home owner',

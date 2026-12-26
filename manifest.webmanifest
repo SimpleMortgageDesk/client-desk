@@ -1,7 +1,7 @@
 {
  "name": "MySimpleDesk",
  "short_name": "MySimpleDesk",
- "description": "Records, clients and reminders for home owners, landlords and professionals",
+ "description": "A simple diary and file organiser for home owners, landlords and small businesses",
  "start_url": "/?source=app",
  "scope": "/",
  "display": "standalone",
