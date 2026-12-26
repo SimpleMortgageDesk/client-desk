@@ -622,7 +622,7 @@ function rcListHtml(c) {
           (r.at ? 'Added ' + esc(fd(iso(new Date(r.at)))) + ' · ' : '') +
           info +
           '</span></div><div class="rcact">' +
-          (u ? '<a class="btn ghost sm" href="' + esc(u) + '" target="_blank" rel="noopener">Open</a>' : '') +
+          (u ? '<a class="btn ghost sm" href="' + esc(u) + '" target="_blank" rel="noopener">View</a>' : '') +
           (!e && !(rcPend && rcPend.id === r.id)
             ? '<button type="button" class="btn ghost sm" data-rcuse="' +
               esc(r.id) +

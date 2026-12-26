@@ -572,7 +572,7 @@ function rcptFill() {
           (x.note ? '<div class="muted">' + esc(x.note) + '</div>' : '') +
           '</div>' +
           (x.url
-            ? '<a class="btn ghost sm" href="' + esc(x.url) + '" target="_blank" rel="noopener">Open</a>'
+            ? '<a class="btn ghost sm" href="' + esc(x.url) + '" target="_blank" rel="noopener">View</a>'
             : '') +
           '<button type="button" class="btn ' +
           (nw ? '' : 'ghost ') +

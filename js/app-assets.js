@@ -1494,7 +1494,7 @@ function mrBody(all, list) {
               (x.url
                 ? '<a class="btn ghost sm" href="' +
                   esc(x.url) +
-                  '" target="_blank" rel="noopener noreferrer">Open</a>'
+                  '" target="_blank" rel="noopener noreferrer">View</a>'
                 : '') +
               '<button type="button" class="btn ghost sm" data-mredit="' +
               esc(x.id) +

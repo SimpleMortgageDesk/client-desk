@@ -76,7 +76,7 @@ const { chromium, devices } = require('playwright');
     const rows = [
       ['title', r.title, r.bg],
       ['details line', r.meta, r.bg],
-      ['Open', r.open, r.bg],
+      ['View', r.open, r.bg],
       ['Edit', r.edit, r.bg],
       ['Share', r.share, r.bg]
     ];
@@ -96,6 +96,13 @@ const { chromium, devices } = require('playwright');
       scheme + ': the upload box text can be read on its background',
       ratio(r.boxfg, r.boxbg) >= 4.5,
       r.boxfg + ' on ' + r.boxbg
+    );
+    ok(
+      scheme + ': the button that opens a record is called View, not Open',
+      await p.evaluate(() => {
+        const a = document.querySelector('.mrlist li .mract a');
+        return !!a && a.textContent.trim() === 'View';
+      })
     );
     if (scheme === 'dark') await p.screenshot({ path: 'recdark.png' });
     ok(scheme + ': no script errors', er.length === 0, er.join('|'));
