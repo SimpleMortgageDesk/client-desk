@@ -1324,6 +1324,13 @@ body[data-theme-trade="mortgage"] .aptm b{font-size:19px;line-height:1.1;color:#
  input[type=checkbox],input[type=radio]{width:22px;height:22px}
  label:has(>input[type=checkbox]),label:has(>input[type=radio]){min-height:40px;display:inline-flex;align-items:center;gap:8px}
  a:not(.btn):not(.brand):not(.cds-btn){padding:12px 6px;margin:-12px -6px;display:inline-block}
+ /* the WhatsApp and Email pills, and the phone number next to them, keep to their own space on a phone (height for the thumb, no overlap).
+    These selectors are a little stronger than the general link rule above, on purpose. */
+ a.mklink:not(.btn):not(.brand):not(.cds-btn){display:inline-flex;align-items:center;min-height:36px;box-sizing:border-box;padding:6px 12px;margin:0 8px;border-radius:18px}
+ .mklinks{display:inline-flex;gap:0 2px;flex-wrap:wrap;align-items:center}
+ .cwa{gap:10px}
+ a.cwab:not(.btn):not(.brand):not(.cds-btn){display:inline-flex;align-items:center;min-height:36px;box-sizing:border-box;padding:4px 14px;margin:0}
+ a.cwph:not(.btn):not(.brand):not(.cds-btn){display:inline-block;padding:10px 0;margin:-10px 0}
  .si button.lnk.st,button.lnk,button.sglater,.sg.sglater,#drawer button[data-dzup]{padding-top:12px;padding-bottom:12px;margin-top:-12px;margin-bottom:-12px}
  .trsw button{min-height:40px}
  .wkchip,button[data-trf]{min-height:40px}

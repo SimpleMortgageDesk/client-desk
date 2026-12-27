@@ -948,5 +948,10 @@
   "name": "reportproblem",
   "file": "reportproblem.js",
   "kind": "browser"
+ },
+ {
+  "name": "waoverlap",
+  "file": "waoverlap.js",
+  "kind": "browser"
  }
 ]
