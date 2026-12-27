@@ -242,3 +242,5 @@ footer .r{margin-left:auto}
   .freebox .fb1{padding:9px 14px;font-size:18px}
   .freebox .fb2{padding:8px 14px;font-size:14px}
 }
+/* touch screens: the links in the top bar and the footer, and the question rows, are big enough to tap (extra height, balanced by a negative margin so nothing moves) */
+@media (pointer:coarse){nav.links a,footer .wrap>a{display:inline-block;padding:11px 0;margin:-11px 0}.brand{min-height:44px}summary{padding:9px 0}}

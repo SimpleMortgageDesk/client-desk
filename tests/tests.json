@@ -953,5 +953,25 @@
   "name": "waoverlap",
   "file": "waoverlap.js",
   "kind": "browser"
+ },
+ {
+  "name": "touchsize",
+  "file": "touchsize.js",
+  "kind": "browser"
+ },
+ {
+  "name": "srv-csp",
+  "file": "csp.mjs",
+  "kind": "server"
+ },
+ {
+  "name": "tablet",
+  "file": "tablet.js",
+  "kind": "browser"
+ },
+ {
+  "name": "notetyping",
+  "file": "notetyping.js",
+  "kind": "browser"
  }
 ]

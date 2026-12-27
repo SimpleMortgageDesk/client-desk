@@ -1841,8 +1841,11 @@ function nbNew() {
     );
   }).then(function () {
     setTimeout(function () {
-      var b = $('#nbBody');
-      if (b) b.focus();
+      var b = $('#nbBody'),
+        a = document.activeElement;
+      /* move the cursor into the note, but not if the person has already clicked into the title or the note and started typing: that would
+         take the cursor away in the middle of a word and the rest of what they type would land in the wrong box */
+      if (b && (!a || a === document.body || !(a.closest && a.closest('#nbMain')))) b.focus();
     }, 400);
   });
 }

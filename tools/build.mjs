@@ -18,6 +18,7 @@ import {
 } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { applyCsp, MAX_LINE } from './csp.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'dist');
@@ -124,18 +125,25 @@ for (const p of walk(out).filter((p) => /\.html$/.test(p))) {
     .replace(/window\.MD_BUILD="[^"]*"/, 'window.MD_BUILD="' + stamp + '"');
   writeFileSync(p, t);
 }
-/* 3. security: allow only OUR inline scripts (matched by their hash) instead of any inline script, so injected script cannot run */
-const inlineHashes = new Set();
-for (const p of walk(out).filter((p) => /\.html$/.test(p))) {
-  const t = readFileSync(p, 'utf8');
-  for (const m of t.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/gi))
-    if (m[1].trim()) inlineHashes.add("'sha256-" + createHash('sha256').update(m[1]).digest('base64') + "'");
-}
+/* 3. security: allow only OUR inline scripts (matched by their hash) instead of any inline script, so injected script cannot run.
+   The header line must stay short: Cloudflare ignores a _headers line over 2000 characters, which would leave the site with no policy at all. */
 const hdrFile = join(out, '_headers');
 if (existsSync(hdrFile)) {
-  let h = readFileSync(hdrFile, 'utf8');
-  h = h.replace(/(script-src [^;]*?)'unsafe-inline'/, '$1' + [...inlineHashes].join(' '));
-  writeFileSync(hdrFile, h);
+  const pages = walk(out)
+    .filter((p) => /\.html$/.test(p))
+    .map((p) => readFileSync(p, 'utf8'));
+  const r = applyCsp(readFileSync(hdrFile, 'utf8'), pages);
+  if (r.length > MAX_LINE) {
+    console.error(
+      'The Content-Security-Policy line is ' +
+        r.length +
+        ' characters (limit ' +
+        MAX_LINE +
+        '). Cloudflare would ignore it. Move inline scripts into files.'
+    );
+    process.exit(1);
+  }
+  writeFileSync(hdrFile, r.text);
 }
 const sw = join(out, 'sw.js');
 writeFileSync(sw, readFileSync(sw, 'utf8').replace(/client-desk-v\d+/, 'client-desk-' + code));
