@@ -5,7 +5,7 @@
   --ink:#101C26; --muted:#58697A; --accent:#087B50; --accent-ink:#FFFFFF; --accent-soft:#D3EFE0;
   --warn:#8A5A00; --warn-soft:#FBEFD2; --bad:#A3261F; --bad-soft:#FADDD9;
   --bar:#FFFFFF; --shadow:0 8px 30px rgba(16,28,38,.18);
-  --side:#0A8558; --side-hover:#0A724C; --tint:#F0FAF5; --brand:#0A6B50;
+  --side:#0A8558; --side-hover:#0A724C; --tint:#F0FAF5; --brand:#0A6B50; --lbl:#46586A; --lnk:#066042;
   --font:'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
   --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
 }
@@ -13,12 +13,12 @@
   --bg:#0D1418; --surface:#151F25; --surface2:#1B2830; --line:#273640;
   --ink:#E6EDF0; --muted:#94A5AF; --accent:#3FB58E; --accent-ink:#04140E; --accent-soft:#143A2E;
   --warn:#F0B84A; --warn-soft:#3A2D10; --bad:#F08A80; --bad-soft:#40201D;
-  --bar:#121B20; --shadow:0 8px 30px rgba(0,0,0,.5); --side:#0A6B50; --side-hover:#0C8160; --tint:#16241f; --brand:#3FB58E; color-scheme:dark}}
+  --bar:#121B20; --shadow:0 8px 30px rgba(0,0,0,.5); --side:#0A6B50; --side-hover:#0C8160; --tint:#16241f; --brand:#3FB58E; --lbl:#B7C4CC; --lnk:#6FD6B2; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0D1418; --surface:#151F25; --surface2:#1B2830; --line:#273640;
   --ink:#E6EDF0; --muted:#94A5AF; --accent:#3FB58E; --accent-ink:#04140E; --accent-soft:#143A2E;
   --warn:#F0B84A; --warn-soft:#3A2D10; --bad:#F08A80; --bad-soft:#40201D;
-  --bar:#121B20; --shadow:0 8px 30px rgba(0,0,0,.5); --side:#0A6B50; --side-hover:#0C8160; --tint:#16241f; --brand:#3FB58E; color-scheme:dark}
+  --bar:#121B20; --shadow:0 8px 30px rgba(0,0,0,.5); --side:#0A6B50; --side-hover:#0C8160; --tint:#16241f; --brand:#3FB58E; --lbl:#B7C4CC; --lnk:#6FD6B2; color-scheme:dark}
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--font);margin:0}
@@ -203,7 +203,7 @@ fieldset.col-closed>*:not(legend){display:none}
 .cno{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid var(--line);border-radius:4px;font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:500;vertical-align:1px}
 label.f input:focus,label.f select:focus,label.f textarea:focus{border-color:var(--accent)}
 .app{border:1px solid var(--line);border-radius:7px;padding:10px;margin-bottom:10px;background:var(--surface2)}
-.app .top2{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;color:#46586a}
+.app .top2{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;color:var(--lbl,#46586a)}
 .df{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;background:var(--bar);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) 16px}
 .task{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
 .task:last-of-type{border-bottom:0}
@@ -511,6 +511,8 @@ header.top .in{padding-block:12px}}
 .dcgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:10px}
 @media(max-width:900px){.dcgrid{grid-template-columns:1fr}}
 .dcprev{background:#E9ECEE;border-radius:10px;padding:10px;max-height:72vh;overflow:auto}
+/* the preview is a sheet of paper in any theme, so its small print is a fixed dark grey, not the theme's pale grey */
+.dcprev .muted,.dpage th,.dpage .muted{color:#4A5B69}
 .dclines{width:100%;border-collapse:collapse;margin:10px 0 6px;font-size:13px}
 .dclines th{text-align:left;font-size:11px;color:var(--muted);padding:4px}.dclines td{padding:3px;vertical-align:top}.dclines td.num{white-space:nowrap;padding-top:10px}
 .dclines textarea{width:100%;min-height:34px;resize:vertical;font:inherit;padding:6px;border:1px solid var(--line,#D4DBDF);border-radius:6px;box-sizing:border-box}
@@ -1509,14 +1511,14 @@ td.cnocol,th.cnoh{display:none}
 .lenwrap{max-width:none}
 .lentools{margin:12px 0 0}
 .lenadd{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px;display:grid;gap:8px;background:#fff}
-.lentblw{margin-top:12px;overflow:auto;max-height:calc(100vh - 300px);min-height:240px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.lentblw{margin-top:12px;overflow:auto;max-height:calc(100vh - 300px);min-height:240px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff)}
 .lentbl{width:100%;border-collapse:collapse;font-size:14px}
-.lentbl th{position:sticky;top:0;z-index:2;text-align:left;padding:8px 10px;background:#F3F8F6;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);white-space:nowrap}
+.lentbl th{position:sticky;top:0;z-index:2;text-align:left;padding:8px 10px;background:var(--surface2,#F3F8F6);border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);white-space:nowrap}
 .lentbl td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .lentbl tr:last-child td{border-bottom:0}
 .lenn{min-width:170px;font-weight:600}
 .lenn{padding:4px 8px!important}
-.lenb{--h:160;display:block;padding:11px 14px;border-radius:10px;background:hsl(var(--h) 60% 96%);color:#0A5A43;text-decoration:none;font-weight:600}
+.lenb{--h:160;display:block;padding:11px 14px;border-radius:10px;background:hsl(var(--h) 60% 96%);color:var(--lnk,#0A5A43);text-decoration:none;font-weight:600}
 .lenb:hover,.lenb:focus-visible{background:hsl(var(--h) 55% 92%)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lenb{background:hsl(var(--h) 28% 24%)}:root:not([data-theme="light"]) .lenb:hover{background:hsl(var(--h) 30% 30%)}}
 :root[data-theme="dark"] .lenb{background:hsl(var(--h) 28% 24%)}
@@ -1527,19 +1529,19 @@ td.cnocol,th.cnoh{display:none}
 .lenpw .leni{width:calc(100% - 56px)}
 @media (min-width:760px){.lentbl{table-layout:fixed;min-width:0}.lentbl .leni{min-width:0}.lentbl th:nth-child(1){width:16%}.lentbl th:nth-child(2){width:11%}.lentbl th:nth-child(3){width:11%}.lentbl th:nth-child(4){width:16%}.lentbl th:nth-child(5){width:13%}.lentbl th:nth-child(6){width:15%}.lentbl th:nth-child(7){width:18%}.lentbl th:nth-child(8){width:46px}.lentbl td,.lentbl th{padding-left:6px;padding-right:6px}.lenn{min-width:0}.lentbl th{white-space:normal}.lenpw{white-space:nowrap}.lenpw .leni{width:calc(100% - 52px)}.lenb{overflow-wrap:break-word}}
 @media (min-width:760px) and (max-width:1099px){.lentbl th:nth-child(1){width:20%}.lentbl th:nth-child(2),.lentbl th:nth-child(3){width:10%}.lentbl th:nth-child(4){width:15%}.lentbl th:nth-child(5){width:12%}.lentbl th:nth-child(6){width:15%}.lentbl th:nth-child(7){width:18%}}
-.lenshow{margin-left:6px;border:0;background:none;color:#0A5A43;font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
+.lenshow{margin-left:6px;border:0;background:none;color:var(--lnk,#0A5A43);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
 .lendel{border:1px solid var(--line);background:#fff;border-radius:8px;width:34px;height:34px;font-size:20px;line-height:1;cursor:pointer;color:#B42318}
 .lendel:hover,.lendel:focus-visible{background:#FEE4E2}
 .lennote{margin-top:12px;font-size:12px}
 .sr{position:absolute;left:-9999px}
 .calctabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-.calctabs button{padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
-.calctabs button[aria-selected="true"]{background:#E3F4EC;border-color:#BFE3D2;color:#0A5A43}
+.calctabs button{padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface,#fff);font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
+.calctabs button[aria-selected="true"]{background:var(--accent-soft,#E3F4EC);border-color:var(--line,#BFE3D2);color:var(--lnk,#0A5A43)}
 .stdlay{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
 .stdlay .stdwrap{flex:1 1 340px;max-width:700px;margin:0}
-.stdlog{flex:1 1 280px;max-width:480px;min-width:240px;max-height:520px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stdlog{flex:1 1 280px;max-width:480px;min-width:240px;max-height:520px;overflow:auto;background:var(--surface,#fff);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .stdlogh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.stdlogd{font-size:12px;font-weight:700;color:#0A5A43;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.03em}
+.stdlogd{font-size:12px;font-weight:700;color:var(--lnk,#0A5A43);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.03em}
 .stdlogr{display:grid;grid-template-columns:42px 1fr auto;gap:6px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}
 .stdloge{overflow-wrap:anywhere}
 .stdscr{background:#1B2A35;color:#fff;border-radius:12px;padding:12px 16px;text-align:right;margin-bottom:10px;min-height:76px}
@@ -1651,7 +1653,7 @@ input[type=time],input[type=date]{caret-color:#087B50}
 #syncBar .sbd{opacity:.75;font-size:12px}
 /* Get started checklist */
 #ckBox{margin-top:12px}
-.ckcard{background:#fff;border:1px solid var(--line,#d9e2e8);border-left:5px solid var(--accent,#0A6B50);border-radius:12px;padding:12px 16px 6px}
+.ckcard{background:var(--surface,#fff);border:1px solid var(--line,#d9e2e8);border-left:5px solid var(--accent,#0A6B50);border-radius:12px;padding:12px 16px 6px}
 .ckhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .ckhead h2{margin:0;font-size:18px}
 .ckhead .ckn{color:var(--muted,#58697A);font-size:14px;margin-right:auto}
@@ -1675,9 +1677,9 @@ input[type=time],input[type=date]{caret-color:#087B50}
  .chips button{min-height:36px;padding:6px 12px;font-size:13px}
  input[type=checkbox],input[type=radio]{width:24px;height:24px}
 }
-.app label,.app .f{color:#46586a}
-.app a:not(.btn),.app .dobage{color:#066042}
-#drawer #addApp.btn{color:#066042}
+.app label,.app .f{color:var(--lbl,#46586a)}
+.app a:not(.btn),.app .dobage{color:var(--lnk,#066042)}
+#drawer #addApp.btn{color:var(--lnk,#066042)}
 /* DVLA check on a car */
 .vehres{margin-top:8px;padding:10px 12px;border:1px solid var(--line,#d9e2e8);border-radius:10px;background:#F2F8F5;font-size:14px;line-height:1.5}
 .vehbad{color:#A3261F}

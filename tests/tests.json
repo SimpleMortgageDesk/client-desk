@@ -938,5 +938,15 @@
   "name": "recdark",
   "file": "recdark.js",
   "kind": "browser"
+ },
+ {
+  "name": "darkaudit",
+  "file": "darkaudit.js",
+  "kind": "browser"
+ },
+ {
+  "name": "reportproblem",
+  "file": "reportproblem.js",
+  "kind": "browser"
  }
 ]

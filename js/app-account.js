@@ -2,6 +2,120 @@
 /* MySimpleDesk app: the Settings window (name, details, security, storage and backup, email and calendar, sign-in and devices).
    It was part of sync.js and is opened from there: sync.js hands this function the few things it shares (sign-in state, saving, the profile and backup windows),
    so the window itself can live in its own file. All the app-*.js files share one page and are loaded in the order index.html lists. */
+/* ---------- Report a problem (Settings > Help) ----------
+   A short form: what went wrong, where, and (optionally) a few technical details. Nothing is sent from here and nothing about the person's
+   records is included: the email app opens with the report ready, and the person presses Send. */
+var RP_VIEWS = {
+  tasks: 'To do',
+  reminders: 'Reminders',
+  appointments: 'Calendar',
+  assets: 'My properties and cars',
+  myhome: 'My home',
+  myrecords: 'My records and receipts',
+  budget: 'Budget planner',
+  invoices: 'Quotes and invoices',
+  notebook: 'Notebook',
+  calculator: 'Calculators',
+  marketing: 'Marketing',
+  lenders: 'Lenders'
+};
+function rpTech(diag) {
+  var dark = false;
+  try {
+    dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  } catch (e) {}
+  return [
+    'App: ' + (window.MD_BUILD || 'unknown'),
+    'Kind of work: ' + (T && T.label ? T.label : ''),
+    'Device: ' + String(navigator.userAgent || '').slice(0, 140),
+    'Screen: ' + window.innerWidth + 'x' + window.innerHeight + (dark ? ', dark mode' : ', light mode'),
+    'Online: ' + (navigator.onLine === false ? 'no' : 'yes'),
+    'Recent sign-in log:',
+    String(diag || '')
+      .split('\n\nApp ')[0]
+      .slice(0, 600)
+  ].join('\n');
+}
+function reportProblemOpen(diagText) {
+  var old = document.getElementById('rpOv');
+  if (old) old.remove();
+  var where = RP_VIEWS[view] || (view === 'cases' ? (T && T.noun ? T.noun[1] : 'List') : String(view || ''));
+  var ov = document.createElement('div');
+  ov.id = 'rpOv';
+  ov.className = 'mkov';
+  ov.style.zIndex = 300;
+  var tech = rpTech(diagText ? diagText() : '');
+  ov.innerHTML =
+    '<div class="mkpanel" role="dialog" aria-modal="true" aria-label="Report a problem"><h2>Report a problem</h2>' +
+    '<p class="muted" style="margin:0 0 12px">Tell us what went wrong. Nothing is sent from here: your email app opens with the report ready and you press Send. A screenshot helps, so attach one to the email.</p>' +
+    '<label class="f">What went wrong?<textarea id="rpText" rows="5" maxlength="1500" placeholder="For example: I pressed Save and nothing happened"></textarea></label>' +
+    '<label class="f">Where were you in the app?<input id="rpWhere" type="text" maxlength="80" value="' +
+    esc(where) +
+    '"></label>' +
+    '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0 4px"><input id="rpTech" type="checkbox" checked style="margin-top:3px"><span>Include technical details (app version, device and screen size). It never includes your records, names or documents.</span></label>' +
+    '<details style="margin:0 0 10px"><summary style="cursor:pointer">See exactly what is included</summary><pre id="rpPre" style="white-space:pre-wrap;word-break:break-word;font-size:12px;margin:6px 0 0"></pre></details>' +
+    '<div class="mkact"><a class="btn" id="rpMail" href="#">Email it to support</a><button type="button" class="btn ghost" id="rpCopy">Copy the report</button><button type="button" class="btn ghost" id="rpX">Cancel</button></div>' +
+    '<p id="rpMsg" class="muted" role="status" style="margin:8px 0 0;min-height:18px"></p></div>';
+  document.body.appendChild(ov);
+  var text = function () {
+    var t = String((document.getElementById('rpText') || {}).value || '').trim(),
+      w = String((document.getElementById('rpWhere') || {}).value || '').trim(),
+      withTech = !!(document.getElementById('rpTech') || {}).checked;
+    return (
+      'What went wrong:\n' +
+      (t || '(please describe it here)') +
+      '\n\nWhere I was: ' +
+      (w || 'not sure') +
+      (withTech ? '\n\nTechnical details:\n' + tech : '')
+    );
+  };
+  var refresh = function () {
+    var body = text();
+    document.getElementById('rpPre').textContent = document.getElementById('rpTech').checked
+      ? tech
+      : 'Nothing extra: only what you typed above.';
+    document.getElementById('rpMail').href =
+      'mailto:support@mysimpledesk.co.uk?subject=' +
+      encodeURIComponent('MySimpleDesk problem report') +
+      '&body=' +
+      encodeURIComponent(body.replace(/\n/g, '\r\n').slice(0, 1800));
+  };
+  refresh();
+  ov.addEventListener('input', refresh);
+  ov.addEventListener('change', refresh);
+  ov.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t === ov || (t.closest && t.closest('#rpX'))) {
+      ov.remove();
+      return;
+    }
+    if (t.closest && t.closest('#rpCopy')) {
+      var m = document.getElementById('rpMsg'),
+        done = function (ok) {
+          if (m)
+            m.textContent = ok
+              ? 'Copied. Paste it into an email to support@mysimpledesk.co.uk.'
+              : 'Could not copy. Select the text yourself.';
+        };
+      try {
+        navigator.clipboard.writeText(text()).then(
+          function () {
+            done(true);
+          },
+          function () {
+            done(false);
+          }
+        );
+      } catch (x) {
+        done(false);
+      }
+    }
+  });
+  setTimeout(function () {
+    var f = document.getElementById('rpText');
+    if (f) f.focus();
+  }, 40);
+}
 async function cdOpenAccount(C) {
   var $ = C.$,
     ACCN = C.ACCN,
@@ -375,6 +489,11 @@ async function cdOpenAccount(C) {
         'Help',
         row('Quick guide', 'A short tour of the main screens.', btn('guide', 'Open')) +
           row(
+            'Report a problem',
+            'Something not working or looking wrong? Tell us what happened. Nothing is sent until you press Send in your email app.',
+            btn('report', 'Report')
+          ) +
+          row(
             'Contact MySimpleDesk',
             'Questions, problems or ideas? Email support@mysimpledesk.co.uk and we will reply.',
             '<a class="cds-btn" href="mailto:support@mysimpledesk.co.uk?subject=' +
@@ -544,6 +663,9 @@ async function cdOpenAccount(C) {
     } else if (a === 'qpin') {
       ov.remove();
       openQPin();
+    } else if (a === 'report') {
+      e.preventDefault();
+      reportProblemOpen(diagText);
     } else if (a === 'guide') {
       e.preventDefault();
       openGuide();
