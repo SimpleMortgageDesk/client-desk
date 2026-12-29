@@ -1806,3 +1806,9 @@ input[type=time],input[type=date]{caret-color:#087B50}
 #drOv .drfoot input{width:22px;height:22px;flex:none;margin-top:2px}
 .ass .recentrow:first-child{border-top:0}
 #drFs .drlink{margin:2px 0 8px 32px;padding:8px 10px;border:1px dashed var(--line,#D4DBDF);border-radius:10px}
+#prMat .prcalc{border:1px dashed var(--line,#D4DBDF);border-radius:10px;padding:10px;margin:0 0 10px}
+#prMat .prlt{margin:6px 0 0;font-size:14px}
+#prMat .prnote{font-size:12.5px;margin:2px 0 0}
+#prMat .prfind{font-size:13px;margin:4px 0 0}
+#prMat .prfind a{display:inline-block;padding:6px 2px}
+#prMat .prmt{margin-left:auto}
