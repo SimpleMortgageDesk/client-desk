@@ -1790,3 +1790,15 @@ input[type=time],input[type=date]{caret-color:#087B50}
 .prstep .btn{flex:none}
 @media (max-width:760px){.prstep input[type=date]{flex:1 1 150px;width:auto}}
 #pjFs{margin-top:12px}
+/* ---------- Mortgage adviser: Documents required ---------- */
+#drFs .drgrp{border:1px solid var(--line,#D4DBDF);border-radius:10px;padding:6px 10px;margin:6px 0;background:var(--surface,#fff)}
+#drFs .drgrp>summary{cursor:pointer;padding:8px 0}
+#drFs .drrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:6px 0;border-top:1px solid var(--line,#D4DBDF);min-height:40px}
+#drFs .drrow.got .drneed span{text-decoration:line-through;opacity:.75}
+#drFs .drneed{display:flex;align-items:center;gap:10px;flex:1 1 260px;min-width:0}
+#drFs .drgot{display:inline-flex;align-items:center;gap:6px}
+#drFs .drst{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+#drFs input[type=checkbox]{width:22px;height:22px;flex:none}
+#drFs .dradd{display:flex;gap:8px;margin-top:8px}
+#drFs .dradd input{flex:1 1 auto;min-width:0}
+#drFs .drother{padding-bottom:10px}

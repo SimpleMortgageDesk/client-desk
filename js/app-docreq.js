@@ -1,0 +1,414 @@
+'use strict';
+/* MySimpleDesk app: Mortgage adviser: Documents required.
+   A list of the usual documents. The adviser ticks the ones this client needs to send, emails the list to the client, and ticks each one as it arrives.
+   The list is kept on the case (docReq). Each item: { id, n: the name, need: true, got: when it arrived, sent: when it was last asked for, custom: true for one typed in }.
+   All the app-*.js files share one page: they are loaded in this order by index.html and use each other's functions. */
+var drOpenG = {},
+  drOpenId = '';
+var DR_LIST = [
+  [
+    'Identity and address',
+    [
+      ['id', 'Photo ID (passport or driving licence)'],
+      ['poa', 'Proof of address (a bill or bank statement from the last 3 months)']
+    ]
+  ],
+  [
+    'Income: employed',
+    [
+      ['pay', 'Last 3 months of payslips'],
+      ['p60', 'Latest P60'],
+      ['bank3', 'Last 3 months of personal bank statements'],
+      ['newjob', 'Employment contract (if the job is new)']
+    ]
+  ],
+  [
+    'Income: self-employed',
+    [
+      ['sa302', 'SA302s and tax year overviews (last 2 to 3 years)'],
+      ['accts', 'Business accounts (last 2 to 3 years)'],
+      ['bizbank', 'Last 3 to 6 months of business bank statements'],
+      ['acref', "Accountant's letter or reference"]
+    ]
+  ],
+  [
+    'Deposit and the property',
+    [
+      ['deposit', 'Proof of deposit (bank statements showing the savings)'],
+      ['gift', 'Gifted deposit letter, signed by the person giving the gift'],
+      ['sof', 'Evidence of where the money came from (for example the sale of a property)'],
+      ['memo', 'Sales memorandum or reservation form (for a purchase)']
+    ]
+  ],
+  [
+    'Existing mortgage and rentals',
+    [
+      ['mstat', 'Latest mortgage statement'],
+      ['tenancy', 'Tenancy agreement (for buy to let, or if you rent now)'],
+      ['portf', 'List of your rental properties, with the mortgage and rent on each']
+    ]
+  ],
+  ['Debts and commitments', [['debts', 'Statements for loans, credit cards and other debts']]]
+];
+function drName(k) {
+  var n = '';
+  DR_LIST.forEach(function (g) {
+    g[1].forEach(function (x) {
+      if (x[0] === k) n = x[1];
+    });
+  });
+  return n;
+}
+function drItems(c) {
+  return (c && c.docReq) || [];
+}
+function drOf(c, k) {
+  return (
+    drItems(c).filter(function (x) {
+      return x.id === k;
+    })[0] || null
+  );
+}
+function drOutstanding(c) {
+  return drItems(c).filter(function (x) {
+    return x.need && !x.got;
+  });
+}
+function drSummary(c) {
+  var all = drItems(c).filter(function (x) {
+      return x.need;
+    }),
+    got = all.filter(function (x) {
+      return x.got;
+    }).length;
+  return all.length ? got + ' of ' + all.length + ' received' : '';
+}
+function drChips(x) {
+  if (x.got) return '<span class="chip ok">Received ' + esc(fd(iso(new Date(x.got)))) + '</span>';
+  if (x.sent) return '<span class="chip">Asked ' + esc(fd(iso(new Date(x.sent)))) + '</span>';
+  return '';
+}
+function drRow(c, k, name, custom) {
+  var x = drOf(c, k),
+    need = !!(x && x.need);
+  return (
+    '<div class="drrow' +
+    (x && x.got ? ' got' : '') +
+    '"><label class="drneed"><input type="checkbox" data-drneed="' +
+    esc(k) +
+    '"' +
+    (need ? ' checked' : '') +
+    ' aria-label="Needed: ' +
+    esc(name) +
+    '"><span>' +
+    esc(name) +
+    '</span></label>' +
+    (need
+      ? '<span class="drst">' +
+        drChips(x) +
+        '<label class="drgot"><input type="checkbox" data-drgot="' +
+        esc(k) +
+        '"' +
+        (x.got ? ' checked' : '') +
+        ' aria-label="Received: ' +
+        esc(name) +
+        '"><span>Received</span></label></span>'
+      : '') +
+    (custom
+      ? '<button type="button" class="btn ghost sm danger" data-drdel="' +
+        esc(k) +
+        '" aria-label="Remove ' +
+        esc(name) +
+        '">Remove</button>'
+      : '') +
+    '</div>'
+  );
+}
+function drBody(c) {
+  var items = drItems(c),
+    custom = items.filter(function (x) {
+      return x.custom;
+    }),
+    out = drOutstanding(c).length;
+  var h =
+    '<p class="muted" style="margin:0 0 8px">Tick the documents this client needs to send. Then email them the list, and tick each one as it arrives.</p>';
+  DR_LIST.forEach(function (g, gi) {
+    var n = g[1].filter(function (x) {
+      var it = drOf(c, x[0]);
+      return it && it.need;
+    }).length;
+    h +=
+      '<details class="drgrp" data-drgrp="' +
+      gi +
+      '"' +
+      (n || (drOpenId === c.id && drOpenG[gi]) ? ' open' : '') +
+      '><summary><b>' +
+      esc(g[0]) +
+      '</b>' +
+      (n ? ' <span class="chip">' + n + ' needed</span>' : '') +
+      '</summary>' +
+      g[1]
+        .map(function (x) {
+          return drRow(c, x[0], x[1], false);
+        })
+        .join('') +
+      '</details>';
+  });
+  h +=
+    '<div class="drgrp drother"><b>Customer documents</b><p class="muted" style="margin:2px 0 6px">Need something that is not in the list above? Type its name and press Add. It joins the email, and you can tick it received like the others.</p>' +
+    custom
+      .map(function (x) {
+        return drRow(c, x.id, x.n, true);
+      })
+      .join('') +
+    '<div class="dradd"><input type="text" id="drNew" placeholder="Name the document, for example: Letter from your employer" aria-label="Name of another document to ask for"><button type="button" class="btn ghost sm" id="drAdd">Add</button></div></div>';
+  h +=
+    '<div class="add" style="margin-top:10px;align-items:center"><button type="button" class="btn" id="drSend">Email the list to the client</button>' +
+    '<span class="muted" id="drOut">' +
+    (out ? out + (out === 1 ? ' document' : ' documents') + ' still to arrive' : '') +
+    '</span></div>';
+  return h;
+}
+function drFs(c, id) {
+  return (
+    '<fieldset id="drFs"><legend>Documents required <span class="lgsum" id="drSum">' +
+    esc(drSummary(c)) +
+    '</span></legend><div id="drBody">' +
+    (id
+      ? drBody(c)
+      : '<p class="muted" style="margin:0">Add the applicant first. The case saves by itself, then you can choose the documents here.</p>') +
+    '</div></fieldset>'
+  );
+}
+function drDraw() {
+  var c = currentCase(),
+    b = document.getElementById('drBody');
+  if (!c || !b) return;
+  var open = {};
+  b.querySelectorAll('details.drgrp').forEach(function (d) {
+    open[d.getAttribute('data-drgrp')] = d.open;
+  });
+  drOpenG = open;
+  drOpenId = c.id;
+  b.innerHTML = drBody(c);
+  var s = document.getElementById('drSum');
+  if (s) s.textContent = drSummary(c);
+}
+function drSave(c, items) {
+  c.docReq = items;
+  patch(c.id, { docReq: items });
+  drDraw();
+}
+/* ---------- the email ---------- */
+function drMsg(first, list) {
+  var adv = (profA().name || '').trim();
+  return (
+    'Hi ' +
+    (first || 'there') +
+    ',\n\nTo go ahead with your mortgage, please could you send me the following documents:\n\n' +
+    list
+      .map(function (x, i) {
+        return i + 1 + '. ' + x.n;
+      })
+      .join('\n') +
+    '\n\nYou can reply to this email with a clear photo or PDF of each one. If you do not have one of them, or you are not sure what I need, just let me know.\n\nThanks' +
+    (adv ? ',\n' + adv : '')
+  );
+}
+function drAsk(c) {
+  var list = drOutstanding(c);
+  if (!list.length) {
+    toast(
+      drItems(c).some(function (x) {
+        return x.need;
+      })
+        ? 'All the documents you asked for have arrived.'
+        : 'Tick the documents this client needs to send first.'
+    );
+    return;
+  }
+  var ppl = [];
+  (c.applicants || []).forEach(function (p) {
+    var em = String(p.email || '').trim();
+    if (em) ppl.push({ name: p.name || 'Client', email: em });
+  });
+  var sel = ppl.length
+    ? ppl.length > 1
+      ? '<label class="f">Send to<select id="drTo">' +
+        ppl
+          .map(function (p, i) {
+            return '<option value="' + i + '">' + esc(p.name) + ' · ' + esc(p.email) + '</option>';
+          })
+          .join('') +
+        '</select></label>'
+      : '<div class="f"><span>Send to</span><div style="padding:8px 0">' +
+        esc(ppl[0].name) +
+        ' · ' +
+        esc(ppl[0].email) +
+        '</div></div>'
+    : '<label class="f">Client email address<input type="email" id="drAddr" autocomplete="off"></label>';
+  overlay(
+    'drOv',
+    '<div class="dhd"><h2>Ask ' +
+      esc(names(c)) +
+      ' for documents</h2><button type="button" class="btn ghost" data-drclose="1">Close</button></div>' +
+      '<p class="muted" style="margin:4px 0 8px">This opens your own email app with the message ready. Read it, change anything you like, and press Send there.</p>' +
+      sel +
+      '<label class="f">Subject<input type="text" id="drSub" value="Documents I need for your mortgage"></label>' +
+      '<label class="f">Message (you can edit it)<textarea id="drTxt" rows="12"></textarea></label>' +
+      '<div class="add" style="margin-top:10px"><button type="button" class="btn" id="drGo">Open my email app</button><button type="button" class="btn ghost" id="drCopy">Copy the message</button></div>' +
+      '<p class="muted" style="font-size:12px;margin:8px 0 0">When you open your email app, these documents are marked as asked for today.</p>',
+    false
+  );
+  function who() {
+    var s = document.getElementById('drTo');
+    return (
+      ppl[s ? +s.value : 0] || { name: '', email: (document.getElementById('drAddr') || {}).value || '' }
+    );
+  }
+  function fill() {
+    var w = who();
+    document.getElementById('drTxt').value = drMsg(bdFirst(w.name) || '', list);
+  }
+  fill();
+  var ov = document.getElementById('drOv');
+  ov.addEventListener('change', function (e) {
+    if (e.target.id === 'drTo') fill();
+  });
+  ov.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button');
+    if (e.target === ov || (b && b.hasAttribute('data-drclose'))) {
+      ov.remove();
+      return;
+    }
+    if (!b) return;
+    var tx = document.getElementById('drTxt').value;
+    if (b.id === 'drCopy') {
+      try {
+        navigator.clipboard.writeText(tx).then(
+          function () {
+            toast('Message copied');
+          },
+          function () {
+            toast('Could not copy. Select the message and copy it.');
+          }
+        );
+      } catch (x) {
+        toast('Could not copy. Select the message and copy it.');
+      }
+      return;
+    }
+    if (b.id !== 'drGo') return;
+    var em = String(who().email || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
+      toast('Enter a valid email address for the client first.');
+      var a = document.getElementById('drAddr');
+      if (a) a.focus();
+      return;
+    }
+    var cur = currentCase() || c,
+      now = Date.now(),
+      ids = list.map(function (x) {
+        return x.id;
+      });
+    var items = drItems(cur).map(function (x) {
+      return ids.indexOf(x.id) > -1 ? Object.assign({}, x, { sent: now }) : x;
+    });
+    cur.docReq = items;
+    patch(cur.id, {
+      docReq: items,
+      notes: (cur.notes || []).concat([
+        {
+          ts: now,
+          text:
+            'Asked for documents (email): ' + list.length + (list.length === 1 ? ' document.' : ' documents.')
+        }
+      ])
+    });
+    drDraw();
+    window.location.href =
+      'mailto:' +
+      em +
+      '?subject=' +
+      encodeURIComponent(document.getElementById('drSub').value) +
+      '&body=' +
+      encodeURIComponent(tx.replace(/\n/g, '\r\n'));
+    toast('Email opened');
+    ov.remove();
+  });
+}
+document.addEventListener('change', function (e) {
+  var t = e.target;
+  if (!t || !t.closest || !t.closest('#drFs')) return;
+  var c = currentCase();
+  if (!c) return;
+  var nk = t.getAttribute('data-drneed'),
+    gk = t.getAttribute('data-drgot'),
+    items = drItems(c).slice();
+  if (nk) {
+    var i = items
+      .map(function (x) {
+        return x.id;
+      })
+      .indexOf(nk);
+    if (i < 0) items.push({ id: nk, n: drName(nk), need: t.checked, got: 0, sent: 0 });
+    else items[i] = Object.assign({}, items[i], { need: t.checked, got: t.checked ? items[i].got : 0 });
+    /* a preset that is unticked and was never asked for is dropped, so the list holds only what matters */
+    items = items.filter(function (x) {
+      return x.custom || x.need || x.sent || x.got;
+    });
+    drSave(c, items);
+  } else if (gk) {
+    drSave(
+      c,
+      items.map(function (x) {
+        return x.id === gk ? Object.assign({}, x, { got: t.checked ? Date.now() : 0 }) : x;
+      })
+    );
+  }
+});
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  if (!t || !t.closest || !t.closest('#drFs')) return;
+  var c = currentCase();
+  if (!c) return;
+  if (t.closest('#drSend')) {
+    drAsk(c);
+    return;
+  }
+  var addIt = function () {
+    var inp = document.getElementById('drNew'),
+      v = String((inp && inp.value) || '').trim();
+    if (!v) {
+      if (inp) inp.focus();
+      return;
+    }
+    drSave(
+      c,
+      drItems(c).concat([{ id: 'c' + uid(), n: v.slice(0, 120), need: true, got: 0, sent: 0, custom: true }])
+    );
+    var n2 = document.getElementById('drNew');
+    if (n2) n2.focus();
+  };
+  if (t.closest('#drAdd')) {
+    addIt();
+    return;
+  }
+  var d = t.closest('[data-drdel]');
+  if (d) {
+    var k = d.getAttribute('data-drdel');
+    drSave(
+      c,
+      drItems(c).filter(function (x) {
+        return x.id !== k;
+      })
+    );
+  }
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' && e.target && e.target.id === 'drNew') {
+    e.preventDefault();
+    var b = document.getElementById('drAdd');
+    if (b) b.click();
+  }
+});

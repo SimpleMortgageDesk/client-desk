@@ -978,5 +978,10 @@
   "name": "projects",
   "file": "projects.js",
   "kind": "browser"
+ },
+ {
+  "name": "docreq",
+  "file": "docreq.js",
+  "kind": "browser"
  }
 ]
