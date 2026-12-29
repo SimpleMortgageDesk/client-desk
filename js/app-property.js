@@ -984,6 +984,7 @@ function llBody(c) {
     '<aside class="llside">' +
     advBox(fv(c, 'btlFixedUntil'), 'Buy-to-let mortgage deal') +
     lgBox(c, side) +
+    pjBox(c) +
     '</aside></div>'
   );
 }

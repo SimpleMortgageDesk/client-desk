@@ -57,6 +57,12 @@ claude.use('db').then(function (d) {
         return x.id === 'myrecords';
       })[0];
       mrItems = (dr && dr.data().items) || [];
+      var dpj = s.docs.filter(function (x) {
+        return x.id === 'projects';
+      })[0];
+      /* what the person is typing into an open project is kept until it has been saved */
+      if (!prTimer) projItems = (dpj && dpj.data().items) || [];
+      if ($('#prOv') && !prTimer && !document.activeElement.closest('#prOv')) pjDraw();
       var dm = s.docs.filter(function (x) {
         return x.id === 'menu';
       })[0];

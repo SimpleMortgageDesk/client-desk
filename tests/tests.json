@@ -973,5 +973,10 @@
   "name": "notetyping",
   "file": "notetyping.js",
   "kind": "browser"
+ },
+ {
+  "name": "projects",
+  "file": "projects.js",
+  "kind": "browser"
  }
 ]

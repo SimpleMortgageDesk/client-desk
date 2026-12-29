@@ -1769,3 +1769,24 @@ input[type=time],input[type=date]{caret-color:#087B50}
 
 /* touch screens: the small close (x) and star buttons and the folding rows get a thumb-sized area */
 @media (max-width:760px),(pointer:coarse){button.x,button.star{min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center}details>summary{padding-top:8px;padding-bottom:8px}.trow[role=button]{min-height:36px;box-sizing:border-box}}
+/* ---------- Projects (renovations and extensions) ---------- */
+.prkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.prkpi>div{background:var(--surface,#fff);border:1px solid var(--line,#D4DBDF);border-radius:10px;padding:8px 10px}
+.prkpi small{display:block;color:var(--lbl,#3f5160);font-size:12px}
+.prkpi b{font-size:18px}
+.prkpi .neg b{color:var(--bad,#A3261F)}
+.prbar{height:10px;border-radius:6px;background:var(--line,#D4DBDF);overflow:hidden;margin:6px 0}
+.prbar i{display:block;height:100%;background:var(--accent,#0A6B50)}
+.prbar.over i{background:var(--bad,#A3261F)}
+.prrow{border:1px solid var(--line,#D4DBDF);border-radius:10px;padding:10px;margin:8px 0;background:var(--surface,#fff)}
+.prrow .pract{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.prstep{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line,#D4DBDF)}
+.prstep .prst{flex:1 1 220px;min-width:0}
+.prstep.done .prst{text-decoration:line-through;opacity:.7}
+.prtick{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px}
+.prtick input{width:22px;height:22px}
+#pjFs .asrow{padding:10px 0}
+.prstep input[type=date]{width:170px;flex:0 0 170px}
+.prstep .btn{flex:none}
+@media (max-width:760px){.prstep input[type=date]{flex:1 1 150px;width:auto}}
+#pjFs{margin-top:12px}

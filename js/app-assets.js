@@ -81,10 +81,11 @@ function docCat(key, label) {
   return 'Other documents';
 }
 function dsKind(id) {
-  return id === '__home' ? 'home' : 'car';
+  return id === '__home' ? 'home' : String(id).indexOf('__proj:') === 0 ? 'proj' : 'car';
 }
 function dsSubj(id) {
   if (id === '__home') return HOME && HOME.addr1 ? HOME : null;
+  if (String(id).indexOf('__proj:') === 0) return pjSubj(String(id).slice(7));
   if (String(id).indexOf('__car:') === 0)
     return (
       carItems.filter(function (x) {
@@ -98,6 +99,10 @@ function dsPatch(id, up) {
     homeWrite(Object.assign({}, HOME, up));
     return;
   }
+  if (String(id).indexOf('__proj:') === 0) {
+    pjPatch(String(id).slice(7), up);
+    return;
+  }
   var cid = String(id).slice(6);
   carSave(
     carItems.map(function (x) {
@@ -106,18 +111,24 @@ function dsPatch(id, up) {
   );
 }
 function dsRoot(id) {
-  return id === '__home' ? 'Home' : 'Cars';
+  return id === '__home' ? 'Home' : dsKind(id) === 'proj' ? 'Projects' : 'Cars';
 }
 function dsFolder(id, s) {
   return (
     (s.folder && s.folder.name) ||
     (id === '__home'
       ? pfClean(String(s.addr1 || '').split(/[\n,]/)[0]) || 'My home'
-      : pfClean(carWho(s)) || 'Car')
+      : dsKind(id) === 'proj'
+        ? pfClean(s.name) || 'Project'
+        : pfClean(carWho(s)) || 'Car')
   );
 }
 function dsTitle(id, s) {
-  return id === '__home' ? 'Residential property · ' + short(s.addr1) : 'Car · ' + carWho(s);
+  return id === '__home'
+    ? 'Residential property · ' + short(s.addr1)
+    : dsKind(id) === 'proj'
+      ? 'Project · ' + (s.name || 'Untitled project')
+      : 'Car · ' + carWho(s);
 }
 function dsBody(id) {
   var s = dsSubj(id);
@@ -381,7 +392,7 @@ function dsSend(id, k, file, cam) {
         dsPatch(id, up);
         toast('Uploaded to ' + root + ' › ' + folder);
         dsDraw(id);
-        if (slot[0] !== 'v5') dsAfter(id, slot, sent, res);
+        if (slot[0] !== 'v5' && dsKind(id) !== 'proj') dsAfter(id, slot, sent, res);
       },
       function (e) {
         Promise.resolve(e && e.bodyP)
@@ -1176,6 +1187,8 @@ function assetsHTML() {
         '<p class="muted astip">None yet. Press <b>Add</b>, then <b>Residential Property</b>, to keep your own home’s insurance, mortgage, boiler and energy dates.</p>';
     h += '</section>';
   }
+  /* building work on the home or a rental */
+  h += pjSection();
   /* cars */
   h += '<section class="ass" aria-labelledby="asH2"><h2 id="asH2">Cars</h2>';
   if (carItems.length)
