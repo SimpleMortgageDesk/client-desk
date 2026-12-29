@@ -48,7 +48,13 @@ var DR_LIST = [
       ['portf', 'List of your rental properties, with the mortgage and rent on each']
     ]
   ],
-  ['Debts and commitments', [['debts', 'Statements for loans, credit cards and other debts']]]
+  [
+    'Debts and commitments',
+    [
+      ['debts', 'Statements for loans, credit cards and other debts'],
+      ['credit', 'Free credit report (the full report, not just the score)']
+    ]
+  ]
 ];
 function drName(k) {
   var n = '';
@@ -200,19 +206,51 @@ function drSave(c, items) {
   drDraw();
 }
 /* ---------- the email ---------- */
-function drMsg(first, list) {
-  var adv = (profA().name || '').trim();
+/* the adviser's own link for the free credit report is kept in their settings (never in the app's code), and asked for once */
+var drCfg = {};
+function drLinkOk(v) {
+  return /^https:\/\/[^\s]+$/i.test(String(v || '').trim());
+}
+function drCfgSave(up) {
+  drCfg = Object.assign({}, drCfg, up);
+  var d = Object.assign({}, drCfg, { updatedAt: Date.now() });
+  if (setCol)
+    write('set-docreq', function () {
+      return setCol.doc('docreq').set(d);
+    });
+}
+/* an optional line at the very end of the email, off unless the adviser ticks it */
+var DR_FOOT = 'MySimpleDesk: a simple diary and file organiser for home and work\nhttps://mysimpledesk.co.uk';
+function drJoin(a) {
+  return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+}
+function drMsg(firsts, list, link, foot) {
+  var sig = (typeof mkSig === 'function' ? mkSig() : '') || (profA().name || '').trim(),
+    many = firsts.length > 1,
+    cr = list.some(function (x) {
+      return x.id === 'credit';
+    });
   return (
     'Hi ' +
-    (first || 'there') +
-    ',\n\nTo go ahead with your mortgage, please could you send me the following documents:\n\n' +
+    (drJoin(firsts.filter(Boolean)) || 'there') +
+    ',\n\nThank you for getting in touch with me about your mortgage. I am looking forward to helping ' +
+    (many ? 'you both' : 'you') +
+    '.\n\nTo get things moving, please could you send me the documents below:\n\n' +
     list
       .map(function (x, i) {
-        return i + 1 + '. ' + x.n;
+        return i + 1 + '. ' + x.n + (x.id === 'credit' && link ? ' (use the link below)' : '');
       })
       .join('\n') +
-    '\n\nYou can reply to this email with a clear photo or PDF of each one. If you do not have one of them, or you are not sure what I need, just let me know.\n\nThanks' +
-    (adv ? ',\n' + adv : '')
+    '\n\nDo not worry if some of these take a little time to find. You can simply reply to this email with a clear photo or PDF of each one. If you are not sure about any of them, or cannot find something, just let me know and I will help.' +
+    (cr && link
+      ? '\n\nFor the credit report, ' +
+        (many ? 'please each use' : 'please use') +
+        ' the link below to get your free full credit report (not just the score), which brings together Experian, Equifax and TransUnion:\n' +
+        link
+      : '') +
+    '\n\nThanks again, and speak soon.\n\nKind regards' +
+    (sig ? ',\n' + sig : '') +
+    (foot ? '\n\n--\n' + DR_FOOT : '')
   );
 }
 function drAsk(c) {
@@ -227,17 +265,32 @@ function drAsk(c) {
     );
     return;
   }
-  var ppl = [];
+  var ppl = [],
+    noEm = [];
   (c.applicants || []).forEach(function (p) {
     var em = String(p.email || '').trim();
     if (em) ppl.push({ name: p.name || 'Client', email: em });
+    else if (String(p.name || '').trim()) noEm.push(p.name);
+  });
+  var hasCr = list.some(function (x) {
+    return x.id === 'credit';
   });
   var sel = ppl.length
     ? ppl.length > 1
-      ? '<label class="f">Send to<select id="drTo">' +
+      ? '<label class="f">Send to<select id="drTo"><option value="all">' +
+        (ppl.length === 2 ? 'Both of them' : 'All ' + ppl.length) +
+        ': ' +
+        esc(
+          ppl
+            .map(function (p) {
+              return bdFirst(p.name) || p.name;
+            })
+            .join(', ')
+        ) +
+        '</option>' +
         ppl
           .map(function (p, i) {
-            return '<option value="' + i + '">' + esc(p.name) + ' · ' + esc(p.email) + '</option>';
+            return '<option value="' + i + '">Only ' + esc(p.name) + ' · ' + esc(p.email) + '</option>';
           })
           .join('') +
         '</select></label>'
@@ -254,26 +307,72 @@ function drAsk(c) {
       ' for documents</h2><button type="button" class="btn ghost" data-drclose="1">Close</button></div>' +
       '<p class="muted" style="margin:4px 0 8px">This opens your own email app with the message ready. Read it, change anything you like, and press Send there.</p>' +
       sel +
-      '<label class="f">Subject<input type="text" id="drSub" value="Documents I need for your mortgage"></label>' +
-      '<label class="f">Message (you can edit it)<textarea id="drTxt" rows="12"></textarea></label>' +
+      (noEm.length
+        ? '<p class="muted" style="margin:0 0 8px;font-size:13px">No email address is saved for ' +
+          esc(drJoin(noEm)) +
+          ', so it is not included.</p>'
+        : '') +
+      (hasCr
+        ? '<label class="f">Your link for the free credit report<input type="url" id="drCl" placeholder="Paste your Checkmyfile link, starting https://" value="' +
+          esc(drCfg.creditLink || '') +
+          '"><span class="muted" style="font-size:12px">Saved for next time. It goes into the message below.</span></label>'
+        : '') +
+      '<label class="f">Subject<input type="text" id="drSub" value="Your mortgage: the documents I need"></label>' +
+      '<label class="drfoot"><input type="checkbox" id="drFoot"' +
+      (drCfg.footer ? ' checked' : '') +
+      '><span>Add a small line about MySimpleDesk at the end of the email (your choice is remembered)</span></label>' +
+      '<label class="f">Message (you can edit it)<textarea id="drTxt" rows="14"></textarea></label>' +
       '<div class="add" style="margin-top:10px"><button type="button" class="btn" id="drGo">Open my email app</button><button type="button" class="btn ghost" id="drCopy">Copy the message</button></div>' +
       '<p class="muted" style="font-size:12px;margin:8px 0 0">When you open your email app, these documents are marked as asked for today.</p>',
     false
   );
+  /* who the email goes to: everyone with an email address, or just the one chosen */
   function who() {
-    var s = document.getElementById('drTo');
-    return (
-      ppl[s ? +s.value : 0] || { name: '', email: (document.getElementById('drAddr') || {}).value || '' }
-    );
+    var s = document.getElementById('drTo'),
+      v = s ? s.value : '0';
+    if (!ppl.length) {
+      var ad = String((document.getElementById('drAddr') || {}).value || '').trim();
+      return { names: [], emails: ad ? [ad] : [] };
+    }
+    var pick = v === 'all' ? ppl : [ppl[+v] || ppl[0]];
+    return {
+      names: pick.map(function (p) {
+        return bdFirst(p.name) || '';
+      }),
+      emails: pick.map(function (p) {
+        return p.email;
+      })
+    };
+  }
+  function link() {
+    var l = document.getElementById('drCl');
+    return l && drLinkOk(l.value) ? l.value.trim() : '';
   }
   function fill() {
-    var w = who();
-    document.getElementById('drTxt').value = drMsg(bdFirst(w.name) || '', list);
+    document.getElementById('drTxt').value = drMsg(
+      who().names,
+      list,
+      link(),
+      (document.getElementById('drFoot') || {}).checked
+    );
   }
   fill();
   var ov = document.getElementById('drOv');
   ov.addEventListener('change', function (e) {
     if (e.target.id === 'drTo') fill();
+    if (e.target.id === 'drFoot') {
+      drCfgSave({ footer: e.target.checked });
+      fill();
+    }
+    if (e.target.id === 'drCl') {
+      var v = String(e.target.value || '').trim();
+      if (v && !drLinkOk(v)) {
+        toast('That does not look like a web link. It should start with https://');
+        return;
+      }
+      drCfgSave({ creditLink: v });
+      fill();
+    }
   });
   ov.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button');
@@ -299,8 +398,13 @@ function drAsk(c) {
       return;
     }
     if (b.id !== 'drGo') return;
-    var em = String(who().email || '').trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
+    var ems = who().emails;
+    if (
+      !ems.length ||
+      !ems.every(function (em) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(em).trim());
+      })
+    ) {
       toast('Enter a valid email address for the client first.');
       var a = document.getElementById('drAddr');
       if (a) a.focus();
@@ -321,14 +425,22 @@ function drAsk(c) {
         {
           ts: now,
           text:
-            'Asked for documents (email): ' + list.length + (list.length === 1 ? ' document.' : ' documents.')
+            'Asked for documents (email' +
+            (ems.length > 1 ? ', to ' + ems.length + ' people' : '') +
+            '): ' +
+            list.length +
+            (list.length === 1 ? ' document.' : ' documents.')
         }
       ])
     });
     drDraw();
     window.location.href =
       'mailto:' +
-      em +
+      ems
+        .map(function (em) {
+          return String(em).trim();
+        })
+        .join(',') +
       '?subject=' +
       encodeURIComponent(document.getElementById('drSub').value) +
       '&body=' +

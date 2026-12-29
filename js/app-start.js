@@ -63,6 +63,10 @@ claude.use('db').then(function (d) {
       /* what the person is typing into an open project is kept until it has been saved */
       if (!prTimer) projItems = (dpj && dpj.data().items) || [];
       if ($('#prOv') && !prTimer && !document.activeElement.closest('#prOv')) pjDraw();
+      var ddr = s.docs.filter(function (x) {
+        return x.id === 'docreq';
+      })[0];
+      drCfg = (ddr && ddr.data()) || {};
       var dm = s.docs.filter(function (x) {
         return x.id === 'menu';
       })[0];

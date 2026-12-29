@@ -17,9 +17,19 @@ const { chromium, devices } = require('playwright');
     await p.goto('http://localhost:8766/?test=mortgage');
     await p.waitForTimeout(2500);
     await p.evaluate(() => {
+      localStorage.setItem(
+        'cd.profile',
+        JSON.stringify({ name: 'Test Adviser', phone: '447700900123', email: 'adviser@example.com' })
+      );
       openDrawer(casesAll[0].id);
     });
     await p.waitForTimeout(900);
+    await p.waitForTimeout(300);
+    await p.evaluate(() => {
+      const c = currentCase();
+      c.applicants = c.applicants.slice(0, 1).concat([{ name: 'B. Tester', email: 'b.tester@example.com' }]);
+      patch(c.id, { applicants: c.applicants });
+    });
     /* where it is */
     ok(
       nm + ': the Documents required section comes straight after Applicants and residential address',
@@ -43,17 +53,19 @@ const { chromium, devices } = require('playwright');
     for (const k of ['id', 'poa']) await p.check('#drFs [data-drneed="' + k + '"]');
     await p.evaluate(() => document.querySelectorAll('#drFs details.drgrp')[1].setAttribute('open', ''));
     await p.check('#drFs [data-drneed="pay"]');
+    await p.evaluate(() => document.querySelectorAll('#drFs details.drgrp')[5].setAttribute('open', ''));
+    await p.check('#drFs [data-drneed="credit"]');
     ok(
       nm + ': ticking a document makes it needed and shows a Received box',
       await p.evaluate(
         () =>
           !!document.querySelector('#drFs [data-drgot="pay"]') &&
-          document.getElementById('drOut').textContent === '3 documents still to arrive'
+          document.getElementById('drOut').textContent === '4 documents still to arrive'
       )
     );
     ok(
       nm + ': what is ticked is saved on the case',
-      await p.evaluate(() => currentCase().docReq.filter((x) => x.need).length === 3)
+      await p.evaluate(() => currentCase().docReq.filter((x) => x.need).length === 4)
     );
     /* a document not on the list */
     await p.fill('#drNew', 'Letter from your employer');
@@ -79,19 +91,91 @@ const { chromium, devices } = require('playwright');
     await p.waitForTimeout(300);
     const txt = await p.evaluate(() => (document.getElementById('drTxt') || {}).value || '');
     ok(
-      nm + ': the email lists exactly the four documents asked for, numbered',
+      nm + ': the email lists exactly the five documents asked for, numbered',
       /1\. Photo ID/.test(txt) &&
         /2\. Proof of address/.test(txt) &&
         /3\. Last 3 months of payslips/.test(txt) &&
-        /4\. Letter from your employer/.test(txt) &&
-        !/5\./.test(txt),
+        /4\. Free credit report/.test(txt) &&
+        /5\. Letter from your employer/.test(txt) &&
+        !/6\./.test(txt),
       txt
     );
     ok(
-      nm + ': the message is addressed to the client by first name and is in plain words',
-      /^Hi \S+,/.test(txt) && /please could you send me the following documents/.test(txt),
-      txt.slice(0, 80)
+      nm +
+        ': the message is friendly: it thanks them, greets both by first name and is signed by the adviser',
+      /^Hi \S+ and \S+,/.test(txt) &&
+        /Thank you for getting in touch with me about your mortgage/.test(txt) &&
+        /Kind regards,\nTest Adviser/.test(txt),
+      txt.slice(0, 200)
     );
+    ok(
+      nm + ': the signature carries the phone number from the profile',
+      /Mobile: 07700900123/.test(txt),
+      txt.slice(-160)
+    );
+    ok(
+      nm + ': it can go to both applicants (the default) or to one of them',
+      await p.evaluate(() => {
+        const o = [...document.querySelectorAll('#drTo option')].map((x) => x.textContent);
+        return o.length === 3 && /^Both of them/.test(o[0]) && /Only /.test(o[1]);
+      })
+    );
+    ok(
+      nm + ': with no credit link saved the credit report is listed but no link is made up',
+      !/https:/.test(txt) && /4\. Free credit report/.test(txt) && !/use the link below/.test(txt)
+    );
+    await p.fill('#drCl', 'not a link');
+    await p.evaluate(() =>
+      document.getElementById('drCl').dispatchEvent(new Event('change', { bubbles: true }))
+    );
+    ok(nm + ': something that is not a web link is refused', await p.evaluate(() => !drCfg.creditLink));
+    await p.fill('#drCl', 'https://example.invalid/credit/abc/');
+    await p.evaluate(() =>
+      document.getElementById('drCl').dispatchEvent(new Event('change', { bubbles: true }))
+    );
+    const t3 = await p.evaluate(() => document.getElementById('drTxt').value);
+    ok(
+      nm + ': a saved credit report link goes into the message (for each of them) and is kept for next time',
+      /please each use the link below/.test(t3) &&
+        /https:\/\/example\.invalid\/credit\/abc\//.test(t3) &&
+        /4\. Free credit report[^\n]*\(use the link below\)/.test(t3) &&
+        (await p.evaluate(() => drCfg.creditLink === 'https://example.invalid/credit/abc/')),
+      t3
+    );
+    ok(
+      nm + ': the MySimpleDesk line is off unless ticked',
+      await p.evaluate(
+        () =>
+          !document.getElementById('drFoot').checked &&
+          !/mysimpledesk\.co\.uk/i.test(document.getElementById('drTxt').value)
+      )
+    );
+    await p.check('#drFoot');
+    const t5 = await p.evaluate(() => document.getElementById('drTxt').value);
+    ok(
+      nm + ': ticking it adds the line and link at the very end, and the choice is remembered',
+      /\n--\nMySimpleDesk: a simple diary and file organiser for home and work\nhttps:\/\/mysimpledesk\.co\.uk$/.test(
+        t5
+      ) && (await p.evaluate(() => drCfg.footer === true)),
+      t5.slice(-140)
+    );
+    await p.uncheck('#drFoot');
+    ok(
+      nm + ': unticking takes it off again',
+      await p.evaluate(
+        () => !/mysimpledesk\.co\.uk/i.test(document.getElementById('drTxt').value) && drCfg.footer === false
+      )
+    );
+    await p.selectOption('#drTo', '1');
+    const t4 = await p.evaluate(() => document.getElementById('drTxt').value);
+    ok(
+      nm + ': choosing one person addresses only them',
+      /^Hi B\.?\s?,|^Hi \S+,/.test(t4) &&
+        !/ and \S+,\n/.test(t4.split('\n')[0]) &&
+        /please use the link below/.test(t4),
+      t4.slice(0, 60)
+    );
+    await p.selectOption('#drTo', 'all');
     /* sending: the mailto link is cancelled so the test page stays open */
     await p.evaluate(() => {
       document.getElementById('drTxt').value += '\nP.S. Test line';
@@ -103,23 +187,27 @@ const { chromium, devices } = require('playwright');
     await p.evaluate(() => document.getElementById('drGo').click());
     await p.waitForTimeout(700);
     ok(
-      nm + ': the email app opens with the client address, the subject and the edited message',
-      /^mailto:a\.sample@example\.com\?subject=Documents I need for your mortgage&body=Hi /.test(mail) &&
+      nm + ': the email app opens to both applicants with the subject and the edited message',
+      /^mailto:a\.sample@example\.com,b\.tester@example\.com\?subject=Your mortgage: the documents I need&body=Hi /.test(
+        mail
+      ) &&
         /P\.S\. Test line/.test(mail) &&
-        /4\. Letter from your employer/.test(mail),
-      mail.slice(0, 120)
+        /5\. Letter from your employer/.test(mail),
+      mail.slice(0, 160)
     );
     ok(
-      nm + ': opening the email app marks the four as asked for today and adds a note to the case',
+      nm + ': opening the email app marks the five as asked for today and adds a note to the case',
       await p.evaluate(
         () =>
-          currentCase().docReq.filter((x) => x.sent).length === 4 &&
-          currentCase().notes.some((n) => /Asked for documents \(email\): 4 documents/.test(n.text))
+          currentCase().docReq.filter((x) => x.sent).length === 5 &&
+          currentCase().notes.some((n) =>
+            /Asked for documents \(email, to 2 people\): 5 documents/.test(n.text)
+          )
       )
     );
     ok(
       nm + ': each row now says when it was asked',
-      await p.evaluate(() => document.querySelectorAll('#drFs .drst .chip').length === 4)
+      await p.evaluate(() => document.querySelectorAll('#drFs .drst .chip').length === 5)
     );
     /* received */
     await p.check('#drFs [data-drgot="id"]');
@@ -128,9 +216,9 @@ const { chromium, devices } = require('playwright');
       nm + ': ticking Received shows the date and the count',
       await p.evaluate(
         () =>
-          /2 of 4 received/.test(document.getElementById('drSum').textContent) &&
+          /2 of 5 received/.test(document.getElementById('drSum').textContent) &&
           /Received/.test(document.querySelector('#drFs [data-drgot="id"]').closest('.drrow').innerText) &&
-          document.getElementById('drOut').textContent === '2 documents still to arrive'
+          document.getElementById('drOut').textContent === '3 documents still to arrive'
       )
     );
     /* a second email asks only for what is missing */
@@ -140,7 +228,8 @@ const { chromium, devices } = require('playwright');
     ok(
       nm + ': a second email lists only the documents still missing',
       /1\. Proof of address/.test(t2) &&
-        /2\. Letter from your employer/.test(t2) &&
+        /2\. Free credit report/.test(t2) &&
+        /3\. Letter from your employer/.test(t2) &&
         !/Photo ID/.test(t2) &&
         !/payslips/.test(t2),
       t2
@@ -162,6 +251,7 @@ const { chromium, devices } = require('playwright');
     );
     /* everything received */
     await p.check('#drFs [data-drgot="poa"]');
+    await p.check('#drFs [data-drgot="credit"]');
     await p.click('#drSend');
     ok(
       nm + ': when everything has arrived it says so and opens nothing',
