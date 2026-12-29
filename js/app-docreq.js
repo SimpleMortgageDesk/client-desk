@@ -216,11 +216,13 @@ function drSave(c, items) {
 }
 /* ---------- the email ---------- */
 /* the adviser's own link for the free credit report is kept in their settings (never in the app's code), and asked for once */
-var drCfg = {};
+var drCfg = {},
+  drCfgAt = 0;
 function drLinkOk(v) {
   return /^https:\/\/[^\s]+$/i.test(String(v || '').trim());
 }
 function drCfgSave(up) {
+  drCfgAt = Date.now();
   drCfg = Object.assign({}, drCfg, up);
   var d = Object.assign({}, drCfg, { updatedAt: Date.now() });
   if (setCol)

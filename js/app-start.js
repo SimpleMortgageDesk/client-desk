@@ -66,7 +66,8 @@ claude.use('db').then(function (d) {
       var ddr = s.docs.filter(function (x) {
         return x.id === 'docreq';
       })[0];
-      drCfg = (ddr && ddr.data()) || {};
+      /* what the adviser has just saved is kept while the copy from storage catches up */
+      if (Date.now() - drCfgAt > 6000) drCfg = (ddr && ddr.data()) || {};
       var dm = s.docs.filter(function (x) {
         return x.id === 'menu';
       })[0];

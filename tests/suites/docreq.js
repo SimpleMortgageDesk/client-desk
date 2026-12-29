@@ -326,6 +326,26 @@ const { chromium, devices } = require('playwright');
       nm + ': with the credit report not needed the link box is not shown',
       await p.evaluate(() => !document.getElementById('drLinkIn'))
     );
+    /* a late copy of the settings from storage must not wipe what was just saved */
+    await p.evaluate(() => drCfgSave({ creditLink: 'https://example.invalid/kept/' }));
+    await p.evaluate(() => setCol.doc('docreq').set({ creditLink: 'https://example.invalid/old/' }));
+    await p.waitForTimeout(500);
+    ok(
+      nm + ': a link just saved is not wiped by an older copy of the settings arriving afterwards',
+      await p.evaluate(() => drCfg.creditLink === 'https://example.invalid/kept/'),
+      await p.evaluate(() => drCfg.creditLink)
+    );
+    /* but a change made on another device is taken up once nothing was saved here for a few seconds */
+    await p.evaluate(() => {
+      drCfgAt = 0;
+      return setCol.doc('docreq').set({ creditLink: 'https://example.invalid/other-device/' });
+    });
+    await p.waitForTimeout(500);
+    ok(
+      nm + ': a change made elsewhere is still picked up later',
+      await p.evaluate(() => drCfg.creditLink === 'https://example.invalid/other-device/'),
+      await p.evaluate(() => drCfg.creditLink)
+    );
     ok(nm + ': no page errors', er.length === 0, er.join(' | '));
     await ctx.close();
   }
