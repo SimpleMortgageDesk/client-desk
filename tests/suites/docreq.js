@@ -280,6 +280,52 @@ const { chromium, devices } = require('playwright');
           /All the documents you asked for have arrived/.test(document.body.innerText)
       )
     );
+    /* the credit report link is asked for in the section, next to the tick */
+    ok(
+      nm + ': the link box sits in the section, under the Free credit report tick, with the saved link in it',
+      await p.evaluate(() => {
+        const box = document.getElementById('drLinkIn');
+        const row = document.querySelector('#drFs [data-drneed="credit"]').closest('.drrow');
+        return (
+          !!box &&
+          row.nextElementSibling === box.closest('.drlink') &&
+          box.value === 'https://example.invalid/credit/abc/'
+        );
+      })
+    );
+    await p.fill('#drLinkIn', 'not a link');
+    await p.evaluate(() =>
+      document.getElementById('drLinkIn').dispatchEvent(new Event('change', { bubbles: true }))
+    );
+    ok(
+      nm + ': something that is not a web link is not saved from here either',
+      await p.evaluate(() => drCfg.creditLink === 'https://example.invalid/credit/abc/')
+    );
+    await p.fill('#drLinkIn', 'https://example.invalid/new-link/');
+    await p.evaluate(() =>
+      document.getElementById('drLinkIn').dispatchEvent(new Event('change', { bubbles: true }))
+    );
+    ok(
+      nm + ': a link typed here is saved',
+      await p.evaluate(() => drCfg.creditLink === 'https://example.invalid/new-link/')
+    );
+    await p.uncheck('#drFs [data-drgot="credit"]');
+    await p.click('#drSend');
+    await p.waitForTimeout(300);
+    ok(
+      nm + ': the email window already has it, and the message uses it',
+      await p.evaluate(
+        () =>
+          document.getElementById('drCl').value === 'https://example.invalid/new-link/' &&
+          /https:\/\/example\.invalid\/new-link\//.test(document.getElementById('drTxt').value)
+      )
+    );
+    await p.evaluate(() => document.querySelector('#drOv [data-drclose]').click());
+    await p.uncheck('#drFs [data-drneed="credit"]');
+    ok(
+      nm + ': with the credit report not needed the link box is not shown',
+      await p.evaluate(() => !document.getElementById('drLinkIn'))
+    );
     ok(nm + ': no page errors', er.length === 0, er.join(' | '));
     await ctx.close();
   }

@@ -94,6 +94,14 @@ function drChips(x) {
   if (x.sent) return '<span class="chip">Asked ' + esc(fd(iso(new Date(x.sent)))) + '</span>';
   return '';
 }
+/* the adviser's own credit report link: asked for here, next to the tick, and used in the email */
+function drLinkBox() {
+  return (
+    '<div class="drlink"><label class="f">Your link for the free credit report<input type="url" id="drLinkIn" placeholder="Paste your Checkmyfile link, starting https://" value="' +
+    esc(drCfg.creditLink || '') +
+    '"><span class="muted" style="font-size:12px">Saved for next time. It goes into the email, so each client can get their free full credit report.</span></label></div>'
+  );
+}
 function drRow(c, k, name, custom) {
   var x = drOf(c, k),
     need = !!(x && x.need);
@@ -127,7 +135,8 @@ function drRow(c, k, name, custom) {
         esc(name) +
         '">Remove</button>'
       : '') +
-    '</div>'
+    '</div>' +
+    (k === 'credit' && need ? drLinkBox() : '')
   );
 }
 function drBody(c) {
@@ -463,6 +472,16 @@ function drAsk(c) {
 document.addEventListener('change', function (e) {
   var t = e.target;
   if (!t || !t.closest || !t.closest('#drFs')) return;
+  if (t.id === 'drLinkIn') {
+    var lv = String(t.value || '').trim();
+    if (lv && !drLinkOk(lv)) {
+      toast('That does not look like a web link. It should start with https://');
+      return;
+    }
+    drCfgSave({ creditLink: lv });
+    toast(lv ? 'Credit report link saved' : 'Credit report link removed');
+    return;
+  }
   var c = currentCase();
   if (!c) return;
   var nk = t.getAttribute('data-drneed'),

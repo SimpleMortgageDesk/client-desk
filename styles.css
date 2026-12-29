@@ -1805,3 +1805,4 @@ input[type=time],input[type=date]{caret-color:#087B50}
 #drOv .drfoot{display:flex;align-items:flex-start;gap:10px;margin:2px 0 10px;min-height:32px}
 #drOv .drfoot input{width:22px;height:22px;flex:none;margin-top:2px}
 .ass .recentrow:first-child{border-top:0}
+#drFs .drlink{margin:2px 0 8px 32px;padding:8px 10px;border:1px dashed var(--line,#D4DBDF);border-radius:10px}
