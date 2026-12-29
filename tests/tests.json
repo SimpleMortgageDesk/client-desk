@@ -983,5 +983,10 @@
   "name": "docreq",
   "file": "docreq.js",
   "kind": "browser"
+ },
+ {
+  "name": "recent",
+  "file": "recent.js",
+  "kind": "browser"
  }
 ]

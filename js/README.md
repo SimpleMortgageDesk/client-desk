@@ -21,6 +21,7 @@ modules: they share one page, so a function or variable defined in one file can 
 | `app-trade.js` | Choosing and switching trades, auto save, business details |
 | `app-legal.js` | Quotes and invoices, landlord legal-to-let, repairs, tax checks, rent statements |
 | `app-home.js` | The person's own residential property |
+| `app-recent.js` | Mortgage adviser: the last 20 cases worked on |
 | `app-docreq.js` | Mortgage adviser: tick the documents a client must send, email the list, tick them off as they arrive |
 | `app-projects.js` | Projects: renovations and extensions, with costs, people, steps and documents |
 | `app-agreements.js` | Company let agreements |

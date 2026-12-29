@@ -220,12 +220,23 @@ function drCfgSave(up) {
     });
 }
 /* an optional line at the very end of the email, off unless the adviser ticks it */
-var DR_FOOT = 'MySimpleDesk: a simple diary and file organiser for home and work\nhttps://mysimpledesk.co.uk';
+var DR_FOOT =
+  'Powered by MySimpleDesk: a simple diary and file organiser for home and work\nhttps://mysimpledesk.co.uk';
 function drJoin(a) {
   return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 }
 function drMsg(firsts, list, link, foot) {
-  var sig = (typeof mkSig === 'function' ? mkSig() : '') || (profA().name || '').trim(),
+  var seen = {},
+    /* each line of the signature once: the job title and the business name can be the same words */
+    sig = (((typeof mkSig === 'function' ? mkSig() : '') || (profA().name || '').trim()) + '')
+      .split('\n')
+      .filter(function (l) {
+        var k = l.trim().toLowerCase();
+        if (!k || seen[k]) return false;
+        seen[k] = 1;
+        return true;
+      })
+      .join('\n'),
     many = firsts.length > 1,
     cr = list.some(function (x) {
       return x.id === 'credit';

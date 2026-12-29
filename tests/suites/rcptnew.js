@@ -13,6 +13,18 @@ const { chromium } = require('playwright');
     p.on('pageerror', (e) => er.push(e.message));
     await p.goto('http://localhost:8766/?test=' + t);
     await p.waitForTimeout(3000);
+    if (t === 'mortgage') {
+      /* mortgage advisers asked for it to come off the top bar (each case still has its own Request Client Documents button) */
+      ok(
+        t + ': Request Documents is no longer on the top menu',
+        await p.evaluate(
+          () =>
+            ![...document.querySelectorAll('#nav button')].some((x) => /Request Documents/.test(x.innerText))
+        )
+      );
+      await ctx.close();
+      continue;
+    }
     ok(
       t + ': Request Documents is on the top menu',
       await p.evaluate(() =>

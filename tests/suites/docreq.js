@@ -109,6 +109,25 @@ const { chromium, devices } = require('playwright');
       txt.slice(0, 200)
     );
     ok(
+      nm + ': a job title and business name with the same words show only once in the signature',
+      await p.evaluate(() => {
+        const keep = localStorage.getItem('cd.profile');
+        localStorage.setItem(
+          'cd.profile',
+          JSON.stringify({
+            name: 'Test Adviser',
+            role: 'Mortgage adviser',
+            biz: 'Mortgage Adviser',
+            phone: '447700900123',
+            email: 'adviser@example.com'
+          })
+        );
+        const m = drMsg(['A.'], [{ id: 'id', n: 'Photo ID' }], '', false);
+        localStorage.setItem('cd.profile', keep);
+        return (m.match(/mortgage adviser/gi) || []).length === 1;
+      })
+    );
+    ok(
       nm + ': the signature carries the phone number from the profile',
       /Mobile: 07700900123/.test(txt),
       txt.slice(-160)
@@ -154,7 +173,7 @@ const { chromium, devices } = require('playwright');
     const t5 = await p.evaluate(() => document.getElementById('drTxt').value);
     ok(
       nm + ': ticking it adds the line and link at the very end, and the choice is remembered',
-      /\n--\nMySimpleDesk: a simple diary and file organiser for home and work\nhttps:\/\/mysimpledesk\.co\.uk$/.test(
+      /\n--\nPowered by MySimpleDesk: a simple diary and file organiser for home and work\nhttps:\/\/mysimpledesk\.co\.uk$/.test(
         t5
       ) && (await p.evaluate(() => drCfg.footer === true)),
       t5.slice(-140)

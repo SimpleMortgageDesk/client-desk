@@ -67,8 +67,8 @@ function renderNav() {
     /* the mortgage adviser's menu: All cases and Tasks across the top; the tools down the side */
     items = [
       ['cases', 'All ' + NS()],
+      ['recent', 'Recent cases'],
       ['tasks', 'To Do'],
-      ['reminders', 'Reminders'],
       ['calculator', 'Calculators'],
       ['lenders', 'Lenders'],
       ['appointments', 'Calendar'],
@@ -78,10 +78,7 @@ function renderNav() {
       ['myrecords', 'My Records and Receipts']
     ];
   /* accountants and mortgage advisers: ask a new client for documents straight from the top menu */
-  if (rcptOn(T.id) && !T.tenancyMode) {
-    var rnAt = mgNav ? 3 : items.length;
-    items.splice(rnAt, 0, ['rcptnew', 'Request Documents']);
-  }
+  if (rcptOn(T.id) && !T.tenancyMode && !mgNav) items.push(['rcptnew', 'Request Documents']);
   var tdIx = items
       .map(function (i) {
         return i[0];
@@ -981,7 +978,8 @@ function render() {
   if (
     (view === 'lenders' && T.id !== 'mortgage' && !menuOn('lenders')) ||
     (view === 'calculator' && !T.calculator && !menuOn('calculator')) ||
-    (view === 'birthdays' && !dobAny() && !menuOn('birthdays'))
+    (view === 'birthdays' && !dobAny() && !menuOn('birthdays')) ||
+    (view === 'recent' && T.id !== 'mortgage')
   )
     view = 'tasks';
   if (T.hideTabs && T.hideTabs.indexOf(view) > -1) view = T.landing || 'tasks';
@@ -1059,6 +1057,7 @@ function render() {
     clRender();
   } else if (view === 'invoices') v.innerHTML = invoicesHTML();
   else if (view === 'cases') v.innerHTML = casesHTML();
+  else if (view === 'recent') v.innerHTML = recentHTML();
   else if (view === 'assets') v.innerHTML = assetsHTML();
   else if (view === 'mycar') {
     v.innerHTML = carPageHTML();
@@ -1120,6 +1119,7 @@ function tabTip(v) {
       todo: 'Your own to-do list: what needs doing today and in the days ahead.',
       reminders: 'Dates coming up that you should not miss, such as renewals, reviews and deadlines.',
       cases: 'Every ' + N1() + ' in one list. Search, sort and open any of them.',
+      recent: 'The last 20 cases you worked on, newest first.',
       assets: 'Your own home and cars, with insurance, MOT and service dates and documents.',
       appointments: 'Book and manage appointments, and send reminders by WhatsApp, text or email.',
       clients: 'The people and businesses you deal with, and their contact details.',

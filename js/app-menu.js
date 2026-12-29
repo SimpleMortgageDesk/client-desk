@@ -15,6 +15,7 @@ function menuExtras(have) {
   });
   return [
     ['todo', 'To do'],
+    ['recent', 'Recent cases'],
     ['reminders', 'Reminders'],
     ['appointments', 'Calendar'],
     ['notebook', 'Notebook'],
@@ -36,6 +37,7 @@ function menuExtras(have) {
       ids.indexOf(x[0]) < 0 &&
       !(T.hideTabs && T.hideTabs.indexOf(x[0]) > -1) &&
       !(x[0] === 'todo' && T.id === 'mortgage') &&
+      !(x[0] === 'recent' && T.id !== 'mortgage') &&
       !(x[0] === 'appointments' && T.tenancyMode)
     );
   });
