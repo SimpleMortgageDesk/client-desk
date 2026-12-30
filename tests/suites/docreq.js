@@ -253,7 +253,50 @@ const { chromium, devices } = require('playwright');
         !/payslips/.test(t2),
       t2
     );
+    ok(
+      nm + ': a short list shows no "message is long" note',
+      await p.evaluate(() => document.getElementById('drLong').hidden === true)
+    );
     await p.evaluate(() => document.querySelector('#drOv [data-drclose]').click());
+    /* a very long list: the note appears, and goes when the message is made short */
+    await p.evaluate(() => {
+      window.__keepReq = JSON.stringify(currentCase().docReq);
+      const all = [];
+      DR_LIST.forEach((g) =>
+        g[1].forEach((x) => all.push({ id: x[0], n: x[1], need: true, got: 0, sent: 0 }))
+      );
+      for (let i = 0; i < 6; i++)
+        all.push({
+          id: 'z' + i,
+          n: 'Letter from your employer about the contract and the start date ' + i,
+          need: true,
+          got: 0,
+          sent: 0,
+          custom: true
+        });
+      drSave(currentCase(), all);
+    });
+    await p.click('#drSend');
+    await p.waitForTimeout(300);
+    ok(
+      nm + ': a very long list shows the "message is long, use Copy the message" note',
+      await p.evaluate(
+        () =>
+          document.getElementById('drLong').hidden === false &&
+          /Copy the message/.test(document.getElementById('drLong').innerText)
+      )
+    );
+    await p.evaluate(() => {
+      const t = document.getElementById('drTxt');
+      t.value = 'Short message';
+      t.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    ok(
+      nm + ': the note goes away when the message is made short',
+      await p.evaluate(() => document.getElementById('drLong').hidden === true)
+    );
+    await p.evaluate(() => document.querySelector('#drOv [data-drclose]').click());
+    await p.evaluate(() => drSave(currentCase(), JSON.parse(window.__keepReq)));
     /* untick and remove */
     await p.evaluate(() => document.querySelector('#drFs [data-drdel]').click());
     ok(

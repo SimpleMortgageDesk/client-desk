@@ -988,5 +988,10 @@
   "name": "recent",
   "file": "recent.js",
   "kind": "browser"
+ },
+ {
+  "name": "calfade",
+  "file": "calfade.js",
+  "kind": "browser"
  }
 ]

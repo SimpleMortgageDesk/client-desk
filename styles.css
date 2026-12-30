@@ -275,7 +275,7 @@ table.nt th{font-weight:600;background:var(--surface2)}
 .apdow{font-size:11px;color:var(--muted);text-align:center;padding:2px 0;font-weight:600}
 .apcell{min-height:96px;text-align:left;vertical-align:top;padding:4px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px;overflow:hidden;font:inherit}
 .apcell:hover{border-color:var(--accent)}
-.apcell.out{opacity:.65}
+.apcell.out{opacity:.85}
 .apcell.today .apn{background:var(--accent);color:var(--accent-ink,#fff)}
 .apcell.sel{outline:2px solid var(--accent);outline-offset:-1px}
 .apn{font-size:12px;font-weight:600;align-self:flex-start;min-width:20px;text-align:center;border-radius:10px;padding:0 5px}

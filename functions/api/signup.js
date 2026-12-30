@@ -315,6 +315,36 @@ async function tellOwner(env, kind, d, userNo) {
   );
   await logNotify(env.DB, kind === 'again' ? 'returning' : 'new', r);
 }
+/* an email to the owner when someone asks for their details to be deleted and the app could not prove who they are */
+async function tellDeleteRequest(env, email, now) {
+  try {
+    const esc = (s) =>
+      String(s || '').replace(
+        /[&<>"]/g,
+        (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]
+      );
+    const by = new Date(Date.parse(now) + 30 * 864e5).toISOString().slice(0, 10);
+    const text =
+      'Deletion request\nEmail: ' +
+      email +
+      '\nAsked: ' +
+      now.replace('T', ' ').slice(0, 16) +
+      ' UTC\n\nThe app could not prove who asked. Check it is them, then delete the account on the admin page (the row is pink). Please do it by ' +
+      by +
+      ': the law gives one month.';
+    const r = await sendOwner(
+      env,
+      'Deletion request: ' + clean(email, 80),
+      '<div style="font:16px system-ui,sans-serif;color:#101C26;max-width:520px"><h2 style="margin:0 0 10px;font-size:18px">Deletion request</h2><p><b>' +
+        esc(email) +
+        '</b> asked for their details to be deleted.</p><p>The app could not prove who asked. Check it is them, then delete the account on the admin page (the row is pink).</p><p>Please do it by <b>' +
+        by +
+        '</b>: the law gives one month.</p></div>',
+      text
+    );
+    await logNotify(env.DB, 'delete-request', r);
+  } catch (e) {}
+}
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return say('sign-up list not set up', 503);
   /* only accept calls made by the app's own pages */
@@ -345,7 +375,9 @@ export async function onRequestPost({ request, env }) {
   const id = d.idt ? await verifyMs(String(d.idt), env) : null;
   const acctMail = clean(d.accountEmail, 160).toLowerCase();
   const cur = known
-    ? await env.DB.prepare('SELECT del_key, ms_sub, account_email, deleted_at FROM users WHERE email = ?1')
+    ? await env.DB.prepare(
+        'SELECT del_key, ms_sub, account_email, deleted_at, delete_requested FROM users WHERE email = ?1'
+      )
         .bind(email)
         .first()
     : null;
@@ -371,6 +403,8 @@ export async function onRequestPost({ request, env }) {
       return say('deleted');
     }
     await env.DB.prepare('UPDATE users SET delete_requested = ?2 WHERE email = ?1').bind(email, now).run();
+    /* the owner is emailed once for each request (not again if the same person asks twice), so it is not missed: the law gives one month */
+    if (!(row && row.delete_requested)) await tellDeleteRequest(env, email, now);
     return say('requested', 202);
   }
   /* only a completed registration (name, mobile and kind of work all filled in) creates an entry; activity from anyone else is ignored */

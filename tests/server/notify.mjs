@@ -31,4 +31,25 @@ await post(Object.assign({},reg,{email:'zed@example.com',name:'Zed Test',k:'c'.r
 t('with no email key set, nothing is sent',sent.length===0);
 await post({event:'signup',email:'bad@example.com',name:'B',mobile:'1',trade:''},env);
 t('an incomplete registration sends nothing',sent.length===0);
+/* a deletion request the app cannot verify: the owner is emailed once */
+sent.length=0;
+const KV='d'.repeat(32);
+await post(Object.assign({},reg,{email:'ria@example.com',name:'Ria Request',k:KV}),env);
+sent.length=0;
+r=await post({event:'delete',email:'ria@example.com',k:'e'.repeat(32)},env);
+t('an unverified deletion is recorded as a request (202)',r.status===202&&!!d.prepare("SELECT delete_requested FROM users WHERE email='ria@example.com'").get().delete_requested);
+t('and the owner is emailed "Deletion request", with the address and a date to do it by',sent.length===1&&sent[0].to[0]==='owner@example.com'&&/^Deletion request: ria@example.com/.test(sent[0].subject)&&/ria@example.com/.test(sent[0].html)&&/by <b>\d{4}-\d{2}-\d{2}<\/b>/.test(sent[0].html),JSON.stringify(sent[0]||{}).slice(0,200));
+r=await post({event:'delete',email:'ria@example.com',k:'e'.repeat(32)},env);
+t('the same request again does not send a second email',r.status===202&&sent.length===1);
+sent.length=0;
+r=await post({event:'delete',email:'nobody@example.com',k:'e'.repeat(32)},env);
+t('a request for an address that is not on the list sends nothing',sent.length===0);
+await post(Object.assign({},reg,{email:'sid@example.com',name:'Sid Self',k:'f'.repeat(32)}),env);
+sent.length=0;
+r=await post({event:'delete',email:'sid@example.com',k:'f'.repeat(32)},env);
+t('a person deleting their own account (proved by their key) still sends nothing',r.status===200&&sent.length===0);
+await post(Object.assign({},reg,{email:'una@example.com',name:'Una NoMail',k:'9'.repeat(32)}),{DB});
+sent.length=0;
+r=await post({event:'delete',email:'una@example.com',k:'8'.repeat(32)},{DB});
+t('with no owner address set, a request is still recorded and nothing breaks',r.status===202&&sent.length===0);
 console.log(R.filter(x=>!x).length?'SOME FAILED':'ALL PASSED',R.length,'checks');

@@ -231,6 +231,8 @@ function drCfgSave(up) {
     });
 }
 /* an optional line at the very end of the email, off unless the adviser ticks it */
+/* some email programs (on Windows especially) cut off or refuse a mail link longer than about 2,000 characters */
+var DR_MAX = 1900;
 var DR_FOOT =
   'Powered by MySimpleDesk: a simple diary and file organiser for home and work\nhttps://mysimpledesk.co.uk';
 function drJoin(a) {
@@ -345,6 +347,7 @@ function drAsk(c) {
       '><span>Add a small line about MySimpleDesk at the end of the email (your choice is remembered)</span></label>' +
       '<label class="f">Message (you can edit it)<textarea id="drTxt" rows="14"></textarea></label>' +
       '<div class="add" style="margin-top:10px"><button type="button" class="btn" id="drGo">Open my email app</button><button type="button" class="btn ghost" id="drCopy">Copy the message</button></div>' +
+      '<p class="muted" id="drLong" role="status" hidden style="font-size:13px;margin:8px 0 0">This message is long. Some email programs cut off or refuse a message this long. If yours does, press <b>Copy the message</b> and paste it into a new email.</p>' +
       '<p class="muted" style="font-size:12px;margin:8px 0 0">When you open your email app, these documents are marked as asked for today.</p>',
     false
   );
@@ -370,6 +373,25 @@ function drAsk(c) {
     var l = document.getElementById('drCl');
     return l && drLinkOk(l.value) ? l.value.trim() : '';
   }
+  function mailto(ems) {
+    return (
+      'mailto:' +
+      ems
+        .map(function (em) {
+          return String(em).trim();
+        })
+        .join(',') +
+      '?subject=' +
+      encodeURIComponent(document.getElementById('drSub').value) +
+      '&body=' +
+      encodeURIComponent(document.getElementById('drTxt').value.replace(/\n/g, '\r\n'))
+    );
+  }
+  /* shows the "this message is long" note when the mail link is longer than some email programs accept */
+  function longNote() {
+    var n = document.getElementById('drLong');
+    if (n) n.hidden = mailto(who().emails).length <= DR_MAX;
+  }
   function fill() {
     document.getElementById('drTxt').value = drMsg(
       who().names,
@@ -377,9 +399,13 @@ function drAsk(c) {
       link(),
       (document.getElementById('drFoot') || {}).checked
     );
+    longNote();
   }
   fill();
   var ov = document.getElementById('drOv');
+  ov.addEventListener('input', function (e) {
+    if (e.target.id === 'drTxt' || e.target.id === 'drSub') longNote();
+  });
   ov.addEventListener('change', function (e) {
     if (e.target.id === 'drTo') fill();
     if (e.target.id === 'drFoot') {
@@ -456,18 +482,13 @@ function drAsk(c) {
       ])
     });
     drDraw();
-    window.location.href =
-      'mailto:' +
-      ems
-        .map(function (em) {
-          return String(em).trim();
-        })
-        .join(',') +
-      '?subject=' +
-      encodeURIComponent(document.getElementById('drSub').value) +
-      '&body=' +
-      encodeURIComponent(tx.replace(/\n/g, '\r\n'));
-    toast('Email opened');
+    var longMail = mailto(ems).length > DR_MAX;
+    window.location.href = mailto(ems);
+    toast(
+      longMail
+        ? 'Email opened. The message is long: if it was cut short, use Copy the message.'
+        : 'Email opened'
+    );
     ov.remove();
   });
 }
