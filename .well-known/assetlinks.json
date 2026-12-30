@@ -5,7 +5,8 @@
       "namespace": "android_app",
       "package_name": "uk.co.mysimpledesk.app",
       "sha256_cert_fingerprints": [
-        "B2:00:16:4C:7B:BC:13:C2:8E:7A:0D:60:4E:B1:D4:70:A7:D7:D0:26:D2:C9:35:12:10:2E:10:A3:13:73:7B:9E"
+        "B2:00:16:4C:7B:BC:13:C2:8E:7A:0D:60:4E:B1:D4:70:A7:D7:D0:26:D2:C9:35:12:10:2E:10:A3:13:73:7B:9E",
+        "FB:E1:3D:51:1B:ED:2B:2F:CE:BA:99:5C:A6:7B:8F:25:70:6C:D1:AD:CC:C5:0C:79:8B:F1:85:66:04:17:37:95"
       ]
     }
   }
