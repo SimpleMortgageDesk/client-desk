@@ -1812,3 +1812,9 @@ input[type=time],input[type=date]{caret-color:#087B50}
 #prMat .prfind{font-size:13px;margin:4px 0 0}
 #prMat .prfind a{display:inline-block;padding:6px 2px}
 #prMat .prmt{margin-left:auto}
+#prMat .prplan{border:1px solid var(--line,#D4DBDF);border-radius:10px;padding:10px;margin:0 0 10px;background:var(--surface,#fff)}
+#plOv .pltick{display:inline-flex;align-items:center;gap:8px;min-height:36px}
+#plOv .pltick input{width:22px;height:22px;flex:none}
+#plOv .plwarn{margin:6px 0;padding:8px 10px;border-radius:10px;background:#FFF1CC;color:#3d2c00}
+#plOv .plsave{display:flex;align-items:flex-start;gap:10px;margin:10px 0;min-height:32px}
+#plOv .plsave input{width:22px;height:22px;flex:none;margin-top:2px}

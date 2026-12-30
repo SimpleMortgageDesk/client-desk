@@ -1,4 +1,4 @@
-# MySimpleDesk – handoff (build LATEST423)
+# MySimpleDesk – handoff (build LATEST424)
 
 Live: https://mysimpledesk.co.uk · Repo: `SimpleMortgageDesk/client-desk` (old name `simplemortgagedesk/client-desk` still redirects; update the git remote when convenient) · Push to `main` auto-deploys (Cloudflare Pages + Functions + D1).
 
@@ -142,6 +142,12 @@ Pipeline removed for every trade (nav item, board page, drag-between-stages code
 ## Registration email check (admin page)
 - The "New user" email to the owner needs two Cloudflare Pages variables: `OWNER_EMAIL` (where it goes) and `RESEND_API_KEY`. It is sent from `support@mysimpledesk.co.uk` through Resend, whose Domains page must show mysimpledesk.co.uk as Verified. Set `OWNER_EMAIL` on 14 Dec 2026 after the email had silently not been sent.
 - The admin page has a section "Registration emails: are they reaching you?" (`functions/api/admin/users.js`, `?mailcheck=1` and `?testmail=1`). It shows where the email goes (mostly hidden), whether the key is set, sends a real test email and says the reason in plain words if Resend refuses it. The server keeps the last 20 results in the `notify_log` table (no personal details). Tests: tests/server/mailcheck.mjs, tests/suites/admail.js.
+
+## Projects, Materials and Read a plan
+- Projects (`js/app-projects.js`): renovations and extensions, kept in the settings collection (`settings/projects`, one array `items`). Each project has costs, materials, people, steps, notes and documents (documents reuse the car/home document code with `__proj:<id>`).
+- Materials (`js/app-materials.js`): job calculators (brick, block, plasterboard, paint, tiles, flooring, concrete, loft insulation) with editable guide prices ("set December 2026"; refresh them now and then) and links to merchants' own search pages. Nothing is read from any merchant website.
+- Read a plan (`functions/api/plan.js`, test `tests/server/plan.mjs`, browser test `tests/suites/planread.js`): the person picks a PDF or photo of a drawing, agrees in a window, and the file goes through our server to Claude (model `claude-opus-5-6`, structured JSON output). Only sizes come back; the app does the maths with the calculators. It is OFF until the Cloudflare Pages secret `ANTHROPIC_API_KEY` is set (the owner adds it; never paste it anywhere else). GET /api/plan says `{"on": true|false}` and the button hides when off. Needs a signed-in person (same proof as receipts), 6 readings an hour and 15 a day each, files up to about 10 MB. Nothing is stored or logged on our server. The permission window also has a ticked box that saves a copy of the plan in the project's documents (the person's own storage, slot `plans`, original file name kept). The privacy page names Anthropic for this.
+- Not tested against the real service from our side (no key and no network access to it): the first real reading should be tried with a real plan, and watch the Anthropic usage page for the cost per plan.
 
 ## The app folder's name (new accounts only)
 - Existing accounts keep the folder they have (OneDrive: Apps › the app's name at the time, shown as `Client Desk` in labels; Google Drive: `Client Desk – <name>`). Nothing is renamed or moved for them.

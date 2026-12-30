@@ -993,5 +993,15 @@
   "name": "materials",
   "file": "materials.js",
   "kind": "browser"
+ },
+ {
+  "name": "srv-plan",
+  "file": "plan.mjs",
+  "kind": "server"
+ },
+ {
+  "name": "planread",
+  "file": "planread.js",
+  "kind": "browser"
  }
 ]

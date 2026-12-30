@@ -256,6 +256,7 @@ function pjMatFs(p) {
   var list = p.materials || [];
   return (
     '<fieldset id="prMat"><legend>Materials <span class="lgsum">a rough list and cost</span></legend>' +
+    matPlanBox() +
     '<div class="prcalc"><label class="f">Work out the materials for<select id="prcSel">' +
     MAT_CALC.map(function (c) {
       return (
@@ -347,5 +348,366 @@ document.addEventListener('click', function (e) {
     pjPush();
     pjDraw();
     toast('Added to Costs as a quote.');
+  }
+});
+
+/* ---------- Read a plan: the sizes are read from a drawing by AI on our server, and the app works out the materials from them ---------- */
+var matPlanIs = null,
+  matPlanData = null,
+  matPlanCtl = null;
+var MAT_PLAN_MB = 10;
+/* is reading switched on (the server holds a key)? the button only shows when it is */
+function matPlanCheck() {
+  if (matPlanIs !== null) return;
+  matPlanIs = false;
+  if (window.CD_DEMO) {
+    matPlanIs = true;
+    return;
+  }
+  fetch('/api/plan', { cache: 'no-store' })
+    .then(function (r) {
+      return r.ok ? r.json() : { on: false };
+    })
+    .then(function (j) {
+      matPlanIs = !!(j && j.on);
+      if (matPlanIs && $('#prOv')) pjDraw();
+    })
+    .catch(function () {
+      matPlanIs = false;
+    });
+}
+function matPlanBox() {
+  matPlanCheck();
+  if (!matPlanIs) return '';
+  return (
+    '<div class="prplan"><b>Have a drawing?</b> <span class="muted">Let the app read the sizes from a plan (a PDF or a photo) and suggest the materials.</span> ' +
+    '<button type="button" class="btn sm" id="prPlanBtn">Read a plan or drawing</button></div>'
+  );
+}
+function matMb(n) {
+  return (n / 1048576).toFixed(1) + ' MB';
+}
+function matPlanPick() {
+  var inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = '.pdf,application/pdf,image/jpeg,image/png,image/webp,image/gif';
+  inp.style.display = 'none';
+  document.body.appendChild(inp);
+  inp.addEventListener('change', function () {
+    var f = inp.files && inp.files[0];
+    inp.remove();
+    if (!f) return;
+    var ty = f.type || (/\.pdf$/i.test(f.name) ? 'application/pdf' : '');
+    if (['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/gif'].indexOf(ty) < 0) {
+      toast('Choose a PDF or a photo (JPEG or PNG) of the plan.');
+      return;
+    }
+    if (f.size > MAT_PLAN_MB * 1048576) {
+      toast('That file is over ' + MAT_PLAN_MB + ' MB. Try a PDF of the main pages, or a smaller photo.');
+      return;
+    }
+    if (!f.size) {
+      toast('That file is empty.');
+      return;
+    }
+    matPlanAsk(f, ty);
+  });
+  inp.click();
+}
+function matPlanAsk(f, ty) {
+  overlay(
+    'plOv',
+    '<div class="dhd"><h2>Read this plan?</h2><button type="button" class="btn ghost" data-plclose="1">Cancel</button></div>' +
+      '<p style="margin:6px 0"><b>' +
+      esc(f.name) +
+      '</b> <span class="muted">(' +
+      esc(matMb(f.size)) +
+      ')</span></p>' +
+      '<p>To read it, the file is sent over a secure connection to the MySimpleDesk server and on to <b>Anthropic</b>, the company behind the Claude AI. MySimpleDesk does not keep it. Anthropic may hold it for a short time under its own terms.</p>' +
+      '<p>You get back a rough list of sizes and materials. <b>It can be wrong</b>, so check every size against your drawing before you rely on it.</p>' +
+      matSaveBox() +
+      '<div class="add" id="plAct"><button type="button" class="btn" id="plGo">Read my plan</button><button type="button" class="btn ghost" data-plclose="1">Cancel</button></div>' +
+      '<p id="plMsg" class="muted" role="status" style="margin:8px 0 0"></p>',
+    false
+  );
+  var go = $('#plGo');
+  if (go)
+    go.addEventListener('click', function () {
+      matPlanRun(f, ty);
+    });
+}
+/* the plan can also be kept in the project's documents, in the person's own storage (ticked unless they untick it) */
+function matCanSave() {
+  return !!(window.CD_files && window.CD_files.can && window.CD_files.can());
+}
+function matSaveBox() {
+  if (!matCanSave()) return '';
+  var w = (window.CD_files.where && window.CD_files.where()) || 'your storage';
+  return (
+    '<label class="plsave"><input type="checkbox" id="plSave" checked><span>Also save this plan in this project\u2019s documents, in your ' +
+    esc(w) +
+    '</span></label>'
+  );
+}
+function matReadB64(f) {
+  return new Promise(function (res, rej) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      res(String(fr.result).split(',')[1] || '');
+    };
+    fr.onerror = function () {
+      rej(fr.error);
+    };
+    fr.readAsDataURL(f);
+  });
+}
+function matPlanFail(m) {
+  var e = $('#plMsg'),
+    a = $('#plAct');
+  if (e) {
+    e.textContent = m;
+    e.style.color = 'var(--bad,#A3261F)';
+  }
+  if (a) a.innerHTML = '<button type="button" class="btn ghost" data-plclose="1">Close</button>';
+}
+async function matPlanRun(f, ty) {
+  var a = $('#plAct'),
+    e = $('#plMsg'),
+    sv = $('#plSave');
+  /* keep a copy in the project's documents (the same upload as Add a document) while it is read */
+  if (sv && sv.checked && matCanSave() && pjSubj(prId)) {
+    if (typeof dzBusy !== 'undefined' && dzBusy)
+      toast(
+        'Still uploading the last file, so this plan was not saved. Add it from Add a document or photo.'
+      );
+    else dsSend('__proj:' + prId, 'plans', f, false);
+  }
+  if (a) a.innerHTML = '<button type="button" class="btn ghost" data-plclose="1">Stop</button>';
+  if (e) {
+    e.style.color = '';
+    e.textContent = 'Reading your plan… this can take up to a minute. Please keep this window open.';
+  }
+  matPlanCtl = typeof AbortController === 'function' ? new AbortController() : null;
+  try {
+    var data = await matReadB64(f),
+      opt = {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: f.name.slice(0, 100), type: ty, data: data })
+      };
+    if (matPlanCtl) opt.signal = matPlanCtl.signal;
+    /* signed in: the server checks the proof Microsoft or Google gave the app (the test copy has no sign-in) */
+    var r = window.CD_DEMO ? await fetch('/api/plan', opt) : await rcptFetch('/api/plan', opt);
+    if (!$('#plOv')) return;
+    var j = {};
+    try {
+      j = await r.json();
+    } catch (x) {}
+    if (r.status === 401) return matPlanFail('Please sign in again, then try once more.');
+    if (r.status === 429)
+      return matPlanFail('You have read a lot of plans just now. Please try again in a while.');
+    if (r.status === 413) return matPlanFail('That file is too large. Try a smaller file.');
+    if (r.status === 503) return matPlanFail('Plan reading is not switched on yet.');
+    if (!r.ok || !j.ok || !j.plan)
+      return matPlanFail(
+        'The plan could not be read just now' +
+          (j && j.why ? ' (' + j.why + ')' : '') +
+          '. You can still use the job boxes to work out the materials.'
+      );
+    matPlanShow(j.plan);
+  } catch (x) {
+    if (x && x.name === 'AbortError') return;
+    if ($('#plOv')) matPlanFail('Could not reach the server. Check you are online and try again.');
+  }
+}
+function matConf(c) {
+  return (
+    '<span class="chip' +
+    (c === 'low' ? ' warn' : c === 'high' ? ' ok' : '') +
+    '">' +
+    esc(c) +
+    ' confidence</span>'
+  );
+}
+function matPlanShow(pl) {
+  matPlanData = pl;
+  var h =
+    '<div class="dhd"><h2>What the plan shows</h2><button type="button" class="btn ghost" data-plclose="1">Close</button></div>' +
+    '<p style="margin:6px 0">' +
+    esc(pl.summary || 'Nothing could be read from this file.') +
+    '</p>' +
+    (pl.warnings || [])
+      .map(function (w) {
+        return '<p class="plwarn">&#9888; ' + esc(w) + '</p>';
+      })
+      .join('');
+  if (!pl.drawing_ok || !(pl.jobs || []).length) {
+    h +=
+      '<p class="muted">' +
+      (pl.drawing_ok
+        ? 'No sizes could be read for the usual jobs. Use the job boxes to work out materials from the sizes you know.'
+        : 'This does not look like a building plan, or it could not be read.') +
+      '</p>';
+    if ((pl.other_items || []).length) h += matPlanOther(pl);
+    h +=
+      '<div class="add" id="plAct">' +
+      ((pl.other_items || []).length
+        ? '<button type="button" class="btn" id="plAdd">Add ticked items</button>'
+        : '') +
+      '<button type="button" class="btn ghost" data-plclose="1">Close</button></div>';
+  } else {
+    h +=
+      '<p class="muted" style="margin:6px 0">Tick what you want, and change any size that is wrong. The materials are worked out from these sizes.</p>';
+    h += pl.jobs
+      .map(function (j, i) {
+        var c = matCalc(j.job);
+        return (
+          '<div class="prrow plrow"><label class="pltick"><input type="checkbox" data-plj="' +
+          i +
+          '" checked aria-label="Include ' +
+          esc(j.label) +
+          '"><b>' +
+          esc(j.label) +
+          '</b> <span class="muted">(' +
+          esc(c.name) +
+          ')</span></label> ' +
+          matConf(j.confidence) +
+          '<div class="grid">' +
+          c.f
+            .map(function (x) {
+              return (
+                '<label class="f">' +
+                esc(x[1]) +
+                '<input type="number" step="any" min="0" inputmode="decimal" data-plj="' +
+                i +
+                '" data-plk="' +
+                x[0] +
+                '" value="' +
+                esc(j[x[0]] || x[2]) +
+                '"></label>'
+              );
+            })
+            .join('') +
+          '</div><div class="prnote muted">' +
+          esc(j.basis) +
+          '</div></div>'
+        );
+      })
+      .join('');
+    h += matPlanOther(pl);
+    h +=
+      '<p class="muted" style="font-size:13px;margin:8px 0 0">This is an AI reading of your drawing and can be wrong. Check every size, and check quantities with the person doing the work.</p>' +
+      '<div class="add" id="plAct"><button type="button" class="btn" id="plAdd">Add ticked items to my materials list</button><button type="button" class="btn ghost" data-plclose="1">Close</button></div>';
+  }
+  overlay('plOv', h + '<p id="plMsg" class="muted" role="status" style="margin:8px 0 0"></p>', true);
+}
+function matPlanOther(pl) {
+  var o = pl.other_items || [];
+  if (!o.length) return '';
+  return (
+    '<h3 style="margin:12px 0 4px;font-size:16px">Other things on the plan</h3>' +
+    o
+      .map(function (x, i) {
+        return (
+          '<div class="prrow plrow"><label class="pltick"><input type="checkbox" data-plo="' +
+          i +
+          '" checked aria-label="Include ' +
+          esc(x.what) +
+          '"><b>' +
+          esc(x.what) +
+          '</b>' +
+          (x.qty ? ' <span class="muted">' + esc(x.qty + ' ' + x.unit) + '</span>' : '') +
+          '</label><div class="prnote muted">' +
+          esc(x.basis) +
+          '</div></div>'
+        );
+      })
+      .join('')
+  );
+}
+/* turn what is ticked into items on the materials list, using the same maths and guide prices as the job boxes */
+function matPlanAdd() {
+  var p = pjSubj(prId),
+    pl = matPlanData;
+  if (!p || !pl) return;
+  var add = [],
+    skipped = 0;
+  (pl.jobs || []).forEach(function (j, i) {
+    var tick = document.querySelector('#plOv input[type=checkbox][data-plj="' + i + '"]');
+    if (!tick || !tick.checked) return;
+    var c = matCalc(j.job),
+      v = {},
+      bad = false;
+    c.f.forEach(function (x) {
+      var n = parseFloat(
+        (document.querySelector('#plOv input[data-plj="' + i + '"][data-plk="' + x[0] + '"]') || {}).value
+      );
+      if (!(n > 0)) bad = true;
+      v[x[0]] = n;
+    });
+    if (bad) {
+      skipped++;
+      return;
+    }
+    c.go(v).forEach(function (it) {
+      add.push({
+        id: uid(),
+        what: it.what,
+        qty: it.qty,
+        unit: it.unit,
+        price: it.price,
+        note: it.note + ' · From your plan: ' + j.label
+      });
+    });
+  });
+  (pl.other_items || []).forEach(function (o, i) {
+    var tick = document.querySelector('#plOv input[type=checkbox][data-plo="' + i + '"]');
+    if (tick && tick.checked)
+      add.push({
+        id: uid(),
+        what: o.what,
+        qty: o.qty || '',
+        unit: o.unit,
+        price: '',
+        note: 'From your plan: ' + o.basis
+      });
+  });
+  if (!add.length) {
+    var m = $('#plMsg');
+    if (m)
+      m.textContent = skipped
+        ? 'Fill in every size above zero, or untick that job.'
+        : 'Tick at least one item.';
+    return;
+  }
+  p.materials = (p.materials || []).concat(add);
+  matPlanData = null;
+  closeOv('plOv');
+  pjFlush();
+  pjPush();
+  pjDraw();
+  toast(
+    'Added ' +
+      add.length +
+      (add.length === 1 ? ' item' : ' items') +
+      '. Check the sizes against your drawing.'
+  );
+}
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  if (!t || !t.closest) return;
+  if (t.closest('#prPlanBtn')) {
+    matPlanPick();
+    return;
+  }
+  if (t.closest('#plOv')) {
+    if (t.closest('[data-plclose]')) {
+      if (matPlanCtl) matPlanCtl.abort();
+      matPlanCtl = null;
+      matPlanData = null;
+      closeOv('plOv');
+      return;
+    }
+    if (t.closest('#plAdd')) matPlanAdd();
   }
 });

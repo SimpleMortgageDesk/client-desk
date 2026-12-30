@@ -355,7 +355,7 @@ function dsSend(id, k, file, cam) {
       var base = cam
         ? 'Photo ' + iso(TODAY) + ' ' + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds())
         : pfClean(file.name.slice(0, file.name.length - oext.length), 100) || 'Document';
-      var fname = k === 'other' ? base + ext : slot[1] + ' ' + iso(TODAY) + ext;
+      var fname = k === 'other' || k === 'plans' ? base + ext : slot[1] + ' ' + iso(TODAY) + ext;
       if (
         (s.files || []).some(function (f) {
           return String(f.name).toLowerCase() === fname.toLowerCase();
