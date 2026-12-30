@@ -22,7 +22,7 @@ const jwt = (claims, key = privateKey) => {
   const h = b64({ alg: 'RS256', kid: 'k1', typ: 'JWT' }),
     p = b64(
       Object.assign(
-        { iss: MS_ISS, aud: MS_CLIENT, sub: 'sub-1', exp: Math.floor(Date.now() / 1000) + 3600, preferred_username: 'home@outlook.com' },
+        { iss: MS_ISS, aud: MS_CLIENT, sub: 'sub-1', exp: Math.floor(Date.now() / 1000) + 3600, preferred_username: 'owner@outlook.com' },
         claims
       )
     );
@@ -45,7 +45,7 @@ const DB = {
   }
 };
 const KEY = 'sk-ant-test-secret-key';
-const env = { DB, ANTHROPIC_API_KEY: KEY };
+const env = { DB, ANTHROPIC_API_KEY: KEY, PLAN_EMAILS: 'Owner@Outlook.com' };
 const P = await import(new URL('../../functions/api/plan.js', import.meta.url).href);
 const H = { Origin: 'https://mysimpledesk.co.uk', 'Sec-Fetch-Site': 'same-origin', 'Content-Type': 'application/json' };
 let ipn = 10;
@@ -169,4 +169,55 @@ for (let i = 0; i < 8; i++) last = (await call({ type: 'application/pdf', data: 
 t('after 6 readings in an hour the next is refused (429)', last === 429, String(last));
 r = await call({ type: 'application/pdf', data: PDF }, jwt({ sub: 'someone-else' }), { 'CF-Connecting-IP': '9.9.9.10' });
 t('another person is not affected', r.status === 200);
+
+/* ---- who may use it, and the free readings ---- */
+const getAs = async (e, idt) => (await P.onRequestGet({ env: e, request: new Request('https://mysimpledesk.co.uk/api/plan', { headers: idt ? { Authorization: 'Bearer ' + idt } : {} }) })).json();
+let g = await getAs(env);
+t('without a sign-in proof it only says on', g.on === true && g.can === undefined);
+g = await getAs(env, jwt({ sub: 'own' }));
+t('the owner is told they can use it, with no limits shown', g.on && g.can === true && g.owner === true && g.free_left === undefined, JSON.stringify(g));
+const other = (sub) => jwt({ sub, preferred_username: 'someone@outlook.com' });
+g = await getAs(env, other('p-1'));
+t('someone else is told they cannot use it yet', g.on && g.can === false, JSON.stringify(g));
+asked.length = 0;
+r = await call({ type: 'application/pdf', data: PDF }, other('p-1'));
+t('and a reading from them is refused (403) without calling the service', r.status === 403 && asked.length === 0);
+const open = Object.assign({}, env, { PLAN_OPEN: '1' });
+g = await getAs(open, other('p-2'));
+t('once it is opened, they can, with 10 free and 1 a day left', g.can === true && g.owner === false && g.free_left === 10 && g.today_left === 1 && g.free_total === 10, JSON.stringify(g));
+reply = { body: good() };
+r = await call({ type: 'application/pdf', data: PDF }, other('p-2'), null, open);
+j = await r.json();
+t('their first reading works and shows 9 free left, none today', r.status === 200 && j.ok && j.free_left === 9 && j.today_left === 0, JSON.stringify(j).slice(0, 160));
+r = await call({ type: 'application/pdf', data: PDF }, other('p-2'), null, open);
+j = await r.json();
+t('a second reading the same day is refused (429, daily)', r.status === 429 && j.error === 'daily' && j.free_left === 9, JSON.stringify(j));
+g = await getAs(open, other('p-2'));
+t('and the app is told none are left today', g.today_left === 0 && g.free_left === 9);
+/* a failed reading gives the free one back */
+reply = { body: { stop_reason: 'refusal', content: [] } };
+r = await call({ type: 'application/pdf', data: PDF }, other('p-3'), null, open);
+g = await getAs(open, other('p-3'));
+t('a reading that fails does not use up a free reading', r.status === 424 && g.free_left === 10 && g.today_left === 1, r.status + ' ' + JSON.stringify(g));
+/* two at the same moment: only one gets through */
+reply = { body: good() };
+const both = await Promise.all([call({ type: 'application/pdf', data: PDF }, other('p-4'), null, open), call({ type: 'application/pdf', data: PDF }, other('p-4'), null, open)]);
+const codes = both.map((x) => x.status).sort();
+t('two readings at the same moment: one works, one is refused', codes[0] === 200 && codes[1] === 429, codes.join());
+/* ten used for life: the 11th is refused with 402 */
+d.prepare('INSERT OR REPLACE INTO plan_use (sub, total, day, today) VALUES (?, ?, ?, ?)').run('p-5', 10, '2020-01-01', 0);
+r = await call({ type: 'application/pdf', data: PDF }, other('p-5'), null, open);
+j = await r.json();
+t('after 10 free readings the next is refused (402, free used)', r.status === 402 && j.error === 'free used' && j.free_left === 0, r.status + ' ' + JSON.stringify(j));
+g = await getAs(open, other('p-5'));
+t('and the app is told none are left', g.can === true && g.free_left === 0);
+/* the daily count starts again tomorrow */
+d.prepare('INSERT OR REPLACE INTO plan_use (sub, total, day, today) VALUES (?, ?, ?, ?)').run('p-6', 3, '2020-01-01', 1);
+r = await call({ type: 'application/pdf', data: PDF }, other('p-6'), null, open);
+j = await r.json();
+t('a reading on a new day works again, and counts', r.status === 200 && j.free_left === 6 && j.today_left === 0, JSON.stringify(j).slice(0, 120));
+/* the owner is not counted */
+reply = { body: good() };
+for (let i = 0; i < 3; i++) r = await call({ type: 'application/pdf', data: PDF }, jwt({ sub: 'own-2' }), { 'CF-Connecting-IP': '8.8.8.' + i });
+t('the owner can read several in a day with no free-reading count', r.status === 200 && !d.prepare("SELECT 1 FROM plan_use WHERE sub='own-2'").get());
 console.log(R.filter((x) => !x).length + ' failed of ' + R.length);

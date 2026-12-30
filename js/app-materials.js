@@ -357,23 +357,33 @@ var matPlanIs = null,
   matPlanCtl = null;
 var MAT_PLAN_MB = 10;
 /* is reading switched on (the server holds a key)? the button only shows when it is */
-function matPlanCheck() {
-  if (matPlanIs !== null) return;
-  matPlanIs = false;
-  if (window.CD_DEMO) {
-    matPlanIs = true;
-    return;
-  }
-  fetch('/api/plan', { cache: 'no-store' })
+var matPlanInfo = null;
+/* asks the server whether reading is on for this person, and how many free readings they have left (the test copy has no sign-in, so it just says yes) */
+function matPlanLoad() {
+  var go = window.CD_DEMO
+    ? fetch('/api/plan', { cache: 'no-store' })
+    : rcptFetch('/api/plan', { cache: 'no-store' });
+  return go
     .then(function (r) {
       return r.ok ? r.json() : { on: false };
     })
     .then(function (j) {
-      matPlanIs = !!(j && j.on);
-      if (matPlanIs && $('#prOv')) pjDraw();
+      j = j || {};
+      matPlanInfo = j.can === true || j.owner === true || window.CD_DEMO ? j : null;
+      matPlanIs = !!(j.on && (j.can === true || (window.CD_DEMO && j.can !== false)));
+      return j;
+    });
+}
+function matPlanCheck() {
+  if (matPlanIs !== null) return;
+  matPlanIs = false;
+  if (window.CD_DEMO) matPlanIs = true;
+  matPlanLoad()
+    .then(function () {
+      if ($('#prOv')) pjDraw();
     })
     .catch(function () {
-      matPlanIs = false;
+      matPlanIs = !!window.CD_DEMO;
     });
 }
 function matPlanBox() {
@@ -410,7 +420,12 @@ function matPlanPick() {
       toast('That file is empty.');
       return;
     }
-    matPlanAsk(f, ty);
+    /* fresh numbers, so the window shows what is really left */
+    matPlanLoad()
+      .catch(function () {})
+      .then(function () {
+        matPlanAsk(f, ty);
+      });
   });
   inp.click();
 }
@@ -425,8 +440,11 @@ function matPlanAsk(f, ty) {
       ')</span></p>' +
       '<p>To read it, the file is sent over a secure connection to the MySimpleDesk server and on to <b>Anthropic</b>, the company behind the Claude AI. MySimpleDesk does not keep it. Anthropic may hold it for a short time under its own terms.</p>' +
       '<p>You get back a rough list of sizes and materials. <b>It can be wrong</b>, so check every size against your drawing before you rely on it.</p>' +
+      matAllowance().html +
       matSaveBox() +
-      '<div class="add" id="plAct"><button type="button" class="btn" id="plGo">Read my plan</button><button type="button" class="btn ghost" data-plclose="1">Cancel</button></div>' +
+      '<div class="add" id="plAct"><button type="button" class="btn" id="plGo"' +
+      (matAllowance().none ? ' disabled' : '') +
+      '>Read my plan</button><button type="button" class="btn ghost" data-plclose="1">Cancel</button></div>' +
       '<p id="plMsg" class="muted" role="status" style="margin:8px 0 0"></p>',
     false
   );
@@ -437,6 +455,35 @@ function matPlanAsk(f, ty) {
     });
 }
 /* the plan can also be kept in the project's documents, in the person's own storage (ticked unless they untick it) */
+/* the free readings: how many are left for this person (the owner testing has no limit) */
+function matAllowance() {
+  var i = matPlanInfo || {};
+  if (i.owner)
+    return { html: '<p class="muted plallow">Owner testing: no limit on readings.</p>', none: false };
+  if (typeof i.free_left !== 'number') return { html: '', none: false };
+  var total = i.free_total || 10,
+    h =
+      '<p class="plallow"><b>Free readings left: ' +
+      i.free_left +
+      ' of ' +
+      total +
+      '</b> <span class="muted">(one a day)</span></p>';
+  if (i.free_left <= 0)
+    return {
+      html:
+        h +
+        '<p class="plwarn">You have used your ' +
+        total +
+        ' free readings. Paid readings are coming soon.</p>',
+      none: true
+    };
+  if (i.today_left <= 0)
+    return {
+      html: h + '<p class="plwarn">You have used today\u2019s free reading. Come back tomorrow.</p>',
+      none: true
+    };
+  return { html: h, none: false };
+}
 function matCanSave() {
   return !!(window.CD_files && window.CD_files.can && window.CD_files.can());
 }
@@ -504,6 +551,17 @@ async function matPlanRun(f, ty) {
       j = await r.json();
     } catch (x) {}
     if (r.status === 401) return matPlanFail('Please sign in again, then try once more.');
+    if (r.status === 402) {
+      matPlanInfo = Object.assign({}, matPlanInfo || {}, { free_left: 0, today_left: 0 });
+      return matPlanFail(
+        'You have used your ' + ((j && j.free_total) || 10) + ' free readings. Paid readings are coming soon.'
+      );
+    }
+    if (r.status === 403) return matPlanFail('Plan reading is not available on your account yet.');
+    if (r.status === 429 && j && j.error === 'daily') {
+      matPlanInfo = Object.assign({}, matPlanInfo || {}, { today_left: 0 });
+      return matPlanFail('You have used today\u2019s free reading. Come back tomorrow.');
+    }
     if (r.status === 429)
       return matPlanFail('You have read a lot of plans just now. Please try again in a while.');
     if (r.status === 413) return matPlanFail('That file is too large. Try a smaller file.');
@@ -514,6 +572,12 @@ async function matPlanRun(f, ty) {
           (j && j.why ? ' (' + j.why + ')' : '') +
           '. You can still use the job boxes to work out the materials.'
       );
+    if (typeof j.free_left === 'number')
+      matPlanInfo = Object.assign({}, matPlanInfo || {}, {
+        free_left: j.free_left,
+        today_left: j.today_left,
+        free_total: j.free_total
+      });
     matPlanShow(j.plan);
   } catch (x) {
     if (x && x.name === 'AbortError') return;
@@ -536,6 +600,13 @@ function matPlanShow(pl) {
     '<p style="margin:6px 0">' +
     esc(pl.summary || 'Nothing could be read from this file.') +
     '</p>' +
+    (matPlanInfo && typeof matPlanInfo.free_left === 'number'
+      ? '<p class="muted" style="margin:0 0 6px">Free readings left: ' +
+        matPlanInfo.free_left +
+        ' of ' +
+        (matPlanInfo.free_total || 10) +
+        '</p>'
+      : '') +
     (pl.warnings || [])
       .map(function (w) {
         return '<p class="plwarn">&#9888; ' + esc(w) + '</p>';

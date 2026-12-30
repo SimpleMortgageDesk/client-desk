@@ -1818,3 +1818,4 @@ input[type=time],input[type=date]{caret-color:#087B50}
 #plOv .plwarn{margin:6px 0;padding:8px 10px;border-radius:10px;background:#FFF1CC;color:#3d2c00}
 #plOv .plsave{display:flex;align-items:flex-start;gap:10px;margin:10px 0;min-height:32px}
 #plOv .plsave input{width:22px;height:22px;flex:none;margin-top:2px}
+#plOv .plallow{margin:8px 0}

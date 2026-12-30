@@ -56,15 +56,35 @@ const { chromium, devices } = require('playwright');
     p.on('pageerror', (e) => er.push(e.message));
     const posts = [];
     let mode = 'ok';
+    let getBody = { on: true };
+    let postBody = PLAN;
     await p.route('**/api/plan', async (route) => {
       const rq = route.request();
       if (rq.method() === 'GET')
         return route.fulfill({
           status: 200,
           contentType: 'application/json',
-          body: JSON.stringify({ on: true })
+          body: JSON.stringify(getBody)
         });
       posts.push(JSON.parse(rq.postData() || '{}'));
+      if (mode === 'free used')
+        return route.fulfill({
+          status: 402,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: 'free used', free_total: 10 })
+        });
+      if (mode === 'daily')
+        return route.fulfill({
+          status: 429,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: 'daily' })
+        });
+      if (mode === 'closed')
+        return route.fulfill({
+          status: 403,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: 'not available yet' })
+        });
       if (mode === 'busy')
         return route.fulfill({
           status: 429,
@@ -78,7 +98,7 @@ const { chromium, devices } = require('playwright');
           body: JSON.stringify({ error: 'unavailable', why: 'the reading service declined this file' })
         });
       await new Promise((r) => setTimeout(r, 600));
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(PLAN) });
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(postBody) });
     });
     await p.goto('http://localhost:8766/?test=landlord');
     await p.waitForTimeout(2500);
@@ -319,6 +339,91 @@ const { chromium, devices } = require('playwright');
       (await p.evaluate(() => window.__up.length)) === 1
     );
     await p.click('#plOv [data-plclose]');
+    /* the free readings: one a day, ten for life, then it asks to pay (not built yet) */
+    const askAgain = async () => {
+      await p.evaluate(() => {
+        matPlanIs = true;
+        pjDraw();
+      });
+      await choose(pdf);
+      return p.evaluate(() => document.getElementById('plOv').innerText);
+    };
+    getBody = { on: true, can: true, owner: false, free_left: 10, today_left: 1, free_total: 10 };
+    let w = await askAgain();
+    ok(
+      nm + ': a person sees how many free readings they have left, and that it is one a day',
+      /Free readings left: 10 of 10/.test(w) &&
+        /one a day/.test(w) &&
+        (await p.evaluate(() => !document.getElementById('plGo').disabled)),
+      w.slice(0, 200)
+    );
+    await p.click('#plOv [data-plclose]');
+    getBody = { on: true, can: true, owner: false, free_left: 9, today_left: 0, free_total: 10 };
+    w = await askAgain();
+    ok(
+      nm + ': when today\u2019s reading is used, it says come back tomorrow and the button is off',
+      /Free readings left: 9 of 10/.test(w) &&
+        /today.s free reading\. Come back tomorrow/.test(w) &&
+        (await p.evaluate(() => document.getElementById('plGo').disabled)),
+      w.slice(0, 220)
+    );
+    await p.click('#plOv [data-plclose]');
+    getBody = { on: true, can: true, owner: false, free_left: 0, today_left: 0, free_total: 10 };
+    w = await askAgain();
+    ok(
+      nm + ': when all ten are used, it says paid readings are coming soon and the button is off',
+      /used your 10 free readings\. Paid readings are coming soon/.test(w) &&
+        (await p.evaluate(() => document.getElementById('plGo').disabled)),
+      w.slice(0, 220)
+    );
+    await p.click('#plOv [data-plclose]');
+    getBody = { on: true, can: true, owner: true };
+    w = await askAgain();
+    ok(
+      nm + ': the owner testing sees there is no limit',
+      /Owner testing: no limit/.test(w) &&
+        (await p.evaluate(() => !document.getElementById('plGo').disabled)),
+      w.slice(0, 160)
+    );
+    await p.click('#plOv [data-plclose]');
+    /* the server's answers */
+    getBody = { on: true, can: true, owner: false, free_left: 10, today_left: 1, free_total: 10 };
+    for (const [m, re, label] of [
+      ['free used', /used your 10 free readings\. Paid readings are coming soon/, 'ten used (402)'],
+      ['daily', /used today.s free reading\. Come back tomorrow/, 'one a day (429)'],
+      ['closed', /not available on your account yet/, 'not open yet (403)']
+    ]) {
+      mode = m;
+      await askAgain();
+      await p.click('#plGo');
+      await p.waitForTimeout(500);
+      ok(
+        nm + ': the answer ' + label + ' gives a plain message',
+        await p.evaluate((src) => new RegExp(src).test(document.getElementById('plOv').innerText), re.source)
+      );
+      await p.click('#plOv [data-plclose]');
+    }
+    mode = 'ok';
+    postBody = Object.assign({}, PLAN, { free_left: 8, today_left: 0, free_total: 10 });
+    await askAgain();
+    await p.click('#plGo');
+    await p.waitForSelector('#plAdd', { timeout: 5000 });
+    ok(
+      nm + ': after a reading, the results show the free readings left',
+      await p.evaluate(() => /Free readings left: 8 of 10/.test(document.getElementById('plOv').innerText))
+    );
+    await p.click('#plOv [data-plclose]');
+    /* someone who may not use it yet does not see the button */
+    getBody = { on: true, can: false };
+    await p.evaluate(() => {
+      matPlanIs = null;
+      pjDraw();
+    });
+    await p.waitForTimeout(500);
+    ok(
+      nm + ': someone who may not use it yet does not see the button',
+      await p.evaluate(() => !document.getElementById('prPlanBtn'))
+    );
     await p.goto('http://localhost:8766/privacy.html');
     ok(
       nm + ': the privacy page names Anthropic and says what is sent and that we do not keep it',
