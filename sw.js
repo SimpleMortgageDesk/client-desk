@@ -41,7 +41,6 @@ var FILES = [
   'js/app-checklist.js',
   'js/app-budget.js',
   'js/app-projects.js',
-  'js/app-materials.js',
   'js/app-docreq.js',
   'js/app-recent.js',
   'js/app-jobsheet.js',

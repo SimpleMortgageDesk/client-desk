@@ -72,7 +72,6 @@ function pjNew(where) {
     end: '',
     budget: '',
     costs: [],
-    materials: [],
     people: [],
     steps: PJ_STEPS.map(function (t) {
       return { id: uid(), t: t, done: false, due: '' };
@@ -91,7 +90,6 @@ function pjEmpty(p) {
     !p.end &&
     !p.notes &&
     !(p.costs || []).length &&
-    !(p.materials || []).length &&
     !(p.people || []).length &&
     !(p.files || []).length &&
     (p.steps || []).every(function (s, i) {
@@ -197,7 +195,7 @@ function pjSumDraw() {
 function pjIn(sc, i, f, label, type, val, extra) {
   var inp =
     '<input type="' +
-    (type === 'money' || type === 'num' ? 'number" step="any" inputmode="decimal' : type) +
+    (type === 'money' ? 'number" step="any" inputmode="decimal' : type) +
     '" data-pr="' +
     sc +
     '" data-i="' +
@@ -378,7 +376,6 @@ function pjBody(p) {
     (cost ||
       '<p class="muted" style="margin:0 0 8px">Nothing added yet. Add each quote or bill, and tick it as paid when it is.</p>') +
     '<button type="button" class="btn sm" data-pradd="costs">Add a cost</button></fieldset>' +
-    pjMatFs(p) +
     '<fieldset><legend>People doing the work</legend>' +
     (ppl || '<p class="muted" style="margin:0 0 8px">Builder, electrician, architect and so on.</p>') +
     '<button type="button" class="btn sm" data-pradd="people">Add a person</button></fieldset>' +
@@ -526,7 +523,6 @@ function pjSet(t) {
   clearTimeout(prTimer);
   prTimer = setTimeout(pjFlush, 600);
   pjSumDraw();
-  if (sc === 'materials') pjMatTotals();
 }
 document.addEventListener('input', function (e) {
   var t = e.target;
@@ -569,11 +565,9 @@ document.addEventListener('click', function (e) {
     var item =
       sc === 'costs'
         ? { id: uid(), what: '', who: '', amt: '', st: 'quote', date: '', kind: '' }
-        : sc === 'materials'
-          ? { id: uid(), what: '', qty: '', unit: '', price: '', note: '' }
-          : sc === 'people'
-            ? { id: uid(), name: '', job: '', phone: '' }
-            : { id: uid(), t: '', done: false, due: '' };
+        : sc === 'people'
+          ? { id: uid(), name: '', job: '', phone: '' }
+          : { id: uid(), t: '', done: false, due: '' };
     p[sc] = (p[sc] || []).concat([item]);
     pjFlush();
     pjPush();

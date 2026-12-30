@@ -23,7 +23,6 @@ modules: they share one page, so a function or variable defined in one file can 
 | `app-home.js` | The person's own residential property |
 | `app-recent.js` | Mortgage adviser: the last 20 cases worked on |
 | `app-docreq.js` | Mortgage adviser: tick the documents a client must send, email the list, tick them off as they arrive |
-| `app-materials.js` | Projects: a rough materials list with job calculators, guide prices and merchant search links |
 | `app-projects.js` | Projects: renovations and extensions, with costs, people, steps and documents |
 | `app-agreements.js` | Company let agreements |
 | `app-property.js` | The rental property page, its folder and its uploaded documents |

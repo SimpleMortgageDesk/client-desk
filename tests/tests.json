@@ -988,25 +988,5 @@
   "name": "recent",
   "file": "recent.js",
   "kind": "browser"
- },
- {
-  "name": "materials",
-  "file": "materials.js",
-  "kind": "browser"
- },
- {
-  "name": "srv-plan",
-  "file": "plan.mjs",
-  "kind": "server"
- },
- {
-  "name": "planread",
-  "file": "planread.js",
-  "kind": "browser"
- },
- {
-  "name": "matcmp",
-  "file": "matcmp.js",
-  "kind": "browser"
  }
 ]
