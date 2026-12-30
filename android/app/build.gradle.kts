@@ -17,7 +17,7 @@ android {
 
     defaultConfig {
         applicationId = "uk.co.mysimpledesk.app"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 36
         versionCode = (versionProps.getProperty("versionCode") ?: "1").toInt()
         versionName = versionProps.getProperty("versionName") ?: "1.0.0"
