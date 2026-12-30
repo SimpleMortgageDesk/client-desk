@@ -27,6 +27,38 @@ const { chromium, devices } = require('playwright');
         () => !!document.getElementById('asHP') && !!document.querySelector('#asHP ~ .add [data-prnew]')
       )
     );
+    /* the Where list offers only My home and the landlord's own rentals, never another trade's clients */
+    const wh = await p.evaluate(() => {
+      const base = casesAll.filter((c) => trOf(c) === 'landlord')[0];
+      casesAll = casesAll.concat([
+        Object.assign({}, base, {
+          id: 'zz-mort',
+          tr: 'mortgage',
+          propertyAddress: '99 Client Street, Walsall, WS1 1AA'
+        })
+      ]);
+      const o = pjWhereOpts().map((x) => x[1]);
+      const keep = pjWhereOpts('zz-mort').map((x) => x[1]);
+      return {
+        o,
+        keep,
+        rentals: casesAll.filter((c) => trOf(c) === 'landlord' && c.stage !== 'lost').length
+      };
+    });
+    ok(
+      nm + ': a mortgage client\u2019s property address is not offered',
+      !wh.o.some((x) => /99 Client Street/.test(x)),
+      wh.o.join(' | ')
+    );
+    ok(
+      nm + ': the landlord\u2019s own rentals are offered, with My home and Not linked',
+      wh.o.length >= 3 && wh.o[0] === 'Not linked to a place' && /^My home/.test(wh.o[1]),
+      wh.o.join(' | ')
+    );
+    ok(
+      nm + ': a project already linked to another place keeps showing it',
+      wh.keep.some((x) => /99 Client Street/.test(x))
+    );
     /* pressing Add and closing without typing leaves nothing behind */
     await p.evaluate(() => document.querySelector('#asHP ~ .add [data-prnew]').click());
     await p.waitForTimeout(400);

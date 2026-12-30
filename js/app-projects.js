@@ -243,17 +243,27 @@ function pjSel(sc, i, f, label, opts, val) {
     '</select></label>'
   );
 }
-function pjWhereOpts() {
+function pjWhereOpts(cur) {
   var o = [['', 'Not linked to a place']];
-  if (HOME && HOME.addr1) o.push(['__home', 'My home · ' + short(HOME.addr1)]);
+  if (HOME && HOME.addr1) o.push(['__home', 'My home \u00b7 ' + short(HOME.addr1)]);
+  /* only the landlord's own rental properties. casesAll holds the records of every trade (a mortgage adviser's clients too), so they are filtered out */
   if (T.tenancyMode)
     (casesAll || [])
       .filter(function (c) {
-        return c.stage !== 'lost' && fv(c, 'propertyAddress');
+        return trOf(c) === 'landlord' && c.stage !== 'lost' && fv(c, 'propertyAddress');
       })
       .forEach(function (c) {
         o.push([c.id, short(fv(c, 'propertyAddress'))]);
       });
+  /* a project that was already linked to some other place keeps showing it, so nothing changes by itself */
+  if (
+    cur &&
+    !o.some(function (x) {
+      return x[0] === cur;
+    }) &&
+    pjWhere(cur)
+  )
+    o.push([cur, pjWhere(cur)]);
   return o;
 }
 function pjDocsHtml(p) {
@@ -366,7 +376,7 @@ function pjBody(p) {
     '</div>' +
     '<fieldset><legend>About the work</legend><div class="grid">' +
     pjIn('p', 0, 'name', 'Name of the project (for example Kitchen extension)', 'text', p.name) +
-    pjSel('p', 0, 'where', 'Where is it', pjWhereOpts(), p.where) +
+    pjSel('p', 0, 'where', 'Where is it', pjWhereOpts(p.where), p.where) +
     pjSel('p', 0, 'status', 'Progress', PJ_STATUS, p.status) +
     pjIn('p', 0, 'start', 'Starts', 'date', p.start) +
     pjIn('p', 0, 'end', 'Should finish by', 'date', p.end) +
