@@ -1,4 +1,4 @@
-# MySimpleDesk – handoff (build LATEST431)
+# MySimpleDesk – handoff (build LATEST432)
 
 Live: https://mysimpledesk.co.uk · Repo: `SimpleMortgageDesk/client-desk` (old name `simplemortgagedesk/client-desk` still redirects; update the git remote when convenient) · Push to `main` auto-deploys (Cloudflare Pages + Functions + D1).
 
@@ -144,8 +144,9 @@ Pipeline removed for every trade (nav item, board page, drag-between-stages code
 - The admin page has a section "Registration emails: are they reaching you?" (`functions/api/admin/users.js`, `?mailcheck=1` and `?testmail=1`). It shows where the email goes (mostly hidden), whether the key is set, sends a real test email and says the reason in plain words if Resend refuses it. The server keeps the last 20 results in the `notify_log` table (no personal details). Tests: tests/server/mailcheck.mjs, tests/suites/admail.js.
 
 - Safety nets added after the 30 December audit: (1) when someone's deletion request cannot be verified (`event: delete`, answer 202), the owner is emailed once (`tellDeleteRequest` in functions/api/signup.js, logged in notify_log as `delete-request`), because the law gives one month; (2) the Documents required email shows a "message is long" note when the mail link is over `DR_MAX` (1900) characters, because some Windows mail programs cut off longer links; (3) calendar days outside the month fade to 85% (not 65%) so their chips keep a contrast of 4.5 or more (test `calfade`).
+- Search Console (30 December): the home page video's `uploadDate` now has a time and time zone (a date alone is flagged); test `srv-ldjson` keeps every structured-data block valid. The other Search Console notices (page with redirect, alternate page with canonical, duplicate) are normal: `.html` addresses redirect to the clean ones and `www.` serves a copy. An optional Cloudflare redirect rule www to the plain address would remove the last two.
 
-## Projects (Materials, Compare shops and Read a plan were built and then REMOVED at the owner's request in LATEST431: the owner felt it was too much at this stage. They are in git history, LATEST423 to LATEST431, if ever wanted again. Old projects may still hold a harmless `materials` list in their saved data, which nothing shows any more.)
+## Projects (Materials, Compare shops and Read a plan were built and then REMOVED at the owner's request in LATEST432: the owner felt it was too much at this stage. They are in git history, LATEST423 to LATEST432, if ever wanted again. Old projects may still hold a harmless `materials` list in their saved data, which nothing shows any more.)
 - Projects (`js/app-projects.js`): renovations and extensions, kept in the settings collection (`settings/projects`, one array `items`). Each project has costs, people, steps, notes and documents (documents reuse the car/home document code with `__proj:<id>`).
 
 

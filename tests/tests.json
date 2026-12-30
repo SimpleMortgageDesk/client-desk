@@ -993,5 +993,10 @@
   "name": "calfade",
   "file": "calfade.js",
   "kind": "browser"
+ },
+ {
+  "name": "srv-ldjson",
+  "file": "ldjson.mjs",
+  "kind": "server"
  }
 ]
