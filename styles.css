@@ -1819,3 +1819,19 @@ input[type=time],input[type=date]{caret-color:#087B50}
 #plOv .plsave{display:flex;align-items:flex-start;gap:10px;margin:10px 0;min-height:32px}
 #plOv .plsave input{width:22px;height:22px;flex:none;margin-top:2px}
 #plOv .plallow{margin:8px 0}
+#cmpOv .cmpitem{border-top:1px solid var(--line,#D4DBDF);padding:10px 0}
+#cmpOv .cmpwhat{margin:0 0 4px}
+#cmpOv .cmpgrid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+#cmpOv .cmplt{display:block;font-size:13px;margin:2px 0 0;color:var(--muted,#5A6B76)}
+#cmpOv .cmph{margin:14px 0 6px;font-size:17px}
+#cmpOv .cmptot{border:1px solid var(--line,#D4DBDF);border-radius:10px;overflow:hidden}
+#cmpOv .cmprow{display:grid;grid-template-columns:minmax(90px,1fr) auto minmax(0,1.6fr);gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line,#D4DBDF)}
+#cmpOv .cmprow:first-child{border-top:0}
+#cmpOv .cmprow.low{background:#E4F4EA;color:#0B3D1E}
+#cmpOv .cmprow.low .muted{color:#1d5a35}
+#cmpOv .cmprow em{font-style:normal;font-size:12px;font-weight:700;margin-left:4px}
+#cmpOv .cmpmix{margin:10px 0}
+#cmpOv .cmpnote{margin:0 0 8px}
+@media (max-width:520px){#cmpOv .cmprow{grid-template-columns:1fr auto}#cmpOv .cmprow .muted{grid-column:1/3;font-size:13px}}
+#cmpOv .prfind{font-size:13px;margin:4px 0 0}
+#cmpOv .prfind a{display:inline-block;padding:6px 2px}

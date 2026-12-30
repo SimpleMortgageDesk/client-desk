@@ -1003,5 +1003,10 @@
   "name": "planread",
   "file": "planread.js",
   "kind": "browser"
+ },
+ {
+  "name": "matcmp",
+  "file": "matcmp.js",
+  "kind": "browser"
  }
 ]

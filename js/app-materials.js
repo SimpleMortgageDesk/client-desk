@@ -280,7 +280,7 @@ function pjMatFs(p) {
     (list.length ? 'Estimated total: <b>' + esc(money(matTotal(p))) + '</b>' : '') +
     '</span></div>' +
     (list.length
-      ? '<div class="add"><button type="button" class="btn sm" id="prMatCost">Add this estimate to Costs as a quote</button></div>'
+      ? '<div class="add"><button type="button" class="btn sm" id="prMatCmp">Compare four shops and make a PDF</button><button type="button" class="btn ghost sm" id="prMatCost">Add this estimate to Costs as a quote</button></div>'
       : '') +
     '<p class="muted" style="margin:8px 0 0;font-size:13px">These are rough guide figures to help you plan, not quotes. Quantities include a little spare for waste. The prices are typical UK shop prices set in ' +
     MAT_SET +
@@ -348,6 +348,270 @@ document.addEventListener('click', function (e) {
     pjPush();
     pjDraw();
     toast('Added to Costs as a quote.');
+  }
+});
+
+/* ---------- Compare shops: the same list priced at four merchants, with the totals and a PDF ----------
+   Nothing is read from the shops' websites. Every price starts as the guide price; the person looks each item up (the links open the shop's own search)
+   and types what the shop charges. A price they typed is "checked"; one still at the guide price is marked * everywhere, including the PDF. */
+var MAT_KEYS = ['sf', 'wk', 'bq', 'ts'];
+/* the price each at one shop: what the person typed, or else the guide price */
+function matSp(m, k) {
+  var v = m.sp && m.sp[k];
+  if (v === '' || v == null || !(+v >= 0)) return { p: +m.price || 0, own: false };
+  return { p: +v, own: true };
+}
+function matCmpSums(p) {
+  var list = p.materials || [],
+    s = MAT_KEYS.map(function () {
+      return { t: 0, g: 0 };
+    }),
+    mix = 0,
+    typed = 0;
+  list.forEach(function (m) {
+    var best = null;
+    MAT_KEYS.forEach(function (k, j) {
+      var x = matSp(m, k),
+        line = (+m.qty || 0) * x.p;
+      s[j].t += line;
+      if (x.own) typed++;
+      else s[j].g++;
+      if (best === null || line < best) best = line;
+    });
+    mix += best || 0;
+  });
+  s.forEach(function (x) {
+    x.t = r2(x.t);
+  });
+  /* the lowest total, but only when the shops really differ */
+  var low = 0;
+  s.forEach(function (x, j) {
+    if (x.t < s[low].t) low = j;
+  });
+  if (
+    s.every(function (x) {
+      return x.t === s[0].t;
+    })
+  )
+    low = -1;
+  return { s: s, mix: r2(mix), low: low, typed: typed, n: list.length };
+}
+function matCmpTot(p) {
+  var S = matCmpSums(p);
+  return (
+    (S.typed
+      ? ''
+      : '<p class="muted cmpnote">No shop prices typed yet, so all four shops show the same guide prices. Look each item up and type what the shop charges.</p>') +
+    '<div class="cmptot" role="table" aria-label="Total at each shop">' +
+    MAT_FIND.map(function (f, j) {
+      return (
+        '<div class="cmprow' +
+        (S.low === j ? ' low' : '') +
+        '" role="row"><span role="cell">' +
+        esc(f[0]) +
+        (S.low === j ? ' <em>lowest</em>' : '') +
+        '</span><b role="cell">' +
+        esc(money(S.s[j].t)) +
+        '</b><span class="muted" role="cell">' +
+        (S.s[j].g ? S.s[j].g + ' of ' + S.n + ' still guide price*' : 'all ' + S.n + ' prices typed by you') +
+        '</span></div>'
+      );
+    }).join('') +
+    '</div>' +
+    (S.typed
+      ? '<p class="cmpmix">Buying each item where it is cheapest: <b>' + esc(money(S.mix)) + '</b></p>'
+      : '')
+  );
+}
+function matCmpHtml(p) {
+  var list = p.materials || [];
+  return (
+    '<div class="dhd"><h2>Compare four shops</h2><button type="button" class="btn ghost" data-cmpclose="1">Close</button></div>' +
+    '<p class="muted" style="margin:6px 0">MySimpleDesk cannot read the shops\u2019 prices for you. Every price starts as the typical guide price. Open an item at a shop with its link, then type the price you see. Totals and the PDF update as you type. Prices still at the guide are marked with a star (*).</p>' +
+    list
+      .map(function (m, i) {
+        return (
+          '<div class="cmpitem"><div class="cmpwhat"><b>' +
+          esc(m.what || 'Item ' + (i + 1)) +
+          '</b> <span class="muted">' +
+          esc((m.qty || 0) + ' ' + (m.unit || '')) +
+          '</span></div><div class="grid cmpgrid">' +
+          MAT_FIND.map(function (f, j) {
+            var k = MAT_KEYS[j],
+              x = matSp(m, k);
+            return (
+              '<label class="f">' +
+              esc(f[0]) +
+              ', price each<span class="ig"><i>\u00a3</i><input type="number" step="any" min="0" inputmode="decimal" data-cmp="' +
+              i +
+              ':' +
+              k +
+              '" placeholder="' +
+              esc(r2(+m.price || 0)) +
+              '" value="' +
+              (x.own ? esc(x.p) : '') +
+              '"></span><span class="cmplt" data-cmplt="' +
+              i +
+              ':' +
+              k +
+              '">' +
+              esc(money(r2((+m.qty || 0) * x.p))) +
+              (x.own ? '' : '*') +
+              '</span></label>'
+            );
+          }).join('') +
+          '</div>' +
+          matFind(m.what) +
+          '</div>'
+        );
+      })
+      .join('') +
+    '<h3 class="cmph">Total at each shop</h3><div id="cmpTot">' +
+    matCmpTot(p) +
+    '</div><div class="add"><button type="button" class="btn" data-cmppdf="dl">Download PDF</button><button type="button" class="btn ghost" data-cmppdf="share">Share PDF (phone)</button><button type="button" class="btn ghost" data-cmpclose="1">Close</button></div>' +
+    '<p class="muted" style="margin:8px 0 0;font-size:13px">*Guide price (a typical UK price set in ' +
+    MAT_SET +
+    '), not checked at that shop. These are not quotes. Shop prices change often, so check before you order.</p>'
+  );
+}
+function matCmpPdf(p) {
+  var P = new Pdf(),
+    G = [0.35, 0.41, 0.47],
+    A = [0.18, 0.29, 0.25],
+    list = p.materials || [],
+    S = matCmpSums(p),
+    R = [352, 420, 487, 555];
+  P.t(40, P.y, 'Materials price comparison', 18, true, 'l', A);
+  P.y += 24;
+  P.t(40, P.y, (p.name || 'Project') + '  \u00b7  ' + fd(iso(TODAY)), 10, false, 'l', G);
+  P.y += 14;
+  wrapT(
+    'The same materials list priced at four shops. The total at each shop is the quantity times the price each. Quantities include a little spare for waste.',
+    515,
+    9
+  ).forEach(function (l) {
+    P.t(40, P.y, l, 9, false, 'l', G);
+    P.y += 12;
+  });
+  P.y += 8;
+  var head = function (q) {
+    q.rect(40, q.y, 515, 18, [0.93, 0.95, 0.94]);
+    q.t(46, q.y + 5, 'Item', 8.5, true);
+    q.t(262, q.y + 5, 'Qty', 8.5, true, 'r');
+    MAT_FIND.forEach(function (f, j) {
+      q.t(R[j], q.y + 5, f[0], 8.5, true, 'r');
+    });
+    q.y += 22;
+  };
+  head(P);
+  list.forEach(function (m) {
+    var ls = wrapT(m.what || '', 165, 9.5),
+      h = ls.length * 12 + 12;
+    P.need(h + 4, head);
+    ls.forEach(function (l, i) {
+      P.t(46, P.y + i * 12, l, 9.5);
+    });
+    P.t(262, P.y, String(+m.qty || 0), 9.5, false, 'r');
+    if (m.unit) P.t(262, P.y + 11, m.unit.slice(0, 18), 7.5, false, 'r', G);
+    MAT_KEYS.forEach(function (k, j) {
+      var x = matSp(m, k);
+      P.t(R[j], P.y, gbp((+m.qty || 0) * x.p) + (x.own ? '' : '*'), 9.5, false, 'r');
+      P.t(R[j], P.y + 11, '@ ' + gbp(x.p), 7.5, false, 'r', G);
+    });
+    P.y += h;
+    P.line(40, P.y - 3, 555);
+  });
+  P.need(80, head);
+  P.y += 6;
+  P.t(46, P.y, 'Total', 10.5, true);
+  MAT_FIND.forEach(function (f, j) {
+    P.t(R[j], P.y, gbp(S.s[j].t), 10.5, true, 'r', S.low === j ? [0.1, 0.5, 0.25] : undefined);
+  });
+  P.y += 15;
+  P.t(46, P.y, 'Guide prices (*)', 8, false, 'l', G);
+  MAT_FIND.forEach(function (f, j) {
+    P.t(R[j], P.y, S.s[j].g + ' of ' + S.n, 8, false, 'r', G);
+  });
+  P.y += 14;
+  if (S.low > -1) {
+    P.t(46, P.y, 'Lowest total: ' + MAT_FIND[S.low][0], 9.5, true, 'l', [0.1, 0.5, 0.25]);
+    P.y += 14;
+  }
+  if (S.typed) {
+    P.t(46, P.y, 'Buying each item where it is cheapest: ' + gbp(S.mix), 9.5, true);
+    P.y += 14;
+  }
+  P.y += 6;
+  wrapT(
+    '* Guide price: a typical UK price set in ' +
+      MAT_SET +
+      ', not checked at that shop. A price without a star was typed in from the shop\u2019s own price. These are rough figures to help you plan, not quotes. Shop prices change often, so check each shop before you order, and check sizes and quantities with the person doing the work.',
+    515,
+    8.5
+  ).forEach(function (l) {
+    P.need(12);
+    P.t(40, P.y, l, 8.5, false, 'l', G);
+    P.y += 11;
+  });
+  return P.bytes('Materials price comparison \u00b7 ' + (p.name || 'Project'));
+}
+function matCmpFile(p) {
+  return (
+    'Materials-' +
+    String(p.name || 'project')
+      .replace(/[^A-Za-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 40) +
+    '.pdf'
+  );
+}
+document.addEventListener('input', function (e) {
+  var t = e.target,
+    a = t && t.getAttribute && t.getAttribute('data-cmp');
+  if (!a || !t.closest('#cmpOv')) return;
+  var p = pjSubj(prId);
+  if (!p) return;
+  var i = +a.split(':')[0],
+    k = a.split(':')[1],
+    m = (p.materials || [])[i];
+  if (!m) return;
+  m.sp = Object.assign({}, m.sp);
+  if (t.value === '' || !(+t.value >= 0)) delete m.sp[k];
+  else m.sp[k] = +t.value;
+  p.at = Date.now();
+  clearTimeout(prTimer);
+  prTimer = setTimeout(pjFlush, 600);
+  var x = matSp(m, k),
+    c = document.querySelector('#cmpOv [data-cmplt="' + a + '"]');
+  if (c) c.textContent = money(r2((+m.qty || 0) * x.p)) + (x.own ? '' : '*');
+  var tt = $('#cmpTot');
+  if (tt) tt.innerHTML = matCmpTot(p);
+});
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var b;
+  if (t.closest('#prMatCmp') && t.closest('#prOv')) {
+    var p0 = pjSubj(prId);
+    if (!p0 || !(p0.materials || []).length) return toast('Add some materials first.');
+    pjFlush();
+    overlay('cmpOv', matCmpHtml(p0), true);
+    return;
+  }
+  if (!t.closest('#cmpOv')) return;
+  if (t.closest('[data-cmpclose]')) {
+    pjFlush();
+    closeOv('cmpOv');
+    return;
+  }
+  if ((b = t.closest('[data-cmppdf]'))) {
+    var p = pjSubj(prId);
+    if (!p) return;
+    try {
+      fileOut(matCmpPdf(p), matCmpFile(p), b.getAttribute('data-cmppdf'));
+    } catch (x) {
+      toast('The PDF could not be made. Please try again.');
+    }
   }
 });
 
