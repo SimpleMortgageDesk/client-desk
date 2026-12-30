@@ -38,6 +38,7 @@ const FILES = [
   'privacy.html',
   'about.html',
   'support.html',
+  'delete-account.html',
   'security.html',
   'terms.html',
   'download.html',
