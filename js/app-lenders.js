@@ -135,6 +135,87 @@ var PROVIDERS = [
   ['Wesleyan', 'www.wesleyan.co.uk/'],
   ['Zurich', 'adviser.zurich.co.uk/']
 ];
+/* the address of each lender's own public criteria page (NatWest confirmed by the owner, the rest found on each lender's own website). Addresses change, so each adviser can paste their own for any lender: it is kept in their own records and wins over this list. */
+var LEN_CRIT = {
+  'Accord Mortgages': 'https://online.accordmortgages.com/criteria/index.html',
+  'Afin Bank': 'https://afinbank.com/for-intermediaries/',
+  Aldermore: 'https://www.aldermore.co.uk/intermediaries/mortgages/residential-owner-occupied/',
+  'Atom Bank': 'https://www.atombank.co.uk/intermediaries/residential/lending-criteria/',
+  Aviva: 'https://connect.avivab2b.co.uk/adviser/resources/document-library/equity-release/',
+  'Bank of Ireland UK':
+    'https://www.bankofirelanduk.com/mortgages/buy-to-let/rates-criteria-general-information/',
+  Barclays: 'https://intermediaries.uk.barclays/home/lending-criteria/residential/',
+  'Bath Building Society':
+    'https://www.bathbuildingsociety.co.uk/intermediaries/browse-general-information/residential-lending-criteria/',
+  'Beverley Building Society': 'https://beverleybs.co.uk/lending-criteria/',
+  'Buckinghamshire Building Society': 'https://www.bucksbs.co.uk/intermediaries/document-library/',
+  'Canada Life': 'https://www.canadalife.co.uk/home-finance/can-i-apply/',
+  'Chorley Building Society': 'https://www.chorleybs.co.uk/intermediary/lending-criteria',
+  Clydesdale: 'https://www.clydesdaleforintermediaries.co.uk/lending-criteria/residential/income-multiples/',
+  'Coventry Building Society':
+    'https://www.coventryforintermediaries.co.uk/criteria/residential-criteria.html',
+  'Darlington Building Society': 'https://www.darlington.co.uk/darlington-intermediaries/criteria-search/',
+  'Dudley Building Society': 'https://www.dudleybuildingsociety.co.uk/intermediaries/criteria/',
+  'Ecology Building Society': 'https://www.ecology.co.uk/mortgages/intermediary-hub/',
+  'Family Building Society': 'https://intermediaries.familybuildingsociety.co.uk/criteria/owner-occupier/a-z',
+  'Fleet Mortgages': 'https://www.fleetmortgages.co.uk/criteria/',
+  Foundation: 'https://www.foundationlending.co.uk/intermediaries/residential/',
+  'Furness Building Society': 'https://www.furnessbs.co.uk/intermediaries/lending-criteria',
+  'Gatehouse Bank': 'https://gatehousebank.com/intermediaries/criteria',
+  Halifax: 'https://www.halifax-intermediaries.co.uk/criteria.html',
+  'Hampshire Trust Bank': 'https://www.htb.co.uk/intermediaries/specialist-mortgages/',
+  'Harpenden Building Society': 'https://www.harpendenbs.co.uk/intermediaries/residential-criteria/',
+  'HSBC UK': 'https://intermediaries.hsbc.co.uk/criteria/?tab=residential',
+  Interbay: 'https://www.interbay.co.uk/mortgage-lending-criteria',
+  Just: 'https://www.justadviser.com/globalassets/just-adviser/documents/lending-criteria-guide-jm00341.pdf',
+  Kensington: 'https://www.kensingtonmortgages.co.uk/intermediaries/residential/lending-criteria',
+  Landbay: 'https://landbay.co.uk/intermediaries/lending-criteria/',
+  'Leeds Building Society':
+    'https://www.leedsbuildingsociety.co.uk/_resources/pdfs/intermediaries-pdfs/mortgage-lending-criteria-and-guidance.pdf',
+  'Leek Building Society': 'https://www.leekbs.co.uk/intermediaries/residential-lending-criteria-a-z/',
+  'Legal & General Home Finance':
+    'https://www.legalandgeneral.com/adviser/over-50s-mortgages/lending-criteria/',
+  LendInvest: 'https://www.lendinvest.com/intermediaries/documents/',
+  'Loughborough Building Society': 'https://www.theloughborough.co.uk/intermediaries/forms-and-guides',
+  'LV=': 'https://www.lv.com/adviser/flexible-lifetime-mortgage/overview/lending-limits',
+  'Mansfield Building Society': 'https://www.mansfieldbs.co.uk/credit-repair-mortgages/',
+  'Market Harborough Building Society': 'https://mhbs.co.uk/intermediaries/criteria-hub/',
+  'Marsden Building Society': 'https://themarsden.co.uk/intermediaries/criteria/residential',
+  'Metro Bank': 'https://www.metrobankonline.co.uk/intermediaries/lending-criteria/',
+  Nationwide: 'https://www.nationwide-intermediary.co.uk/lending-criteria/essential-criteria',
+  NatWest: 'www.intermediary.natwest.com/lending-criteria.html',
+  'Newbury Building Society': 'https://product.newbury.co.uk/PRODUCTGUIDE.pdf',
+  'Nottingham Building Society': 'https://www.thenottingham.com/intermediaries/lending-criteria/residential',
+  Paragon: 'https://www.paragonbank.co.uk/intermediary/portal/buy-to-let/criteria',
+  'Penrith Building Society': 'https://intermediaries.penrithbs.co.uk/mortgage/criteria-a-z-guide/',
+  'Pepper Money': 'https://www.pepper.money/broker/criteria-guides/mortgage-criteria/',
+  'Perenna Bank': 'https://intermediary.perenna.com/lending-criteria',
+  'Precise Mortgages': 'https://www.precisemortgages.co.uk/intermediaries/criteria',
+  'Principality Building Society':
+    'https://www.principality.co.uk/intermediaries/our-mortgage-lending-criteria/our-full-lending-criteria',
+  'Pure Retirement': 'https://pureretirement.co.uk/professionals/lifetime-mortgages',
+  Rely: 'https://www.relymortgages.co.uk/intermediaries/products/criteria',
+  'Saffron Building Society': 'https://www.saffronforintermediaries.co.uk/lending-criteria',
+  Santander: 'https://www.santanderforintermediaries.co.uk/residential-lending-criteria',
+  'Scottish Building Society':
+    'https://www.scottishbs.co.uk/intermediary-hub/lending-policy/standard-criteria-for-mortgages/',
+  'Scottish Widows': 'https://adviser.scottishwidows.co.uk/products/mortgages/criteria.html',
+  'Suffolk Building Society': 'https://www.suffolkforintermediaries.co.uk/lending-criteria/',
+  'Teachers Building Society':
+    'https://www.teachersbuildingsociety.co.uk/intermediaries/standard-mortgages/lending-criteria',
+  'The Cambridge Building Society': 'https://www.cambridgeforintermediaries.co.uk/criteria',
+  'The Co-operative Bank': 'https://www.intermediary.co-operativebank.co.uk/lending-criteria/',
+  'The Mortgage Lender':
+    'https://www.themortgagelender.com/residential-mortgages/residential-products-and-criteria/',
+  'The Mortgage Works': 'https://www.themortgageworks.co.uk/intermediaries/lending-criteria/general',
+  'Tipton & Coseley Building Society':
+    'https://www.thetipton.co.uk/intermediaries/criteria-and-information/lending-criteria/residential-lending-criteria/',
+  Together: 'https://togethermoney.com/intermediaries/lending-criteria/personal-finance-lending-criteria',
+  'United Trust Bank': 'https://www.utbank.co.uk/intermediaries/mortgages/',
+  'Vernon Building Society': 'https://www.thevernon.co.uk/intermediaries/lending-criteria/',
+  'Virgin Money': 'https://intermediaries.virginmoney.com/lending-criteria/residential/income/',
+  'Zephyr Homeloans': 'https://zephyrhomeloans.co.uk/criteria/'
+};
 var lenTab = 'len',
   LEN_TABS = [
     ['len', 'Lenders'],
@@ -192,6 +273,32 @@ function lenHue(n) {
   for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 9973;
   return hues[h % hues.length];
 }
+/* the address to open for a lender's criteria: the adviser's own, else a built-in one */
+function lenCritUrl(nm, lg) {
+  var own = lg && lg.cu ? lenUrl(lg.cu) : '';
+  return own || (LEN_CRIT[nm] ? lenUrl(LEN_CRIT[nm]) : '');
+}
+/* the link above the box, and a gentle nudge when the criteria were checked a long time ago */
+function lenCritTop(nm, lg) {
+  var u = lenCritUrl(nm, lg);
+  return u
+    ? '<a class="lencl" href="' +
+        esc(u) +
+        '" target="_blank" rel="noopener noreferrer" aria-label="Open the criteria page for ' +
+        esc(nm) +
+        ' in a new tab">Open criteria page</a>'
+    : '<span class="muted lenno">No criteria address yet</span>';
+}
+function lenCritAge(lg) {
+  var ck = lg && /^\d{4}-\d{2}-\d{2}$/.test(lg.ck || '') ? lg.ck : '';
+  if (!ck) return '';
+  var d = -diff(ck);
+  return d > 60
+    ? '<span class="lenstale">Checked ' + d + ' days ago. Worth checking again.</span>'
+    : '<span class="muted">Checked ' +
+        (d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago') +
+        '.</span>';
+}
 function lenShell() {
   lenTab = 'len';
   lenEdit = false;
@@ -219,7 +326,11 @@ function lenBodyHTML() {
   return (
     '<p class="muted">Tap a ' +
     w +
-    "'s name to open its broker site in a new tab. You can keep your BDM's name, phone and email, and your own user name and password, for each one here.</p>" +
+    "'s name to open its broker site in a new tab. You can keep your BDM's name, phone and email, and your own user name and password, for each one here." +
+    (lenTab === 'prot'
+      ? ''
+      : ' Criteria change often, so keep the address of each lender\u2019s own criteria page, and the date you last checked it.') +
+    '</p>' +
     '<label class="f">Find a ' +
     w +
     '<input id="lenQ" type="search" autocomplete="off" placeholder="Type part of a name" aria-label="Find a ' +
@@ -227,13 +338,17 @@ function lenBodyHTML() {
     '"></label>' +
     '<div class="lentools"><button type="button" class="btn ghost sm" id="lenEditBtn"></button> <button type="button" class="btn ghost sm" id="lenSaveCopy">Save a copy</button> <label class="btn ghost sm lenload">Load a copy<input type="file" id="lenLoad" accept=".json,application/json" hidden></label> <span id="lenCopyMsg" class="muted" role="status"></span></div>' +
     '<div id="lenForm"></div><div id="lenList"></div>' +
-    '<p class="muted lennote">Your user names and passwords are saved with the rest of your records, in your own cloud storage, and nowhere else. Do not use this on a shared computer.</p>'
+    '<p class="muted lennote">Your user names and passwords are saved with the rest of your records, in your own cloud storage, and nowhere else. Do not use this on a shared computer.' +
+    (lenTab === 'prot'
+      ? ''
+      : ' MySimpleDesk does not hold or check any lender\u2019s criteria. Always check the lender\u2019s own page before you place a case.') +
+    '</p>'
   );
 }
 /* a box for one of the details kept against a lender */
-function lenBox(nm, f, type, val, what, max) {
+function lenBox(nm, f, type, val, what, max, ph) {
   return (
-    '<td><input class="leni" type="' +
+    '<input class="leni" type="' +
     type +
     '" data-lenlogin="' +
     nm +
@@ -243,11 +358,13 @@ function lenBox(nm, f, type, val, what, max) {
     esc(val || '') +
     '" maxlength="' +
     (max || 120) +
-    '" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="' +
+    '"' +
+    (ph ? ' placeholder="' + ph + '"' : '') +
+    ' autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="' +
     what +
     ' for ' +
     nm +
-    '"></td>'
+    '">'
   );
 }
 function lenRows() {
@@ -278,9 +395,12 @@ function lenUpdate() {
     out = '';
   if (rows.length) {
     out =
-      '<div class="lentblw"><table class="lentbl"><thead><tr><th>' +
+      '<div class="lentblw"><table class="lentbl' +
+      (lenTab === 'prot' ? '' : ' lencrit') +
+      '"><thead><tr><th>' +
       (lenTab === 'prot' ? 'Provider' : 'Lender') +
-      '</th><th>BDM name</th><th>BDM phone no</th><th>BDM email</th><th>User name</th><th>Password</th><th>Agency no and notes</th>' +
+      '</th><th>BDM details</th><th>User name</th><th>Password</th><th>Agency no and notes</th>' +
+      (lenTab === 'prot' ? '' : '<th class="lencrh">Criteria page</th>') +
       (lenEdit ? '<th><span class="sr">Remove</span></th>' : '') +
       '</tr></thead><tbody>';
     rows.forEach(function (l) {
@@ -301,9 +421,11 @@ function lenUpdate() {
           : '<span class="lenb" style="--h:' + lenHue(l.n) + '">' + nm + '</span>') +
         (l.own ? ' <small class="muted">(yours)</small>' : '') +
         '</td>' +
-        lenBox(nm, 'bn', 'text', lg.bn, 'BDM name') +
-        lenBox(nm, 'bp', 'tel', lg.bp, 'BDM phone no') +
-        lenBox(nm, 'be', 'email', lg.be, 'BDM email') +
+        '<td class="lenbdm">' +
+        lenBox(nm, 'bn', 'text', lg.bn, 'BDM name', 0, 'Name') +
+        lenBox(nm, 'bp', 'tel', lg.bp, 'BDM phone no', 0, 'Phone no') +
+        lenBox(nm, 'be', 'email', lg.be, 'BDM email', 0, 'Email') +
+        '</td>' +
         '<td><input class="leni" type="text" data-lenlogin="' +
         nm +
         '" data-f="u" value="' +
@@ -320,7 +442,30 @@ function lenUpdate() {
         '"><button type="button" class="lenshow" data-lenshow aria-label="Show password for ' +
         nm +
         '">Show</button></td>' +
+        '<td>' +
         lenBox(nm, 'nt', 'text', lg.nt, 'Agency no and notes', 400) +
+        '</td>' +
+        (lenTab === 'prot'
+          ? ''
+          : '<td class="lencr"><div class="lentop">' +
+            lenCritTop(l.n, lg) +
+            '</div><input class="leni" type="url" inputmode="url" data-lenlogin="' +
+            nm +
+            '" data-f="cu" value="' +
+            esc(lg.cu || '') +
+            '" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' +
+            (LEN_CRIT[l.n] ? 'Built-in address used' : 'Paste address here') +
+            '" aria-label="Criteria page address for ' +
+            nm +
+            '"><label class="lenck"><span>Last checked</span><input class="leni" type="date" data-lenlogin="' +
+            nm +
+            '" data-f="ck" value="' +
+            esc(lg.ck || '') +
+            '" aria-label="Date the criteria for ' +
+            nm +
+            ' were last checked"></label><div class="lenage">' +
+            lenCritAge(lg) +
+            '</div></td>') +
         (lenEdit
           ? '<td><button type="button" class="lendel" data-lendel="' +
             nm +
@@ -399,14 +544,39 @@ document.addEventListener('change', function (e) {
   var t = e.target;
   if (!t || !t.getAttribute || !t.hasAttribute('data-lenlogin')) return;
   var nm = t.getAttribute('data-lenlogin'),
-    f = /^(u|p|bn|bp|be|nt)$/.test(t.getAttribute('data-f')) ? t.getAttribute('data-f') : 'u',
+    f = /^(u|p|bn|bp|be|nt|cu|ck)$/.test(t.getAttribute('data-f')) ? t.getAttribute('data-f') : 'u',
     all = lenMine(),
     m = lenSet(all),
-    lg = Object.assign({}, m.login[nm] || {});
-  lg[f] = t.value;
-  if (!lg.u && !lg.p && !lg.bn && !lg.bp && !lg.be && !lg.nt) delete m.login[nm];
+    lg = Object.assign({}, m.login[nm] || {}),
+    v = t.value;
+  /* the criteria address must be a web address (it is kept in the safe https form), and the date a real date */
+  if (f === 'cu' && v.trim()) {
+    var cu = lenUrl(v);
+    if (!cu) {
+      t.value = lg.cu || '';
+      toast('That does not look like a web address. Paste the address of the criteria page.');
+      return;
+    }
+    v = cu;
+    t.value = cu;
+  }
+  if (f === 'ck' && v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+    t.value = lg.ck || '';
+    toast('That is not a date.');
+    return;
+  }
+  lg[f] = v;
+  if (!lg.u && !lg.p && !lg.bn && !lg.bp && !lg.be && !lg.nt && !lg.cu && !lg.ck) delete m.login[nm];
   else m.login[nm] = lg;
   lenSave(all);
+  if (f === 'cu' || f === 'ck') {
+    /* only the link and the note are redrawn, so the cursor stays where it is */
+    var cell = t.closest('td'),
+      top = cell && cell.querySelector('.lentop'),
+      age = cell && cell.querySelector('.lenage');
+    if (top) top.innerHTML = lenCritTop(nm, lg);
+    if (age) age.innerHTML = lenCritAge(lg);
+  }
   toast('Saved');
 });
 document.addEventListener('click', function (e) {
@@ -490,9 +660,13 @@ function lenClean(part) {
         ['bn', 120],
         ['bp', 120],
         ['be', 120],
-        ['nt', 400]
+        ['nt', 400],
+        ['cu', 300],
+        ['ck', 10]
       ].forEach(function (f) {
         var v = lenTrim(d[f[0]], f[1]);
+        if (f[0] === 'cu' && v) v = lenUrl(v);
+        if (f[0] === 'ck' && !/^\d{4}-\d{2}-\d{2}$/.test(v)) v = '';
         if (v) {
           o[f[0]] = v;
           any = true;

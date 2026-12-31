@@ -4,7 +4,7 @@ const S=process.cwd()+'/';
 for(const [tag,o] of [['desk',{viewport:{width:1300,height:1000}}],['phone',devices['iPhone 13']]]){
  const p=await (await b.newContext({serviceWorkers:'block',...o})).newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
  await p.goto('http://localhost:8766/?test=mortgage');await p.waitForTimeout(2300);
- const D=await p.evaluate(()=>{const dd=n=>String(n).padStart(2,'0');const f=(y,days)=>{const x=new Date(TODAY);x.setDate(x.getDate()+days);return (TODAY.getFullYear()-y)+'-'+dd(x.getMonth()+1)+'-'+dd(x.getDate())};return {today40:f(40,0),tomorrow40:f(40,1),yesterday40:f(40,-1),future:(TODAY.getFullYear()+1)+'-01-01'}});
+ const D=await p.evaluate(()=>{const dd=n=>String(n).padStart(2,'0');const f=(y,days)=>{const x=new Date(TODAY);x.setDate(x.getDate()+days);return (x.getFullYear()-y)+'-'+dd(x.getMonth()+1)+'-'+dd(x.getDate())};return {today40:f(40,0),tomorrow40:f(40,1),yesterday40:f(40,-1),future:(TODAY.getFullYear()+1)+'-01-01'}});
  await p.evaluate(async(D)=>{await patch(cases[0].id,{applicants:[{name:'Age Test',dob:D.today40},{name:'Second Person',dob:D.tomorrow40}]});view='cases';render();openDrawer(cases[0].id)},D);await p.waitForTimeout(900);
  await p.evaluate(()=>{const b=document.querySelector('#peopleFs>legend .colbtn');if(b&&/Show/.test(b.textContent))b.click()});await p.waitForTimeout(250);
  const ages=()=>p.$$eval('#apps .app .dobage',e=>e.map(x=>x.textContent));

@@ -998,5 +998,10 @@
   "name": "srv-ldjson",
   "file": "ldjson.mjs",
   "kind": "server"
+ },
+ {
+  "name": "lencrit",
+  "file": "lencrit.js",
+  "kind": "browser"
  }
 ]

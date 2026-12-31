@@ -1,4 +1,4 @@
-# MySimpleDesk – handoff (build LATEST433)
+# MySimpleDesk – handoff (build LATEST434)
 
 Live: https://mysimpledesk.co.uk · Repo: `SimpleMortgageDesk/client-desk` (old name `simplemortgagedesk/client-desk` still redirects; update the git remote when convenient) · Push to `main` auto-deploys (Cloudflare Pages + Functions + D1).
 
@@ -148,7 +148,9 @@ Pipeline removed for every trade (nav item, board page, drag-between-stages code
 
 - Focus pages (30 December): marketing focus is mortgage advisers first, then home owners and landlords. The words for each trade page are in `tools/trade-content.mjs`; `node tools/make-trade-pages.mjs` rebuilds `for/*.html` and `sitemap.xml` from it and from `home.html` (the home page's hero text and the two summary cards for these trades live in `home.html`). The generator now lists `/delete-account` in the sitemap. Claims on these pages must stay checkable: no "secure" claims, "does not give advice and is not a regulated firm" for advisers, records stay in the person's own OneDrive or Google Drive.
 
-## Projects (Materials, Compare shops and Read a plan were built and then REMOVED at the owner's request in LATEST433: the owner felt it was too much at this stage. They are in git history, LATEST423 to LATEST433, if ever wanted again. Old projects may still hold a harmless `materials` list in their saved data, which nothing shows any more.)
+- Lenders tab, Criteria page column (30 December): each lender has a link to the lender's own criteria page, an address box and a "last checked" date, kept per adviser in `BIZ.lenders.login[name]` as `cu` and `ck` (Lenders tab only, not Protection Providers). `LEN_CRIT` in `js/app-lenders.js` holds built-in addresses: NatWest was confirmed by the owner; the other 67 (31 December) were found by web search on each lender's own website and have NOT been opened or checked by a person, so some may be out of date. Lenders with no clear public criteria page (or only PDFs with changing names) were left blank on purpose. An adviser's own pasted address wins. Addresses must be web addresses (kept in https form), dates real dates; a saved copy and a loaded copy are cleaned by `lenClean`. MySimpleDesk deliberately does NOT hold or copy any lender's criteria (they change often, and a wrong rule is a risk on advice); the page says to check the lender's own page. More addresses: add only a lender's own public page, never a third-party site. Never put the owner's private lender spreadsheet or any logins in the code. Test: `lencrit`.
+
+## Projects (Materials, Compare shops and Read a plan were built and then REMOVED at the owner's request in LATEST434: the owner felt it was too much at this stage. They are in git history, LATEST423 to LATEST434, if ever wanted again. Old projects may still hold a harmless `materials` list in their saved data, which nothing shows any more.)
 - Projects (`js/app-projects.js`): renovations and extensions, kept in the settings collection (`settings/projects`, one array `items`). Each project has costs, people, steps, notes and documents (documents reuse the car/home document code with `__proj:<id>`).
 
 

@@ -121,9 +121,9 @@ const { chromium, devices } = require('playwright');
       JSON.stringify(bd)
     );
     ok(
-      mode + ': the page has BDM name, BDM phone no and BDM email columns',
+      mode + ': the page has one BDM details column (name, phone and email together)',
       await p.evaluate(() =>
-        ['BDM name', 'BDM phone no', 'BDM email', 'User name', 'Password'].every((h) =>
+        ['BDM details', 'User name', 'Password'].every((h) =>
           [...document.querySelectorAll('.lentbl th')].some((x) => x.textContent === h)
         )
       )
@@ -209,7 +209,7 @@ const { chromium, devices } = require('playwright');
         pr.n.includes('Vitality') &&
         !pr.n.includes('Barclays') &&
         pr.h[0] === 'Provider' &&
-        pr.h.includes('BDM email') &&
+        pr.h.includes('BDM details') &&
         pr.h.includes('Password'),
       JSON.stringify(pr)
     );
