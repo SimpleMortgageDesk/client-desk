@@ -290,7 +290,8 @@ const urls = [
   '/support',
   '/security',
   '/terms',
-  '/privacy'
+  '/privacy',
+  '/delete-account'
 ];
 writeFileSync(
   'sitemap.xml',

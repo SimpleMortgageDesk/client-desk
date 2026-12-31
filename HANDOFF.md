@@ -1,4 +1,4 @@
-# MySimpleDesk – handoff (build LATEST432)
+# MySimpleDesk – handoff (build LATEST433)
 
 Live: https://mysimpledesk.co.uk · Repo: `SimpleMortgageDesk/client-desk` (old name `simplemortgagedesk/client-desk` still redirects; update the git remote when convenient) · Push to `main` auto-deploys (Cloudflare Pages + Functions + D1).
 
@@ -146,7 +146,9 @@ Pipeline removed for every trade (nav item, board page, drag-between-stages code
 - Safety nets added after the 30 December audit: (1) when someone's deletion request cannot be verified (`event: delete`, answer 202), the owner is emailed once (`tellDeleteRequest` in functions/api/signup.js, logged in notify_log as `delete-request`), because the law gives one month; (2) the Documents required email shows a "message is long" note when the mail link is over `DR_MAX` (1900) characters, because some Windows mail programs cut off longer links; (3) calendar days outside the month fade to 85% (not 65%) so their chips keep a contrast of 4.5 or more (test `calfade`).
 - Search Console (30 December): the home page video's `uploadDate` now has a time and time zone (a date alone is flagged); test `srv-ldjson` keeps every structured-data block valid. The other Search Console notices (page with redirect, alternate page with canonical, duplicate) are normal: `.html` addresses redirect to the clean ones and `www.` serves a copy. An optional Cloudflare redirect rule www to the plain address would remove the last two.
 
-## Projects (Materials, Compare shops and Read a plan were built and then REMOVED at the owner's request in LATEST432: the owner felt it was too much at this stage. They are in git history, LATEST423 to LATEST432, if ever wanted again. Old projects may still hold a harmless `materials` list in their saved data, which nothing shows any more.)
+- Focus pages (30 December): marketing focus is mortgage advisers first, then home owners and landlords. The words for each trade page are in `tools/trade-content.mjs`; `node tools/make-trade-pages.mjs` rebuilds `for/*.html` and `sitemap.xml` from it and from `home.html` (the home page's hero text and the two summary cards for these trades live in `home.html`). The generator now lists `/delete-account` in the sitemap. Claims on these pages must stay checkable: no "secure" claims, "does not give advice and is not a regulated firm" for advisers, records stay in the person's own OneDrive or Google Drive.
+
+## Projects (Materials, Compare shops and Read a plan were built and then REMOVED at the owner's request in LATEST433: the owner felt it was too much at this stage. They are in git history, LATEST423 to LATEST433, if ever wanted again. Old projects may still hold a harmless `materials` list in their saved data, which nothing shows any more.)
 - Projects (`js/app-projects.js`): renovations and extensions, kept in the settings collection (`settings/projects`, one array `items`). Each project has costs, people, steps, notes and documents (documents reuse the car/home document code with `__proj:<id>`).
 
 

@@ -7,7 +7,7 @@ export const TRADES = [
     name: 'home owners and landlords',
     title: 'Home owner and landlord diary and task app',
     h1: 'Never miss a mortgage deal end, an insurance renewal or a <em>boiler service</em>.',
-    lead: 'A simple diary and file organiser for home owners, with a landlord toolkit too. Your mortgage deal end date, insurance, bills, boiler service, cars and receipts sit in one place, and you are reminded before anything runs out. Free for ever for your own home.',
+    lead: 'A simple diary and file organiser for home owners, with a landlord toolkit too. Your mortgage deal end date, insurance, bills, boiler service, cars and receipts sit in one place, and you are reminded before anything runs out. Planning building work? Keep the quotes, builders and paperwork together. Free for ever for your own home.',
     desc: 'A simple app for home owners and landlords: your mortgage deal end, home insurance, energy and boiler dates, your cars, a budget planner with savings goals, and receipts. Landlords can add tenants, rent, gas safety, EICR and EPC dates and tenancy agreements. Saved in your own OneDrive or Google Drive. Free forever for home owners; first year free for landlords.',
     day: {
       title: 'A Tuesday as a home owner',
@@ -18,7 +18,10 @@ export const TRADES = [
           'A reminder says your mortgage deal ends in 4 months, so you can look at your options early.'
         ],
         ['12:40', 'You photograph a boiler service receipt. It is saved with your home records.'],
-        ['16:00', 'The budget planner shows what is left this month and how close you are to a savings goal.']
+        [
+          '14:20',
+          'A builder sends a quote for your extension. You add it to the project and see what is left in your budget.'
+        ]
       ]
     },
     cards: [
@@ -35,6 +38,14 @@ export const TRADES = [
         [
           'MOT, insurance, road tax and service dates',
           'A quick DVLA check fills in the make, tax and MOT dates'
+        ]
+      ],
+      [
+        'Building work and projects',
+        [
+          'Keep the quotes, bills, builders and paperwork for an extension or renovation together',
+          'See what you have agreed and paid against your budget',
+          'Plan the steps, with a date and a tick when each is done'
         ]
       ],
       [
@@ -82,6 +93,10 @@ export const TRADES = [
         'No. The agreements are templates for England that follow current government guidance. Always have important documents checked by a solicitor.'
       ],
       [
+        'Can I keep track of building work?',
+        'Yes. Add a project for an extension, loft conversion or other work on your home or on a rental property. Keep the quotes and bills, who is doing the work, the steps and the paperwork together, and see what you have agreed and paid against your budget.'
+      ],
+      [
         'Can I keep more than one property?',
         'Yes. Each rental property has its own tenants, rent, certificates and renewal dates, and the Today screen shows what is due across all of them.'
       ]
@@ -93,24 +108,39 @@ export const TRADES = [
     slide: 'Mortgage advisers',
     name: 'mortgage advisers',
     title: 'Mortgage adviser client and case management app',
-    h1: 'Never miss a product end date, an offer expiry or a <em>client review</em>.',
-    lead: 'A simple client and case diary for mortgage and protection advisers. Review reminders come from each deal end date, and your client records stay in your own OneDrive or Google Drive, not on our computers.',
-    desc: 'A simple app for mortgage advisers: cases, applicants and security addresses, review reminders from deal end dates, reading lender documents, advice fee invoices. Records stay in your own Outlook account.',
+    h1: 'Stop chasing documents. Never miss a product end date or a <em>client review</em>.',
+    lead: 'A simple client and case diary for mortgage and protection advisers. Tick the documents each client needs to send, email the list to both applicants in one press, and tick them off as they arrive. Review reminders come from each deal end date, and your client records stay in your own OneDrive or Google Drive, not on our computers.',
+    desc: 'A simple app for mortgage advisers: tick the documents each client must send and email the list to both applicants, cases and security addresses, review reminders from deal end dates, reading lender documents, advice fee invoices. Records stay in your own OneDrive or Google Drive.',
     day: {
       title: 'A busy Wednesday for an adviser',
       rows: [
         ['9:00', 'Today lists a client whose fixed rate ends in 6 months, so a review is due.'],
-        ['10:30', 'You upload a lender offer. The names and deal end date are read on your own device.'],
-        ['13:00', 'You send a client a link to upload their payslips, and they land in their record.'],
+        [
+          '10:30',
+          'A new client comes in. You tick the documents they need to send and email the list to both applicants in one press.'
+        ],
+        [
+          '13:00',
+          'Payslips arrive and you tick them off. A lender offer is read on your own device for the names and deal end date.'
+        ],
         ['16:45', 'You create the advice fee invoice for a completed case as a PDF.']
       ]
     },
     cards: [
       [
+        'Documents required, without the chasing',
+        [
+          'Tick the documents each client must send: ID, proof of address, payslips, bank statements and more',
+          'One press emails the list to both applicants, from your own email, with a friendly message',
+          'Tick each one off as it arrives and see what is still missing, or send a private link so documents land straight in the record'
+        ]
+      ],
+      [
         'Cases, applicants and properties',
         [
           'Joint applicants, dates of birth and security addresses',
-          'Each case moves from enquiry to completed'
+          'Each case moves from enquiry to completed',
+          'Recent cases lists the last 20 you worked on, newest first'
         ]
       ],
       [
@@ -150,6 +180,14 @@ export const TRADES = [
       ]
     ],
     faqs: [
+      [
+        'Does MySimpleDesk give mortgage advice?',
+        'No. It is a diary and record keeper for advisers. It does not give advice and it is not a regulated firm. Your advice, and your duties to your clients and your regulator, stay with you.'
+      ],
+      [
+        'How does the document list reach my client?',
+        'It opens your own email app with the message ready, addressed to the applicants you choose. You read it, change anything you like and press Send, so it comes from your own email address. The app then marks those documents as asked for.'
+      ],
       [
         "Where are my clients' details kept?",
         'In a folder in your own OneDrive or Google Drive. We do not run a database of your clients and cannot read your records. That makes it easier to meet your own data protection duties, but you remain responsible for them.'
