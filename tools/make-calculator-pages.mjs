@@ -53,7 +53,7 @@ const must = (c, m) => {
     );
 };
 /* the usual fees put in the buy to let calculator's boxes to start with (the visitor can change them) */
-const BUY = { legal: 2000, adviser: 700, valuation: 300 };
+const BUY = RATES.btl.fees;
 const attr = (o) => esc(JSON.stringify(o));
 const pct = (x) => Math.round(x * 100);
 const A = (slug, text) => `<a href="/calculators/${slug}">${text}</a>`;
@@ -306,27 +306,31 @@ const PAGES = [
     desc: 'Work out rental yield, lender rent cover (ICR), total funds needed and monthly cash flow on a buy to let. Free, nothing to sign up for.',
     h1: 'Buy to let calculator',
     lead: 'Work out the rental yield, whether the rent passes a lender’s rent cover test, the most it supports you borrowing, the total cash you need to buy, and what is left each month. Free, and nothing you type leaves your device.',
+    before: `<div class="modebar" role="group" aria-label="Version of the calculator"><button type="button" id="modeSimple" aria-pressed="true">Simple</button><button type="button" id="modeAdv" aria-pressed="false">Advanced</button></div>
+<p class="modenote">Simple needs just four figures and uses the usual assumptions for the rest. Advanced lets you set the mortgage, the lender’s test, the costs of buying and the running costs yourself.</p>`,
     form: `<label for="price">Purchase price<span class="ig"><i>£</i><input id="price" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 200000" autocomplete="off"></span></label>
 <label for="dep">Deposit<span class="ig"><i>£</i><input id="dep" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 50000" autocomplete="off"></span></label>
 <label for="rent">Rent each month<span class="ig"><i>£</i><input id="rent" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 1000" autocomplete="off"></span></label>
 <label for="rate">Interest rate (% a year)<input id="rate" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 5" autocomplete="off"></label>
-<label for="kind">Mortgage type<select id="kind"><option value="io">Interest only</option><option value="rep">Repayment</option></select></label>
-<label for="years">Term (years)<input id="years" type="number" step="1" min="0" inputmode="numeric" placeholder="e.g. 25" autocomplete="off"><span class="hint">Only needed for a repayment mortgage.</span></label>
-<label for="cover">Rent cover the lender wants (%)<input id="cover" type="number" step="any" min="0" inputmode="decimal" value="125" autocomplete="off"><span class="hint">Usually 125 for a limited company or basic-rate taxpayer, and 140 to 145 for a higher-rate taxpayer.</span></label>
-<label for="test">Lender’s test rate (% a year, optional)<input id="test" type="number" step="any" min="0" inputmode="decimal" placeholder="Usual rule" autocomplete="off"><span id="testhint" class="hint"></span></label>
-<h3 class="fgroup">Costs of buying</h3>
-<label for="country">Where is the property?<select id="country"><option value="eng">England or Northern Ireland</option><option value="sco">Scotland</option><option value="wal">Wales</option></select></label>
-<label for="buyer">Who is buying?<select id="buyer"><option value="extra">I own another home</option><option value="company">A limited company</option><option value="std">I own no other property</option></select></label>
-<label for="legal">Legal costs<span class="ig"><i>£</i><input id="legal" type="number" step="any" min="0" inputmode="decimal" value="${BUY.legal}" autocomplete="off"></span><span class="hint">Conveyancing for the purchase.</span></label>
-<label for="adv">Adviser fee<span class="ig"><i>£</i><input id="adv" type="number" step="any" min="0" inputmode="decimal" value="${BUY.adviser}" autocomplete="off"></span><span class="hint">Usually £600 to £800.</span></label>
-<label for="val">Valuation fee<span class="ig"><i>£</i><input id="val" type="number" step="any" min="0" inputmode="decimal" value="${BUY.valuation}" autocomplete="off"></span><span class="hint">Usually £200 to £400.</span></label>
-<label for="bother">Other costs of buying (optional)<span class="ig"><i>£</i><input id="bother" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 999" autocomplete="off"></span><span class="hint">Mortgage arrangement fee, survey, furniture, repairs before letting.</span></label>
-<label class="chk" id="nonresrow" for="nonres"><input id="nonres" type="checkbox"> The buyer is not resident in the UK (England and Northern Ireland only)</label>
-<h3 class="fgroup">Running the property (optional)</h3>
-<label for="agent">Letting agent fee (% of rent)<input id="agent" type="number" step="any" min="0" max="100" inputmode="decimal" placeholder="e.g. 10" autocomplete="off"></label>
-<label for="costs">Running costs each year<span class="ig"><i>£</i><input id="costs" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 1200" autocomplete="off"></span><span class="hint">Insurance, repairs, service charge, ground rent.</span></label>
-<label for="voids">Empty weeks each year<input id="voids" type="number" step="any" min="0" max="52" inputmode="decimal" placeholder="e.g. 2" autocomplete="off"></label>`,
-    info: `<h2>What the calculator shows</h2>
+<label for="kind" class="adv">Mortgage type<select id="kind"><option value="io">Interest only</option><option value="rep">Repayment</option></select></label>
+<label for="years" class="adv">Term (years)<input id="years" type="number" step="1" min="0" inputmode="numeric" placeholder="e.g. 25" autocomplete="off"><span class="hint">Only needed for a repayment mortgage.</span></label>
+<label for="cover" class="adv">Rent cover the lender wants (%)<input id="cover" type="number" step="any" min="0" inputmode="decimal" value="125" autocomplete="off"><span class="hint">Usually 125 for a limited company or basic-rate taxpayer, and 140 to 145 for a higher-rate taxpayer.</span></label>
+<label for="test" class="adv">Lender’s test rate (% a year, optional)<input id="test" type="number" step="any" min="0" inputmode="decimal" placeholder="Usual rule" autocomplete="off"><span id="testhint" class="hint"></span></label>
+<h3 class="fgroup adv">Costs of buying</h3>
+<label for="country" class="adv">Where is the property?<select id="country"><option value="eng">England or Northern Ireland</option><option value="sco">Scotland</option><option value="wal">Wales</option></select></label>
+<label for="buyer" class="adv">Who is buying?<select id="buyer"><option value="extra">I own another home</option><option value="company">A limited company</option><option value="std">I own no other property</option></select></label>
+<label for="legal" class="adv">Legal costs<span class="ig"><i>£</i><input id="legal" type="number" step="any" min="0" inputmode="decimal" value="${BUY.legal}" autocomplete="off"></span><span class="hint">Conveyancing for the purchase.</span></label>
+<label for="adv" class="adv">Adviser fee<span class="ig"><i>£</i><input id="adv" type="number" step="any" min="0" inputmode="decimal" value="${BUY.adviser}" autocomplete="off"></span><span class="hint">Usually £600 to £800.</span></label>
+<label for="val" class="adv">Valuation fee<span class="ig"><i>£</i><input id="val" type="number" step="any" min="0" inputmode="decimal" value="${BUY.valuation}" autocomplete="off"></span><span class="hint">Usually £200 to £400.</span></label>
+<label for="bother" class="adv">Other costs of buying (optional)<span class="ig"><i>£</i><input id="bother" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 999" autocomplete="off"></span><span class="hint">Mortgage arrangement fee, survey, furniture, repairs before letting.</span></label>
+<label class="chk adv" id="nonresrow" for="nonres"><input id="nonres" type="checkbox"> The buyer is not resident in the UK (England and Northern Ireland only)</label>
+<h3 class="fgroup adv">Running the property (optional)</h3>
+<label for="agent" class="adv">Letting agent fee (% of rent)<input id="agent" type="number" step="any" min="0" max="100" inputmode="decimal" placeholder="e.g. 10" autocomplete="off"></label>
+<label for="costs" class="adv">Running costs each year<span class="ig"><i>£</i><input id="costs" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 1200" autocomplete="off"></span><span class="hint">Insurance, repairs, service charge, ground rent.</span></label>
+<label for="voids" class="adv">Empty weeks each year<input id="voids" type="number" step="any" min="0" max="52" inputmode="decimal" placeholder="e.g. 2" autocomplete="off"></label>`,
+    info: `<h2>Simple or Advanced</h2>
+<p><b>Simple</b> gives a quick answer from four figures: the price, the deposit, the rent and the interest rate. It assumes an interest-only mortgage on an additional home in England, the usual lender test and typical fees. <b>Advanced</b> lets you change all of that: repayment or interest only, the rent cover and test rate your lender uses, where the property is and who is buying, each fee, and your running costs.</p>
+<h2>What the calculator shows</h2>
 <ul><li><b>Gross yield</b> is a year’s rent divided by the price. <b>Net yield</b> first takes off empty weeks, your letting agent’s fee and your other yearly costs. Neither includes the mortgage.</li>
 <li><b>Rent cover</b> (lenders also call it ICR, short for interest cover ratio) tests whether the rent is comfortably more than the mortgage interest. The lender works the interest out at a higher <b>test rate</b> than the real one, in case rates rise.</li>
 <li><b>Total funds needed</b> is the deposit plus the costs of buying: stamp duty (at the additional-property rates, or as a company), legal costs, the adviser’s fee, the valuation fee and anything else you add.</li>
@@ -339,6 +343,10 @@ const PAGES = [
 <ul><li>Your own income. Some lenders let it top up weak rent (called top slicing).</li><li>The type of property, how many properties you already let, the size of the loan, a minimum income and your credit history.</li></ul>
 <p>Each lender has its own rules, so check with the lender or a mortgage adviser before you rely on the answer.</p>`,
     faqs: [
+      [
+        'What is the difference between Simple and Advanced?',
+        'Simple needs the price, the deposit, the rent and the interest rate, and uses the usual assumptions for everything else: an interest-only mortgage, a property in England bought as an additional home, 125% rent cover at the usual test rate and typical fees. Advanced lets you change each of those and add your letting agent’s fee, running costs and empty weeks. Whatever you type in Advanced is kept if you switch to Simple and back, but Simple does not use it.'
+      ],
       [
         'What is rent cover (ICR)?',
         'It is a test lenders use for buy to let mortgages. They compare the rent with the mortgage interest, worked out at a higher test rate than the real one, and want the rent to be a set percentage of it, usually between 125% and 145%.'
@@ -504,9 +512,9 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 ${configTag}
 ${style}
 <link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202612312100">
+<link rel="stylesheet" href="/calculators/calc.css?v=202612312300">
 </head>
-<body data-calc="${p.key}">
+<body data-calc="${p.key}"${p.key === 'btl' ? ' data-mode="simple"' : ''}>
 ${header}
 <main id="top">
 <div class="wrap calcpage">
@@ -516,6 +524,7 @@ ${header}
   <section class="cbox cfig" style="--cols:${{ stamp: 3, mortgage: 4, btl: 3, pay: 3, budget: 1 }[p.key]}" aria-label="${esc(p.name)}">
     <h2 class="chead">Your figures</h2>
     <p id="ratesnote" class="ratesnote" role="status" hidden></p>
+${p.before || ''}
     <form class="fields" aria-label="${esc(p.name)}">
 ${p.form}
     </form>
@@ -611,7 +620,7 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 ${configTag}
 ${style}
 <link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202612312100">
+<link rel="stylesheet" href="/calculators/calc.css?v=202612312300">
 </head>
 <body>
 ${header}

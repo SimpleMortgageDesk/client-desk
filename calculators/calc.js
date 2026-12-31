@@ -73,7 +73,15 @@ var RATES = {
   /* buy to let: the rent test lenders use. Each lender sets its own, so these are only common starting points: the rent must cover the interest worked out at a
      higher "test" rate (here the higher of 5.5% and the pay rate plus 2 points, a usual rule for a 2 year fix) by a set percentage (125% is usual for a limited
      company or a basic-rate taxpayer, 140 to 145% for a higher-rate taxpayer) */
-  btl: { checked: '31 December 2026', checkedISO: '2026-12-31', test: 5.5, add: 2, cover: 125 }
+  btl: {
+    checked: '31 December 2026',
+    checkedISO: '2026-12-31',
+    test: 5.5,
+    add: 2,
+    cover: 125,
+    /* the fees the boxes start with, and the Simple version always uses (pounds): the owner's usual figures */
+    fees: { legal: 2000, adviser: 700, valuation: 300 }
+  }
 };
 var $ = function (s) {
   return document.querySelector(s);
@@ -593,6 +601,41 @@ function btlCalc(i) {
     funds: i.dep + stamp + buy
   };
 }
+/* the Simple version (the starting point) or the Advanced one */
+function btlSimple() {
+  return document.body.getAttribute('data-mode') !== 'adv';
+}
+/* what the Simple version assumes, in words: shown under its answer and on the printout */
+function btlAssume() {
+  var f = RATES.btl.fees;
+  return (
+    'This is the Simple version. It assumes an interest-only mortgage, a property in England bought as an additional home, the usual lender test (' +
+    RATES.btl.cover +
+    '% rent cover, at the higher of ' +
+    RATES.btl.test +
+    '% and your rate plus ' +
+    RATES.btl.add +
+    ' points) and typical fees of ' +
+    gbp0(f.legal) +
+    ' for legal costs, ' +
+    gbp0(f.adviser) +
+    ' for the adviser and ' +
+    gbp0(f.valuation) +
+    ' for the valuation, with no letting or running costs.'
+  );
+}
+function btlMode(m) {
+  var adv = m === 'adv';
+  document.body.setAttribute('data-mode', adv ? 'adv' : 'simple');
+  [
+    ['modeSimple', !adv],
+    ['modeAdv', adv]
+  ].forEach(function (b) {
+    var e = $('#' + b[0]);
+    if (e) e.setAttribute('aria-pressed', String(b[1]));
+  });
+  runBtl();
+}
 function btlHint(rate, given) {
   return given > 0
     ? 'Using your test rate.'
@@ -634,6 +677,24 @@ function runBtl() {
     pc = function (x) {
       return (Math.round(x * 10) / 10).toFixed(1) + '%';
     };
+  var simple = btlSimple();
+  if (simple) {
+    /* only the price, deposit, rent and rate are used: everything else takes the usual starting figure, whatever is in the hidden boxes */
+    kind = 'io';
+    years = NaN;
+    cover = RATES.btl.cover;
+    test = NaN;
+    agent = NaN;
+    costs = NaN;
+    voids = NaN;
+    country = 'eng';
+    buyer = 'extra';
+    nonRes = false;
+    legal = RATES.btl.fees.legal;
+    adv = RATES.btl.fees.adviser;
+    val = RATES.btl.fees.valuation;
+    bother = NaN;
+  }
   if (hint) hint.textContent = btlHint(rate, test);
   if (isNaN(dep)) dep = 0;
   if (isNaN(agent)) agent = 0;
@@ -767,9 +828,13 @@ function runBtl() {
     gbp0(r.yr) +
     ' on a price of ' +
     gbp0(price) +
-    '.</p><p>Net yield <b>' +
-    pc(r.netYield) +
-    '</b></p><p class="note">After empty weeks, the agent’s fee and your other costs. Before the mortgage.</p></div>' +
+    '.</p>' +
+    (simple
+      ? '<p class="note">Net yield, after empty weeks, the agent’s fee and your other costs, is in the Advanced version.</p>'
+      : '<p>Net yield <b>' +
+        pc(r.netYield) +
+        '</b></p><p class="note">After empty weeks, the agent’s fee and your other costs. Before the mortgage.</p>') +
+    '</div>' +
     '<div class="card2"><h3>Mortgage</h3><p>Borrowing <b>' +
     gbp0(r.loan) +
     '</b> (' +
@@ -829,6 +894,11 @@ function runBtl() {
     row('Left over, before tax', r.month, r.flow, true) +
     '</tbody></table></div>' +
     '<p class="note">This is before income tax, which depends on how the property is owned, and before any repairs you have not entered. Extra stamp duty on an additional home is not included: use the <a href="/calculators/stamp-duty">stamp duty calculator</a>.</p>' +
+    (simple
+      ? '<p class="note simplenote">' +
+        btlAssume() +
+        ' <button type="button" class="linkbtn" data-mode-go="adv">Switch to Advanced</button> to change any of these.</p>'
+      : '') +
     '<p class="note">Lenders set their own test rate and rent cover, and may look at more than the rent, so treat this as a guide, not a quote.</p>';
 }
 
@@ -871,7 +941,10 @@ function printSummary() {
       esc(document.body.getAttribute('data-calc') === 'btl' ? RATES.btl.checked : RATES.checked) +
       '.</p><h3>The figures you entered</h3><table>' +
       rows.join('') +
-      '</table>';
+      '</table>' +
+      (document.body.getAttribute('data-calc') === 'btl' && btlSimple()
+        ? '<p>' + esc(btlAssume()) + '</p>'
+        : '');
 }
 function savePdf() {
   if (document.body.getAttribute('data-calc') !== 'budget') printSummary();
@@ -1395,6 +1468,15 @@ function start() {
     syncCountry();
     run();
   });
+  if (which === 'btl') {
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('#modeSimple, #modeAdv, [data-mode-go]') : null;
+      if (!t) return;
+      btlMode(t.id === 'modeSimple' ? 'simple' : 'adv');
+      if (t.hasAttribute('data-mode-go') && $('#kind')) $('#kind').focus();
+    });
+    btlMode(location.hash === '#advanced' ? 'adv' : 'simple');
+  }
   staleNotice();
   syncCountry();
   var chk = $('#checked');

@@ -287,6 +287,169 @@ const path = require('path');
       /Meets the test/.test(t) && t.includes('171.4%') && !/Falls short/.test(t),
       t.slice(0, 200)
     );
+    /* the two versions: Simple is where it starts */
+    const shown = () =>
+      p.evaluate(() =>
+        [...document.querySelectorAll('form.fields input, form.fields select')]
+          .filter((e) => e.offsetParent !== null)
+          .map((e) => e.id)
+      );
+    const pressed = () =>
+      p.evaluate(() =>
+        [document.getElementById('modeSimple'), document.getElementById('modeAdv')]
+          .map((b) => b.getAttribute('aria-pressed'))
+          .join()
+      );
+    ok(
+      mode +
+        ': it starts as the Simple version, with only the price, deposit, rent and interest rate showing',
+      (await p.evaluate(() => document.body.getAttribute('data-mode'))) === 'simple' &&
+        (await pressed()) === 'true,false' &&
+        (await shown()).join() === 'price,dep,rent,rate',
+      (await shown()).join()
+    );
+    ok(
+      mode + ': the Simple and Advanced buttons are real buttons at least 44 pixels tall, and fit the screen',
+      await p.evaluate(() => {
+        const bs = [...document.querySelectorAll('.modebar button')];
+        return (
+          bs.length === 2 &&
+          bs.every(
+            (b) =>
+              b.tagName === 'BUTTON' &&
+              b.getBoundingClientRect().height >= 44 &&
+              b.getBoundingClientRect().right <= innerWidth
+          ) &&
+          document.documentElement.scrollWidth <= innerWidth + 1
+        );
+      })
+    );
+    await fill({ dep: 50000 });
+    t = await out();
+    ok(
+      mode +
+        ': Simple gives the full answer on the usual assumptions, including total funds of £64,500, and says what it assumed',
+      t.includes('114.3%') &&
+        t.includes('Total funds needed £64,500') &&
+        /This is the Simple version/.test(t) &&
+        /interest-only/.test(t) &&
+        /£2,000 for legal costs, £700 for the adviser and £300 for the valuation/.test(t) &&
+        !!(await p.$('#out button[data-mode-go="adv"]')),
+      t.slice(-500)
+    );
+    /* typed-over hidden boxes are ignored by Simple, and kept for Advanced */
+    await p.evaluate(() => {
+      const set = (id, v) => {
+        const e = document.getElementById(id);
+        e.value = v;
+        e.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      set('cover', '200');
+      set('agent', '50');
+      set('legal', '9999');
+      set('costs', '5000');
+      set('country', 'sco');
+    });
+    await p.waitForTimeout(150);
+    t = await out();
+    ok(
+      mode + ': Simple ignores anything typed in the hidden Advanced boxes (the answer is unchanged)',
+      t.includes('114.3%') &&
+        t.includes('Total funds needed £64,500') &&
+        !/Letting agent|Running costs/.test(t),
+      t.slice(0, 300)
+    );
+    await p.click('#modeAdv');
+    await p.waitForTimeout(150);
+    t = await out();
+    ok(
+      mode +
+        ': Advanced uses what was typed (200% cover wanted, Scotland, £9,999 legal costs, agent fee and running costs) and keeps it',
+      (await pressed()) === 'false,true' &&
+        !/This is the Simple version/.test(t) &&
+        t.includes('the lender wants 200.0%') &&
+        /Falls short/.test(t) &&
+        t.includes('Legal costs £9,999.00') &&
+        /LBTT/.test(t) &&
+        /Letting agent fee \(50%\)/.test(t) &&
+        /Running costs/.test(t) &&
+        (await shown()).length >= 17,
+      t.slice(0, 300)
+    );
+    await p.click('#modeSimple');
+    await p.waitForTimeout(150);
+    t = await out();
+    ok(
+      mode + ': back to Simple the answer is on the usual assumptions again and the boxes are hidden',
+      t.includes('114.3%') &&
+        t.includes('Total funds needed £64,500') &&
+        (await shown()).join() === 'price,dep,rent,rate'
+    );
+    await p.click('#out button[data-mode-go="adv"]');
+    await p.waitForTimeout(150);
+    ok(
+      mode + ': the "Switch to Advanced" link in the answer opens Advanced and moves to its first box',
+      (await pressed()) === 'false,true' && (await p.evaluate(() => document.activeElement.id)) === 'kind'
+    );
+    await p.evaluate(() => {
+      const set = (id, v) => {
+        const e = document.getElementById(id);
+        e.value = v;
+        e.dispatchEvent(new Event('input', { bubbles: true }));
+        e.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      set('cover', '125');
+      set('agent', '');
+      set('legal', '2000');
+      set('costs', '');
+      set('country', 'eng');
+    });
+    await p.waitForTimeout(150);
+    const adv = await out();
+    await p.click('#modeSimple');
+    await p.click('#modeAdv');
+    ok(
+      mode + ': switching versions back and forth never changes the figures typed',
+      (await out()) === adv && !/NaN|undefined/.test(adv)
+    );
+    const sum = await p.evaluate(() => {
+      printSummary();
+      return document.querySelector('#printsum').innerText.replace(/\s+/g, ' ');
+    });
+    ok(
+      mode + ': the Advanced printout lists the advanced boxes too',
+      /Mortgage type/.test(sum) &&
+        /Rent cover the lender wants/.test(sum) &&
+        /Legal costs/.test(sum) &&
+        !/This is the Simple version/.test(sum),
+      sum.slice(0, 300)
+    );
+    await p.click('#modeSimple');
+    const sum2 = await p.evaluate(() => {
+      printSummary();
+      return document.querySelector('#printsum').innerText.replace(/\s+/g, ' ');
+    });
+    ok(
+      mode + ': the Simple printout lists only the four figures and says what Simple assumed',
+      /Purchase price/.test(sum2) &&
+        /Rent each month/.test(sum2) &&
+        !/Mortgage type|Legal costs|Rent cover the lender wants/.test(sum2) &&
+        /This is the Simple version/.test(sum2),
+      sum2.slice(0, 400)
+    );
+    await p.click('#modeAdv');
+    await p.waitForTimeout(150);
+    await p.goto(BASE + '/calculators/buy-to-let.html#advanced');
+    await p.waitForTimeout(500);
+    ok(
+      mode + ': the address ending #advanced opens the Advanced version',
+      (await p.evaluate(() => document.body.getAttribute('data-mode'))) === 'adv' &&
+        (await pressed()) === 'false,true'
+    );
+    await p.goto(BASE + '/calculators/buy-to-let.html');
+    await p.waitForTimeout(500);
+    await p.click('#modeAdv');
+    await fill({ price: 200000, dep: 50000, rent: 1000, rate: 5 });
     await fill({ dep: 50000, test: 4.99 });
     t = await out();
     ok(
