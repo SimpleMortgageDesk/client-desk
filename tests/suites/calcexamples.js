@@ -127,6 +127,31 @@ const path = require('path');
           want.every((w) => o2.includes(w) && ex.text.includes(w)),
           want.join(' ') + ' | ' + o2.slice(0, 260)
         );
+        /* leaving the deposit empty: the calculator does the sum the example describes (25% of the price, then the costs) */
+        await p.fill('#dep', '');
+        await p.waitForTimeout(150);
+        const o3 = await out();
+        const want2 = [
+          'Deposit at ' + d.depPct + '%',
+          money((d.price * d.depPct) / 100, 0),
+          money(d.stamp, 0),
+          money(d.funds, 0)
+        ];
+        ok(
+          slug +
+            ' ' +
+            mode +
+            ': with the deposit left empty the calculator and the example agree on the deposit (25% of the price), the stamp duty and the total cash needed',
+          want2.every(
+            (w) =>
+              o3.toLowerCase().includes(w.toLowerCase()) &&
+              (w.startsWith('Deposit at') || ex.text.includes(w))
+          ) &&
+            ex.text.includes(
+              d.depPct + '% of ' + money(d.price, 0) + ' is ' + money((d.price * d.depPct) / 100, 0)
+            ),
+          want2.join(' ') + ' | ' + o3.slice(0, 300)
+        );
       } else if (slug === 'income-tax') {
         const d = ex.data;
         await p.fill('#gross', String(d.gross));

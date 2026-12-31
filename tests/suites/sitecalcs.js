@@ -47,15 +47,15 @@ for(const [mode,o] of [['desk',{viewport:{width:1280,height:900}}],['phone',{...
  const c=await b.newContext({serviceWorkers:'block',...o});const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
  await p.goto(BASE+'/calculators/');await p.waitForTimeout(500);
  const m=await p.evaluate(()=>({cards:[...document.querySelectorAll('.toolcard')].map(a=>a.getAttribute('href')),over:document.documentElement.scrollWidth-innerWidth,h1:document.querySelector('h1').textContent,title:document.title,menu:[...document.querySelectorAll('header nav a')].map(a=>a.textContent)}));
- ok('sitecalcs: Free tools page '+mode+': lists the calculators and the budget planner with no sideways scrolling',m.cards.length===5&&m.over<=0&&m.h1==='Free tools'&&/Free tools/.test(m.title),JSON.stringify(m));
+ ok('sitecalcs: Free tools page '+mode+': lists the calculators and the budget planner with no sideways scrolling',m.cards.length===5&&m.over<=0&&m.h1==='Free tools and calculators'&&/Free tools and calculators/.test(m.title),JSON.stringify(m));
  const codes=[];for(const h of m.cards){const r=await p.request.get(BASE+h+'.html');codes.push(r.status())}
  ok('sitecalcs: Free tools page '+mode+': every calculator link opens',codes.every(x=>x===200),codes.join());
  ok('sitecalcs: Free tools page '+mode+': no script errors',er.length===0,er.join('|'));
  await c.close()}
 for(const pg of ['/home.html','/for/landlords.html','/for/accountants.html']){
  const p=await (await b.newContext({serviceWorkers:'block',viewport:{width:1280,height:800}})).newPage();await p.goto(BASE+pg);await p.waitForTimeout(400);
- const l=await p.evaluate(()=>[...document.querySelectorAll('header nav a')].filter(a=>a.textContent==='Free tools').map(a=>a.getAttribute('href')));
- ok('sitecalcs: the menu on '+pg+' has a Free tools link',l.length===1&&l[0]==='/calculators/',JSON.stringify(l))}
+ const l=await p.evaluate(()=>[...document.querySelectorAll('header nav a')].filter(a=>a.textContent==='Free tools and calculators').map(a=>a.getAttribute('href')));
+ ok('sitecalcs: the menu on '+pg+' has a Free tools and calculators link',l.length===1&&l[0]==='/calculators/',JSON.stringify(l))}
 /* 3c. Scotland (LBTT) and Wales (LTT) */
 const sw=await site.evaluate(()=>{const t=(p,ty,c)=>SITECALC.sdTotal(SITECALC.sdBands(p,ty,false,c));return{s:t(350000,'std','sco'),sf:t(350000,'ftb','sco'),se:t(350000,'extra','sco'),sc:t(350000,'company','sco'),sx:t(30000,'extra','sco'),w:t(350000,'std','wal'),wf:t(350000,'ftb','wal'),we:t(350000,'extra','wal'),wx:t(30000,'extra','wal'),e:t(350000,'std','eng')}});
 ok('sitecalcs: Scotland LBTT figures (350,000: 8,350; first-time 7,750; extra home 36,350; under 40,000 no ADS)',sw.s===8350&&sw.sf===7750&&sw.se===36350&&sw.sc===36350&&sw.sx===0,JSON.stringify(sw));

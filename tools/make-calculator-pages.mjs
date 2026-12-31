@@ -25,10 +25,12 @@ const icons = home
   .replace('href="manifest.webmanifest"', 'href="/manifest.webmanifest"')
   .replace('href="apple-touch-icon.png', 'href="/apple-touch-icon.png');
 const NAV =
-  '<nav class="links" aria-label="Free tools"><a class="ft" href="/calculators/">Free tools</a><a href="/calculators/stamp-duty">Stamp duty</a><a href="/calculators/mortgage-payment">Mortgage payment</a><a href="/calculators/buy-to-let">Buy to let</a><a href="/calculators/income-tax">Income tax</a><a href="/calculators/budget-planner">Budget planner</a></nav>';
+  '<nav class="links" aria-label="Free tools and calculators"><a class="ft" href="/calculators/">Free tools and calculators</a><a href="/calculators/stamp-duty">Stamp duty</a><a href="/calculators/mortgage-payment">Mortgage payment</a><a href="/calculators/buy-to-let">Buy to let</a><a href="/calculators/income-tax">Income tax</a><a href="/calculators/budget-planner">Budget planner</a></nav>';
 const header = cut('<header>', '</header>')
   .replace('href="#top"', 'href="/home"')
   .replace(/<nav class="links"[\s\S]*?<\/nav>/, NAV)
+  /* seven links do not fit beside the logo and buttons on a laptop screen: calc.css moves them to a second row up to 1400px wide */
+  .replace('<div class="wrap">', '<div class="wrap hdr7">')
   .replace(/href="\.\/\?p=/g, 'href="/?p=');
 const footer = cut('<footer>', '</footer>')
   .replace('href="privacy.html"', 'href="/privacy"')
@@ -53,7 +55,7 @@ const must = (c, m) => {
     );
 };
 /* the usual fees put in the buy to let calculator's boxes to start with (the visitor can change them) */
-const BUY = RATES.btl.fees;
+const BUY = RATES.fees;
 const attr = (o) => esc(JSON.stringify(o));
 const pct = (x) => Math.round(x * 100);
 const A = (slug, text) => `<a href="/calculators/${slug}">${text}</a>`;
@@ -87,7 +89,7 @@ ${sdStd.rows.map((r, i) => `<tr><td>${sdLabel(r, i)}</td><td>${r.rate}%</td><td>
 <p>The same ${gbp0(SDP)} costs a <b>first-time buyer</b> ${gbp0(sdFtb.tax)} (nothing up to ${gbp0(RATES.sd.ftb[0][0])}, then ${RATES.sd.ftb[1][1]}% on the last ${gbp0(SDP - RATES.sd.ftb[0][0])}), and someone buying a <b>second home or buy to let</b> ${gbp0(sdExtra.tax)} (${RATES.sd.extra} percentage points more on every slice). Type ${gbp0(SDP)} into the calculator above to see each one.</p>
 </div>`;
 const stampNext = `<h2>What next?</h2>
-<p>Stamp duty is one cost of buying a home. Work out what the mortgage will cost each month with the ${A('mortgage-payment', 'mortgage payment calculator')}, then see whether it fits in your ${A('budget-planner', 'household budget')}. Buying to let? Check the rent against a lender’s test with the ${A('buy-to-let', 'buy to let calculator')}.</p>`;
+<p>Stamp duty is one cost of buying a home. Work out what the mortgage will cost each month with the ${A('mortgage-payment', 'mortgage payment calculator')}, then see whether it fits in your ${A('budget-planner', 'household budget')}. Buying to let? Work out the rent cover and how much deposit you need with the ${A('buy-to-let', 'buy to let calculator')}.</p>`;
 
 /* mortgage payment: 250,000 over 25 years at 4.5% */
 const MP = 250000,
@@ -107,7 +109,7 @@ const mortWorked = `<h2 id="example">Worked example: ${gbp0(MP)} over ${MN / 12}
 <p>So one percentage point on the rate adds about ${gbp0(mUp - mRp)} a month. Interest only is ${gbp(mRp - mIo)} a month cheaper, but the full ${gbp0(MP)} is still owed at the end of the term. Type these figures into the calculator above to check.</p>
 </div>`;
 const mortNext = `<h2>What next?</h2>
-<p>Buying a home? Add the ${A('stamp-duty', 'stamp duty')} to the cash you need on the day. To see whether the payment fits what you earn, work out your ${A('income-tax', 'take-home pay')} and put it into the ${A('budget-planner', 'household budget planner')}. Buying to let? Use the ${A('buy-to-let', 'buy to let calculator')}.</p>`;
+<p>Buying a home? Add the ${A('stamp-duty', 'stamp duty')} to the cash you need on the day. To see whether the payment fits what you earn, work out your ${A('income-tax', 'take-home pay')} and put it into the ${A('budget-planner', 'household budget planner')}. Buying to let? Use the ${A('buy-to-let', 'buy to let calculator')}, which also works out how much deposit you need.</p>`;
 
 /* income tax: 40,000 a year, employed, standard code */
 const IG = 40000;
@@ -191,9 +193,13 @@ must(
   !bt.pass && bt.extraDep > 0,
   'the example is meant to fall short of the test, to show what the cover means'
 );
+must(
+  BD === (BP * RATES.btl.dep) / 100,
+  'the example deposit is meant to be the usual buy to let deposit (25% of the price), so it is also what the calculator works out when the deposit box is left empty'
+);
 const btlPc = (x) => (Math.round(x * 10) / 10).toFixed(1) + '%';
 const btlWorked = `<h2 id="example">Worked example: ${gbp0(BP)} flat, ${gbp0(BR)} a month rent</h2>
-<div class="worked" data-ex="${attr({ price: BP, dep: BD, rent: BR, rate: BI, cover: BC, test: bt.test, loan: bt.loan, coverPc: btlPc(bt.cover), gross: btlPc(bt.gross), pay: Math.round(bt.pay * 100) / 100, maxLoan: Math.round(bt.maxLoan), extraDep: Math.round(bt.extraDep), rentNeeded: Math.round(bt.rentNeeded * 100) / 100, month: Math.round(bt.month * 100) / 100, stamp: bt.stamp, funds: bt.funds })}">
+<div class="worked" data-ex="${attr({ price: BP, dep: BD, rent: BR, rate: BI, cover: BC, test: bt.test, loan: bt.loan, coverPc: btlPc(bt.cover), gross: btlPc(bt.gross), pay: Math.round(bt.pay * 100) / 100, maxLoan: Math.round(bt.maxLoan), extraDep: Math.round(bt.extraDep), rentNeeded: Math.round(bt.rentNeeded * 100) / 100, month: Math.round(bt.month * 100) / 100, stamp: bt.stamp, funds: bt.funds, depPct: RATES.btl.dep })}">
 <p>A ${gbp0(BP)} flat bought with a ${gbp0(BD)} deposit, let at ${gbp0(BR)} a month, on an interest-only mortgage at ${BI}%, with a lender that wants ${BC}% rent cover:</p>
 <table><tbody>
 <tr><td>Borrowing</td><td>${gbp0(bt.loan)} (${btlPc(bt.ltv)} of the price)</td></tr>
@@ -205,6 +211,7 @@ const btlWorked = `<h2 id="example">Worked example: ${gbp0(BP)} flat, ${gbp0(BR)
 </tbody></table>
 <p>So this loan does not pass. The most the rent supports is <b>${gbp0(bt.maxLoan)}</b>, which means about <b>${gbp0(bt.extraDep)}</b> more deposit. Or the rent would need to be <b>${gbp(bt.rentNeeded)}</b> a month. The real payment of ${gbp(bt.pay)} still leaves ${gbp(bt.month)} a month before tax and costs, but the lender looks at the test rate, not the real one.</p>
 <p><b>Cash needed to buy.</b> On top of the ${gbp0(BD)} deposit come stamp duty on an additional home in England of ${gbp0(bt.stamp)}, legal costs of ${gbp0(BUY.legal)}, an adviser’s fee of ${gbp0(BUY.adviser)} and a valuation fee of ${gbp0(BUY.valuation)}. That is ${gbp0(bt.stamp + bt.buy)} of costs, so the <b>total funds needed are ${gbp0(bt.funds)}</b>. Type these figures into the calculator above to see the same answers.</p>
+<p><b>How much deposit?</b> Leave the deposit box empty and the calculator does this sum for you: ${RATES.btl.dep}% of ${gbp0(BP)} is ${gbp0(BD)}, then it adds the stamp duty of ${gbp0(bt.stamp)} and ${gbp0(bt.buy)} of other costs, which is the same <b>${gbp0(bt.funds)}</b>. Most buy to let lenders lend up to 75% of the price, which is why the usual deposit is ${RATES.btl.dep}%.</p>
 </div>`;
 const btlNext = `<h2>What next?</h2>
 <p>Buying as an additional home? Add the extra ${A('stamp-duty', 'stamp duty')} to the cash you need. To compare a repayment mortgage, use the ${A('mortgage-payment', 'mortgage payment calculator')}.</p>`;
@@ -302,20 +309,21 @@ const PAGES = [
     slug: 'buy-to-let',
     key: 'btl',
     name: 'Buy to let calculator',
-    title: 'Buy to let calculator: yield and rent cover | MySimpleDesk',
-    desc: 'Work out rental yield, lender rent cover (ICR), total funds needed and monthly cash flow on a buy to let. Free, nothing to sign up for.',
+    title: 'Buy to let calculator: rent cover and deposit | MySimpleDesk',
+    desc: 'Work out rental yield, lender rent cover (ICR), the deposit you need, total funds and monthly cash flow on a buy to let. Free, nothing to sign up for.',
     h1: 'Buy to let calculator',
-    lead: 'Work out the rental yield, whether the rent passes a lender’s rent cover test, the most it supports you borrowing, the total cash you need to buy, and what is left each month. Free, and nothing you type leaves your device.',
+    lead: 'Work out the rental yield, whether the rent passes a lender’s rent cover test, how much deposit you need, the total cash to buy, and what is left each month. Free, and nothing you type leaves your device.',
     before: `<div class="modebar" role="group" aria-label="Version of the calculator"><button type="button" id="modeSimple" aria-pressed="true">Simple</button><button type="button" id="modeAdv" aria-pressed="false">Advanced</button></div>
-<p class="modenote">Simple needs just four figures and uses the usual assumptions for the rest. Advanced lets you set the mortgage, the lender’s test, the costs of buying and the running costs yourself.</p>`,
+<p class="modenote">Simple needs just a few figures and uses the usual assumptions for the rest. Advanced lets you set the mortgage, the lender’s test, the costs of buying and the running costs yourself.</p>`,
     form: `<label for="price">Purchase price<span class="ig"><i>£</i><input id="price" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 200000" autocomplete="off"></span></label>
-<label for="dep">Deposit<span class="ig"><i>£</i><input id="dep" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 50000" autocomplete="off"></span></label>
+<label for="dep">Deposit<span class="ig"><i>£</i><input id="dep" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 50000" autocomplete="off"></span><span class="hint">Leave empty to use a ${RATES.btl.dep}% deposit.</span></label>
 <label for="rent">Rent each month<span class="ig"><i>£</i><input id="rent" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 1000" autocomplete="off"></span></label>
 <label for="rate">Interest rate (% a year)<input id="rate" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 5" autocomplete="off"></label>
 <label for="kind" class="adv">Mortgage type<select id="kind"><option value="io">Interest only</option><option value="rep">Repayment</option></select></label>
 <label for="years" class="adv">Term (years)<input id="years" type="number" step="1" min="0" inputmode="numeric" placeholder="e.g. 25" autocomplete="off"><span class="hint">Only needed for a repayment mortgage.</span></label>
 <label for="cover" class="adv">Rent cover the lender wants (%)<input id="cover" type="number" step="any" min="0" inputmode="decimal" value="125" autocomplete="off"><span class="hint">Usually 125 for a limited company or basic-rate taxpayer, and 140 to 145 for a higher-rate taxpayer.</span></label>
 <label for="test" class="adv">Lender’s test rate (% a year, optional)<input id="test" type="number" step="any" min="0" inputmode="decimal" placeholder="Usual rule" autocomplete="off"><span id="testhint" class="hint"></span></label>
+<label for="dpct" class="adv">Deposit if you leave it empty (% of the price)<input id="dpct" type="number" step="any" min="0" max="100" inputmode="decimal" value="${RATES.btl.dep}" autocomplete="off"><span class="hint">Usually ${RATES.btl.dep} for buy to let. A few lenders and products allow less.</span></label>
 <h3 class="fgroup adv">Costs of buying</h3>
 <label for="country" class="adv">Where is the property?<select id="country"><option value="eng">England or Northern Ireland</option><option value="sco">Scotland</option><option value="wal">Wales</option></select></label>
 <label for="buyer" class="adv">Who is buying?<select id="buyer"><option value="extra">I own another home</option><option value="company">A limited company</option><option value="std">I own no other property</option></select></label>
@@ -328,8 +336,11 @@ const PAGES = [
 <label for="agent" class="adv">Letting agent fee (% of rent)<input id="agent" type="number" step="any" min="0" max="100" inputmode="decimal" placeholder="e.g. 10" autocomplete="off"></label>
 <label for="costs" class="adv">Running costs each year<span class="ig"><i>£</i><input id="costs" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 1200" autocomplete="off"></span><span class="hint">Insurance, repairs, service charge, ground rent.</span></label>
 <label for="voids" class="adv">Empty weeks each year<input id="voids" type="number" step="any" min="0" max="52" inputmode="decimal" placeholder="e.g. 2" autocomplete="off"></label>`,
-    info: `<h2>Simple or Advanced</h2>
-<p><b>Simple</b> gives a quick answer from four figures: the price, the deposit, the rent and the interest rate. It assumes an interest-only mortgage on an additional home in England, the usual lender test and typical fees. <b>Advanced</b> lets you change all of that: repayment or interest only, the rent cover and test rate your lender uses, where the property is and who is buying, each fee, and your running costs.</p>
+    info: `<h2 id="deposit">How much deposit do I need?</h2>
+<p>Most buy to let lenders lend up to 75% of the price, so they want a <b>${RATES.btl.dep}% deposit</b>. Leave the <b>deposit</b> box empty and the calculator does the sum for you: ${RATES.btl.dep}% of the price, plus the stamp duty and the other costs of buying (legal costs, the adviser’s fee and the valuation fee), gives the total cash you need. You only need to enter the price for that.</p>
+<p>The rent can change the answer. The loan also has to be small enough for the rent to pass the lender’s rent cover test, so if the rent is low you may need more than ${RATES.btl.dep}% down. Add the rent and the interest rate and the calculator tells you whether the rent passes, and how much more deposit it would need if it does not.</p>
+<h2>Simple or Advanced</h2>
+<p><b>Simple</b> gives a quick answer from a few figures: the price (on its own, for the deposit and the cash you need), then the rent and the interest rate for the rent cover and cash flow, and your own deposit if you have one. It assumes an interest-only mortgage on an additional home in England, the usual lender test and typical fees. <b>Advanced</b> lets you change all of that: repayment or interest only, the rent cover and test rate your lender uses, where the property is and who is buying, each fee, and your running costs.</p>
 <h2>What the calculator shows</h2>
 <ul><li><b>Gross yield</b> is a year’s rent divided by the price. <b>Net yield</b> first takes off empty weeks, your letting agent’s fee and your other yearly costs. Neither includes the mortgage.</li>
 <li><b>Rent cover</b> (lenders also call it ICR, short for interest cover ratio) tests whether the rent is comfortably more than the mortgage interest. The lender works the interest out at a higher <b>test rate</b> than the real one, in case rates rise.</li>
@@ -344,8 +355,16 @@ const PAGES = [
 <p>Each lender has its own rules, so check with the lender or a mortgage adviser before you rely on the answer.</p>`,
     faqs: [
       [
+        'How much deposit do I need for a buy to let?',
+        'Usually 25% of the price, because most buy to let lenders lend up to 75%. A few lenders and products allow a smaller deposit. Leave the deposit box empty and the calculator works out 25% of the price, then adds the stamp duty and the other costs of buying to show the total cash you need.'
+      ],
+      [
+        'Why might I need more than a 25% deposit?',
+        'Because the rent has to pass the lender’s rent cover test. The lender works out the interest on the loan at a higher test rate than the real one and wants the rent to cover it by 125% to 145%. If the rent is low for the price, the loan must be smaller, so the deposit is bigger. Add the rent and the interest rate and the calculator shows how much more deposit the rent needs.'
+      ],
+      [
         'What is the difference between Simple and Advanced?',
-        'Simple needs the price, the deposit, the rent and the interest rate, and uses the usual assumptions for everything else: an interest-only mortgage, a property in England bought as an additional home, 125% rent cover at the usual test rate and typical fees. Advanced lets you change each of those and add your letting agent’s fee, running costs and empty weeks. Whatever you type in Advanced is kept if you switch to Simple and back, but Simple does not use it.'
+        'Simple needs only the price to show the deposit and the cash you need, and adds the rent and the interest rate for the rent cover and cash flow (and your own deposit, if you have one). It uses the usual assumptions for everything else: an interest-only mortgage, a property in England bought as an additional home, 125% rent cover at the usual test rate and typical fees. Advanced lets you change each of those and add your letting agent’s fee, running costs and empty weeks. Whatever you type in Advanced is kept if you switch to Simple and back, but Simple does not use it.'
       ],
       [
         'What is rent cover (ICR)?',
@@ -487,7 +506,12 @@ for (const p of PAGES) {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'MySimpleDesk', item: SITE + '/home' },
-          { '@type': 'ListItem', position: 2, name: 'Free tools', item: SITE + '/calculators/' },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Free tools and calculators',
+            item: SITE + '/calculators/'
+          },
           { '@type': 'ListItem', position: 3, name: p.name, item: url }
         ]
       }
@@ -512,13 +536,13 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 ${configTag}
 ${style}
 <link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202612312300">
+<link rel="stylesheet" href="/calculators/calc.css?v=202612312510">
 </head>
 <body data-calc="${p.key}"${p.key === 'btl' ? ' data-mode="simple"' : ''}>
 ${header}
 <main id="top">
 <div class="wrap calcpage">
-  <p class="crumbs"><a href="/home">MySimpleDesk</a> &rsaquo; <a href="/calculators/">Free tools</a></p>
+  <p class="crumbs"><a href="/home">MySimpleDesk</a> &rsaquo; <a href="/calculators/">Free tools and calculators</a></p>
   <h1>${p.h1}</h1>
   <p class="lead">${p.lead}</p>
   <section class="cbox cfig" style="--cols:${{ stamp: 3, mortgage: 4, btl: 3, pay: 3, budget: 1 }[p.key]}" aria-label="${esc(p.name)}">
@@ -556,10 +580,10 @@ ${script}</script>
   console.log('calculators/' + p.slug + '.html', html.length);
 }
 
-/* the "Free tools" page: a short list of the calculators */
+/* the "Free tools and calculators" page: a short list of the calculators */
 {
   const url = SITE + '/calculators/';
-  const title = 'Free tools: calculators and budget planner | MySimpleDesk';
+  const title = 'Free tools and calculators | MySimpleDesk';
   const desc =
     'Free calculators for stamp duty, mortgage payments, buy to let and income tax, and a household budget planner. Nothing to sign up for.';
   const blurbs = {
@@ -568,7 +592,7 @@ ${script}</script>
     'mortgage-payment':
       'Your monthly payment on a repayment or interest-only mortgage, and what it would be if the rate rose.',
     'buy-to-let':
-      'Rental yield, whether the rent passes a lender’s rent cover test, the most it supports you borrowing, the cash you need to buy, and what is left each month.',
+      'Rental yield, whether the rent passes a lender’s rent cover test, how much deposit you need, the cash to buy, and what is left each month.',
     'income-tax':
       'Your income tax, National Insurance, student loan and what you keep after pension in 2026/27, employed or self-employed.',
     'budget-planner':
@@ -579,7 +603,7 @@ ${script}</script>
     '@graph': [
       {
         '@type': 'CollectionPage',
-        name: 'Free tools',
+        name: 'Free tools and calculators',
         url,
         description: desc,
         hasPart: PAGES.map((p) => ({
@@ -592,7 +616,7 @@ ${script}</script>
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'MySimpleDesk', item: SITE + '/home' },
-          { '@type': 'ListItem', position: 2, name: 'Free tools', item: url }
+          { '@type': 'ListItem', position: 2, name: 'Free tools and calculators', item: url }
         ]
       }
     ]
@@ -620,14 +644,14 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 ${configTag}
 ${style}
 <link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202612312300">
+<link rel="stylesheet" href="/calculators/calc.css?v=202612312510">
 </head>
 <body>
 ${header}
 <main id="top">
 <div class="wrap calcpage">
-  <p class="crumbs"><a href="/home">MySimpleDesk</a> &rsaquo; Free tools</p>
-  <h1>Free tools</h1>
+  <p class="crumbs"><a href="/home">MySimpleDesk</a> &rsaquo; Free tools and calculators</p>
+  <h1>Free tools and calculators</h1>
   <p class="lead">Simple calculators you can use straight away. There is nothing to sign up for, and nothing you type leaves your device.</p>
   <div class="toolgrid">
       ${cards}

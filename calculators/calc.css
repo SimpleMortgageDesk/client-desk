@@ -40,6 +40,7 @@
 .card2 .big b{font-size:clamp(26px,3.6vw,34px)}
 .card2 p{margin:4px 0;font-size:14.5px}
 .h3s{font-size:17px;margin:16px 0 6px}
+.deptop{margin:0 0 16px}
 .cinfo{padding:26px 0 8px}
 .cinfo h2{font-size:clamp(22px,3vw,28px);margin:26px 0 10px}
 .cinfo p,.cinfo li{max-width:800px}
@@ -214,3 +215,13 @@ body[data-mode="simple"] .adv{display:none!important}
 body[data-mode="simple"] .cfig .fields{--cols:2}
 .linkbtn{border:0;background:none;padding:0;color:var(--acc);font:inherit;text-decoration:underline;cursor:pointer}
 @media print{.modebar,.modenote{display:none!important}}
+/* the worked example tables scroll inside their own box on a very small screen, and are a little tighter there */
+.worked .tw{overflow-x:auto}
+@media (max-width:560px){.worked td,.worked th{padding:7px 6px;font-size:13.5px}}
+/* the menu on the calculator pages has seven links: on a laptop-width screen it moves to a second row under the logo and buttons, as it does on a phone */
+@media (max-width:1400px){
+  header .wrap.hdr7{flex-wrap:wrap;height:auto;row-gap:0;padding-top:8px}
+  header .wrap.hdr7 nav.links{order:3;flex:1 1 100%;margin:0;gap:14px;overflow-x:auto;white-space:nowrap;padding:4px 0 9px;scrollbar-width:none}
+  header .wrap.hdr7 nav.links::-webkit-scrollbar{display:none}
+  header .wrap.hdr7 nav.links a{font-size:14px}
+}
