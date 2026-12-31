@@ -11,7 +11,7 @@ const path = require('path');
     console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + (d || '')));
   };
   const BASE = 'http://localhost:8766/calculators/';
-  const SLUGS = ['stamp-duty', 'mortgage-payment', 'income-tax', 'budget-planner'];
+  const SLUGS = ['stamp-duty', 'mortgage-payment', 'buy-to-let', 'income-tax', 'budget-planner'];
   const ROOT = path.resolve(__dirname, '..', '..');
   /* the words a visitor and a search engine see */
   for (const f of SLUGS.concat(['index'])) {
@@ -99,6 +99,33 @@ const path = require('path');
             ': the calculator and the example agree on the repayment, interest-only and higher-rate figures',
           want.every((w) => o2.includes(w) && ex.text.includes(w)),
           want.join(' ') + ' | ' + o2.slice(0, 200)
+        );
+      } else if (slug === 'buy-to-let') {
+        const d = ex.data;
+        await p.fill('#price', String(d.price));
+        await p.fill('#dep', String(d.dep));
+        await p.fill('#rent', String(d.rent));
+        await p.fill('#rate', String(d.rate));
+        await p.waitForTimeout(150);
+        const o2 = await out();
+        const want = [
+          d.coverPc,
+          d.gross,
+          money(d.maxLoan, 0),
+          money(d.extraDep, 0),
+          money(d.rentNeeded, 2),
+          money(d.pay, 2),
+          money(d.month, 2),
+          money(d.stamp, 0),
+          money(d.funds, 0)
+        ];
+        ok(
+          slug +
+            ' ' +
+            mode +
+            ': the calculator and the example agree on rent cover, yield, the most the rent supports, cash flow, stamp duty and total funds',
+          want.every((w) => o2.includes(w) && ex.text.includes(w)),
+          want.join(' ') + ' | ' + o2.slice(0, 260)
         );
       } else if (slug === 'income-tax') {
         const d = ex.data;

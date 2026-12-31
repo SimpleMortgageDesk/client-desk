@@ -200,3 +200,7 @@ nav.links a,header .acts .btn{white-space:nowrap}
 .worked table{margin:8px 0 12px}
 .worked .tot td{font-weight:700;border-bottom:0}
 .worked p{margin:8px 0 0}
+.verdict{margin:6px 0 14px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);font-size:15px;max-width:none}
+.verdict.ok{background:#EAF6EF;border-color:#BFE3D2;color:#0B4F37}
+.verdict.bad{background:#FFF1EC;border-color:#F3C3B4;color:#8A2A12}
+.cfig .fields>.fgroup{grid-column:1/-1;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:16px;color:var(--ink)}

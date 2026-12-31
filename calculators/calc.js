@@ -69,7 +69,11 @@ var RATES = {
   niLo: 12570,
   niHi: 50270,
   eeNI: [0.08, 0.02],
-  ni4: [0.06, 0.02]
+  ni4: [0.06, 0.02],
+  /* buy to let: the rent test lenders use. Each lender sets its own, so these are only common starting points: the rent must cover the interest worked out at a
+     higher "test" rate (here the higher of 5.5% and the pay rate plus 2 points, a usual rule for a 2 year fix) by a set percentage (125% is usual for a limited
+     company or a basic-rate taxpayer, 140 to 145% for a higher-rate taxpayer) */
+  btl: { checked: '31 December 2026', checkedISO: '2026-12-31', test: 5.5, add: 2, cover: 125 }
 };
 var $ = function (s) {
   return document.querySelector(s);
@@ -540,6 +544,294 @@ function runPay() {
     ' and no other income. For England, Wales and Northern Ireland. Scotland has different income tax bands.</p>';
 }
 
+/* ---------- buy to let: yield, rent cover and cash flow ---------- */
+/* the rate the lender tests the rent against: the one typed in, or the usual rule */
+function btlTestRate(rate, given) {
+  return given > 0 ? given : Math.max(RATES.btl.test, rate + RATES.btl.add);
+}
+/* i: price, dep (deposit, pounds), rent (pounds a month), rate (% a year), kind ('io' interest only, 'rep' repayment), years (term),
+   cover (the rent cover wanted, %), test (the lender's test rate, % a year, or empty for the usual rule), agent (% of rent), costs (running costs, pounds a year),
+   voids (empty weeks a year); and for the cash needed to buy: country ('eng', 'sco' or 'wal'), buyer ('extra' another home, 'company', or 'std' no other property),
+   nonRes (not resident in the UK, England only), legal, adviser, valuation and buyOther (pounds) */
+function btlCalc(i) {
+  var loan = Math.max(0, i.price - i.dep),
+    test = btlTestRate(i.rate, i.test),
+    yr = i.rent * 12,
+    n = Math.round((i.years || 0) * 12),
+    pay = loan <= 0 ? 0 : i.kind === 'rep' ? (n > 0 ? mPay(loan, i.rate, n) : NaN) : (loan * i.rate) / 1200,
+    testInt = (loan * test) / 100,
+    lost = (yr * (i.voids || 0)) / 52,
+    fee = ((yr - lost) * (i.agent || 0)) / 100,
+    net = yr - lost - fee - (i.costs || 0),
+    cover = testInt > 0 ? (yr / testInt) * 100 : Infinity,
+    maxLoan = (yr * 10000) / (i.cover * test),
+    country = i.country || 'eng',
+    stamp = sdTotal(sdBands(i.price, i.buyer || 'extra', !!i.nonRes && country === 'eng', country)),
+    buy = (i.legal || 0) + (i.adviser || 0) + (i.valuation || 0) + (i.buyOther || 0);
+  return {
+    loan: loan,
+    ltv: (loan / i.price) * 100,
+    test: test,
+    yr: yr,
+    testInt: testInt,
+    cover: cover,
+    pass: loan <= 0 || cover + 1e-9 >= i.cover,
+    maxLoan: maxLoan,
+    rentNeeded: (loan * test * i.cover) / 120000,
+    extraDep: Math.max(0, loan - maxLoan),
+    gross: (yr / i.price) * 100,
+    lost: lost,
+    fee: fee,
+    costs: i.costs || 0,
+    net: net,
+    netYield: (net / i.price) * 100,
+    pay: pay,
+    flow: net - pay * 12,
+    month: (net - pay * 12) / 12,
+    stamp: stamp,
+    buy: buy,
+    funds: i.dep + stamp + buy
+  };
+}
+function btlHint(rate, given) {
+  return given > 0
+    ? 'Using your test rate.'
+    : isNaN(rate)
+      ? 'Leave empty to use the usual rule: the higher of ' +
+        RATES.btl.test +
+        '% and your rate plus ' +
+        RATES.btl.add +
+        ' points.'
+      : 'Using ' +
+        String(Math.round(btlTestRate(rate, 0) * 100) / 100) +
+        '%: the higher of ' +
+        RATES.btl.test +
+        '% and your rate plus ' +
+        RATES.btl.add +
+        ' points.';
+}
+function runBtl() {
+  var out = $('#out'),
+    price = num('#price'),
+    dep = num('#dep'),
+    rent = num('#rent'),
+    rate = num('#rate'),
+    kind = $('#kind').value,
+    years = num('#years'),
+    cover = num('#cover'),
+    test = num('#test'),
+    agent = num('#agent'),
+    costs = num('#costs'),
+    voids = num('#voids'),
+    country = ($('#country') || {}).value || 'eng',
+    buyer = ($('#buyer') || {}).value || 'extra',
+    nonRes = country === 'eng' && !!($('#nonres') || {}).checked,
+    legal = num('#legal'),
+    adv = num('#adv'),
+    val = num('#val'),
+    bother = num('#bother'),
+    hint = $('#testhint'),
+    pc = function (x) {
+      return (Math.round(x * 10) / 10).toFixed(1) + '%';
+    };
+  if (hint) hint.textContent = btlHint(rate, test);
+  if (isNaN(dep)) dep = 0;
+  if (isNaN(agent)) agent = 0;
+  if (isNaN(costs)) costs = 0;
+  if (isNaN(voids)) voids = 0;
+  if (isNaN(legal)) legal = 0;
+  if (isNaN(adv)) adv = 0;
+  if (isNaN(val)) val = 0;
+  if (isNaN(bother)) bother = 0;
+  if (!(cover > 0)) cover = RATES.btl.cover;
+  if (!(price > 0) || !(rent > 0) || isNaN(rate)) {
+    out.innerHTML =
+      '<p class="empty">Enter the price, the rent and the interest rate and the answers appear here.</p>';
+    return;
+  }
+  if (
+    price > 1e10 ||
+    rent > 1e8 ||
+    rate < 0 ||
+    rate > 100 ||
+    dep < 0 ||
+    agent < 0 ||
+    agent > 100 ||
+    costs < 0 ||
+    costs > 1e9 ||
+    voids < 0 ||
+    voids > 52 ||
+    legal < 0 ||
+    adv < 0 ||
+    val < 0 ||
+    bother < 0 ||
+    legal > 1e9 ||
+    adv > 1e9 ||
+    val > 1e9 ||
+    bother > 1e9 ||
+    cover > 1000 ||
+    test > 100 ||
+    years > 100
+  ) {
+    out.innerHTML =
+      '<p class="empty">Those figures are outside what this calculator can work out. Check them.</p>';
+    return;
+  }
+  if (dep > price) {
+    out.innerHTML = '<p class="empty">The deposit cannot be more than the price. Check the figures.</p>';
+    return;
+  }
+  if (kind === 'rep' && !(years > 0) && price > dep) {
+    out.innerHTML = '<p class="empty">Enter the term in years to work out a repayment mortgage.</p>';
+    return;
+  }
+  var r = btlCalc({
+      price: price,
+      dep: dep,
+      rent: rent,
+      rate: rate,
+      kind: kind,
+      years: years,
+      cover: cover,
+      test: test,
+      agent: agent,
+      costs: costs,
+      voids: voids,
+      country: country,
+      buyer: buyer,
+      nonRes: nonRes,
+      legal: legal,
+      adviser: adv,
+      valuation: val,
+      buyOther: bother
+    }),
+    row = function (l, m, y, b) {
+      return (
+        '<tr' +
+        (b ? ' class="tot"' : '') +
+        '><td>' +
+        l +
+        '</td><td>' +
+        gbp(m) +
+        '</td><td>' +
+        gbp(y) +
+        '</td></tr>'
+      );
+    },
+    one = function (l, v, b) {
+      return '<tr' + (b ? ' class="tot"' : '') + '><td>' + l + '</td><td>' + gbp(v) + '</td></tr>';
+    },
+    top,
+    verdict;
+  if (r.loan <= 0) {
+    top = '<div class="big"><span>Rent cover</span><b>No mortgage</b></div>';
+    verdict =
+      '<p class="verdict ok"><b>No test to pass.</b> With no borrowing there is no rent cover test. The yields and cash flow are below.</p>';
+  } else {
+    top =
+      '<div class="big"><span>Rent cover at the lender’s test</span><b>' +
+      (r.cover > 9999 ? 'over 9,999%' : pc(r.cover)) +
+      '</b><span> the lender wants ' +
+      pc(cover) +
+      '</span></div>';
+    verdict = r.pass
+      ? '<p class="verdict ok"><b>Meets the test.</b> The rent covers the interest at the ' +
+        pc(r.test) +
+        ' test rate by ' +
+        (r.cover > 9999 ? 'a very wide margin' : pc(r.cover)) +
+        ', and the lender wants ' +
+        pc(cover) +
+        '. The rent supports borrowing up to ' +
+        gbp0(r.maxLoan) +
+        '.</p>'
+      : '<p class="verdict bad"><b>Falls short.</b> To borrow ' +
+        gbp0(r.loan) +
+        ' the rent would need to be ' +
+        gbp(r.rentNeeded) +
+        ' a month. Or borrow no more than ' +
+        gbp0(r.maxLoan) +
+        ', which means about ' +
+        gbp0(r.extraDep) +
+        ' more deposit.</p>';
+  }
+  var costRows =
+    (r.lost ? row('Empty weeks (' + voids + ')', -r.lost / 12, -r.lost) : '') +
+    (r.fee ? row('Letting agent fee (' + agent + '%)', -r.fee / 12, -r.fee) : '') +
+    (r.costs ? row('Running costs', -r.costs / 12, -r.costs) : '');
+  out.innerHTML =
+    top +
+    verdict +
+    '<div class="two"><div class="card2"><h3>Yield</h3><p>Gross yield <b>' +
+    pc(r.gross) +
+    '</b></p><p class="note">A year’s rent of ' +
+    gbp0(r.yr) +
+    ' on a price of ' +
+    gbp0(price) +
+    '.</p><p>Net yield <b>' +
+    pc(r.netYield) +
+    '</b></p><p class="note">After empty weeks, the agent’s fee and your other costs. Before the mortgage.</p></div>' +
+    '<div class="card2"><h3>Mortgage</h3><p>Borrowing <b>' +
+    gbp0(r.loan) +
+    '</b> (' +
+    pc(r.ltv) +
+    ' of the price)</p><p>' +
+    (r.loan <= 0
+      ? 'No mortgage payment.'
+      : 'Payment <b>' +
+        gbp(r.pay) +
+        '</b> a month, ' +
+        (kind === 'rep' ? 'repayment' : 'interest only') +
+        ' at ' +
+        rate +
+        '%') +
+    '</p>' +
+    (r.loan > 0
+      ? '<p class="note">At the ' +
+        pc(r.test) +
+        ' test rate the interest is ' +
+        gbp0(r.testInt) +
+        ' a year.</p>'
+      : '') +
+    '</div></div>' +
+    '<h3 class="h3s">Total funds needed</h3><div class="big"><span>Cash to put in to buy</span><b>' +
+    gbp0(r.funds) +
+    '</b><span> deposit plus the costs of buying</span></div><div class="tw" tabindex="0" role="region" aria-label="The deposit and the costs of buying"><table><thead><tr><th></th><th>Amount</th></tr></thead><tbody>' +
+    one('Deposit', dep) +
+    one(
+      {
+        eng: 'Stamp duty (SDLT)',
+        sco: 'Land and Buildings Transaction Tax (LBTT)',
+        wal: 'Land Transaction Tax (LTT)'
+      }[country] +
+        ', ' +
+        { extra: 'additional property', company: 'bought by a company', std: 'standard rates' }[buyer] +
+        (nonRes ? ', non-UK resident' : ''),
+      r.stamp
+    ) +
+    (legal ? one('Legal costs', legal) : '') +
+    (adv ? one('Adviser fee', adv) : '') +
+    (val ? one('Valuation fee', val) : '') +
+    (bother ? one('Other costs of buying', bother) : '') +
+    one('Total funds needed', r.funds, true) +
+    '</tbody></table></div><p class="note">That is ' +
+    gbp0(r.stamp + r.buy) +
+    ' on top of the deposit. Stamp duty is worked out as on the <a href="/calculators/stamp-duty">stamp duty calculator</a>. The fees are typical figures: change them to match your quotes.</p>' +
+    '<h3 class="h3s">Cash flow</h3><div class="tw" tabindex="0" role="region" aria-label="Rent, costs and mortgage each month and year"><table><thead><tr><th></th><th>Month</th><th>Year</th></tr></thead><tbody>' +
+    row('Rent', rent, r.yr) +
+    costRows +
+    (r.loan > 0
+      ? row(
+          kind === 'rep' ? 'Mortgage payment (repayment)' : 'Mortgage payment (interest only)',
+          -r.pay,
+          -r.pay * 12
+        )
+      : '') +
+    row('Left over, before tax', r.month, r.flow, true) +
+    '</tbody></table></div>' +
+    '<p class="note">This is before income tax, which depends on how the property is owned, and before any repairs you have not entered. Extra stamp duty on an additional home is not included: use the <a href="/calculators/stamp-duty">stamp duty calculator</a>.</p>' +
+    '<p class="note">Lenders set their own test rate and rent cover, and may look at more than the rent, so treat this as a guide, not a quote.</p>';
+}
+
 /* ---------- start ---------- */
 function syncCountry() {
   var c = $('#country'),
@@ -576,7 +868,7 @@ function printSummary() {
       '</h2><p>Worked out on ' +
       new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) +
       '. A guide only, not tax, legal or financial advice. Rates checked ' +
-      esc(RATES.checked) +
+      esc(document.body.getAttribute('data-calc') === 'btl' ? RATES.btl.checked : RATES.checked) +
       '.</p><h3>The figures you entered</h3><table>' +
       rows.join('') +
       '</table>';
@@ -610,6 +902,11 @@ function staleNotice() {
       'These figures are for the ' +
       RATES.taxYear +
       ' tax year, which has ended. The new tax year’s rates are being updated, so check GOV.UK before you rely on this.';
+  else if (which === 'btl' && (now - new Date(RATES.btl.checkedISO)) / 864e5 > 200)
+    msg =
+      'The usual lender tests on this page were last checked on ' +
+      RATES.btl.checked +
+      '. Check your lender’s own rent cover and test rate before you rely on this.';
   else if (which === 'stamp' && (now - new Date(RATES.checkedISO)) / 864e5 > 200)
     msg =
       'These rates were last checked on ' +
@@ -1078,7 +1375,7 @@ function budClick(e) {
 }
 function start() {
   var which = document.body.getAttribute('data-calc'),
-    run = { stamp: runStamp, mortgage: runMortgage, pay: runPay, budget: runBudget }[which];
+    run = { stamp: runStamp, mortgage: runMortgage, pay: runPay, budget: runBudget, btl: runBtl }[which];
   if (!run) return;
   document.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -1101,7 +1398,7 @@ function start() {
   staleNotice();
   syncCountry();
   var chk = $('#checked');
-  if (chk) chk.textContent = RATES.checked;
+  if (chk) chk.textContent = which === 'btl' ? RATES.btl.checked : RATES.checked;
   run();
 }
 if (typeof document !== 'undefined' && document.body) start();
@@ -1117,5 +1414,7 @@ if (typeof window !== 'undefined')
     classOne: classOne,
     classFour: classFour,
     budMonthly: budMonthly,
+    btlCalc: btlCalc,
+    btlTestRate: btlTestRate,
     RATES: RATES
   };
