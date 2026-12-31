@@ -1527,13 +1527,13 @@ td.cnocol,th.cnoh{display:none}
 .lentbl tr:last-child td{border-bottom:0}
 .lenn{min-width:170px;font-weight:600}
 .lenn{padding:4px 8px!important}
-.lenb{--h:160;display:block;padding:11px 14px;border-radius:10px;background:hsl(var(--h) 60% 96%);color:var(--lnk,#0A5A43);text-decoration:none;font-weight:600}
+.lenb{display:block;padding:11px 14px;border-radius:10px;background:hsl(var(--h) 60% 96%);color:var(--lnk,#0A5A43);text-decoration:none;font-weight:600}
 .lenb:hover,.lenb:focus-visible{background:hsl(var(--h) 55% 92%)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lenb{background:hsl(var(--h) 28% 24%)}:root:not([data-theme="light"]) .lenb:hover{background:hsl(var(--h) 30% 30%)}}
 :root[data-theme="dark"] .lenb{background:hsl(var(--h) 28% 24%)}
 :root[data-theme="dark"] .lenb:hover{background:hsl(var(--h) 30% 30%)}
 .leni{width:100%;min-width:130px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;font:inherit}
-@media (max-width:759px){.lentbl td:nth-child(2) .leni{min-width:230px}.lentbl td:nth-child(3) .leni{min-width:210px}.lentbl td:nth-child(4) .leni{min-width:190px}.lentbl td:nth-child(5) .leni{min-width:320px}.lentbl td.lenn{position:sticky;left:0;z-index:1;background:var(--surface,#fff);width:132px;min-width:132px;box-shadow:2px 0 0 var(--line)}.lentbl td.lenn .lenb{padding:8px 10px;font-size:13px;line-height:1.25}.lentbl th:first-child{position:sticky;left:0;z-index:3}}
+@media (max-width:759px){.lentbl td.lenbdm .leni{min-width:230px}.lentbl td.lenu .leni{min-width:210px}.lentbl td.lenpw .leni{min-width:190px}.lentbl td.lennt .leni{min-width:320px}.lentbl td.lenn{position:sticky;left:0;z-index:1;background:hsl(var(--h,160) 55% 96.5%);width:132px;min-width:132px;box-shadow:2px 0 0 var(--line)}.lentbl td.lenn .lenb{padding:8px 10px;font-size:13px;line-height:1.25}.lentbl th:first-child{position:sticky;left:0;z-index:3}}
 .lenpw{white-space:nowrap}
 .lenpw .leni{width:calc(100% - 56px)}
 @media (min-width:760px){.lentbl{table-layout:fixed;min-width:0}.lentbl .leni{min-width:0}.lentbl th:nth-child(1){width:18%}.lentbl th:nth-child(2){width:26%}.lentbl th:nth-child(3){width:16%}.lentbl th:nth-child(4){width:18%}.lentbl th:nth-child(5){width:22%}.lentbl th:nth-child(6){width:46px}.lentbl td,.lentbl th{padding-left:6px;padding-right:6px}.lenn{min-width:0}.lentbl th{white-space:normal}.lenpw{white-space:nowrap}.lenpw .leni{width:calc(100% - 52px)}.lenb{overflow-wrap:break-word}}
@@ -1816,8 +1816,43 @@ input[type=time],input[type=date]{caret-color:#087B50}
 .lenstale{color:#7A4A00;font-weight:600}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lenstale{color:#F5C26B}}
 :root[data-theme="dark"] .lenstale{color:#F5C26B}
-@media (min-width:760px){.lentbl.lencrit th:nth-child(1){width:14%}.lentbl.lencrit th:nth-child(2){width:22%}.lentbl.lencrit th:nth-child(3){width:13%}.lentbl.lencrit th:nth-child(4){width:16%}.lentbl.lencrit th:nth-child(5){width:15%}.lentbl.lencrit th:nth-child(6){width:20%}.lentbl.lencrit th:nth-child(7){width:46px}}
-@media (min-width:760px) and (max-width:1099px){.lentbl.lencrit th:nth-child(1){width:14%}.lentbl.lencrit th:nth-child(2){width:22%}.lentbl.lencrit th:nth-child(3){width:12%}.lentbl.lencrit th:nth-child(4){width:17%}.lentbl.lencrit th:nth-child(5){width:14%}.lentbl.lencrit th:nth-child(6){width:21%}}
+@media (min-width:760px){.lentbl.lencrit th:nth-child(1){width:14%}.lentbl.lencrit th:nth-child(2){width:22%}.lentbl.lencrit th:nth-child(3){width:20%}.lentbl.lencrit th:nth-child(4){width:13%}.lentbl.lencrit th:nth-child(5){width:16%}.lentbl.lencrit th:nth-child(6){width:15%}.lentbl.lencrit th:nth-child(7){width:46px}}
+@media (min-width:760px) and (max-width:1099px){.lentbl.lencrit th:nth-child(1){width:14%}.lentbl.lencrit th:nth-child(2){width:22%}.lentbl.lencrit th:nth-child(3){width:21%}.lentbl.lencrit th:nth-child(4){width:12%}.lentbl.lencrit th:nth-child(5){width:17%}.lentbl.lencrit th:nth-child(6){width:14%}}
 @media (max-width:759px){.lentbl td.lencr{min-width:210px}.lentbl td.lencr .leni[type=url]{min-width:190px}.lentbl td.lencr .lenck .leni{min-width:120px}}
 
 .lenbdm .leni+.leni{margin-top:5px}
+
+/* every lender row is lightly tinted in that lender's colour; the name tile is a little stronger, and the badge under it is darker */
+.lentbl tbody tr{background:hsl(var(--h,160) 55% 96.5%)}
+.lentbl tbody td{border-bottom-color:hsl(var(--h,160) 30% 87%)}
+.lentbl .leni{background:var(--surface,#fff);color:var(--ink,#101C26)}
+.lenb{background:hsl(var(--h,160) 55% 89%);color:hsl(var(--h,160) 70% 17%)}
+.lenb:hover,.lenb:focus-visible{background:hsl(var(--h,160) 55% 84%)}
+.lenlogo{display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:8px 0 2px 6px;border-radius:50%;background:hsl(var(--h,160) 60% 26%);color:#fff;font:700 12px/1 system-ui,sans-serif;letter-spacing:.02em;user-select:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lentbl tbody tr{background:hsl(var(--h,160) 22% 15%)}:root:not([data-theme="light"]) .lentbl tbody td{border-bottom-color:hsl(var(--h,160) 18% 22%)}:root:not([data-theme="light"]) .lenb{background:hsl(var(--h,160) 28% 26%);color:hsl(var(--h,160) 70% 88%)}:root:not([data-theme="light"]) .lenb:hover{background:hsl(var(--h,160) 30% 32%)}:root:not([data-theme="light"]) .lenlogo{background:hsl(var(--h,160) 40% 30%)}}
+:root[data-theme="dark"] .lentbl tbody tr{background:hsl(var(--h,160) 22% 15%)}
+:root[data-theme="dark"] .lentbl tbody td{border-bottom-color:hsl(var(--h,160) 18% 22%)}
+:root[data-theme="dark"] .lenb{background:hsl(var(--h,160) 28% 26%);color:hsl(var(--h,160) 70% 88%)}
+:root[data-theme="dark"] .lenb:hover{background:hsl(var(--h,160) 30% 32%)}
+:root[data-theme="dark"] .lenlogo{background:hsl(var(--h,160) 40% 30%)}
+@media (max-width:759px){:root[data-theme="dark"] .lentbl td.lenn{background:hsl(var(--h,160) 22% 15%)}}
+@media (max-width:759px) and (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lentbl td.lenn{background:hsl(var(--h,160) 22% 15%)}}
+
+/* the password PIN: the box that asks for it, and the Password PIN tab */
+.lenpd{background:var(--surface,#fff);color:var(--ink,#101C26);width:min(380px,100%);border-radius:14px;padding:18px 20px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.lenpd h2,.lenpinf h2{margin:0 0 6px;font-size:20px}
+.lenpinf h2{font-size:18px}
+.lenpd .f,.lenpinf .f{display:block;margin:10px 0 0}
+.lenpd input,.lenpinf input{width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:var(--surface,#fff);color:var(--ink,#101C26)}
+.lenpdb{display:flex;gap:8px;margin-top:12px}
+.lenpdf{margin:10px 0 0}
+.lenmsg{min-height:20px;margin:8px 0 0;color:var(--muted);font-size:13.5px}
+.lenerr{color:#B42318}
+.lenok{color:var(--lnk,#0A5A43);font-weight:600}
+.lenlink{border:0;background:none;padding:8px 0;color:var(--lnk,#0A5A43);font:inherit;font-size:13.5px;text-decoration:underline;cursor:pointer}
+.lenpinf{max-width:440px;margin:16px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff)}
+.lenpinf .btn{margin-top:12px}
+.lenpinst{max-width:440px;margin:14px 0;padding:6px 16px;border-radius:12px;background:var(--accent-soft,#E3F4EC)}
+.lenforgot summary{cursor:pointer;font-weight:600;padding:4px 0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lenerr{color:#FF9C8F}}
+:root[data-theme="dark"] .lenerr{color:#FF9C8F}

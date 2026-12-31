@@ -1003,5 +1003,10 @@
   "name": "lencrit",
   "file": "lencrit.js",
   "kind": "browser"
+ },
+ {
+  "name": "lenpin",
+  "file": "lenpin.js",
+  "kind": "browser"
  }
 ]
