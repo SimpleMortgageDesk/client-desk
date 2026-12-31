@@ -11,7 +11,14 @@ const path = require('path');
     console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + (d || '')));
   };
   const BASE = 'http://localhost:8766/calculators/';
-  const SLUGS = ['stamp-duty', 'mortgage-payment', 'buy-to-let', 'income-tax', 'budget-planner'];
+  const SLUGS = [
+    'stamp-duty',
+    'mortgage-payment',
+    'mortgage-affordability',
+    'buy-to-let',
+    'income-tax',
+    'budget-planner'
+  ];
   const ROOT = path.resolve(__dirname, '..', '..');
   /* the words a visitor and a search engine see */
   for (const f of SLUGS.concat(['index'])) {
@@ -99,6 +106,33 @@ const path = require('path');
             ': the calculator and the example agree on the repayment, interest-only and higher-rate figures',
           want.every((w) => o2.includes(w) && ex.text.includes(w)),
           want.join(' ') + ' | ' + o2.slice(0, 200)
+        );
+      } else if (slug === 'mortgage-affordability') {
+        const d = ex.data;
+        await p.fill('#inc1', String(d.inc));
+        await p.fill('#debts', String(d.debts));
+        await p.fill('#dep', String(d.dep));
+        await p.fill('#rate', String(d.rate));
+        await p.fill('#years', String(d.years));
+        await p.waitForTimeout(150);
+        const o2 = await out();
+        const both = [
+          ...d.loans.map((n) => money(n, 0)),
+          money(d.used, 0),
+          money(d.prices[1], 0),
+          money(d.pay, 2),
+          money(d.stress, 2),
+          money(d.net, 2),
+          d.share
+        ];
+        ok(
+          slug +
+            ' ' +
+            mode +
+            ': the calculator and the example agree on the three figures, what the debts take off, the home price, the payments and the share of take-home pay',
+          both.every((w) => o2.includes(w) && ex.text.includes(w)) &&
+            d.prices.every((n) => o2.includes(money(n, 0))),
+          both.join(' ') + ' | ' + o2.slice(0, 300)
         );
       } else if (slug === 'buy-to-let') {
         const d = ex.data;

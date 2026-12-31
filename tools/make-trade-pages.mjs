@@ -283,6 +283,7 @@ const urls = [
   '/calculators/',
   '/calculators/stamp-duty',
   '/calculators/mortgage-payment',
+  '/calculators/mortgage-affordability',
   '/calculators/buy-to-let',
   '/calculators/income-tax',
   '/calculators/budget-planner',

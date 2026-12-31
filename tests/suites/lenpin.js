@@ -30,6 +30,32 @@ const fs = require('fs');
       render();
     });
     await p.waitForTimeout(500);
+    /* a note of every lock and every rebuild of the Lenders page, so that a failure on a slow machine can say what locked the passwords */
+    await p.evaluate(() => {
+      window.__lockLog = [];
+      const where = () =>
+        new Error().stack
+          .split('\n')
+          .slice(2, 6)
+          .map((x) => x.trim().replace(/https?:\/\/[^ )]*\//, ''))
+          .join(' <- ');
+      const lock = window.lenLock;
+      window.lenLock = function (q) {
+        window.__lockLog.push({
+          t: Math.round(performance.now()),
+          lock: true,
+          quiet: !!q,
+          hidden: document.hidden,
+          where: where()
+        });
+        return lock.apply(this, arguments);
+      };
+      const shell = window.lenShell;
+      window.lenShell = function () {
+        window.__lockLog.push({ t: Math.round(performance.now()), shell: true, where: where() });
+        return shell.apply(this, arguments);
+      };
+    });
     await p.evaluate(
       ([a, c]) => {
         const m = lenMine();
@@ -86,6 +112,14 @@ const fs = require('fs');
     const form = async (id, vals, btn) => {
       for (const k of Object.keys(vals)) await p.fill('#' + k, vals[k]);
       await p.click('#' + btn);
+      await p.waitForFunction(
+        (b) => {
+          const e = document.getElementById(b);
+          return !e || !e.disabled;
+        },
+        btn,
+        { timeout: 25000 }
+      );
       await p.waitForTimeout(150);
     };
     const waitOn = (on) => p.waitForFunction((x) => !!lenPinMeta() === x, on, { timeout: 25000 });
@@ -230,12 +264,18 @@ const fs = require('fs');
     );
 
     /* typing a new password while open */
+    const before3 = await stored('Barclays');
     await p.evaluate((n) => {
       const i = document.querySelector('input[data-lenlogin="Barclays"][data-f="p"]');
       i.value = n;
       i.dispatchEvent(new Event('change', { bubbles: true }));
     }, PW3);
-    await p.waitForTimeout(400);
+    await p
+      .waitForFunction((was) => ((lenMine().login.Barclays || {}).p || '') !== was, before3, {
+        timeout: 15000
+      })
+      .catch(() => {});
+    await p.waitForTimeout(300);
     const w2 = await wholeStore();
     ok(
       mode + ': a password typed while open is saved scrambled',
@@ -246,6 +286,22 @@ const fs = require('fs');
 
     /* locking again */
     await tab('pin');
+    if (!(await p.$('#lenPinLock')))
+      console.log(
+        'DIAGNOSIS no Lock now button: ' +
+          JSON.stringify(
+            await p.evaluate(() => ({
+              now: Math.round(performance.now()),
+              unlocked: lenUnlocked(),
+              pinOn: !!lenPinMeta(),
+              tab: lenTab,
+              hidden: document.hidden,
+              url: location.href,
+              locksAndRebuilds: window.__lockLog,
+              body: ((document.getElementById('lenBody') || {}).innerText || 'no lenBody').slice(0, 300)
+            }))
+          )
+      );
     await p.click('#lenPinLock');
     await p.waitForTimeout(250);
     ok(

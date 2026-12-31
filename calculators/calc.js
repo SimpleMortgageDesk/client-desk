@@ -83,7 +83,11 @@ var RATES = {
     dep: 25
   },
   /* the fees the buy to let calculator starts with, and its Simple version always uses (pounds): the owner's usual figures */
-  fees: { legal: 2000, adviser: 700, valuation: 300 }
+  fees: { legal: 2000, adviser: 700, valuation: 300 },
+  /* mortgage affordability, a guide only: lenders often lend about 4 to 4.5 times income and some go to 5.5 or more. Each lender sets its own
+     rules, so these are only common starting points. A mortgage payment is weighed at the rate plus 'add' points, as a lender's stress test does
+     (or at 'test' when no rate is typed) */
+  aff: { checked: '31 December 2026', checkedISO: '2026-12-31', lo: 4, mid: 4.5, hi: 5.5, add: 3, test: 7 }
 };
 var $ = function (s) {
   return document.querySelector(s);
@@ -969,6 +973,200 @@ function runBtl() {
     '<p class="note">Lenders set their own test rate and rent cover, and may look at more than the rent, so treat this as a guide, not a quote.</p>';
 }
 
+/* ---------- mortgage affordability: a guide to what lenders might lend ---------- */
+/* i: i1 and i2 (yearly pay before tax: the second can be 0), debts (monthly payments on loans, cards and the like, pounds), dep (deposit, pounds),
+   rate (% a year, or NaN to leave the payments out) and years (term). The range is the income multiples lenders commonly use, less what the
+   monthly debts use up when they are weighed as a mortgage payment at a test rate. Take-home pay is for England, Wales and Northern Ireland. */
+function affCalc(i) {
+  var inc = i.i1 + i.i2,
+    n = Math.round(i.years * 12),
+    hasRate = isFinite(i.rate),
+    test = hasRate ? i.rate + RATES.aff.add : RATES.aff.test,
+    used = i.debts > 0 ? i.debts / mPay(1, test, n) : 0,
+    net = (takeHome(i.i1, 'emp', 0, false).net + (i.i2 > 0 ? takeHome(i.i2, 'emp', 0, false).net : 0)) / 12;
+  return {
+    inc: inc,
+    test: test,
+    used: used,
+    net: net,
+    cols: [RATES.aff.lo, RATES.aff.mid, RATES.aff.hi].map(function (m) {
+      var loan = Math.max(0, inc * m - used),
+        price = loan + i.dep,
+        pay = hasRate && loan > 0 ? mPay(loan, i.rate, n) : 0;
+      return {
+        mult: m,
+        loan: loan,
+        price: price,
+        ltv: price > 0 ? (loan / price) * 100 : 0,
+        pay: pay,
+        stress: hasRate && loan > 0 ? mPay(loan, i.rate + RATES.aff.add, n) : 0,
+        share: net > 0 ? (pay / net) * 100 : 0
+      };
+    })
+  };
+}
+function runAff() {
+  var out = $('#out'),
+    i1 = num('#inc1'),
+    i2 = num('#inc2'),
+    debts = num('#debts'),
+    dep = num('#dep'),
+    rate = num('#rate'),
+    years = num('#years'),
+    pc = function (x) {
+      return (Math.round(x * 10) / 10).toFixed(1) + '%';
+    },
+    x = function (m) {
+      return String(m) + '×';
+    };
+  if (isNaN(i1)) i1 = 0;
+  if (isNaN(i2)) i2 = 0;
+  if (isNaN(debts)) debts = 0;
+  if (isNaN(dep)) dep = 0;
+  if (!(years > 0)) years = 25;
+  if (!(i1 + i2 > 0)) {
+    out.innerHTML = '<p class="empty">Enter your yearly income before tax and the answers appear here.</p>';
+    return;
+  }
+  if (
+    i1 < 0 ||
+    i2 < 0 ||
+    i1 > 1e8 ||
+    i2 > 1e8 ||
+    debts < 0 ||
+    debts > 1e6 ||
+    dep < 0 ||
+    dep > 1e10 ||
+    rate < 0 ||
+    rate > 100 ||
+    years > 50
+  ) {
+    out.innerHTML =
+      '<p class="empty">Those figures are outside what this calculator can work out. Check them.</p>';
+    return;
+  }
+  var r = affCalc({ i1: i1, i2: i2, debts: debts, dep: dep, rate: rate, years: years }),
+    hasRate = isFinite(rate),
+    lo = r.cols[0],
+    mid = r.cols[1],
+    hi = r.cols[2];
+  if (hi.loan <= 0) {
+    out.innerHTML =
+      '<div class="big"><span>Lenders might offer</span><b>Very little</b></div><p class="verdict bad"><b>On these figures, not much.</b> Your monthly debts of ' +
+      gbp0(debts) +
+      ' use up more than ' +
+      x(hi.mult) +
+      ' your income gives, when they are weighed at a test rate of ' +
+      pc(r.test) +
+      '. Paying the debts down first would help, and an adviser can look at your whole picture.</p>';
+    return;
+  }
+  var cell = function (f) {
+      return r.cols
+        .map(function (c) {
+          return '<td>' + f(c) + '</td>';
+        })
+        .join('');
+    },
+    rows =
+      '<tr><td>You could borrow</td>' +
+      cell(function (c) {
+        return gbp0(c.loan);
+      }) +
+      '</tr>' +
+      (dep > 0
+        ? '<tr><td>Home price with your deposit</td>' +
+          cell(function (c) {
+            return gbp0(c.price);
+          }) +
+          '</tr><tr><td>Loan to value</td>' +
+          cell(function (c) {
+            return c.loan > 0 ? pc(c.ltv) : '—';
+          }) +
+          '</tr>'
+        : '') +
+      (hasRate
+        ? '<tr><td>Monthly payment at ' +
+          rate +
+          '%</td>' +
+          cell(function (c) {
+            return c.loan > 0 ? gbp(c.pay) : '—';
+          }) +
+          '</tr><tr><td>If the rate rose to ' +
+          String(Math.round((rate + RATES.aff.add) * 100) / 100) +
+          '%</td>' +
+          cell(function (c) {
+            return c.loan > 0 ? gbp(c.stress) : '—';
+          }) +
+          '</tr><tr><td>Share of take-home pay at ' +
+          rate +
+          '%</td>' +
+          cell(function (c) {
+            return c.loan > 0 ? pc(c.share) : '—';
+          }) +
+          '</tr>'
+        : ''),
+    smallDep =
+      dep > 0 &&
+      r.cols.some(function (c) {
+        return c.loan > 0 && c.ltv > 95;
+      });
+  out.innerHTML =
+    '<div class="big"><span>Lenders might offer around</span><b>' +
+    gbp0(mid.loan) +
+    '</b><span> typical: ' +
+    x(mid.mult) +
+    ' your income' +
+    (r.used > 0 ? ', less your debts' : '') +
+    '</span></div><p>The range is <b>' +
+    gbp0(lo.loan) +
+    '</b> to <b>' +
+    gbp0(hi.loan) +
+    '</b>. Each lender sets its own limits, so a real offer can be above or below this.</p>' +
+    (dep > 0
+      ? '<p>With your ' +
+        gbp0(dep) +
+        ' deposit, that is a home of about <b>' +
+        gbp0(mid.price) +
+        '</b>, and up to <b>' +
+        gbp0(hi.price) +
+        '</b> at the higher figure.</p>'
+      : '') +
+    (r.used > 0
+      ? '<p class="note">Your monthly debts of ' +
+        gbp0(debts) +
+        ' take about ' +
+        gbp0(r.used) +
+        ' off each figure. That is what a mortgage payment of the same size would borrow at a test rate of ' +
+        pc(r.test) +
+        ' over ' +
+        years +
+        ' years.</p>'
+      : '') +
+    '<h3 class="h3s">' +
+    (hasRate ? 'What that means each month' : 'The three figures') +
+    '</h3><div class="tw" tabindex="0" role="region" aria-label="What you could borrow at the lower, typical and higher figures"><table><thead><tr><th></th><th>Lower (' +
+    x(lo.mult) +
+    ')</th><th>Typical (' +
+    x(mid.mult) +
+    ')</th><th>Higher (' +
+    x(hi.mult) +
+    ')</th></tr></thead><tbody>' +
+    rows +
+    '</tbody></table></div>' +
+    (hasRate
+      ? '<p class="note">Payments are for a repayment mortgage over ' +
+        years +
+        ' years. Take-home pay is ' +
+        gbp(r.net) +
+        ' a month after income tax and National Insurance (2026/27 rates for England, Wales and Northern Ireland). Many people aim to keep the payment to around a third of take-home pay or less, but your own spending matters more than any rule of thumb.</p>'
+      : '<p class="note">Add an interest rate to see the monthly payments, what they would be if rates rose, and how much of your take-home pay they take.</p>') +
+    (smallDep
+      ? '<p class="note">Most lenders want a deposit of at least 5% of the price, so with a deposit this small you may not be able to borrow the full amount.</p>'
+      : '') +
+    '<p class="note">This is a guide, not a mortgage offer or advice. Lenders set their own rules and also look at your credit record, your spending, the type of income you have and the property. A mortgage adviser can tell you what lenders would really offer.</p>';
+}
+
 /* ---------- start ---------- */
 function syncCountry() {
   var c = $('#country'),
@@ -1005,7 +1203,10 @@ function printSummary() {
       '</h2><p>Worked out on ' +
       new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) +
       '. A guide only, not tax, legal or financial advice. Rates checked ' +
-      esc(document.body.getAttribute('data-calc') === 'btl' ? RATES.btl.checked : RATES.checked) +
+      esc(
+        { btl: RATES.btl.checked, aff: RATES.aff.checked }[document.body.getAttribute('data-calc')] ||
+          RATES.checked
+      ) +
       '.</p><h3>The figures you entered</h3><table>' +
       rows.join('') +
       '</table>' +
@@ -1047,6 +1248,11 @@ function staleNotice() {
       'The usual lender tests on this page were last checked on ' +
       RATES.btl.checked +
       '. Check your lender’s own rent cover and test rate before you rely on this.';
+  else if (which === 'aff' && (now - new Date(RATES.aff.checkedISO)) / 864e5 > 200)
+    msg =
+      'The usual lender figures on this page were last checked on ' +
+      RATES.aff.checked +
+      '. Lenders change their rules often, so treat this as a rough guide.';
   else if (which === 'stamp' && (now - new Date(RATES.checkedISO)) / 864e5 > 200)
     msg =
       'These rates were last checked on ' +
@@ -1520,7 +1726,8 @@ function start() {
       mortgage: runMortgage,
       pay: runPay,
       budget: runBudget,
-      btl: runBtl
+      btl: runBtl,
+      aff: runAff
     }[which];
   if (!run) return;
   document.addEventListener('submit', function (e) {
@@ -1553,7 +1760,7 @@ function start() {
   staleNotice();
   syncCountry();
   var chk = $('#checked');
-  if (chk) chk.textContent = which === 'btl' ? RATES.btl.checked : RATES.checked;
+  if (chk) chk.textContent = { btl: RATES.btl.checked, aff: RATES.aff.checked }[which] || RATES.checked;
   run();
 }
 if (typeof document !== 'undefined' && document.body) start();
@@ -1571,5 +1778,6 @@ if (typeof window !== 'undefined')
     budMonthly: budMonthly,
     btlCalc: btlCalc,
     btlTestRate: btlTestRate,
+    affCalc: affCalc,
     RATES: RATES
   };

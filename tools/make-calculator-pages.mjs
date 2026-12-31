@@ -25,7 +25,7 @@ const icons = home
   .replace('href="manifest.webmanifest"', 'href="/manifest.webmanifest"')
   .replace('href="apple-touch-icon.png', 'href="/apple-touch-icon.png');
 const NAV =
-  '<nav class="links" aria-label="Free tools and calculators"><a class="ft" href="/calculators/">Free tools and calculators</a><a href="/calculators/stamp-duty">Stamp duty</a><a href="/calculators/mortgage-payment">Mortgage payment</a><a href="/calculators/buy-to-let">Buy to let</a><a href="/calculators/income-tax">Income tax</a><a href="/calculators/budget-planner">Budget planner</a></nav>';
+  '<nav class="links" aria-label="Free tools and calculators"><a class="ft" href="/calculators/">Free tools and calculators</a><a href="/calculators/stamp-duty">Stamp duty</a><a href="/calculators/mortgage-payment">Mortgage payment</a><a href="/calculators/mortgage-affordability">Mortgage affordability</a><a href="/calculators/buy-to-let">Buy to let</a><a href="/calculators/income-tax">Income tax</a><a href="/calculators/budget-planner">Budget planner</a></nav>';
 const header = cut('<header>', '</header>')
   .replace('href="#top"', 'href="/home"')
   .replace(/<nav class="links"[\s\S]*?<\/nav>/, NAV)
@@ -45,7 +45,7 @@ const script = cut('<script>\n(function () {', '})();\n')
 const sb = {};
 vm.createContext(sb);
 vm.runInContext(readFileSync('calculators/calc.js', 'utf8'), sb);
-const { sdBands, sdTotal, mPay, takeHome, budMonthly, btlCalc, gbp, gbp0, RATES } = sb;
+const { sdBands, sdTotal, mPay, takeHome, budMonthly, btlCalc, affCalc, gbp, gbp0, RATES } = sb;
 const must = (c, m) => {
   if (!c)
     throw new Error(
@@ -89,7 +89,7 @@ ${sdStd.rows.map((r, i) => `<tr><td>${sdLabel(r, i)}</td><td>${r.rate}%</td><td>
 <p>The same ${gbp0(SDP)} costs a <b>first-time buyer</b> ${gbp0(sdFtb.tax)} (nothing up to ${gbp0(RATES.sd.ftb[0][0])}, then ${RATES.sd.ftb[1][1]}% on the last ${gbp0(SDP - RATES.sd.ftb[0][0])}), and someone buying a <b>second home or buy to let</b> ${gbp0(sdExtra.tax)} (${RATES.sd.extra} percentage points more on every slice). Type ${gbp0(SDP)} into the calculator above to see each one.</p>
 </div>`;
 const stampNext = `<h2>What next?</h2>
-<p>Stamp duty is one cost of buying a home. Work out what the mortgage will cost each month with the ${A('mortgage-payment', 'mortgage payment calculator')}, then see whether it fits in your ${A('budget-planner', 'household budget')}. Buying to let? Work out the rent cover and how much deposit you need with the ${A('buy-to-let', 'buy to let calculator')}.</p>`;
+<p>Stamp duty is one cost of buying a home. Not sure how much you can borrow? Try the ${A('mortgage-affordability', 'mortgage affordability calculator')}. Work out what the mortgage will cost each month with the ${A('mortgage-payment', 'mortgage payment calculator')}, then see whether it fits in your ${A('budget-planner', 'household budget')}. Buying to let? Work out the rent cover and how much deposit you need with the ${A('buy-to-let', 'buy to let calculator')}.</p>`;
 
 /* mortgage payment: 250,000 over 25 years at 4.5% */
 const MP = 250000,
@@ -109,7 +109,7 @@ const mortWorked = `<h2 id="example">Worked example: ${gbp0(MP)} over ${MN / 12}
 <p>So one percentage point on the rate adds about ${gbp0(mUp - mRp)} a month. Interest only is ${gbp(mRp - mIo)} a month cheaper, but the full ${gbp0(MP)} is still owed at the end of the term. Type these figures into the calculator above to check.</p>
 </div>`;
 const mortNext = `<h2>What next?</h2>
-<p>Buying a home? Add the ${A('stamp-duty', 'stamp duty')} to the cash you need on the day. To see whether the payment fits what you earn, work out your ${A('income-tax', 'take-home pay')} and put it into the ${A('budget-planner', 'household budget planner')}. Buying to let? Use the ${A('buy-to-let', 'buy to let calculator')}, which also works out how much deposit you need.</p>`;
+<p>Not sure how much you can borrow? Try the ${A('mortgage-affordability', 'mortgage affordability calculator')}. Buying a home? Add the ${A('stamp-duty', 'stamp duty')} to the cash you need on the day. To see whether the payment fits what you earn, work out your ${A('income-tax', 'take-home pay')} and put it into the ${A('budget-planner', 'household budget planner')}. Buying to let? Use the ${A('buy-to-let', 'buy to let calculator')}, which also works out how much deposit you need.</p>`;
 
 /* income tax: 40,000 a year, employed, standard code */
 const IG = 40000;
@@ -216,11 +216,46 @@ const btlWorked = `<h2 id="example">Worked example: ${gbp0(BP)} flat, ${gbp0(BR)
 const btlNext = `<h2>What next?</h2>
 <p>Buying as an additional home? Add the extra ${A('stamp-duty', 'stamp duty')} to the cash you need. To compare a repayment mortgage, use the ${A('mortgage-payment', 'mortgage payment calculator')}.</p>`;
 
+/* mortgage affordability: one buyer on 50,000 a year with 300 a month of debts and a 25,000 deposit, a 25-year mortgage at 4.5% */
+const AI = 50000,
+  AD = 300,
+  AP = 25000,
+  AR = 4.5,
+  AY = 25;
+const af = affCalc({ i1: AI, i2: 0, debts: AD, dep: AP, rate: AR, years: AY });
+const afNone = affCalc({ i1: AI, i2: 0, debts: 0, dep: 0, rate: NaN, years: AY });
+const [aLo, aMid, aHi] = af.cols;
+must(af.test === AR + RATES.aff.add, 'the test rate is the rate plus the stress points');
+must(
+  afNone.cols[1].loan === AI * RATES.aff.mid && afNone.test === RATES.aff.test,
+  'without debts the typical figure is just the income multiple, and with no rate the usual test rate is used'
+);
+must(
+  aLo.loan > 0 && af.used > 0 && af.used < AI * RATES.aff.lo,
+  'the debts take something off, but not everything'
+);
+must(aMid.price === aMid.loan + AP, 'the home price is the loan plus the deposit');
+const affNext = `<h2>What next?</h2>
+<p>See what a loan of that size costs each month on the ${A('mortgage-payment', 'mortgage payment calculator')}, and add the ${A('stamp-duty', 'stamp duty')} to the cash you need on the day. To check the payment fits your spending, work out your ${A('income-tax', 'take-home pay')} and put it into the ${A('budget-planner', 'household budget planner')}. Buying to let? Use the ${A('buy-to-let', 'buy to let calculator')}.</p>`;
+const affWorked = `<h2 id="example">Worked example: ${gbp0(AI)} income, ${gbp0(AD)} a month of debts</h2>
+<div class="worked" data-ex="${attr({ inc: AI, debts: AD, dep: AP, rate: AR, years: AY, test: af.test, used: Math.round(af.used), loans: af.cols.map((c) => Math.round(c.loan)), prices: af.cols.map((c) => Math.round(c.price)), pay: Math.round(aMid.pay * 100) / 100, stress: Math.round(aMid.stress * 100) / 100, net: Math.round(af.net * 100) / 100, share: btlPc(aMid.share) })}">
+<p>One buyer earning ${gbp0(AI)} a year, paying ${gbp0(AD)} a month on a car loan and a credit card, with a ${gbp0(AP)} deposit, looking at a ${AY}-year mortgage at ${AR}%:</p>
+<table><tbody>
+<tr><td>Income multiples: ${RATES.aff.lo}×, ${RATES.aff.mid}× and ${RATES.aff.hi}× of ${gbp0(AI)}</td><td>${gbp0(AI * RATES.aff.lo)}, ${gbp0(AI * RATES.aff.mid)} and ${gbp0(AI * RATES.aff.hi)}</td></tr>
+<tr><td>Test rate: ${AR}% + ${RATES.aff.add} points</td><td>${af.test}%</td></tr>
+<tr><td>What a ${gbp0(AD)} a month mortgage payment borrows at the test rate</td><td>${gbp0(af.used)}</td></tr>
+<tr class="tot"><td>Typical figure: ${gbp0(AI * RATES.aff.mid)} − ${gbp0(af.used)}</td><td>${gbp0(aMid.loan)}</td></tr>
+</tbody></table>
+<p>So lenders might offer between <b>${gbp0(aLo.loan)}</b> and <b>${gbp0(aHi.loan)}</b>, with <b>${gbp0(aMid.loan)}</b> typical. With the ${gbp0(AP)} deposit, that is a home of about <b>${gbp0(aMid.price)}</b>.</p>
+<p><b>The monthly check.</b> A loan of ${gbp0(aMid.loan)} costs <b>${gbp(aMid.pay)}</b> a month at ${AR}%, which is ${btlPc(aMid.share)} of take-home pay of ${gbp(af.net)} a month. If the rate rose to ${af.test}% it would be <b>${gbp(aMid.stress)}</b>. Type these figures into the calculator above to see the same answers.</p>
+</div>`;
+
 const EXTRA = {
   'stamp-duty': stampWorked + '\n' + stampNext,
   'mortgage-payment': mortWorked + '\n' + mortNext,
   'buy-to-let': btlWorked + '\n' + btlNext,
   'income-tax': taxWorked + '\n' + taxNext,
+  'mortgage-affordability': affWorked + '\n' + affNext,
   'budget-planner': budWorked + '\n' + budNext
 };
 
@@ -303,6 +338,62 @@ const PAGES = [
         'No. It is an illustration to help you understand the numbers. For advice on which mortgage suits you, speak to a qualified mortgage adviser.'
       ]
     ],
+    cta: 'Advising clients on mortgages? Keep clients, cases and key dates in one place.'
+  },
+  {
+    slug: 'mortgage-affordability',
+    key: 'aff',
+    name: 'Mortgage affordability calculator',
+    title: 'Mortgage affordability calculator | MySimpleDesk',
+    desc: 'A guide to how much a lender might offer from your income, with the monthly payment and a check if rates rise. Free, nothing to sign up for.',
+    h1: 'Mortgage affordability calculator',
+    lead: 'A guide to how much you might be able to borrow from your income and debts, with the monthly payment and what it would be if rates rose. Free, and nothing you type leaves your device.',
+    form: `<label for="inc1">Your income before tax (a year)<span class="ig"><i>£</i><input id="inc1" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 50000" autocomplete="off"></span><span class="hint">Your basic pay. If you are self-employed, your average yearly profit.</span></label>
+<label for="inc2">Second applicant’s income (a year, optional)<span class="ig"><i>£</i><input id="inc2" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 30000" autocomplete="off"></span><span class="hint">Leave empty if you are buying alone.</span></label>
+<label for="debts">Monthly debts (optional)<span class="ig"><i>£</i><input id="debts" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 300" autocomplete="off"></span><span class="hint">Loan, car finance, credit card payments and childcare, each month.</span></label>
+<label for="dep">Deposit (optional)<span class="ig"><i>£</i><input id="dep" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 25000" autocomplete="off"></span><span class="hint">To see the price of home it could buy.</span></label>
+<label for="rate">Interest rate (% a year, optional)<input id="rate" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 4.5" autocomplete="off"><span class="hint">To see the monthly payments.</span></label>
+<label for="years">Term (years)<input id="years" type="number" step="1" min="0" inputmode="numeric" value="25" autocomplete="off"></label>`,
+    info: `<h2>How much can I borrow?</h2>
+<p>Most lenders work from your income. Many lend around <b>${RATES.aff.lo} to ${RATES.aff.mid} times</b> your yearly income before tax, and some lend up to <b>${RATES.aff.hi} times</b> or more for certain borrowers, such as higher earners or people with a bigger deposit. This calculator shows ${RATES.aff.lo}, ${RATES.aff.mid} and ${RATES.aff.hi} times as a lower, a typical and a higher figure. With two applicants, the two incomes are added together.</p>
+<h2>Why this is only a guide</h2>
+<p>Every lender runs its own affordability rules, so a calculator cannot match them. Lenders look at:</p>
+<ul><li><b>What counts as income.</b> Basic pay is usually counted in full. Bonus, overtime, commission, self-employed profit, contract work and benefits are each treated differently from lender to lender.</li>
+<li><b>Your debts and spending.</b> Loans, car finance, credit cards and childcare are taken off, and lenders estimate your living costs using their own model.</li>
+<li><b>A stress test.</b> They check that you could still pay if the interest rate went up, using a test rate higher than the one you will actually pay.</li>
+<li><b>Your credit record, the deposit and the property.</b> These can change the amount, the rate, or whether a lender will lend at all.</li></ul>
+<p>So the same person can get quite different answers from different lenders, and the more complicated the case, the wider the gap. A mortgage adviser can compare lenders for you, and only a lender’s own offer is certain.</p>
+<h2>How the debts are handled</h2>
+<p>Money you pay each month on debts cannot also go on a mortgage. The calculator works out how much a mortgage payment of that size would borrow at a test rate (your interest rate plus ${RATES.aff.add} points, or ${RATES.aff.test}% if you leave the rate empty) over the term, and takes that off each figure. Lenders do it differently, so treat it as a rough guide.</p>
+<h2>The monthly check</h2>
+<p>Add an interest rate to see the monthly payment on a repayment mortgage, what it would be if the rate rose by ${RATES.aff.add} points, and how much of your take-home pay it takes. Take-home pay uses the 2026/27 income tax and National Insurance rates for England, Wales and Northern Ireland.</p>`,
+    faqs: [
+      [
+        'How much can I borrow for a mortgage?',
+        'Many lenders lend around 4 to 4.5 times your yearly income before tax, and some lend up to 5.5 times or more, for example to higher earners or people with a bigger deposit. What you are actually offered depends on your debts, your spending, the type of income you have and your credit record.'
+      ],
+      [
+        'How accurate is a mortgage affordability calculator?',
+        'It is a ballpark, never a decision. Every lender sets its own income multiple, decides how to count bonus and self-employed income, estimates your living costs its own way and stress-tests the payment at its own rate. For a plain employed buyer with no debts, many lenders land near the same figure, so a calculator is a fair guide. The more complicated the case, the wider the gap between lenders.'
+      ],
+      [
+        'Do debts and credit cards affect how much I can borrow?',
+        'Yes. Lenders add up what you pay each month on loans, car finance, credit cards and childcare and take it off what you can afford. Paying debts down before you apply can raise what a lender will offer.'
+      ],
+      [
+        'Does a bigger deposit mean I can borrow more?',
+        'Not directly: the amount you can borrow depends mainly on your income. A bigger deposit lets you buy a more expensive home with the same loan, and a smaller loan compared with the price can get you a better interest rate.'
+      ],
+      [
+        'What is the stress test?',
+        'Lenders check that you could still afford the payments if the interest rate went up, using a test rate higher than the one you will pay. This calculator shows the payment at your rate and at 3 points higher, so you can see the effect for yourself.'
+      ],
+      [
+        'Is this advice?',
+        'No. It is a guide to help you plan, not a mortgage offer or advice. For what lenders would really offer you, speak to a qualified mortgage adviser.'
+      ]
+    ],
+    fine: `Lender figures last checked on <span id="checked">${RATES.aff.checked}</span>. This calculator is a guide to help you plan and is not a mortgage offer, an illustration or financial advice. Every lender sets its own rules, so speak to a qualified mortgage adviser about what you could really borrow.`,
     cta: 'Advising clients on mortgages? Keep clients, cases and key dates in one place.'
   },
   {
@@ -536,7 +627,7 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 ${configTag}
 ${style}
 <link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202612312510">
+<link rel="stylesheet" href="/calculators/calc.css?v=202612312530">
 </head>
 <body data-calc="${p.key}"${p.key === 'btl' ? ' data-mode="simple"' : ''}>
 ${header}
@@ -545,7 +636,7 @@ ${header}
   <p class="crumbs"><a href="/home">MySimpleDesk</a> &rsaquo; <a href="/calculators/">Free tools and calculators</a></p>
   <h1>${p.h1}</h1>
   <p class="lead">${p.lead}</p>
-  <section class="cbox cfig" style="--cols:${{ stamp: 3, mortgage: 4, btl: 3, pay: 3, budget: 1 }[p.key]}" aria-label="${esc(p.name)}">
+  <section class="cbox cfig" style="--cols:${{ stamp: 3, mortgage: 4, aff: 3, btl: 3, pay: 3, budget: 1 }[p.key]}" aria-label="${esc(p.name)}">
     <h2 class="chead">Your figures</h2>
     <p id="ratesnote" class="ratesnote" role="status" hidden></p>
 ${p.before || ''}
@@ -585,12 +676,14 @@ ${script}</script>
   const url = SITE + '/calculators/';
   const title = 'Free tools and calculators | MySimpleDesk';
   const desc =
-    'Free calculators for stamp duty, mortgage payments, buy to let and income tax, and a household budget planner. Nothing to sign up for.';
+    'Free calculators for stamp duty, mortgage payments and affordability, buy to let and income tax, and a budget planner. Nothing to sign up for.';
   const blurbs = {
     'stamp-duty':
       'How much stamp duty you pay on a home in England, Northern Ireland, Scotland or Wales, for home movers, first-time buyers, second homes and companies.',
     'mortgage-payment':
       'Your monthly payment on a repayment or interest-only mortgage, and what it would be if the rate rose.',
+    'mortgage-affordability':
+      'A guide to how much a lender might offer from your income and debts, with the monthly payment and a check if rates rise.',
     'buy-to-let':
       'Rental yield, whether the rent passes a lender’s rent cover test, how much deposit you need, the cash to buy, and what is left each month.',
     'income-tax':
@@ -644,7 +737,7 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 ${configTag}
 ${style}
 <link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202612312510">
+<link rel="stylesheet" href="/calculators/calc.css?v=202612312530">
 </head>
 <body>
 ${header}

@@ -573,6 +573,11 @@
   "kind": "browser"
  },
  {
+  "name": "calcafford",
+  "file": "calcafford.js",
+  "kind": "browser"
+ },
+ {
   "name": "calcwidth",
   "file": "calcwidth.js",
   "kind": "browser"

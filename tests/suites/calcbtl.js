@@ -431,8 +431,7 @@ const path = require('path');
     t = await out();
     ok(
       mode + ': with no price it asks for the price, and shows nothing else',
-      /^Enter the purchase price/.test(t) &&
-        !/£|NaN|undefined/.test(t),
+      /^Enter the purchase price/.test(t) && !/£|NaN|undefined/.test(t),
       t
     );
     await fill({ price: 200000, dep: 50000, rent: 1000, rate: 5 });
@@ -935,8 +934,8 @@ const path = require('path');
       JSON.stringify([m.nav, m.checked, m.note])
     );
     ok(
-      mode + ': "More free calculators" links to the four others',
-      ['stamp-duty', 'mortgage-payment', 'income-tax', 'budget-planner'].every((s) =>
+      mode + ': "More free calculators" links to the others',
+      ['stamp-duty', 'mortgage-payment', 'mortgage-affordability', 'income-tax', 'budget-planner'].every((s) =>
         m.more.includes('/calculators/' + s)
       ),
       JSON.stringify(m.more)
@@ -980,11 +979,11 @@ const path = require('path');
       [...document.querySelectorAll('.toolcard')].map((a) => a.getAttribute('href'))
     );
     ok(
-      'Free tools page lists the buy to let calculator as one of five',
-      cards.length === 5 && cards.includes('/calculators/buy-to-let'),
+      'Free tools page lists the buy to let calculator as one of six',
+      cards.length === 6 && cards.includes('/calculators/buy-to-let'),
       JSON.stringify(cards)
     );
-    for (const s of ['stamp-duty', 'mortgage-payment', 'income-tax', 'budget-planner']) {
+    for (const s of ['stamp-duty', 'mortgage-payment', 'mortgage-affordability', 'income-tax', 'budget-planner']) {
       await p.goto(BASE + '/calculators/' + s + '.html');
       const l = await p.evaluate(() =>
         [...document.querySelectorAll('header nav a, .more a')].map((a) => a.getAttribute('href'))

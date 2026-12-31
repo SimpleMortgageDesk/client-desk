@@ -30,6 +30,16 @@ const { chromium } = require('playwright');
       }
     ],
     [
+      '/calculators/mortgage-affordability.html',
+      async (p) => {
+        await p.fill('#inc1', '50000');
+        await p.fill('#inc2', '30000');
+        await p.fill('#debts', '300');
+        await p.fill('#dep', '25000');
+        await p.fill('#rate', '4.5');
+      }
+    ],
+    [
       '/calculators/buy-to-let.html#advanced',
       async (p) => {
         await p.fill('#price', '200000');
