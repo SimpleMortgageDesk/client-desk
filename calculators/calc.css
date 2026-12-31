@@ -195,3 +195,8 @@ nav.links a,header .acts .btn{white-space:nowrap}
 .budok{color:#1b7a46;font-weight:600}.budwarn{color:#8A5A00;font-weight:600}
 @media (min-width:700px){.budgoal{grid-template-columns:2fr 1fr 1fr 1fr}.budgoal .full{grid-column:auto}.budgoal label.full:first-child{grid-column:1/2}.budgoal .gres{grid-column:1/-1}.budavail{display:block}}
 @media print{.budtabs{display:none!important}}
+.worked{background:#F7FBF9;border:1px solid var(--line);border-radius:14px;padding:4px 18px 14px;margin:12px 0 18px;max-width:720px}
+.worked h3{margin:14px 0 6px;font-size:17px}
+.worked table{margin:8px 0 12px}
+.worked .tot td{font-weight:700;border-bottom:0}
+.worked p{margin:8px 0 0}

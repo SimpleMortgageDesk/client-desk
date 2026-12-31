@@ -3,6 +3,7 @@
    The sitemap is written by tools/make-trade-pages.mjs (it lists these pages too). */
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import vm from 'node:vm';
 const SITE = 'https://mysimpledesk.co.uk';
 const CHECKED = '12 December 2026';
 const home = readFileSync('home.html', 'utf8');
@@ -37,6 +38,129 @@ const script = cut('<script>\n(function () {', '})();\n')
   .replace('a[href^="./?p="]', 'a[href^="/?p="]')
   .replace("a.href = './'", "a.href = '/'");
 
+/* ---- worked examples: every figure is worked out by the same sums the calculators use (calculators/calc.js is run here), so an
+   example can never disagree with its calculator. tests/suites/calcexamples.js also types each example into the live calculator. ---- */
+const sb = {};
+vm.createContext(sb);
+vm.runInContext(readFileSync('calculators/calc.js', 'utf8'), sb);
+const { sdBands, sdTotal, mPay, takeHome, budMonthly, gbp, gbp0, RATES } = sb;
+const must = (c, m) => {
+  if (!c)
+    throw new Error(
+      'A worked example no longer matches the rates (' +
+        m +
+        '). Rewrite the example text in tools/make-calculator-pages.mjs.'
+    );
+};
+const attr = (o) => esc(JSON.stringify(o));
+const pct = (x) => Math.round(x * 100);
+const A = (slug, text) => `<a href="/calculators/${slug}">${text}</a>`;
+
+/* stamp duty: a 350,000 home in England */
+const SDP = 350000;
+const sdCase = (type) => {
+  const rows = sdBands(SDP, type, false, 'eng');
+  return { country: 'eng', type, price: SDP, rows, tax: sdTotal(rows) };
+};
+const sdStd = sdCase('std'),
+  sdFtb = sdCase('ftb'),
+  sdExtra = sdCase('extra');
+must(
+  sdStd.rows.length === 3 && sdStd.rows[0].rate === 0 && sdStd.rows[1].rate === 2 && sdStd.rows[2].rate === 5,
+  'stamp duty slices'
+);
+must(
+  sdFtb.rows.length === 2 && sdFtb.rows[0].rate === 0 && sdFtb.rows[0].to === RATES.sd.ftb[0][0],
+  'first-time buyer slices'
+);
+must(sdExtra.tax === sdStd.tax + (SDP * RATES.sd.extra) / 100, 'second home surcharge');
+const sdLabel = (r, i) =>
+  i === 0 ? 'First ' + gbp0(r.amt) : 'Next ' + gbp0(r.amt) + ', up to ' + gbp0(r.to);
+const stampWorked = `<h2 id="example">Worked example: a ${gbp0(SDP)} home in England</h2>
+<div class="worked" data-ex="${attr([sdStd, sdFtb, sdExtra].map((c) => ({ country: c.country, type: c.type, price: c.price, tax: c.tax })))}">
+<h3>Moving home (the only home you own)</h3>
+<table><thead><tr><th>Slice of the price</th><th>Rate</th><th>Tax</th></tr></thead><tbody>
+${sdStd.rows.map((r, i) => `<tr><td>${sdLabel(r, i)}</td><td>${r.rate}%</td><td>${gbp0(r.tax)}</td></tr>`).join('\n')}
+<tr class="tot"><td colspan="2">Stamp duty to pay</td><td>${gbp0(sdStd.tax)}</td></tr></tbody></table>
+<p>The same ${gbp0(SDP)} costs a <b>first-time buyer</b> ${gbp0(sdFtb.tax)} (nothing up to ${gbp0(RATES.sd.ftb[0][0])}, then ${RATES.sd.ftb[1][1]}% on the last ${gbp0(SDP - RATES.sd.ftb[0][0])}), and someone buying a <b>second home or buy to let</b> ${gbp0(sdExtra.tax)} (${RATES.sd.extra} percentage points more on every slice). Type ${gbp0(SDP)} into the calculator above to see each one.</p>
+</div>`;
+const stampNext = `<h2>What next?</h2>
+<p>Stamp duty is one cost of buying a home. Work out what the mortgage will cost each month with the ${A('mortgage-payment', 'mortgage payment calculator')}, then see whether it fits in your ${A('budget-planner', 'household budget')}.</p>`;
+
+/* mortgage payment: 250,000 over 25 years at 4.5% */
+const MP = 250000,
+  MR = 4.5,
+  MN = 300;
+const mRp = mPay(MP, MR, MN),
+  mIo = (MP * MR) / 1200,
+  mUp = mPay(MP, MR + 1, MN);
+const mortWorked = `<h2 id="example">Worked example: ${gbp0(MP)} over ${MN / 12} years at ${MR}%</h2>
+<div class="worked" data-ex="${attr({ amt: MP, rate: MR, years: MN / 12, repay: Math.round(mRp * 100) / 100, io: Math.round(mIo * 100) / 100, up: Math.round(mUp * 100) / 100 })}">
+<table><tbody>
+<tr><td>Repayment mortgage: monthly payment</td><td>${gbp(mRp)}</td></tr>
+<tr><td>Total interest over ${MN / 12} years</td><td>${gbp(mRp * MN - MP)}</td></tr>
+<tr><td>Interest-only mortgage: monthly payment</td><td>${gbp(mIo)}</td></tr>
+<tr><td>Repayment if the rate rose to ${MR + 1}%</td><td>${gbp(mUp)} (${gbp(mUp - mRp)} a month more)</td></tr>
+</tbody></table>
+<p>So one percentage point on the rate adds about ${gbp0(mUp - mRp)} a month. Interest only is ${gbp(mRp - mIo)} a month cheaper, but the full ${gbp0(MP)} is still owed at the end of the term. Type these figures into the calculator above to check.</p>
+</div>`;
+const mortNext = `<h2>What next?</h2>
+<p>Buying a home? Add the ${A('stamp-duty', 'stamp duty')} to the cash you need on the day. To see whether the payment fits what you earn, work out your ${A('income-tax', 'take-home pay')} and put it into the ${A('budget-planner', 'household budget planner')}.</p>`;
+
+/* income tax: 40,000 a year, employed, standard code */
+const IG = 40000;
+const ih = takeHome(IG, 'emp', 0, false, { code: { kind: 'none' }, plan: '', pg: false });
+const iTaxable = IG - RATES.pa;
+must(
+  iTaxable > 0 && iTaxable <= RATES.basic && Math.abs(ih.tax - iTaxable * RATES.rates[0]) < 0.005,
+  'income tax is basic rate only'
+);
+must(
+  IG <= RATES.niHi && Math.abs(ih.ni - (IG - RATES.niLo) * RATES.eeNI[0]) < 0.005,
+  'National Insurance is the main rate only'
+);
+const taxWorked = `<h2 id="example">Worked example: ${gbp0(IG)} a year, employed</h2>
+<div class="worked" data-ex="${attr({ gross: IG, tax: ih.tax, ni: ih.ni, net: Math.round(ih.net * 100) / 100, month: Math.round((ih.net / 12) * 100) / 100 })}">
+<p>Someone in England, Wales or Northern Ireland on ${gbp0(IG)} a year, with the standard tax code (1257L), no pension and no student loan:</p>
+<table><tbody>
+<tr><td>Pay before tax</td><td>${gbp(IG)} a year</td></tr>
+<tr><td>Income tax: ${pct(RATES.rates[0])}% of the ${gbp0(iTaxable)} above the ${gbp0(RATES.pa)} tax-free allowance</td><td>${gbp(ih.tax)}</td></tr>
+<tr><td>National Insurance: ${pct(RATES.eeNI[0])}% of the ${gbp0(IG - RATES.niLo)} above ${gbp0(RATES.niLo)}</td><td>${gbp(ih.ni)}</td></tr>
+<tr class="tot"><td>Take-home pay</td><td>${gbp(ih.net)} a year, or ${gbp(ih.net / 12)} a month</td></tr>
+</tbody></table>
+<p>That is ${((ih.net / IG) * 100).toFixed(1)}% of what was earned. Type ${gbp0(IG)} into the calculator above to see the same figures, then add a pension or a student loan to see what changes.</p>
+</div>`;
+const taxNext = `<h2>What next?</h2>
+<p>Put your take-home pay into the ${A('budget-planner', 'household budget planner')} to see what is left each month. Thinking of buying a home? See the ${A('mortgage-payment', 'monthly mortgage payment')} and the ${A('stamp-duty', 'stamp duty')}.</p>`;
+
+/* budget planner: turning bills into monthly figures, and a small budget */
+const bFreq = { w: 'every week', f: 'every 4 weeks', q: 'every 3 months', y: 'every year' };
+const bEx = [
+  [120, 'w'],
+  [100, 'f'],
+  [300, 'q'],
+  [600, 'y']
+].map(([a, f]) => ({ a, f, m: Math.round(budMonthly(a, f) * 100) / 100 }));
+must(bEx[0].m === 520 && bEx[2].m === 100 && bEx[3].m === 50, 'budget conversions');
+const bIn = 2400,
+  bOut = 950 + 150 + budMonthly(60, 'w') + budMonthly(480, 'y');
+const budWorked = `<h2 id="example">Worked example: bills turned into monthly figures</h2>
+<div class="worked" data-ex="${attr({ rows: bEx, income: bIn, out: Math.round(bOut * 100) / 100, left: Math.round((bIn - bOut) * 100) / 100 })}">
+<table><thead><tr><th>A bill of</th><th>Paid</th><th>Counts as, each month</th></tr></thead><tbody>
+${bEx.map((e) => `<tr><td>${gbp0(e.a)}</td><td>${bFreq[e.f]}</td><td>${gbp(e.m)}</td></tr>`).join('\n')}
+</tbody></table>
+<p>Now a small budget. Say ${gbp0(bIn)} comes in each month. Rent is £950, council tax is £150, energy is £60 a week (${gbp(budMonthly(60, 'w'))} a month) and car insurance is £480 a year (${gbp(budMonthly(480, 'y'))} a month). That is ${gbp(bOut)} going out each month, which leaves <b>${gbp(bIn - bOut)} a month</b>, or ${gbp0((bIn - bOut) * 12)} a year.</p>
+</div>`;
+const budNext = `<h2>What next?</h2>
+<p>Not sure what to put for take-home pay? Work it out with the ${A('income-tax', 'income tax calculator')}. Planning to buy a home? Check the ${A('mortgage-payment', 'monthly mortgage payment')} and the ${A('stamp-duty', 'stamp duty')}.</p>`;
+
+const EXTRA = {
+  'stamp-duty': stampWorked + '\n' + stampNext,
+  'mortgage-payment': mortWorked + '\n' + mortNext,
+  'income-tax': taxWorked + '\n' + taxNext,
+  'budget-planner': budWorked + '\n' + budNext
+};
+
 const SC =
   '<span class="fine">Scotland and Wales have their own taxes, so this is not for properties there.</span>';
 const PAGES = [
@@ -44,8 +168,8 @@ const PAGES = [
     slug: 'stamp-duty',
     key: 'stamp',
     name: 'Stamp duty calculator',
-    title: 'Stamp duty calculator: England, Scotland, Wales and Northern Ireland | MySimpleDesk',
-    desc: 'Work out the stamp duty (SDLT), Scottish LBTT or Welsh LTT on a home: home movers, first-time buyers, second homes and buy to let, and non-UK residents. Free, nothing to sign up for.',
+    title: 'Stamp duty calculator: SDLT, LBTT and LTT | MySimpleDesk',
+    desc: 'Work out stamp duty (SDLT), Scottish LBTT or Welsh LTT: home movers, first-time buyers, second homes and buy to let. Free, nothing to sign up for.',
     h1: 'Stamp duty calculator',
     lead: 'Work out the tax on a home in England, Northern Ireland, Scotland or Wales: stamp duty (SDLT), Scottish LBTT or Welsh LTT. See how it is worked out, slice by slice. Free, and nothing you type leaves your device.',
     form: `<label for="price">Purchase price<span class="ig"><i>£</i><input id="price" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 350000" autocomplete="off"></span></label>
@@ -86,8 +210,8 @@ const PAGES = [
     slug: 'mortgage-payment',
     key: 'mortgage',
     name: 'Mortgage payment calculator',
-    title: 'Mortgage payment calculator: monthly repayment and interest only | MySimpleDesk',
-    desc: 'Work out your monthly mortgage payment, repayment and interest only, and see what happens if the interest rate rises. Free, nothing to sign up for.',
+    title: 'Mortgage payment calculator: monthly cost | MySimpleDesk',
+    desc: 'Work out your monthly mortgage payment, repayment or interest only, and what a rate rise would add. Free, nothing to sign up for.',
     h1: 'Mortgage payment calculator',
     lead: 'See your monthly mortgage payment on a repayment and an interest-only mortgage, and what it would be if the rate went up. Free, and nothing you type leaves your device.',
     form: `<label for="amt">Mortgage amount<span class="ig"><i>£</i><input id="amt" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 250000" autocomplete="off"></span></label>
@@ -122,8 +246,8 @@ const PAGES = [
     slug: 'income-tax',
     key: 'pay',
     name: 'Income tax calculator',
-    title: 'Income tax calculator 2026/27: tax, National Insurance and take-home pay | MySimpleDesk',
-    desc: 'Work out your income tax and National Insurance for 2026/27, with an optional tax code and student loan, and see your take-home pay, employed or self-employed. Free, nothing to sign up for.',
+    title: 'Income tax calculator 2026/27: take-home pay | MySimpleDesk',
+    desc: 'Work out income tax, National Insurance and take-home pay for 2026/27, with tax code and student loan. Employed or self-employed. Free.',
     h1: 'Income tax calculator',
     lead: 'Work out your income tax and National Insurance for the 2026/27 tax year, and see what you keep after pension and any student loan, if you are employed or self-employed. Free, and nothing you type leaves your device.',
     form: `<label for="kind">You are<select id="kind"><option value="emp">Employed</option><option value="self">Self-employed (sole trader)</option></select></label>
@@ -163,8 +287,8 @@ const PAGES = [
     slug: 'budget-planner',
     key: 'budget',
     name: 'Household budget planner',
-    title: 'Household budget planner: what comes in, what goes out, what is left | MySimpleDesk',
-    desc: 'A free monthly budget planner for your home. Put in what comes in and what goes out, weekly, monthly or yearly, and see what is left over each month and each year. Free, nothing to sign up for.',
+    title: 'Free household budget planner | MySimpleDesk',
+    desc: 'A free monthly budget planner: add what comes in and goes out, weekly, monthly or yearly, and see what is left. Nothing to sign up for.',
     h1: 'Household budget planner',
     lead: 'Put in what comes in and what goes out, and see what is left over each month and each year. Weekly, monthly and yearly amounts are turned into monthly figures for you. Free, and nothing you type leaves your device.',
     form: '<div id="budget"></div>',
@@ -195,6 +319,10 @@ const PAGES = [
   }
 ];
 
+for (const p of PAGES) {
+  if (p.title.length > 60) throw new Error('title too long (' + p.title.length + '): ' + p.title);
+  if (p.desc.length > 155) throw new Error('description too long (' + p.desc.length + '): ' + p.slug);
+}
 mkdirSync('calculators', { recursive: true });
 for (const p of PAGES) {
   const url = SITE + '/calculators/' + p.slug;
@@ -251,7 +379,7 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 ${configTag}
 ${style}
 <link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202612182200">
+<link rel="stylesheet" href="/calculators/calc.css?v=202612311200">
 </head>
 <body data-calc="${p.key}">
 ${header}
@@ -272,6 +400,7 @@ ${p.form}
   </section>
   <div class="cinfo">
 ${p.info}
+${EXTRA[p.slug]}
     <p class="fine">Rates last checked on <span id="checked">${CHECKED}</span>. This calculator is a guide to help you plan and is not tax, legal or financial advice. Rates change, so check the figures with GOV.UK or a qualified adviser before you rely on them.</p>
     <h2>Questions</h2>
     <div class="faq">
@@ -296,10 +425,9 @@ ${script}</script>
 /* the "Free tools" page: a short list of the calculators */
 {
   const url = SITE + '/calculators/';
-  const title =
-    'Free tools: stamp duty, mortgage payment, income tax and household budget planner | MySimpleDesk';
+  const title = 'Free tools: calculators and budget planner | MySimpleDesk';
   const desc =
-    'Free calculators for stamp duty, mortgage payments and income tax and take-home pay, and a household budget planner. Nothing to sign up for, and nothing you type leaves your device.';
+    'Free calculators for stamp duty, mortgage payments and income tax, and a household budget planner. Nothing to sign up for.';
   const blurbs = {
     'stamp-duty':
       'How much stamp duty you pay on a home in England, Northern Ireland, Scotland or Wales, for home movers, first-time buyers, second homes and companies.',
@@ -356,7 +484,7 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 ${configTag}
 ${style}
 <link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202612182200">
+<link rel="stylesheet" href="/calculators/calc.css?v=202612311200">
 </head>
 <body>
 ${header}

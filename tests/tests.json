@@ -563,6 +563,11 @@
   "kind": "browser"
  },
  {
+  "name": "calcexamples",
+  "file": "calcexamples.js",
+  "kind": "browser"
+ },
+ {
   "name": "eid",
   "file": "eid.js",
   "kind": "browser"
