@@ -14,38 +14,76 @@ const path = require('path');
   const BASE = 'http://localhost:8766';
   const ROOT = path.resolve(__dirname, '..', '..');
   const year = new Date().getFullYear();
+  /* the usual font, and two others: a computer without the usual font uses a wider one (GitHub's test computer does), so the layout must hold in those too */
+  const FONTS = [
+    ['', null],
+    [' in DejaVu Sans (wide)', '"DejaVu Sans"'],
+    [' in Liberation Sans', '"Liberation Sans"']
+  ];
+  const useFont = (p, f) =>
+    f
+      ? p.addStyleTag({
+          content:
+            ':root{--font:' + f + ',sans-serif!important}body{font-family:' + f + ',sans-serif!important}'
+        })
+      : null;
 
-  /* the list of free tools */
-  for (const [w, per] of [
-    [1440, 3],
-    [1100, 3],
-    [820, 3],
-    [600, 2],
-    [390, 1]
-  ]) {
+  /* the list of free tools: the cards are all one width, and a last row that is not full sits in the middle */
+  for (const [fontName, font, w, per] of FONTS.flatMap(([n, f]) =>
+    [
+      [1440, 3],
+      [1100, 3],
+      [820, 3],
+      [600, 2],
+      [390, 1]
+    ].map(([w, per]) => [n, f, w, per])
+  )) {
     const ctx = await b.newContext({ serviceWorkers: 'block', viewport: { width: w, height: 900 } });
     const p = await ctx.newPage();
     await p.goto(BASE + '/calculators/');
+    await useFont(p, font);
     await p.waitForTimeout(300);
     const m = await p.evaluate(() => {
-      const tops = [...document.querySelectorAll('.toolcard')].map((c) => c.offsetTop);
-      const rows = {};
-      tops.forEach((t) => (rows[t] = (rows[t] || 0) + 1));
+      const cards = [...document.querySelectorAll('.toolcard')];
+      const rows = new Map();
+      cards.forEach((c) => {
+        const r = c.getBoundingClientRect();
+        const key = c.offsetTop; /* not the drawn position: the cards slide in as the page scrolls */
+        if (!rows.has(key)) rows.set(key, []);
+        rows.get(key).push(r);
+      });
+      const list = [...rows.values()];
+      const box = document.querySelector('.toolgrid').getBoundingClientRect();
+      const last = list[list.length - 1];
+      const widths = cards.map((c) => Math.round(c.getBoundingClientRect().width));
       return {
-        cards: tops.length,
-        perRow: Object.values(rows),
+        cards: cards.length,
+        perRow: list.map((r) => r.length),
+        sameWidth: Math.max(...widths) - Math.min(...widths) <= 1,
+        leftGap: Math.round(Math.min(...last.map((r) => r.left)) - box.left),
+        rightGap: Math.round(box.right - Math.max(...last.map((r) => r.right))),
         over: document.documentElement.scrollWidth - innerWidth
       };
     });
+    const full = Math.floor(m.cards / per);
+    const want = Array(full)
+      .fill(per)
+      .concat(m.cards % per ? [m.cards % per] : []);
     ok(
       'the free tools list at ' +
         w +
-        'px has ' +
+        'px' +
+        fontName +
+        ' has ' +
         m.cards +
-        ' cards, ' +
+        ' cards of one width, ' +
         per +
-        ' across, none left on their own in a short row where they can be even, and no sideways scrolling',
-      m.cards === 6 && m.perRow.every((n) => n === per) && m.over <= 0,
+        ' across, a short last row in the middle, and no sideways scrolling',
+      m.cards === 7 &&
+        JSON.stringify(m.perRow) === JSON.stringify(want) &&
+        m.sameWidth &&
+        Math.abs(m.leftGap - m.rightGap) <= 2 &&
+        m.over <= 0,
       JSON.stringify(m)
     );
     await ctx.close();
@@ -108,7 +146,7 @@ const path = require('path');
       return {
         a: Math.round((r('.bn-simple').left - r('.bn-my').right) * 10) / 10,
         c: Math.round((r('.bn-desk').left - r('.bn-simple').right) * 10) / 10,
-        icon: Math.round(r('.bn').left - r('.brand i').right)
+        icon: Math.round(r('.bn').left - r('.brandlogo').right)
       };
     });
     ok(
@@ -119,20 +157,91 @@ const path = require('path');
     await p.context().close();
   }
 
+  /* the plain pages use the same logo as the rest of the site, level with the name and the link on the right, and no black diamond */
+  {
+    const plain = ['about', 'delete-account', 'download', 'privacy', 'security', 'support', 'terms', 'try'];
+    for (const [label, o] of [
+      ['computer', { viewport: { width: 1280, height: 800 } }],
+      ['phone', { ...devices['iPhone 13'] }]
+    ]) {
+      const ctx = await b.newContext({ serviceWorkers: 'block', ...o });
+      const p = await ctx.newPage();
+      const bad = [];
+      for (const pg of plain) {
+        await p.goto(BASE + '/' + pg + '.html');
+        await p.waitForTimeout(300);
+        const m = await p.evaluate(() => {
+          const logo = document.querySelector('.top svg.brandlogo');
+          const name = document.querySelector('.top [data-brand]');
+          const right = document.querySelector('.top > a:last-child');
+          if (!logo || !name || !right) return { none: true };
+          const mid = (e) => {
+            const r = e.getBoundingClientRect();
+            return r.top + r.height / 2;
+          };
+          const home = document.querySelector('header svg.brandlogo');
+          return {
+            size:
+              Math.round(logo.getBoundingClientRect().width) +
+              'x' +
+              Math.round(logo.getBoundingClientRect().height),
+            levelName: Math.abs(mid(logo) - mid(name)) <= 2,
+            levelLink: Math.abs(mid(logo) - mid(right)) <= 3,
+            diamond: /◆/.test(document.body.innerText),
+            nameSize: parseFloat(getComputedStyle(name).fontSize),
+            over: document.documentElement.scrollWidth - innerWidth,
+            tap: Math.round(
+              (document.querySelector('.top .brandlink') || logo).getBoundingClientRect().height
+            ),
+            coarse: matchMedia('(pointer:coarse)').matches
+          };
+        });
+        if (m.none) bad.push(pg + ' has no logo');
+        else {
+          if (m.size !== '26x26') bad.push(pg + ' logo is ' + m.size);
+          if (!m.levelName || !m.levelLink) bad.push(pg + ' logo is not level with the name and the link');
+          if (m.diamond) bad.push(pg + ' still has the black diamond');
+          if (m.nameSize < 18.5) bad.push(pg + ' name is ' + m.nameSize + 'px');
+          if (m.over > 0) bad.push(pg + ' scrolls sideways');
+          if (m.coarse && m.tap < 36) bad.push(pg + ' logo link only ' + m.tap + 'px tall to tap');
+        }
+      }
+      ok(
+        label +
+          ': the ' +
+          plain.length +
+          ' plain pages show the site logo (26 by 26) level with the name and the link on the right, no black diamond, and a name as big as on the home page',
+        bad.length === 0,
+        bad.join(' ; ')
+      );
+      await ctx.close();
+    }
+    const src = fs.readFileSync(path.join(ROOT, '404.html'), 'utf8');
+    ok(
+      'the page-not-found page has the same logo picture (not the old drawn square)',
+      /class="brandlogo"/.test(src) && !/\.brand i/.test(src)
+    );
+  }
+
   /* lists of links: each name whole, each dot on the line it follows */
-  for (const [label, o] of [
-    ['computer', { viewport: { width: 1440, height: 900 } }],
-    ['tablet', { viewport: { width: 820, height: 1100 } }],
-    ['phone', { ...devices['iPhone 13'] }]
-  ]) {
+  for (const [label, o, font] of FONTS.flatMap(([n, f]) =>
+    [
+      ['computer', { viewport: { width: 1440, height: 900 } }],
+      ['tablet', { viewport: { width: 820, height: 1100 } }],
+      ['phone', { ...devices['iPhone 13'] }]
+    ].map(([l, o]) => [l + n, o, f])
+  )) {
     const ctx = await b.newContext({ serviceWorkers: 'block', ...o });
     const p = await ctx.newPage();
     for (const [pg, sel] of [
       ['/home.html', '#trades'],
       ['/for/mortgage-advisers.html', '.olist'],
-      ['/for/hairdressers-and-beauticians.html', '.olist']
+      ['/for/hairdressers-and-beauticians.html', '.olist'],
+      ['/for/landlords.html', '.olist'],
+      ['/for/builders.html', '.olist']
     ]) {
       await p.goto(BASE + pg);
+      await useFont(p, font);
       await p.waitForTimeout(300);
       const m = await p.evaluate((sel) => {
         const box = document.querySelector(sel);

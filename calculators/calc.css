@@ -58,9 +58,11 @@
 .fine{font-size:13.5px;color:var(--muted);max-width:800px}
 @media (max-width:820px){.cgrid{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:1fr}.calcpage .lead{font-size:16.5px}.cbox{padding:18px}}
 @media (max-width:420px){.cbox .row2{grid-template-columns:1fr}}
-.toolgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,20px);margin:8px 0 22px}
-@media (max-width:700px){.toolgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:460px){.toolgrid{grid-template-columns:minmax(0,1fr)}}
+/* the cards are all the same width, and a last row that is not full sits in the middle (7 cards are 3, 3 and 1) */
+.toolgrid{--g:clamp(12px,2vw,20px);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--g);margin:8px 0 22px}
+.toolgrid>.toolcard{flex:0 0 calc((100% - 2 * var(--g)) / 3);min-width:0}
+@media (max-width:700px){.toolgrid>.toolcard{flex-basis:calc((100% - var(--g)) / 2)}}
+@media (max-width:460px){.toolgrid>.toolcard{flex-basis:100%}}
 /* text for screen readers only */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .toolcard{display:flex;flex-direction:column;gap:8px;--tc:var(--acc);background:color-mix(in srgb,var(--tc) 14%,#fff);border:1px solid color-mix(in srgb,var(--tc) 45%,#fff);border-radius:16px;padding:clamp(16px,2.4vw,26px);text-decoration:none;color:var(--ink);box-shadow:0 6px 22px rgba(10,60,45,.06);transition:transform .12s,box-shadow .12s}
@@ -104,6 +106,13 @@
 .cfig .fields{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:0 20px;align-items:start}
 .cfig .fields>.chk,.cfig .fields>.fine,.cfig .fields>#sacRow{grid-column:1/-1}
 .cfig .fields>.row2{display:contents}
+/* an amount with how often it is paid beside it (the pension income): one box in the grid, the name on one line above both, the amount wider than the choice */
+.cfig .fields>.amtrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,34%);column-gap:12px;align-items:start}
+.cfig .fields>.amtrow>.amtl{grid-column:1/-1;margin:0}
+.cfig .fields>.amtrow>.hint{grid-column:1/-1;margin:4px 0 14px}
+.cfig .fields>.amtrow>.ig,.cfig .fields>.amtrow select{margin-top:6px}
+/* a result whose line under the figure is long: the line goes under the figure, so the figure never breaks over two lines */
+.cfig .big.wide{grid-template-columns:minmax(0,1fr)}
 .cfig .res{border-top:2px solid var(--line);margin-top:6px;padding-top:18px;min-height:150px}
 .cfig .rescol{margin-top:4px}
 @media print{.cfig{max-width:none;margin:0}.cfig .res{border:0;padding:0}}
@@ -232,12 +241,12 @@ body[data-tab="btl"] [data-t="dep"],body[data-tab="dep"] [data-t="btl"]{display:
 /* the worked example tables scroll inside their own box on a very small screen, and are a little tighter there */
 .worked .tw{overflow-x:auto}
 @media (max-width:560px){.worked td,.worked th{padding:7px 6px;font-size:13.5px}}
-/* the menu on the calculator pages has seven links: on a laptop-width screen it moves to a second row under the logo and buttons, as it does on a phone */
-@media (max-width:1400px){
+/* the menu on the calculator pages has eight links: up to 1700px wide it moves to a second row under the logo and buttons, as it does on a phone (one row needs about 1500px in the usual font and about 1600px in a wide one such as DejaVu Sans, which some Linux computers use) */
+@media (max-width:1700px){
   header .wrap.hdr7{flex-wrap:wrap;height:auto;row-gap:0;padding-top:8px}
   header .wrap.hdr7 nav.links{order:3;flex:1 1 100%;margin:0 0 0 -3px;gap:14px;overflow-x:auto;white-space:nowrap;padding:4px 3px 9px;scrollbar-width:none}
   header .wrap.hdr7 nav.links::-webkit-scrollbar{display:none}
   header .wrap.hdr7 nav.links a{font-size:14px}
 }
 /* touch screens: room above the yellow menu pill, whose tappable area is taller than the pill itself */
-@media (pointer:coarse) and (max-width:1400px){header .wrap.hdr7 nav.links{padding-top:8px}}
+@media (pointer:coarse) and (max-width:1700px){header .wrap.hdr7 nav.links{padding-top:8px}}

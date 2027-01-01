@@ -30,6 +30,20 @@ const fs = require('fs');
       render();
     });
     await p.waitForTimeout(500);
+    /* The app gives a client number to every record that has none, a few seconds after it loads (a timer that runs every 8 seconds), and the page is rebuilt when
+       those numbers are saved. A rebuild of the Lenders page locks the passwords and goes back to the first tab, and on a slow computer (GitHub's) that landed in the
+       middle of this test, at the step that clicks Lock now. So do the numbers now, before the test starts, and wait until nothing is left to save. */
+    await p.waitForFunction(() => nosReady === true, { timeout: 15000 }).catch(() => {});
+    for (let i = 0; i < 4; i++) {
+      const busy = await p.evaluate(() => {
+        fillClientNos();
+        return fillBusy;
+      });
+      if (!busy) break;
+      await p.waitForFunction(() => !fillBusy, { timeout: 15000 }).catch(() => {});
+      await p.waitForTimeout(600);
+    }
+    await p.waitForTimeout(400);
     /* a note of every lock and every rebuild of the Lenders page, so that a failure on a slow machine can say what locked the passwords */
     await p.evaluate(() => {
       window.__lockLog = [];
@@ -286,23 +300,26 @@ const fs = require('fs');
 
     /* locking again */
     await tab('pin');
-    if (!(await p.$('#lenPinLock')))
-      console.log(
-        'DIAGNOSIS no Lock now button: ' +
-          JSON.stringify(
-            await p.evaluate(() => ({
-              now: Math.round(performance.now()),
-              unlocked: lenUnlocked(),
-              pinOn: !!lenPinMeta(),
-              tab: lenTab,
-              hidden: document.hidden,
-              url: location.href,
-              locksAndRebuilds: window.__lockLog,
-              body: ((document.getElementById('lenBody') || {}).innerText || 'no lenBody').slice(0, 300)
-            }))
-          )
-      );
-    await p.click('#lenPinLock');
+    if (!(await p.$('#lenPinLock'))) {
+      /* said as a FAIL line (the test runner shows those in full; it cuts ordinary output lines short) */
+      const d = await p.evaluate(() => ({
+        now: Math.round(performance.now()),
+        unlocked: lenUnlocked(),
+        pinOn: !!lenPinMeta(),
+        tab: lenTab,
+        hidden: document.hidden,
+        events: (window.__lockLog || []).map(
+          (e) =>
+            e.t +
+            (e.shell ? ' shell' : e.quiet ? ' lock-quiet' : ' lock') +
+            ' <- ' +
+            String(e.where || '').slice(0, 160)
+        ),
+        body: ((document.getElementById('lenBody') || {}).innerText || 'no lenBody').slice(0, 200)
+      }));
+      ok(mode + ': the Lock now button is on the page', false, 'DIAGNOSIS ' + JSON.stringify(d));
+    }
+    await p.click('#lenPinLock', { timeout: 8000 }).catch(() => {});
     await p.waitForTimeout(250);
     ok(
       mode + ': Lock now locks the passwords',

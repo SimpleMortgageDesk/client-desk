@@ -17,6 +17,7 @@ const path = require('path');
     'mortgage-affordability',
     'buy-to-let',
     'income-tax',
+    'pension-calculator',
     'budget-planner'
   ];
   const ROOT = path.resolve(__dirname, '..', '..');
@@ -185,6 +186,38 @@ const path = require('path');
               d.depPct + '% of ' + money(d.price, 0) + ' is ' + money((d.price * d.depPct) / 100, 0)
             ),
           want2.join(' ') + ' | ' + o3.slice(0, 300)
+        );
+      } else if (slug === 'pension-calculator') {
+        const d = ex.data;
+        await p.fill('#age', String(d.age));
+        await p.fill('#ret', String(d.ret));
+        await p.fill('#want', String(d.want));
+        await p.fill('#pot', String(d.pot));
+        await p.waitForTimeout(150);
+        const o2 = await out();
+        const want = [
+          money(d.need, 0),
+          money(d.fv, 0),
+          money(d.build, 0),
+          ...d.totals.map((n) => money(n, 0)),
+          money(d.net, 0),
+          'from age ' + d.spa
+        ];
+        ok(
+          slug +
+            ' ' +
+            mode +
+            ': the calculator and the example agree on the pot needed, your pot grown, what is left to build, the three monthly savings, the cost after tax relief and the State Pension age',
+          want.every((w) => o2.includes(w) && ex.text.includes(w)),
+          want.join(' ') + ' | ' + o2.slice(0, 300)
+        );
+        ok(
+          slug +
+            ' ' +
+            mode +
+            ': the example says the pot pays the whole income for the first year and only what the State Pension does not cover after that, and the growth after charges and inflation',
+          ex.text.includes(money(d.want - d.spYr, 0)) && ex.text.includes(d.real + ' a year'),
+          ex.text.slice(0, 300)
         );
       } else if (slug === 'income-tax') {
         const d = ex.data;

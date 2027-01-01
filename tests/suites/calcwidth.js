@@ -71,9 +71,32 @@ const { chromium } = require('playwright');
         await p.fill('#pen', '5');
       }
     ],
+    [
+      '/calculators/pension-calculator.html',
+      async (p) => {
+        await p.fill('#age', '40');
+        await p.fill('#ret', '67');
+        await p.fill('#want', '1500');
+        await p.selectOption('#per', 'm');
+        await p.fill('#pot', '30000');
+      }
+    ],
+    [
+      '/calculators/pension-calculator.html#advanced',
+      async (p) => {
+        await p.fill('#age', '40');
+        await p.fill('#ret', '67');
+        await p.fill('#want', '20000');
+        await p.fill('#pot', '30000');
+        await p.fill('#pay', '42000');
+        await p.fill('#emp', '110');
+        await p.selectOption('#rel', '40');
+        await p.fill('#spa', '68');
+      }
+    ],
     ['/calculators/budget-planner.html', null]
   ];
-  const widths = [320, 360, 375, 414, 768, 981, 1100, 1280, 1366, 1400, 1600];
+  const widths = [320, 360, 375, 414, 768, 981, 1100, 1280, 1366, 1400, 1440, 1500, 1560, 1561, 1600];
   const bad = [];
   let checked = 0;
   for (const w of widths) {
@@ -102,6 +125,37 @@ const { chromium } = require('playwright');
     bad.length === 0,
     bad.slice(0, 8).join(' ; ')
   );
+
+  /* the same in a wider font. A computer without the usual font (GitHub's test computer) uses DejaVu Sans, which is wider, and the eight menu links
+     then need about 1600px to sit in one row: the menu must move to its second row in time at every width, for every page */
+  {
+    const wideBad = [];
+    let wideChecked = 0;
+    for (const w of [1280, 1366, 1400, 1440, 1500, 1560, 1561, 1600, 1640, 1680, 1700, 1701, 1760, 1920]) {
+      const wctx = await b.newContext({ serviceWorkers: 'block', viewport: { width: w, height: 800 } });
+      for (const [pg] of pages) {
+        const wp = await wctx.newPage();
+        await wp.goto(BASE + pg);
+        await wp.addStyleTag({
+          content:
+            ':root{--font:"DejaVu Sans",sans-serif!important}body{font-family:"DejaVu Sans",sans-serif!important}'
+        });
+        await wp.waitForTimeout(150);
+        const o = await wp.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        wideChecked++;
+        if (o > 0) wideBad.push(w + 'px ' + pg + ' over by ' + o);
+        await wp.close();
+      }
+      await wctx.close();
+    }
+    ok(
+      'in a wider font (DejaVu Sans) no page scrolls sideways at 14 laptop and desktop widths from 1280 to 1920 pixels (' +
+        wideChecked +
+        ' page views checked)',
+      wideBad.length === 0,
+      wideBad.slice(0, 8).join(' ; ')
+    );
+  }
 
   /* the menu link */
   const ctx = await b.newContext({ serviceWorkers: 'block', viewport: { width: 1280, height: 800 } });

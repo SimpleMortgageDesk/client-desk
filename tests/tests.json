@@ -578,6 +578,11 @@
   "kind": "browser"
  },
  {
+  "name": "calcpension",
+  "file": "calcpension.js",
+  "kind": "browser"
+ },
+ {
   "name": "calcafford",
   "file": "calcafford.js",
   "kind": "browser"

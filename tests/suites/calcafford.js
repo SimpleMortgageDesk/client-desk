@@ -447,13 +447,20 @@ const path = require('path');
     );
     ok(
       'the Free tools page lists the mortgage affordability calculator, between mortgage payment and buy to let',
-      cards.length === 6 &&
+      cards.length === 7 &&
         cards.indexOf('/calculators/mortgage-affordability') ===
           cards.indexOf('/calculators/mortgage-payment') + 1 &&
         cards.indexOf('/calculators/buy-to-let') === cards.indexOf('/calculators/mortgage-affordability') + 1,
       JSON.stringify(cards)
     );
-    for (const s of ['stamp-duty', 'mortgage-payment', 'buy-to-let', 'income-tax', 'budget-planner']) {
+    for (const s of [
+      'stamp-duty',
+      'mortgage-payment',
+      'buy-to-let',
+      'income-tax',
+      'pension-calculator',
+      'budget-planner'
+    ]) {
       await p.goto(BASE + '/calculators/' + s + '.html');
       const l = await p.evaluate(() =>
         [...document.querySelectorAll('header nav a, .more a')].map((a) => a.getAttribute('href'))

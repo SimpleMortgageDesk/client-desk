@@ -87,7 +87,23 @@ var RATES = {
   /* mortgage affordability, a guide only: lenders often lend about 4 to 4.5 times income and some go to 5.5 or more. Each lender sets its own
      rules, so these are only common starting points. A mortgage payment is weighed at the rate plus 'add' points, as a lender's stress test does
      (or at 'test' when no rate is typed) */
-  aff: { checked: '31 December 2026', checkedISO: '2026-12-31', lo: 4, mid: 4.5, hi: 5.5, add: 3, test: 7 }
+  aff: { checked: '31 December 2026', checkedISO: '2026-12-31', lo: 4, mid: 4.5, hi: 5.5, add: 3, test: 7 },
+  /* pension, a guide only. sp: the full new State Pension a week in 2026/27 (GOV.UK, "The full rate of new State Pension is £241.30 a week");
+     grow: the middle growth case in % a year before charges, with the low and high cases 'spread' points either side (a spread of 3 gives 2%, 5% and 8%);
+     chg: charges in % a year; infl: inflation in % a year; end: the age the income should last to; rel: tax relief in % on what you pay in */
+  pen: {
+    checked: '1 January 2027',
+    checkedISO: '2027-01-01',
+    validTo: '2027-04-05',
+    taxYear: '2026/27',
+    sp: 241.3,
+    grow: 5,
+    spread: 3,
+    chg: 0.75,
+    infl: 2.5,
+    end: 95,
+    rel: 20
+  }
 };
 var $ = function (s) {
   return document.querySelector(s);
@@ -101,7 +117,8 @@ var gbp = function (n) {
   );
 };
 var gbp0 = function (n) {
-  return '£' + Math.round(n).toLocaleString('en-GB');
+  var r = Math.round(n);
+  return '£' + (r === 0 ? 0 : r).toLocaleString('en-GB');
 };
 var esc = function (s) {
   return String(s).replace(/[&<>"]/g, function (c) {
@@ -1308,6 +1325,349 @@ function runAff() {
     '<p class="note">This is a guide, not a mortgage offer or advice. Lenders set their own rules and also look at your credit record, your spending, the type of income you have and the property. A mortgage adviser can tell you what lenders would really offer.</p>';
 }
 
+/* ---------- pension: how much to save each month for the income you want ---------- */
+/* Everything is in today's money (it goes up with inflation, so it keeps its buying power). A growth rate is turned into a real rate after charges and
+   inflation. The pot needed at retirement pays the income (less the State Pension once that starts) at the start of each year until the end age; the
+   monthly saving is what, with the pot you already have, builds that pot. State Pension age is a guess from your age: the GOV.UK timetable says 66 for
+   those born before 6 April 1960, 67 from 6 March 1961 to 5 April 1977, and 68 from 6 April 1978 (the years between are phased in by months). */
+function penSpa(age, year) {
+  var born = year - age;
+  return born <= 1960 ? 66 : born <= 1977 ? 67 : 68;
+}
+/* what 1 a year is worth now for n years paid at the start of each year, when money grows at the real rate r */
+function penAnn(r, n) {
+  if (!(n > 0)) return 0;
+  if (Math.abs(r) < 1e-12) return n;
+  var v = 1 / (1 + r);
+  return (1 - Math.pow(v, n)) / (1 - v);
+}
+/* The pot needed pays the whole income for the k0 years before the State Pension starts, then only what the State Pension does not cover (never less than nothing).
+   i: age, ret (retirement age), want (income a year, today's money, before tax), pot (pounds now), sp (State Pension a week), spa (State Pension age),
+   end (the age the income should last to), grow (middle growth, % a year before charges), chg, infl (% a year), emp (employer pays in, a month),
+   rel (tax relief, %), pay (yearly pay, or 0) */
+function penCalc(i) {
+  var T = i.ret - i.age,
+    n = Math.round(T * 12),
+    N = i.end - i.ret,
+    spYr = i.sp * 52,
+    k0 = Math.max(0, i.spa - i.ret),
+    pay = i.pay > 0 ? i.pay / 12 : 0;
+  return {
+    T: T,
+    N: N,
+    spYr: spYr,
+    k0: k0,
+    cols: [-RATES.pen.spread, 0, RATES.pen.spread].map(function (d) {
+      var g = i.grow + d,
+        r = (1 + (g - i.chg) / 100) / (1 + i.infl / 100) - 1,
+        v = 1 / (1 + r),
+        m = Math.pow(1 + r, 1 / 12) - 1,
+        need =
+          i.want * penAnn(r, Math.min(k0, N)) +
+          (N > k0 ? Math.max(0, i.want - spYr) * Math.pow(v, k0) * penAnn(r, N - k0) : 0),
+        fv = i.pot * Math.pow(1 + r, T),
+        fac = Math.abs(m) < 1e-12 ? n : (Math.pow(1 + m, n) - 1) / m,
+        total = Math.max(0, (need - fv) / fac),
+        own = Math.max(0, total - i.emp);
+      return {
+        g: g,
+        r: r,
+        need: need,
+        fv: fv,
+        build: Math.max(0, need - fv),
+        total: total,
+        own: own,
+        net: own * (1 - i.rel / 100),
+        share: pay > 0 ? (total / pay) * 100 : 0
+      };
+    })
+  };
+}
+/* the Simple calculator or the Advanced one */
+function penSimple() {
+  return document.body.getAttribute('data-mode') !== 'adv';
+}
+function penAssume() {
+  var q = RATES.pen;
+  return (
+    'This is the Simple calculator. It assumes the full new State Pension (' +
+    gbp0(q.sp * 52) +
+    ' a year) from the State Pension age worked out from your age, growth of ' +
+    q.grow +
+    '% a year in the middle case (' +
+    (q.grow - q.spread) +
+    '% low, ' +
+    (q.grow + q.spread) +
+    '% high) before charges of ' +
+    q.chg +
+    '%, inflation of ' +
+    q.infl +
+    '%, income until age ' +
+    q.end +
+    ', and ' +
+    q.rel +
+    '% tax relief on what you pay in.'
+  );
+}
+function penHash() {
+  try {
+    history.replaceState(null, '', location.pathname + location.search + (penSimple() ? '' : '#advanced'));
+  } catch (e) {}
+}
+function penMode(m, quiet) {
+  var adv = m === 'adv';
+  document.body.setAttribute('data-mode', adv ? 'adv' : 'simple');
+  [
+    ['modeSimple', !adv],
+    ['modeAdv', adv]
+  ].forEach(function (b) {
+    var e = $('#' + b[0]);
+    if (e) e.setAttribute('aria-pressed', String(b[1]));
+  });
+  if (!quiet) penHash();
+  runPen();
+}
+function runPen() {
+  var out = $('#out'),
+    age = num('#age'),
+    ret = num('#ret'),
+    amt = num('#want'),
+    per = ($('#per') || {}).value || 'y',
+    pot = num('#pot'),
+    pay = num('#pay'),
+    emp = num('#emp'),
+    rel = num('#rel'),
+    sp = num('#sp'),
+    spa = num('#spa'),
+    grow = num('#grow'),
+    chg = num('#chg'),
+    infl = num('#infl'),
+    end = num('#end'),
+    Q = RATES.pen,
+    year = new Date().getFullYear(),
+    up = function (x) {
+      return Math.ceil(x - 1e-9) + 0;
+    },
+    pc = function (x) {
+      return (Math.round(x * 10) / 10).toFixed(1) + '%';
+    },
+    rt = function (x) {
+      return String(Math.round(x * 100) / 100) + '%';
+    };
+  if (penSimple()) {
+    /* only the age, the age to retire, the income and the pot are used: everything else takes the usual starting figure, whatever is in the hidden boxes */
+    pay = NaN;
+    emp = NaN;
+    rel = NaN;
+    sp = NaN;
+    spa = NaN;
+    grow = NaN;
+    chg = NaN;
+    infl = NaN;
+    end = NaN;
+  }
+  if (isNaN(pot)) pot = 0;
+  if (isNaN(pay)) pay = 0;
+  if (isNaN(emp)) emp = 0;
+  if (isNaN(rel)) rel = Q.rel;
+  if (isNaN(sp)) sp = Q.sp;
+  if (isNaN(grow)) grow = Q.grow;
+  if (isNaN(chg)) chg = Q.chg;
+  if (isNaN(infl)) infl = Q.infl;
+  if (!(end > 0)) end = Q.end;
+  if (!(age > 0) || !(ret > 0) || !(amt > 0)) {
+    out.innerHTML =
+      '<p class="empty">Enter your age, the age you want to retire and the pension income you want, and the answers appear here.</p>';
+    return;
+  }
+  if (
+    age < 16 ||
+    age > 84 ||
+    ret > 85 ||
+    amt > 1e7 ||
+    pot < 0 ||
+    pot > 1e10 ||
+    pay < 0 ||
+    pay > 1e8 ||
+    emp < 0 ||
+    emp > 1e6 ||
+    sp < 0 ||
+    sp > 2000 ||
+    spa > 80 ||
+    grow < -10 ||
+    grow > 30 ||
+    chg < 0 ||
+    chg > 10 ||
+    infl < -5 ||
+    infl > 20 ||
+    end > 120 ||
+    [0, 20, 40, 45].indexOf(rel) < 0
+  ) {
+    out.innerHTML =
+      '<p class="empty">Those figures are outside what this calculator can work out. Check them.</p>';
+    return;
+  }
+  if (ret <= age) {
+    out.innerHTML = '<p class="empty">The age you want to retire must be later than your age now.</p>';
+    return;
+  }
+  if (end <= ret) {
+    out.innerHTML =
+      '<p class="empty">The income has to last beyond the age you retire. Check the age it should last to.</p>';
+    return;
+  }
+  var wantYr = per === 'm' ? amt * 12 : amt,
+    spaUsed = spa > 0 ? spa : penSpa(age, year),
+    r = penCalc({
+      age: age,
+      ret: ret,
+      want: wantYr,
+      pot: pot,
+      sp: sp,
+      spa: spaUsed,
+      end: end,
+      grow: grow,
+      chg: chg,
+      infl: infl,
+      emp: emp,
+      rel: rel,
+      pay: pay
+    }),
+    slow = r.cols[0],
+    mid = r.cols[1],
+    fast = r.cols[2],
+    cell = function (f) {
+      return r.cols
+        .map(function (c) {
+          return '<td>' + f(c) + '</td>';
+        })
+        .join('');
+    },
+    mpa = year + (ret - age) >= 2028 ? 57 : 55,
+    asked = gbp0(amt) + (per === 'm' ? ' a month' : ' a year'),
+    top =
+      mid.need <= 0 || mid.total <= 0
+        ? '<div class="big wide"><span>To get ' +
+          asked +
+          ' from age ' +
+          ret +
+          '</span><b>Nothing more</b><span>to save on the middle case</span></div><p class="verdict ok"><b>You are already covered.</b> ' +
+          (mid.need <= 0
+            ? 'The State Pension alone pays at least that much.'
+            : 'The pot you have now, growing at ' + rt(mid.g) + ' a year, is enough.') +
+          ' Try the low case in the table below to see how much you could need if growth is poor.</p>'
+        : '<div class="big wide"><span>To get ' +
+          asked +
+          ' from age ' +
+          ret +
+          '</span><b>' +
+          gbp0(up(mid.total)) +
+          ' a month</b><span>into your pension: the middle case, in today’s money</span></div><p>That is the total going into the pension each month' +
+          (rel > 0 ? ', including tax relief' : '') +
+          (emp > 0 ? (rel > 0 ? ' and ' : ', including ') + 'your employer’s ' + gbp0(emp) : '') +
+          '. ' +
+          (emp > 0 ? 'You would add ' + gbp0(up(mid.own)) + ' of it. ' : '') +
+          (rel > 0
+            ? 'After ' + rel + '% tax relief it costs you about <b>' + gbp0(up(mid.net)) + '</b> a month'
+            : 'With no tax relief it costs you about <b>' + gbp0(up(mid.net)) + '</b> a month') +
+          (pay > 0 ? ', and the total is about ' + pc(mid.share) + ' of your pay' : '') +
+          '.</p><p>If your investments grow more slowly (' +
+          rt(slow.g) +
+          ' a year) you would need about <b>' +
+          gbp0(up(slow.total)) +
+          '</b> a month, and if they grow faster (' +
+          rt(fast.g) +
+          ') ' +
+          (fast.total > 0
+            ? 'about <b>' + gbp0(up(fast.total)) + '</b>.'
+            : 'you would not need to save anything more.') +
+          '</p>';
+  out.innerHTML =
+    top +
+    '<h3 class="h3s">The three growth cases</h3><div class="tw" tabindex="0" role="region" aria-label="The pension you need and the monthly saving at low, middle and high growth"><table><thead><tr><th></th><th>Low (' +
+    rt(r.cols[0].g) +
+    ')</th><th>Middle (' +
+    rt(r.cols[1].g) +
+    ')</th><th>High (' +
+    rt(r.cols[2].g) +
+    ')</th></tr></thead><tbody><tr><td>Pot needed at ' +
+    ret +
+    '</td>' +
+    cell(function (c) {
+      return gbp0(c.need);
+    }) +
+    '</tr><tr><td>Your pot now, grown to ' +
+    ret +
+    '</td>' +
+    cell(function (c) {
+      return gbp0(c.fv);
+    }) +
+    '</tr><tr><td>Still to build</td>' +
+    cell(function (c) {
+      return gbp0(c.build);
+    }) +
+    '</tr><tr class="tot"><td>Saving needed a month</td>' +
+    cell(function (c) {
+      return gbp0(up(c.total));
+    }) +
+    '</tr>' +
+    (emp > 0
+      ? '<tr><td>Of which you add</td>' +
+        cell(function (c) {
+          return gbp0(up(c.own));
+        }) +
+        '</tr>'
+      : '') +
+    (rel > 0
+      ? '<tr><td>Your cost after ' +
+        rel +
+        '% relief</td>' +
+        cell(function (c) {
+          return gbp0(up(c.net));
+        }) +
+        '</tr>'
+      : '') +
+    (pay > 0
+      ? '<tr><td>Share of your pay</td>' +
+        cell(function (c) {
+          return pc(c.share);
+        }) +
+        '</tr>'
+      : '') +
+    '</tbody></table></div><p class="note">The income is before tax, and is paid from age ' +
+    ret +
+    ' until age ' +
+    end +
+    '. ' +
+    (sp > 0
+      ? 'It counts ' +
+        gbp0(r.spYr) +
+        ' a year of State Pension (' +
+        gbp(sp) +
+        ' a week, today’s money) from age ' +
+        spaUsed +
+        (spa > 0 ? '' : ', which is our guess from your age: check yours on GOV.UK') +
+        '. '
+      : 'It counts no State Pension. ') +
+    'All the amounts are in today’s money: what you save goes up each year with inflation (' +
+    rt(infl) +
+    '), and charges of ' +
+    rt(chg) +
+    ' a year come off the growth.</p>' +
+    (ret < mpa
+      ? '<p class="note">Most pensions cannot be taken before age ' +
+        mpa +
+        (new Date() < new Date(2028, 3, 6) ? ' (it is 55 now and rises to 57 on 6 April 2028)' : '') +
+        ', so check you can retire that early.</p>'
+      : '') +
+    (penSimple()
+      ? '<p class="note simplenote">' +
+        penAssume() +
+        ' <button type="button" class="linkbtn" data-mode-go="adv">Switch to the Advanced calculator</button> to change any of these.</p>'
+      : '') +
+    '<p class="note">This is a guide, not advice. Investments can fall as well as rise, and nothing here is guaranteed. Free, impartial guidance is available from MoneyHelper, and a regulated adviser can look at your whole picture.</p>';
+}
+
 /* ---------- start ---------- */
 function syncCountry() {
   var c = $('#country'),
@@ -1349,15 +1709,18 @@ function printSummary() {
       new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) +
       '. A guide only, not tax, legal or financial advice. Rates checked ' +
       esc(
-        { btl: RATES.btl.checked, aff: RATES.aff.checked }[document.body.getAttribute('data-calc')] ||
-          RATES.checked
+        { btl: RATES.btl.checked, aff: RATES.aff.checked, pen: RATES.pen.checked }[
+          document.body.getAttribute('data-calc')
+        ] || RATES.checked
       ) +
       '.</p><h3>The figures you entered</h3><table>' +
       rows.join('') +
       '</table>' +
       (document.body.getAttribute('data-calc') === 'btl' && btlSimple()
         ? '<p>' + esc(btlTabNow() === 'dep' ? depAssume() : btlAssume()) + '</p>'
-        : '');
+        : document.body.getAttribute('data-calc') === 'pen' && penSimple()
+          ? '<p>' + esc(penAssume()) + '</p>'
+          : '');
 }
 function savePdf() {
   if (document.body.getAttribute('data-calc') !== 'budget') printSummary();
@@ -1393,6 +1756,11 @@ function staleNotice() {
       'The usual lender tests on this page were last checked on ' +
       RATES.btl.checked +
       '. Check your lender’s own rent cover and test rate before you rely on this.';
+  else if (which === 'pen' && iso > RATES.pen.validTo)
+    msg =
+      'The State Pension figure on this page is for the ' +
+      RATES.pen.taxYear +
+      ' tax year, which has ended. The new figure is being updated, so check GOV.UK before you rely on this.';
   else if (which === 'aff' && (now - new Date(RATES.aff.checkedISO)) / 864e5 > 200)
     msg =
       'The usual lender figures on this page were last checked on ' +
@@ -1872,7 +2240,8 @@ function start() {
       pay: runPay,
       budget: runBudget,
       btl: runBtlTab,
-      aff: runAff
+      aff: runAff,
+      pen: runPen
     }[which];
   if (!run) return;
   document.addEventListener('submit', function (e) {
@@ -1893,6 +2262,19 @@ function start() {
     syncCountry();
     run();
   });
+  if (which === 'pen') {
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('#modeSimple, #modeAdv, [data-mode-go]') : null;
+      if (!t) return;
+      penMode(t.id === 'modeSimple' ? 'simple' : 'adv');
+      if (t.hasAttribute('data-mode-go') && $('#pay')) $('#pay').focus();
+    });
+    var penFromAddress = function () {
+      penMode(/advanced/.test(location.hash) ? 'adv' : 'simple', true);
+    };
+    window.addEventListener('hashchange', penFromAddress);
+    penFromAddress();
+  }
   if (which === 'btl') {
     document.addEventListener('click', function (e) {
       var t =
@@ -1931,7 +2313,9 @@ function start() {
   staleNotice();
   syncCountry();
   var chk = $('#checked');
-  if (chk) chk.textContent = { btl: RATES.btl.checked, aff: RATES.aff.checked }[which] || RATES.checked;
+  if (chk)
+    chk.textContent =
+      { btl: RATES.btl.checked, aff: RATES.aff.checked, pen: RATES.pen.checked }[which] || RATES.checked;
   run();
 }
 if (typeof document !== 'undefined' && document.body) start();
@@ -1951,5 +2335,7 @@ if (typeof window !== 'undefined')
     btlDeposit: btlDeposit,
     btlTestRate: btlTestRate,
     affCalc: affCalc,
+    penCalc: penCalc,
+    penSpa: penSpa,
     RATES: RATES
   };

@@ -755,9 +755,14 @@ const path = require('path');
     );
     ok(
       mode + ': "More free calculators" links to the others',
-      ['stamp-duty', 'mortgage-payment', 'mortgage-affordability', 'income-tax', 'budget-planner'].every(
-        (s) => m.more.includes('/calculators/' + s)
-      ),
+      [
+        'stamp-duty',
+        'mortgage-payment',
+        'mortgage-affordability',
+        'income-tax',
+        'pension-calculator',
+        'budget-planner'
+      ].every((s) => m.more.includes('/calculators/' + s)),
       JSON.stringify(m.more)
     );
     const ps = await p.evaluate(() => {
@@ -799,8 +804,8 @@ const path = require('path');
       [...document.querySelectorAll('.toolcard')].map((a) => a.getAttribute('href'))
     );
     ok(
-      'Free tools page lists the buy to let calculator as one of six',
-      cards.length === 6 && cards.includes('/calculators/buy-to-let'),
+      'Free tools page lists the buy to let calculator as one of seven',
+      cards.length === 7 && cards.includes('/calculators/buy-to-let'),
       JSON.stringify(cards)
     );
     for (const s of [
@@ -808,6 +813,7 @@ const path = require('path');
       'mortgage-payment',
       'mortgage-affordability',
       'income-tax',
+      'pension-calculator',
       'budget-planner'
     ]) {
       await p.goto(BASE + '/calculators/' + s + '.html');

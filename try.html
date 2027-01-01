@@ -30,6 +30,8 @@
   a{color:var(--accent)}
   .fill{background:#FFF6DD;border-radius:4px;padding:0 4px}
   .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-weight:700}
+  .brandlink{display:inline-flex;align-items:center;gap:8px;font-size:19px;font-weight:800}.brandlogo{flex:none}
+  @media (pointer:coarse){.top>a,.top>.brandlink{min-height:44px;display:inline-flex;align-items:center}}
   .bn-my{font-weight:400;opacity:.62}.bn-simple{font-weight:800}.bn-desk{font-weight:800;color:var(--accent)}
   @media (max-width:560px){.card{padding:20px 18px}h1{font-size:24px}table{font-size:14px}}
   details{border-bottom:1px solid var(--line);padding:10px 0}
@@ -41,7 +43,7 @@
 </head>
 <body>
 <main>
-  <div class="top"><a href="/home" style="text-decoration:none;color:inherit">&#9670; <span data-brand>MySimpleDesk</span></a><a href="/">Open the app</a></div>
+  <div class="top"><a class="brandlink" href="/home" style="text-decoration:none;color:inherit"><svg class="brandlogo" width="26" height="26" viewBox="0 0 80 80" aria-hidden="true"><rect x="6" y="14" width="68" height="56" rx="8" fill="#0A6B50"/><rect x="28" y="6" width="24" height="14" rx="4" fill="none" stroke="#0A6B50" stroke-width="6"/><rect x="18" y="34" width="44" height="6" rx="3" fill="#fff"/><rect x="18" y="48" width="30" height="6" rx="3" fill="#9fd8c0"/></svg><span data-brand>MySimpleDesk</span></a><a href="/">Open the app</a></div>
   <div class="card">
 
     <h1>Try every trade</h1>

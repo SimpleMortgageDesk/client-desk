@@ -25,11 +25,11 @@ const icons = home
   .replace('href="manifest.webmanifest"', 'href="/manifest.webmanifest"')
   .replace('href="apple-touch-icon.png', 'href="/apple-touch-icon.png');
 const NAV =
-  '<nav class="links" aria-label="Free tools and calculators"><a class="ft" href="/calculators/">Free tools and calculators</a><a href="/calculators/stamp-duty">Stamp duty</a><a href="/calculators/mortgage-payment">Mortgage payment</a><a href="/calculators/mortgage-affordability">Mortgage affordability</a><a href="/calculators/buy-to-let">Buy to let</a><a href="/calculators/income-tax">Income tax</a><a href="/calculators/budget-planner">Budget planner</a></nav>';
+  '<nav class="links" aria-label="Free tools and calculators"><a class="ft" href="/calculators/">Free tools and calculators</a><a href="/calculators/stamp-duty">Stamp duty</a><a href="/calculators/mortgage-payment">Mortgage payment</a><a href="/calculators/mortgage-affordability">Mortgage affordability</a><a href="/calculators/buy-to-let">Buy to let</a><a href="/calculators/income-tax">Income tax</a><a href="/calculators/pension-calculator">Pension</a><a href="/calculators/budget-planner">Budget planner</a></nav>';
 const header = cut('<header>', '</header>')
   .replace('href="#top"', 'href="/home"')
   .replace(/<nav class="links"[\s\S]*?<\/nav>/, NAV)
-  /* seven links do not fit beside the logo and buttons on a laptop screen: calc.css moves them to a second row up to 1400px wide */
+  /* eight links do not fit beside the logo and buttons on a laptop screen: calc.css moves them to a second row up to 1700px wide */
   .replace('<div class="wrap">', '<div class="wrap hdr7">')
   .replace(/href="\.\/\?p=/g, 'href="/?p=');
 const footer = cut('<footer>', '</footer>')
@@ -45,7 +45,8 @@ const script = cut('<script>\n(function () {', '})();\n')
 const sb = {};
 vm.createContext(sb);
 vm.runInContext(readFileSync('calculators/calc.js', 'utf8'), sb);
-const { sdBands, sdTotal, mPay, takeHome, budMonthly, btlCalc, affCalc, gbp, gbp0, RATES } = sb;
+const { sdBands, sdTotal, mPay, takeHome, budMonthly, btlCalc, affCalc, penCalc, penSpa, gbp, gbp0, RATES } =
+  sb;
 const must = (c, m) => {
   if (!c)
     throw new Error(
@@ -250,11 +251,59 @@ const affWorked = `<h2 id="example">Worked example: ${gbp0(AI)} income, ${gbp0(A
 <p><b>The monthly check.</b> A loan of ${gbp0(aMid.loan)} costs <b>${gbp(aMid.pay)}</b> a month at ${AR}%, which is ${btlPc(aMid.share)} of take-home pay of ${gbp(af.net)} a month. If the rate rose to ${af.test}% it would be <b>${gbp(aMid.stress)}</b>. Type these figures into the calculator above to see the same answers.</p>
 </div>`;
 
+/* pension: someone aged 40 who wants 20,000 a year (today's money, before tax) from 67 and has 30,000 saved, with the usual figures in RATES.pen */
+const PA = 40,
+  PR = 67,
+  PW = 20000,
+  PPOT = 30000;
+const PSPA = penSpa(PA, new Date().getFullYear());
+const pe = penCalc({
+  age: PA,
+  ret: PR,
+  want: PW,
+  pot: PPOT,
+  sp: RATES.pen.sp,
+  spa: PSPA,
+  end: RATES.pen.end,
+  grow: RATES.pen.grow,
+  chg: RATES.pen.chg,
+  infl: RATES.pen.infl,
+  emp: 0,
+  rel: RATES.pen.rel,
+  pay: 0
+});
+const [pLo, pMid, pHi] = pe.cols;
+const up = (x) => Math.ceil(x - 1e-9);
+must(
+  PSPA === 68 && pe.k0 === 1 && pe.N === RATES.pen.end - PR && pe.T === PR - PA,
+  'the pension example: State Pension age 68 for someone aged 40 (so the pot pays everything for one year), and the years between'
+);
+must(
+  PW > pe.spYr && pLo.total > pMid.total && pMid.total > pHi.total && pHi.total > 0,
+  'the pension example: the income is more than the State Pension, and the three growth cases run from most to least saving, all needing some'
+);
+const penWorked = `<h2 id="example">Worked example: ${gbp0(PW)} a year from age ${PR}</h2>
+<div class="worked" data-ex="${attr({ age: PA, ret: PR, want: PW, pot: PPOT, spa: PSPA, spYr: Math.round(pe.spYr * 100) / 100, real: btlPc(pMid.r * 100), need: Math.round(pMid.need), fv: Math.round(pMid.fv), build: Math.round(pMid.build), totals: pe.cols.map((c) => up(c.total)), net: up(pMid.net) })}">
+<p>Someone aged ${PA} who wants ${gbp0(PW)} a year before tax, in today’s money, from age ${PR}, and already has ${gbp0(PPOT)} in pensions. The Simple calculator’s usual figures are used: the full State Pension (${gbp0(pe.spYr)} a year) from age ${PSPA}, growth of ${RATES.pen.grow}% a year before charges of ${RATES.pen.chg}%, inflation of ${RATES.pen.infl}%, and income until age ${RATES.pen.end}.</p>
+<table><tbody>
+<tr><td>Growth after charges and inflation (the middle case)</td><td>${btlPc(pMid.r * 100)} a year</td></tr>
+<tr><td>Pot needed at ${PR}, to pay the income for ${pe.N} years</td><td>${gbp0(pMid.need)}</td></tr>
+<tr><td>Your ${gbp0(PPOT)} grown to ${PR}</td><td>${gbp0(pMid.fv)}</td></tr>
+<tr><td>Still to build</td><td>${gbp0(pMid.build)}</td></tr>
+<tr class="tot"><td>Saving needed each month</td><td>${gbp0(up(pMid.total))}</td></tr>
+</tbody></table>
+<p>The State Pension pays ${gbp0(pe.spYr)} a year from age ${PSPA}, so the pot has to pay all of the income for the first year and only the other ${gbp0(PW - pe.spYr)} a year after that. <b>That is about ${gbp0(up(pMid.total))} a month</b>, or about ${gbp0(up(pMid.net))} after ${RATES.pen.rel}% tax relief.</p>
+<p>Growth makes a big difference. If the investments grow at ${pLo.g}% a year instead of ${pMid.g}%, the same income needs about <b>${gbp0(up(pLo.total))}</b> a month, and at ${pHi.g}% about <b>${gbp0(up(pHi.total))}</b>. Type these figures into the calculator above to see the same answers.</p>
+</div>`;
+const penNext = `<h2>What next?</h2>
+<p>Work out your ${A('income-tax', 'take-home pay')} to see what paying into a pension does to it, and put the monthly saving into the ${A('budget-planner', 'household budget planner')}. Still paying off a home? See what the mortgage costs each month on the ${A('mortgage-payment', 'mortgage payment calculator')}.</p>`;
+
 const EXTRA = {
   'stamp-duty': stampWorked + '\n' + stampNext,
   'mortgage-payment': mortWorked + '\n' + mortNext,
   'buy-to-let': btlWorked + '\n' + btlNext,
   'income-tax': taxWorked + '\n' + taxNext,
+  'pension-calculator': penWorked + '\n' + penNext,
   'mortgage-affordability': affWorked + '\n' + affNext,
   'budget-planner': budWorked + '\n' + budNext
 };
@@ -532,6 +581,81 @@ const PAGES = [
     cta: 'Self-employed? Keep your jobs, customers, quotes, invoices and receipts in one place.'
   },
   {
+    slug: 'pension-calculator',
+    key: 'pen',
+    name: 'Pension calculator',
+    title: 'Pension calculator: how much to save a month | MySimpleDesk',
+    desc: 'Say how much pension income you want and see how much to save each month to get it, with the State Pension counted. Free, nothing to sign up for.',
+    h1: 'Pension calculator',
+    lead: 'Say how much income you want in retirement, and see how much to pay into your pension each month to get there, with the State Pension counted. Everything is in today’s money. Free, and nothing you type leaves your device.',
+    before: `<div class="modebar" role="group" aria-label="Version of the calculator"><button type="button" id="modeSimple" aria-pressed="true">Simple calculator</button><button type="button" id="modeAdv" aria-pressed="false">Advanced calculator</button></div>
+<p class="modenote">The Simple calculator needs just your age, the age you want to retire, the income you want and what you have saved, and uses the usual assumptions for the rest. The Advanced calculator lets you change the growth, charges, inflation, State Pension and tax relief, and add your employer’s payments.</p>`,
+    form: `<label for="age">Your age now<input id="age" type="number" step="1" min="16" max="84" inputmode="numeric" placeholder="e.g. 40" autocomplete="off"></label>
+<label for="ret">Age you want to retire<input id="ret" type="number" step="1" min="17" max="85" inputmode="numeric" placeholder="e.g. 67" autocomplete="off"></label>
+<div class="amtrow"><label for="want" class="amtl">Pension income you want</label><span class="ig"><i>£</i><input id="want" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 20000" autocomplete="off"></span><span class="per"><label for="per" class="sr">How often</label><select id="per"><option value="y">a year</option><option value="m">a month</option></select></span><span class="hint">Before tax, in today’s money.</span></div>
+<label for="pot">Pension savings you have now (optional)<span class="ig"><i>£</i><input id="pot" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 30000" autocomplete="off"></span><span class="hint">All your pension pots added together. Leave empty if you have none.</span></label>
+<h3 class="fgroup adv">Your pay and your employer</h3>
+<label for="pay" class="adv">Your pay before tax (a year, optional)<span class="ig"><i>£</i><input id="pay" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 40000" autocomplete="off"></span><span class="hint">Only used to show the saving as a share of your pay.</span></label>
+<label for="emp" class="adv">Your employer pays in (a month, optional)<span class="ig"><i>£</i><input id="emp" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 100" autocomplete="off"></span><span class="hint">It counts towards the total, and the calculator shows how much of it you add.</span></label>
+<label for="rel" class="adv">Tax relief on what you pay in<select id="rel"><option value="20" selected>20% (basic rate)</option><option value="40">40% (higher rate)</option><option value="45">45% (additional rate)</option><option value="0">None</option></select><span class="hint">Only used for what the saving costs you. Scotland’s rates are a little different.</span></label>
+<h3 class="fgroup adv">State Pension</h3>
+<label for="sp" class="adv">State Pension (a week)<span class="ig"><i>£</i><input id="sp" type="number" step="any" min="0" inputmode="decimal" value="${RATES.pen.sp.toFixed(2)}" autocomplete="off"></span><span class="hint">The full new State Pension for ${RATES.pen.taxYear}. Put 0 if you do not expect any.</span></label>
+<label for="spa" class="adv">State Pension age (optional)<input id="spa" type="number" step="1" min="0" max="80" inputmode="numeric" placeholder="Worked out from your age" autocomplete="off"><span class="hint">Check yours on GOV.UK.</span></label>
+<h3 class="fgroup adv">Growth, charges and length</h3>
+<label for="grow" class="adv">Growth (% a year, before charges)<input id="grow" type="number" step="any" min="-10" max="30" inputmode="decimal" value="${RATES.pen.grow}" autocomplete="off"><span class="hint">The middle case. The table also shows ${RATES.pen.spread} points lower and higher.</span></label>
+<label for="chg" class="adv">Charges (% a year)<input id="chg" type="number" step="any" min="0" max="10" inputmode="decimal" value="${RATES.pen.chg}" autocomplete="off"><span class="hint">Fund and provider charges come off the growth.</span></label>
+<label for="infl" class="adv">Inflation (% a year)<input id="infl" type="number" step="any" min="-5" max="20" inputmode="decimal" value="${RATES.pen.infl}" autocomplete="off"><span class="hint">Keeps everything in today’s money. The Bank of England aims for 2%.</span></label>
+<label for="end" class="adv">Income should last until age<input id="end" type="number" step="1" min="0" max="120" inputmode="numeric" value="${RATES.pen.end}" autocomplete="off"><span class="hint">A long retirement is safer to plan for than a short one.</span></label>`,
+    info: `<h2>How the answer is worked out</h2>
+<ol><li><b>The income you want</b> is paid every year from the age you retire until the age you choose (${RATES.pen.end} in the Simple calculator).</li>
+<li><b>The State Pension</b> counts once it starts, so your pension pot only has to pay the rest. Until then, the pot pays all of it.</li>
+<li><b>The pot you need</b> when you retire is the amount that, while it carries on growing, pays that income for that long.</li>
+<li><b>What you have saved already</b> keeps growing until you retire, and the monthly saving covers the gap.</li></ol>
+<p>Everything is in today’s money. Growth is worked out after charges and after inflation, so the pot you need and the saving are in the same money you spend now. That means the saving rises each year with inflation. If you pay the same cash amount every month and never increase it, you would need to start with more.</p>
+<h2>How much income do I want?</h2>
+<p>Think about what you spend each month now, and what would change when you stop work: a mortgage that has been paid off, and no travel to work, but perhaps more on travel and hobbies. The Pensions and Lifetime Savings Association publishes “Retirement Living Standards” that show what different yearly incomes could pay for. Put the figure in as today’s money, and the calculator works out the rest.</p>
+<h2>Low, middle and high growth</h2>
+<p>Nobody knows what investments will do, so the table shows three cases: the growth you chose (${RATES.pen.grow}% a year in the Simple calculator) and ${RATES.pen.spread} points lower and higher (${RATES.pen.grow - RATES.pen.spread}% and ${RATES.pen.grow + RATES.pen.spread}%). The same income needs far more saving if growth is low, so it is worth looking at all three. Investments can fall as well as rise, and nothing here is guaranteed.</p>
+<h2>The State Pension</h2>
+<p>The full new State Pension is ${gbp(RATES.pen.sp)} a week in ${RATES.pen.taxYear} (${gbp0(RATES.pen.sp * 52)} a year). You need enough years of National Insurance to get the full amount, usually 35, so <a href="https://www.gov.uk/check-state-pension" rel="noopener">check your own State Pension forecast on GOV.UK</a>. It is paid from your <a href="https://www.gov.uk/state-pension-age" rel="noopener">State Pension age</a>, which depends on when you were born: 66 if you were born before 6 April 1960, 67 if you were born from 6 March 1961 to 5 April 1977, and 68 if you were born on or after 6 April 1978, with some months added for people born in between. The Simple calculator works it out from your age, and the Advanced calculator lets you type yours. The government reviews the age from time to time, so it could change for younger people.</p>
+<h2>Tax</h2>
+<p>The income is before tax. Pension income is taxed like other income, and most people have a tax-free Personal Allowance (${gbp0(RATES.pa)} in ${RATES.pen.taxYear}). Most people can take up to 25% of their pension pot tax-free, and this calculator does not use that. Paying into a pension usually gets tax relief, so it costs you less than the amount that goes into the pension, and the calculator shows both.</p>
+<h2>What this does not include</h2>
+<ul><li><b>Tax</b> on the income you take.</li>
+<li><b>Other income</b>, such as rent, savings or a partner’s pension. Only the State Pension is counted.</li>
+<li><b>An annuity.</b> The calculator works as if you draw an income from the pot until the age you choose. An annuity pays for life, and what it pays depends on the rates when you buy it.</li>
+<li><b>Fees for advice</b>, or changes to the rules.</li></ul>
+<p>Free, impartial guidance on pensions is available from <a href="https://www.moneyhelper.org.uk/" rel="noopener">MoneyHelper</a>, and a regulated financial adviser can look at your whole picture.</p>`,
+    faqs: [
+      [
+        'How much should I save each month for a pension?',
+        'It depends on the income you want, when you retire, how much you have saved and how your investments grow. Enter those above and the calculator shows the monthly saving needed for a low, middle and high growth case. It is a guide, not a recommendation.'
+      ],
+      [
+        'Does it include the State Pension?',
+        `Yes. It counts the full new State Pension (${gbp(RATES.pen.sp)} a week in ${RATES.pen.taxYear}) from your State Pension age, and the pension pot only has to pay the rest. Your own State Pension may be less than the full amount, so check your forecast on GOV.UK and type it into the Advanced calculator.`
+      ],
+      [
+        'Are the answers in today’s money?',
+        'Yes. Growth is worked out after charges and inflation, so the pot you need and the monthly saving are in the same money you spend today. The saving rises each year with inflation. If you pay a fixed amount that never goes up, you would need to start with more.'
+      ],
+      [
+        'What growth does it assume?',
+        `The Simple calculator uses ${RATES.pen.grow}% a year for the middle case before charges of ${RATES.pen.chg}%, and shows ${RATES.pen.grow - RATES.pen.spread}% and ${RATES.pen.grow + RATES.pen.spread}% as a low and a high case. Investments can fall as well as rise, so no growth figure is certain. The Advanced calculator lets you change all of these.`
+      ],
+      [
+        'Does it include tax?',
+        'The income you want is before tax, and the calculator does not take tax off it. It does show what the monthly saving costs you after tax relief on what you pay in.'
+      ],
+      [
+        'Is this financial advice?',
+        'No. It is a guide to help you plan, not advice or a promise of what you will get. Pensions are complicated, so for your own plans speak to MoneyHelper, which gives free guidance, or a regulated financial adviser.'
+      ]
+    ],
+    fine: `The State Pension figure was last checked on <span id="checked">${RATES.pen.checked}</span>. This calculator is a guide to help you plan and is not financial advice. Pension rules and rates change, so check the figures with GOV.UK, and speak to MoneyHelper or a regulated financial adviser about your own plans.`,
+    cta: 'Helping clients plan their finances? Keep clients, cases and key dates in one place.'
+  },
+  {
     slug: 'budget-planner',
     key: 'budget',
     name: 'Household budget planner',
@@ -632,16 +756,16 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 ${configTag}
 ${style}
 <link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202701010200">
+<link rel="stylesheet" href="/calculators/calc.css?v=202701010600">
 </head>
-<body data-calc="${p.key}"${p.key === 'btl' ? ' data-mode="simple" data-tab="btl"' : ''}>
+<body data-calc="${p.key}"${p.key === 'btl' ? ' data-mode="simple" data-tab="btl"' : p.key === 'pen' ? ' data-mode="simple"' : ''}>
 ${header}
 <main id="top">
 <div class="wrap calcpage">
   <p class="crumbs"><a href="/home">MySimpleDesk</a> &rsaquo; <a href="/calculators/">Free tools and calculators</a></p>
   <h1>${p.h1}</h1>
   <p class="lead">${p.lead}</p>
-  <section class="cbox cfig" style="--cols:${{ stamp: 3, mortgage: 4, aff: 3, btl: 3, pay: 3, budget: 1 }[p.key]}" aria-label="${esc(p.name)}">
+  <section class="cbox cfig" style="--cols:${{ stamp: 3, mortgage: 4, aff: 3, btl: 3, pay: 3, pen: 3, budget: 1 }[p.key]}" aria-label="${esc(p.name)}">
     <h2 class="chead">Your figures</h2>
     <p id="ratesnote" class="ratesnote" role="status" hidden></p>
 ${p.before || ''}
@@ -681,7 +805,7 @@ ${script}</script>
   const url = SITE + '/calculators/';
   const title = 'Free tools and calculators | MySimpleDesk';
   const desc =
-    'Free calculators for stamp duty, mortgage payments and affordability, buy to let and income tax, and a budget planner. Nothing to sign up for.';
+    'Free calculators for stamp duty, mortgage payments and affordability, buy to let, income tax and pensions, and a budget planner. Nothing to sign up for.';
   const blurbs = {
     'stamp-duty':
       'How much stamp duty you pay on a home in England, Northern Ireland, Scotland or Wales, for home movers, first-time buyers, second homes and companies.',
@@ -693,6 +817,8 @@ ${script}</script>
       'Rental yield, whether the rent passes a lender’s rent cover test, how much deposit you need, the cash to buy, and what is left each month.',
     'income-tax':
       'Your income tax, National Insurance, student loan and what you keep after pension in 2026/27, employed or self-employed.',
+    'pension-calculator':
+      'Say how much income you want in retirement and see how much to save each month to get it, with the State Pension counted, in a low, a middle and a high growth case.',
     'budget-planner':
       'What comes in and what goes out each month, in four groups, with what is left over each month and each year. Print it or keep it in your browser.'
   };
@@ -742,7 +868,7 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 ${configTag}
 ${style}
 <link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202701010200">
+<link rel="stylesheet" href="/calculators/calc.css?v=202701010600">
 </head>
 <body>
 ${header}

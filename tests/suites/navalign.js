@@ -14,6 +14,7 @@ const { chromium, devices } = require('playwright');
     '/for/landlords.html',
     '/calculators/stamp-duty.html',
     '/calculators/buy-to-let.html',
+    '/calculators/pension-calculator.html',
     '/calculators/'
   ];
   const looks = [
@@ -23,6 +24,8 @@ const { chromium, devices } = require('playwright');
     ['mouse 1100', { viewport: { width: 1100, height: 900 } }],
     ['mouse 1280', { viewport: { width: 1280, height: 900 } }],
     ['mouse 1400', { viewport: { width: 1400, height: 900 } }],
+    ['mouse 1500', { viewport: { width: 1500, height: 900 } }],
+    ['mouse 1561', { viewport: { width: 1561, height: 900 } }],
     ['mouse 1600', { viewport: { width: 1600, height: 900 } }],
     ['phone SE', { ...devices['iPhone SE'] }],
     ['phone 13', { ...devices['iPhone 13'] }],
@@ -85,7 +88,11 @@ const { chromium, devices } = require('playwright');
   ok(
     'the pill text is level with the other menu links and the pill is not cut off: ' +
       views +
-      ' page views, 11 screens, 5 pages',
+      ' page views, ' +
+      looks.length +
+      ' screens, ' +
+      pages.length +
+      ' pages',
     bad.length === 0,
     bad.slice(0, 6).join(' ;; ')
   );

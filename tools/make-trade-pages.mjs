@@ -253,7 +253,7 @@ ${faqHtml(faqs)}
 <section class="alt" aria-labelledby="oth-h">
   <div class="wrap" style="max-width:820px">
     <h2 id="oth-h" style="font-size:20px">Other trades and professions</h2>
-    <p class="olist">${others} <a href="/home">home owners and families</a></p>
+    <p class="olist">${others} <span class="oi"><a href="/home">home owners and families</a></span></p>
   </div>
 </section>
 <section style="padding-top:0">
@@ -287,6 +287,7 @@ const urls = [
   '/calculators/mortgage-affordability',
   '/calculators/buy-to-let',
   '/calculators/income-tax',
+  '/calculators/pension-calculator',
   '/calculators/budget-planner',
   '/about',
   '/download',
