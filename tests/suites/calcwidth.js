@@ -40,6 +40,20 @@ const { chromium } = require('playwright');
       }
     ],
     [
+      '/calculators/buy-to-let.html#deposit-advanced',
+      async (p) => {
+        await p.fill('#price', '200000');
+        await p.fill('#legal', '2000');
+        await p.fill('#bother', '999');
+      }
+    ],
+    [
+      '/calculators/buy-to-let.html#deposit',
+      async (p) => {
+        await p.fill('#price', '2500000');
+      }
+    ],
+    [
       '/calculators/buy-to-let.html#advanced',
       async (p) => {
         await p.fill('#price', '200000');

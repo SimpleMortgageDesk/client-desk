@@ -302,14 +302,15 @@ const path = require('path');
       );
     ok(
       mode +
-        ': it starts as the Simple version, with only the price, deposit, rent and interest rate showing',
+        ': it starts as the Simple calculator, with only the price, deposit, rent and interest rate showing',
       (await p.evaluate(() => document.body.getAttribute('data-mode'))) === 'simple' &&
         (await pressed()) === 'true,false' &&
         (await shown()).join() === 'price,dep,rent,rate',
       (await shown()).join()
     );
     ok(
-      mode + ': the Simple and Advanced buttons are real buttons at least 44 pixels tall, and fit the screen',
+      mode +
+        ': the Simple calculator and Advanced calculator buttons are real buttons at least 44 pixels tall, and fit the screen',
       await p.evaluate(() => {
         const bs = [...document.querySelectorAll('.modebar button')];
         return (
@@ -331,110 +332,57 @@ const path = require('path');
         ': Simple gives the full answer on the usual assumptions, including total funds of £64,500, and says what it assumed',
       t.includes('114.3%') &&
         t.includes('Total funds needed £64,500') &&
-        /This is the Simple version/.test(t) &&
+        /This is the Simple calculator/.test(t) &&
         /interest-only/.test(t) &&
         /£2,000 for legal costs, £700 for the adviser and £300 for the valuation/.test(t) &&
         !!(await p.$('#out button[data-mode-go="adv"]')),
       t.slice(-500)
     );
-    /* the deposit left empty: a straight 25% of the price, then the stamp duty and the other costs are added */
+    /* the deposit: typed in on this tab. Working it out from the price alone is the job of the deposit calculator tab. */
     await fill({ dep: '' });
     t = await out();
     ok(
       mode +
-        ': leaving the deposit empty uses 25% of the price (£50,000), adds the stamp duty (£11,500) and the other costs (£3,000), and gives £64,500 in all',
-      /Deposit at 25%/i.test(t) &&
-        t.includes('£50,000 of the £200,000 price') &&
-        t.includes(
-          '25% of £200,000 is £50,000. Add £11,500 of stamp duty and £3,000 of other costs and you need £64,500 in all.'
-        ) &&
-        t.includes('You left the deposit empty, so the answers use a 25% deposit') &&
-        t.includes('Total funds needed £64,500'),
-      t.slice(0, 500)
-    );
-    ok(
-      mode +
-        ': the rent cover and the rest are worked out on that deposit (114.3% cover, borrowing £150,000), and it says how much more deposit the rent needs',
-      t.includes('114.3%') &&
-        /Falls short/.test(t) &&
-        /Borrowing £150,000/.test(t) &&
-        t.includes('£12,857 more deposit'),
-      t.slice(0, 700)
-    );
-    ok(
-      mode + ': there is no comparison table, no "least you need" and no "Deposit required" any more',
-      !/Compare deposits|least you need|Deposit required|Works\?/i.test(t)
-    );
-    await fill({ dep: 40000 });
-    t = await out();
-    ok(
-      mode +
-        ': with a deposit typed in there is no 25% headline, and the answers use it (£40,000, £54,500 in all)',
-      !/Deposit at/i.test(t) &&
-        !/You left the deposit empty/.test(t) &&
-        t.includes('Total funds needed £54,500') &&
-        /Borrowing £160,000/.test(t),
-      t.slice(0, 300)
-    );
-    await fill({ dep: 0 });
-    t = await out();
-    ok(
-      mode +
-        ': a deposit of 0 typed in is a real 0, not empty: no headline, borrowing £200,000, £14,500 in all',
+        ': an empty deposit is no deposit (£0): borrowing £200,000, £14,500 in all, and no deposit headline',
       !/Deposit at/i.test(t) &&
         /Borrowing £200,000/.test(t) &&
         /Falls short/.test(t) &&
         t.includes('Total funds needed £14,500'),
       t.slice(0, 300)
     );
-    /* the price on its own is enough for the cash to buy */
-    await fill({ dep: '', rent: '', rate: '' });
+    await fill({ dep: 40000 });
     t = await out();
     ok(
-      mode +
-        ': the price on its own gives the deposit at 25%, the stamp duty and costs, and £64,500 in all, and asks for the rent and the rate for the rest',
-      /Deposit at 25%/i.test(t) &&
-        t.includes('you need £64,500 in all') &&
-        t.includes('Total funds needed £64,500') &&
-        /Stamp duty \(SDLT\), additional property £11,500\.00/.test(t) &&
-        t.includes(
-          'Add the rent and the interest rate to see the rent cover, the yield and the monthly cash flow'
-        ) &&
-        !/Falls short|Meets the test|No test to pass|Left over, before tax|Gross yield/.test(t) &&
-        /This is the Simple version/.test(t),
-      t.slice(0, 400)
-    );
-    await fill({ rent: 1000 });
-    t = await out();
-    ok(
-      mode + ': with the rent but no rate it asks only for the interest rate',
-      t.includes('Add the interest rate to see the rent cover') && t.includes('Total funds needed £64,500'),
-      t.slice(-400)
-    );
-    await fill({ rent: '', rate: 5 });
-    t = await out();
-    ok(
-      mode + ': with the rate but no rent it asks only for the rent',
-      t.includes('Add the rent to see the rent cover') && t.includes('Total funds needed £64,500'),
-      t.slice(-400)
-    );
-    await fill({ dep: 40000, rate: '' });
-    t = await out();
-    ok(
-      mode + ': a typed deposit with only the price works out the cash too (£40,000, £54,500 in all)',
-      !/Deposit at/i.test(t) &&
-        t.includes('Total funds needed £54,500') &&
-        t.includes('Add the rent and the interest rate to see'),
+      mode + ': a deposit of £40,000 is used as typed (borrowing £160,000, £54,500 in all)',
+      !/Deposit at/i.test(t) && t.includes('Total funds needed £54,500') && /Borrowing £160,000/.test(t),
       t.slice(0, 300)
     );
-    await fill({ price: '' });
+    await fill({ rent: '', rate: '' });
     t = await out();
     ok(
-      mode + ': with no price it asks for the price, and shows nothing else',
-      /^Enter the purchase price/.test(t) && !/£|NaN|undefined/.test(t),
+      mode + ': with only the price and the deposit it asks for the rent and the interest rate, as before',
+      /^Enter the price, the rent and the interest rate/.test(t) && !/£|NaN|undefined/.test(t),
       t
     );
+    await fill({ price: '' });
+    ok(
+      mode + ': with no price it asks the same',
+      /^Enter the price, the rent and the interest rate/.test(await out())
+    );
     await fill({ price: 200000, dep: 50000, rent: 1000, rate: 5 });
+    t = await out();
+    ok(
+      mode + ': under the total funds there is a link to the Buy to let deposit calculator tab',
+      !!(await p.$('#out button[data-tab-go="dep"]')) && /Not sure how much deposit to put down/.test(t),
+      t.slice(-300)
+    );
+    ok(
+      mode +
+        ': the Deposit box says the deposit calculator tab can work it out, and no deposit percentage box shows',
+      /Buy to let deposit calculator tab works it out/.test(
+        await p.evaluate(() => document.querySelector('label[for="dep"]').innerText)
+      ) && !(await shown()).includes('dpct')
+    );
     /* typed-over hidden boxes are ignored by Simple, and kept for Advanced */
     await p.evaluate(() => {
       const set = (id, v) => {
@@ -447,7 +395,6 @@ const path = require('path');
       set('legal', '9999');
       set('costs', '5000');
       set('country', 'sco');
-      set('dpct', '50');
     });
     await p.waitForTimeout(150);
     t = await out();
@@ -458,14 +405,6 @@ const path = require('path');
         !/Letting agent|Running costs/.test(t),
       t.slice(0, 300)
     );
-    await fill({ dep: '' });
-    t = await out();
-    ok(
-      mode +
-        ': Simple ignores a hidden deposit percentage of 50 too: an empty deposit is still 25% (£50,000)',
-      /Deposit at 25%/i.test(t) && t.includes('£50,000 of the £200,000 price'),
-      t.slice(0, 200)
-    );
     await fill({ dep: 50000 });
     await p.click('#modeAdv');
     await p.waitForTimeout(150);
@@ -474,7 +413,7 @@ const path = require('path');
       mode +
         ': Advanced uses what was typed (200% cover wanted, Scotland, £9,999 legal costs, agent fee and running costs) and keeps it',
       (await pressed()) === 'false,true' &&
-        !/This is the Simple version/.test(t) &&
+        !/This is the Simple calculator/.test(t) &&
         t.includes('the lender wants 200.0%') &&
         /Falls short/.test(t) &&
         t.includes('Legal costs £9,999.00') &&
@@ -496,7 +435,8 @@ const path = require('path');
     await p.click('#out button[data-mode-go="adv"]');
     await p.waitForTimeout(150);
     ok(
-      mode + ': the "Switch to Advanced" link in the answer opens Advanced and moves to its first box',
+      mode +
+        ': the "Switch to the Advanced calculator" link in the answer opens it and moves to its first box',
       (await pressed()) === 'false,true' && (await p.evaluate(() => document.activeElement.id)) === 'kind'
     );
     await p.evaluate(() => {
@@ -529,7 +469,7 @@ const path = require('path');
       /Mortgage type/.test(sum) &&
         /Rent cover the lender wants/.test(sum) &&
         /Legal costs/.test(sum) &&
-        !/This is the Simple version/.test(sum),
+        !/This is the Simple calculator/.test(sum),
       sum.slice(0, 300)
     );
     await p.click('#modeSimple');
@@ -542,7 +482,7 @@ const path = require('path');
       /Purchase price/.test(sum2) &&
         /Rent each month/.test(sum2) &&
         !/Mortgage type|Legal costs|Rent cover the lender wants/.test(sum2) &&
-        /This is the Simple version/.test(sum2),
+        /This is the Simple calculator/.test(sum2),
       sum2.slice(0, 400)
     );
     await p.click('#modeAdv');
@@ -550,7 +490,7 @@ const path = require('path');
     await p.goto(BASE + '/calculators/buy-to-let.html#advanced');
     await p.waitForTimeout(500);
     ok(
-      mode + ': the address ending #advanced opens the Advanced version',
+      mode + ': the address ending #advanced opens the Advanced calculator',
       (await p.evaluate(() => document.body.getAttribute('data-mode'))) === 'adv' &&
         (await pressed()) === 'false,true'
     );
@@ -711,122 +651,6 @@ const path = require('path');
       t.slice(0, 500)
     );
     await fill({ legal: 2000, adv: 700, val: 300 });
-    /* the deposit percentage used when the deposit is left empty (Advanced) */
-    await fill({ dep: '', dpct: 20 });
-    t = await out();
-    ok(
-      mode + ': Advanced: a 20% deposit is £40,000, and £54,500 in all',
-      /Deposit at 20%/i.test(t) &&
-        t.includes('£40,000 of the £200,000 price') &&
-        t.includes('Total funds needed £54,500') &&
-        /Borrowing £160,000/.test(t),
-      t.slice(0, 300)
-    );
-    await fill({ dpct: 15 });
-    t = await out();
-    ok(
-      mode + ': Advanced: 15% is £30,000 and £44,500 in all',
-      /Deposit at 15%/i.test(t) && t.includes('Total funds needed £44,500'),
-      t.slice(0, 200)
-    );
-    await fill({ dpct: 17.5 });
-    t = await out();
-    ok(
-      mode + ': Advanced: 17.5% is £35,000 and £49,500 in all, and the headline keeps the half',
-      /Deposit at 17\.5%/i.test(t) &&
-        t.includes('£35,000 of the £200,000 price') &&
-        t.includes('Total funds needed £49,500'),
-      t.slice(0, 200)
-    );
-    await fill({ dpct: '' });
-    t = await out();
-    ok(
-      mode + ': Advanced: emptying the percentage box falls back to 25% (£50,000)',
-      /Deposit at 25%/i.test(t) && t.includes('Total funds needed £64,500'),
-      t.slice(0, 200)
-    );
-    await fill({ dpct: 100 });
-    t = await out();
-    ok(
-      mode + ': Advanced: 100% is the whole price, so no mortgage (£214,500 in all)',
-      /Deposit at 100%/i.test(t) && /No mortgage/i.test(t) && t.includes('Total funds needed £214,500'),
-      t.slice(0, 300)
-    );
-    await fill({ dpct: 101 });
-    t = await out();
-    ok(
-      mode + ': Advanced: more than 100% is turned away politely',
-      /outside what this calculator can work out/.test(t) && !/NaN|undefined|Infinity/.test(t),
-      t
-    );
-    await fill({ dpct: 25, country: 'sco' });
-    t = await out();
-    ok(
-      mode + ': in Scotland the deposit is still 25% and the tax is called LBTT',
-      /Deposit at 25%/i.test(t) &&
-        t.includes('£50,000 of the £200,000 price') &&
-        /of LBTT/.test(t) &&
-        /LBTT/.test(t),
-      t.slice(0, 300)
-    );
-    await fill({ country: 'eng', dep: 50000, dpct: 25 });
-    /* round figures, worked out by hand with an England stamp duty of its own (bands, then 5% more on the whole price) */
-    const byHand = (price, pct) => {
-      const bands = [
-        [125000, 0],
-        [250000, 2],
-        [925000, 5],
-        [1500000, 10],
-        [Infinity, 12]
-      ];
-      let tax = 0,
-        from = 0;
-      for (const [to, r] of bands) {
-        if (price > from) tax += ((Math.min(price, to) - from) * r) / 100;
-        from = to;
-      }
-      tax += (price * 5) / 100;
-      return { dep: (price * pct) / 100, stamp: tax, total: (price * pct) / 100 + tax + 3000 };
-    };
-    const money0 = (x) => '£' + x.toLocaleString('en-GB', { maximumFractionDigits: 0 });
-    let badSum = '';
-    for (const [price, pct] of [
-      [60000, 25],
-      [95000, 10],
-      [125000, 25],
-      [180000, 20],
-      [250000, 25],
-      [310000, 30],
-      [450000, 15],
-      [600000, 25],
-      [925000, 25],
-      [1000000, 35],
-      [1500000, 25],
-      [2000000, 40]
-    ]) {
-      await fill({ price: price, dep: '', dpct: pct });
-      const x = await out();
-      const e = byHand(price, pct);
-      const want = [
-        'Deposit at ' + pct + '%',
-        money0(e.dep) + ' of the ' + money0(price) + ' price',
-        'Add ' +
-          money0(e.stamp) +
-          ' of stamp duty and £3,000 of other costs and you need ' +
-          money0(e.total) +
-          ' in all',
-        'Total funds needed ' + money0(e.total) + '.00'
-      ];
-      for (const w of want)
-        if (!x.toLowerCase().includes(w.toLowerCase()))
-          badSum += price + '/' + pct + ' missing "' + w + '" ;; ';
-    }
-    ok(
-      mode + ': twelve prices and percentages, worked out by hand, agree to the pound with the page',
-      badSum === '',
-      badSum
-    );
-    await fill({ price: 200000, dep: 50000, dpct: 25, rent: 1000, rate: 5 });
     /* odd figures never show NaN, Infinity or undefined */
     const odd = [
       { price: 0 },
@@ -858,11 +682,7 @@ const path = require('path');
       { val: 300, bother: -1 },
       { bother: '1e12' },
       { bother: '' },
-      { dep: '', dpct: 0 },
-      { dpct: 101 },
-      { dpct: -5 },
-      { dpct: '1e9' },
-      { dpct: 25, dep: '', rent: '1e8' },
+      { dep: '', rent: '1e8' },
       { rent: 1, dep: '' },
       { rent: '', dep: '' },
       { rent: 1000, rate: '', dep: '' },
@@ -935,8 +755,8 @@ const path = require('path');
     );
     ok(
       mode + ': "More free calculators" links to the others',
-      ['stamp-duty', 'mortgage-payment', 'mortgage-affordability', 'income-tax', 'budget-planner'].every((s) =>
-        m.more.includes('/calculators/' + s)
+      ['stamp-duty', 'mortgage-payment', 'mortgage-affordability', 'income-tax', 'budget-planner'].every(
+        (s) => m.more.includes('/calculators/' + s)
       ),
       JSON.stringify(m.more)
     );
@@ -983,7 +803,13 @@ const path = require('path');
       cards.length === 6 && cards.includes('/calculators/buy-to-let'),
       JSON.stringify(cards)
     );
-    for (const s of ['stamp-duty', 'mortgage-payment', 'mortgage-affordability', 'income-tax', 'budget-planner']) {
+    for (const s of [
+      'stamp-duty',
+      'mortgage-payment',
+      'mortgage-affordability',
+      'income-tax',
+      'budget-planner'
+    ]) {
       await p.goto(BASE + '/calculators/' + s + '.html');
       const l = await p.evaluate(() =>
         [...document.querySelectorAll('header nav a, .more a')].map((a) => a.getAttribute('href'))

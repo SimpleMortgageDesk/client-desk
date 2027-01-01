@@ -161,8 +161,8 @@ const path = require('path');
           want.every((w) => o2.includes(w) && ex.text.includes(w)),
           want.join(' ') + ' | ' + o2.slice(0, 260)
         );
-        /* leaving the deposit empty: the calculator does the sum the example describes (25% of the price, then the costs) */
-        await p.fill('#dep', '');
+        /* the deposit calculator tab does the sum the example describes (25% of the price, then the costs), from the same price */
+        await p.click('#tabDep');
         await p.waitForTimeout(150);
         const o3 = await out();
         const want2 = [
@@ -175,7 +175,7 @@ const path = require('path');
           slug +
             ' ' +
             mode +
-            ': with the deposit left empty the calculator and the example agree on the deposit (25% of the price), the stamp duty and the total cash needed',
+            ': the Buy to let deposit calculator tab and the example agree on the deposit (25% of the price), the stamp duty and the total cash needed',
           want2.every(
             (w) =>
               o3.toLowerCase().includes(w.toLowerCase()) &&

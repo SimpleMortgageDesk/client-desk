@@ -19,7 +19,7 @@ header .wrap{display:flex;align-items:center;gap:18px;height:64px}
 .brand i{width:26px;height:26px;border-radius:7px;background:var(--acc);display:inline-block;position:relative}
 .brand i:after{content:"";position:absolute;inset:7px;border:2.5px solid #fff;border-radius:3px;border-top-width:5px}
 .bn-my{font-weight:400;opacity:.62}.bn-simple{font-weight:800}.bn-desk{font-weight:800;color:var(--acc)}
-nav.links{display:flex;gap:22px;margin-left:12px}
+nav.links{display:flex;align-items:center;gap:22px;margin-left:12px}
 nav.links a{color:var(--muted);text-decoration:none;font-size:15px}
 nav.links a:hover{color:var(--ink)}
 nav.links a.ft{background:#FFC857;color:#1B2A35;font-weight:700;padding:5px 14px;border-radius:999px;box-shadow:0 0 0 3px #FFC85744}
@@ -59,13 +59,13 @@ h1 em{font-style:normal;color:var(--acc)}
 .mock .body{padding:16px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
 .stat{background:#F4F7F8;border-radius:10px;padding:10px 12px}
-.stat small{display:block;color:var(--muted);font-size:11.5px}
+.stat small{display:block;color:var(--muted);font-size:12px}
 .stat strong{font-size:18px}
 .row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid #eef1f2}
 .row .ad{flex:1;min-width:0}
 .row .ad b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .ad small{color:var(--muted)}
-.chip{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.row .ad small{color:var(--muted);font-size:12.5px}
+.chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
 .chip.ok{background:var(--soft);color:var(--acc)}
 .chip.due{background:var(--warnsoft);color:var(--warn)}
 .chip.late{background:var(--badsoft);color:var(--bad)}
@@ -140,6 +140,8 @@ section.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px s
 .kicker{color:var(--acc);font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:1px}
 h2{font-size:clamp(27px,3.6vw,38px);line-height:1.15;margin:8px 0 14px;letter-spacing:-.5px}
 .intro{color:var(--muted);font-size:18px;max-width:680px;margin:0 0 26px}
+/* lists of links with dots between them: each link and the dot after it are one box, so a name stays whole and a dot never starts a line */
+.oi{display:inline-block}
 .pains{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .pain{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
 .pain .q{font-size:24px}
@@ -194,7 +196,7 @@ footer .r{margin-left:auto}
   .grid,.steps{grid-template-columns:1fr 1fr}
   /* the page links move to a second, swipeable row under the logo and buttons */
   header .wrap{flex-wrap:wrap;height:auto;row-gap:0;padding-top:8px}
-  nav.links{order:3;flex:1 1 100%;margin:0;gap:14px;overflow-x:auto;white-space:nowrap;padding:4px 0 9px;scrollbar-width:none}
+  nav.links{order:3;flex:1 1 100%;margin:0 0 0 -3px;gap:14px;overflow-x:auto;white-space:nowrap;padding:4px 3px 9px;scrollbar-width:none}
   nav.links a{font-size:14px}
   nav.links::-webkit-scrollbar{display:none}
   section[id]{scroll-margin-top:110px}
@@ -215,7 +217,7 @@ footer .r{margin-left:auto}
 .pick{margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px;color:var(--muted)}
 .pick a{padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-weight:600;text-decoration:none}
 .pick a:hover{border-color:var(--acc);color:var(--acc)}
-.newtag{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#FFC83D;color:#3a2a00;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;vertical-align:1px}
+.newtag{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#FFC83D;color:#3a2a00;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;vertical-align:1px}
 .pick b{font-size:17px;color:var(--ink)}
 .pick a.top{padding:11px 20px;font-size:16.5px;font-weight:700;background:#E3F4EC;border-color:#BFE3D2;color:#0A5A43;box-shadow:none}
 .pick a.top:hover{background:#D3EDE1;color:#0A5A43}
@@ -244,3 +246,6 @@ footer .r{margin-left:auto}
 }
 /* touch screens: the links in the top bar and the footer, and the question rows, are big enough to tap (extra height, balanced by a negative margin so nothing moves) */
 @media (pointer:coarse){nav.links a,footer .wrap>a{display:inline-block;padding:11px 0;margin:-11px 0}.brand{min-height:44px}summary{padding:9px 0}}
+/* touch screens: the yellow menu pill looks the same size as on a computer and lines up with the other links; only the area that can be tapped is taller (the pill is drawn behind the link) */
+@media (pointer:coarse){nav.links a.ft{position:relative;isolation:isolate;padding:11px 14px;background:none;box-shadow:none}nav.links a.ft::before{content:"";position:absolute;left:0;right:0;top:6px;bottom:6px;border-radius:999px;background:#FFC857;box-shadow:0 0 0 3px #FFC85744;z-index:-1}nav.links a.ft:hover{background:none}nav.links a.ft:hover::before{background:#FFB627}}
+@media (pointer:coarse) and (max-width:980px){nav.links{padding-top:8px}}

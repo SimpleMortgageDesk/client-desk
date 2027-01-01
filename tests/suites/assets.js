@@ -47,13 +47,13 @@ for(const [dn,o,ph] of [['pc',{viewport:{width:1400,height:900}},false],['phone'
  await p.click('[data-ascarpage]');await p.waitForSelector('[data-ascardel]');await p.evaluate(()=>document.querySelector('[data-ascardel]').click());await p.waitForTimeout(150);ok('delete asks first',await p.evaluate(()=>document.querySelector('[data-ascardel]').textContent==='Delete?'));
  await p.evaluate(()=>document.querySelector('[data-ascardel]').click());await p.waitForTimeout(400);ok('delete removes the car and its reminders',await p.evaluate(()=>!document.querySelector('[data-ascarpage]')&&!/Car ·/.test(document.getElementById('homeRem')?document.getElementById('homeRem').innerText:'')));
  ok('no script errors',er.length===0,er.join('|'));await ctx.close()}
-// 4 insurance date reader inside the car form
+// 4 insurance date reader inside the car form. docs/ins.pdf is a fixed document that says "Renewal date: 14 March 2027", so the date expected is fixed too (it used to be this year + 1, which stopped being true on 1 January 2027)
 {const {ctx,p}=await open('plumber');await goAssets(p,false);await p.click('#asAdd');await p.click('[data-asnew="car"]');await p.waitForSelector('#carForm');await p.fill('#car-reg','XY99 ZZZ');
  const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.click('#carRead')]);await fc.setFiles('docs/ins.pdf');
  await p.waitForSelector('#dxOv',{timeout:15000});await p.waitForFunction(()=>document.getElementById('dxDate')&&document.getElementById('dxDate').value,{timeout:20000}).catch(()=>{});
- ok('reading an insurance document finds the renewal date',await p.evaluate(y=>document.getElementById('dxDate').value===(y+1)+'-03-14',yr));
+ ok('reading an insurance document finds the renewal date',await p.evaluate(y=>document.getElementById('dxDate').value==='2027-03-14'));
  await p.click('[data-dxsave]');await p.waitForTimeout(400);
- ok('and puts it into the car form (not saved until the car is saved)',await p.evaluate(y=>document.getElementById('car-ins').value===(y+1)+'-03-14'&&!!document.getElementById('carForm'),yr));
+ ok('and puts it into the car form (not saved until the car is saved)',await p.evaluate(y=>document.getElementById('car-ins').value==='2027-03-14'&&!!document.getElementById('carForm')));
  await p.screenshot({path:'full/car-read.png'});await ctx.close()}
 // 5 residential property
 {const {ctx,p}=await open('landlord');await goAssets(p,false);

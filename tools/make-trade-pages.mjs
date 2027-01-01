@@ -151,9 +151,10 @@ for (const t of TRADES) {
     .replace(' role="group" aria-roledescription="slide"', ' role="group"');
   const acc = /--acc:(#[0-9A-Fa-f]{6})/.exec(raw)[1],
     soft = /--soft:(#[0-9A-Fa-f]{6})/.exec(raw)[1];
+  /* each link and the dot after it are one unbreakable box (see .oi in site/base.css) */
   const others = TRADES.filter((x) => x.slug !== t.slug)
-    .map((x) => `<a href="/for/${x.slug}">${esc(x.name)}</a>`)
-    .join(' · ');
+    .map((x) => `<span class="oi"><a href="/for/${x.slug}">${esc(x.name)}</a>&nbsp;·</span>`)
+    .join(' ');
   const title = t.title + ' | MySimpleDesk';
   const graph = [
     app(t),
@@ -252,7 +253,7 @@ ${faqHtml(faqs)}
 <section class="alt" aria-labelledby="oth-h">
   <div class="wrap" style="max-width:820px">
     <h2 id="oth-h" style="font-size:20px">Other trades and professions</h2>
-    <p>${others} · <a href="/home">home owners and families</a></p>
+    <p class="olist">${others} <a href="/home">home owners and families</a></p>
   </div>
 </section>
 <section style="padding-top:0">

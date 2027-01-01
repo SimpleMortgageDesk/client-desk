@@ -190,7 +190,7 @@ function budRow(l) {
     BUD_FREQ.map(function (f) {
       return '<option value="' + f[0] + '"' + (l.f === f[0] ? ' selected' : '') + '>' + f[1] + '</option>';
     }).join('') +
-    '</select><span class="budm" aria-label="A month"><span class="bv">' +
+    '</select><span class="budm"><span class="sr">A month: </span><span class="bv">' +
     (+l.a > 0 ? esc(budMoney(budMonthly(l))) : '') +
     '</span>' +
     (l.auto ? '<small class="budsrc">from My home</small>' : '') +

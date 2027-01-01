@@ -75,7 +75,7 @@
     <p>Your records are saved in your own OneDrive or Google Drive, in a folder called <b>My Simple Desk App Folder - Do not delete</b> followed by your business name. We cannot see or delete them. If you want them gone too, delete that folder yourself. Logging out removes the copy kept on that device. You can also remove the app's access from your <a href="https://account.live.com/consent/Manage" rel="noopener">Microsoft</a> or <a href="https://myaccount.google.com/connections" rel="noopener">Google</a> account settings.</p>
     <p>More detail is in our <a href="/privacy">privacy policy</a>. Questions? Email <span data-email></span>.</p>
     <p class="foot"><a href="/about">About</a> · <a href="/download">Download</a> · <a href="/support">Support</a> · <a href="/security">Data protection</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
-    <p class="foot">&copy; 2026 <span data-owner>MySimpleDesk</span>. All rights reserved. MySimpleDesk is the name of this service.</p>
+    <p class="foot">&copy; <span data-year>2027</span> <span data-owner>MySimpleDesk</span>. All rights reserved. MySimpleDesk is the name of this service.</p>
   </div>
 </main>
 <script>
@@ -87,6 +87,7 @@
     var m = /^(My)(.+?)(Desk)$/.exec(app); if (!m) { e.textContent = app; return; }
     e.textContent = ''; ['my', 'simple', 'desk'].forEach(function (k, i) { var s = document.createElement('span'); s.className = 'bn-' + k; s.textContent = m[i + 1]; e.appendChild(s); });
   });
+  document.querySelectorAll('[data-year]').forEach(function (e) { e.textContent = new Date().getFullYear(); });
   document.querySelectorAll('[data-owner]').forEach(function (e) {
     if (ph(c.ownerName)) { e.textContent = '[business name: add ownerName in config.js]'; e.className = 'fill'; } else e.textContent = c.ownerName;
   });

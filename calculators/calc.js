@@ -563,6 +563,22 @@ function runPay() {
 function btlTestRate(rate, given) {
   return given > 0 ? given : Math.max(RATES.btl.test, rate + RATES.btl.add);
 }
+/* the stamp duty (or LBTT or LTT) and the other costs of buying: i has price, country ('eng', 'sco' or 'wal'), buyer ('extra' another home, 'company', or 'std'),
+   nonRes (not resident in the UK, England only), legal, adviser, valuation and buyOther (pounds) */
+function btlBuyCosts(i) {
+  var country = i.country || 'eng';
+  return {
+    stamp: sdTotal(sdBands(i.price, i.buyer || 'extra', !!i.nonRes && country === 'eng', country)),
+    buy: (i.legal || 0) + (i.adviser || 0) + (i.valuation || 0) + (i.buyOther || 0)
+  };
+}
+/* the buy to let deposit calculator: the deposit is a percentage of the price, then the stamp duty and the other costs of buying are added.
+   i: price, pct (the deposit, % of the price), and the costs as for btlBuyCosts */
+function btlDeposit(i) {
+  var c = btlBuyCosts(i),
+    dep = (i.price * i.pct) / 100;
+  return { dep: dep, loan: i.price - dep, stamp: c.stamp, buy: c.buy, funds: dep + c.stamp + c.buy };
+}
 /* i: price, dep (deposit, pounds), rent (pounds a month), rate (% a year), kind ('io' interest only, 'rep' repayment), years (term),
    cover (the rent cover wanted, %), test (the lender's test rate, % a year, or empty for the usual rule), agent (% of rent), costs (running costs, pounds a year),
    voids (empty weeks a year); and for the cash needed to buy: country ('eng', 'sco' or 'wal'), buyer ('extra' another home, 'company', or 'std' no other property),
@@ -579,9 +595,9 @@ function btlCalc(i) {
     net = yr - lost - fee - (i.costs || 0),
     cover = testInt > 0 ? (yr / testInt) * 100 : Infinity,
     maxLoan = (yr * 10000) / (i.cover * test),
-    country = i.country || 'eng',
-    stamp = sdTotal(sdBands(i.price, i.buyer || 'extra', !!i.nonRes && country === 'eng', country)),
-    buy = (i.legal || 0) + (i.adviser || 0) + (i.valuation || 0) + (i.buyOther || 0);
+    cost = btlBuyCosts(i),
+    stamp = cost.stamp,
+    buy = cost.buy;
   return {
     loan: loan,
     ltv: (loan / i.price) * 100,
@@ -607,23 +623,25 @@ function btlCalc(i) {
     funds: i.dep + stamp + buy
   };
 }
-/* the Simple version (the starting point) or the Advanced one */
+/* the Simple calculator (the starting point) or the Advanced one: the same on both tabs */
 function btlSimple() {
   return document.body.getAttribute('data-mode') !== 'adv';
 }
-/* what the Simple version assumes, in words: shown under its answer and on the printout */
+/* the tab on show: 'btl' (the buy to let calculator) or 'dep' (the buy to let deposit calculator) */
+function btlTabNow() {
+  return document.body.getAttribute('data-tab') === 'dep' ? 'dep' : 'btl';
+}
+/* what the Simple calculator assumes, in words: shown under its answer and on the printout */
 function btlAssume() {
   var f = RATES.fees;
   return (
-    'This is the Simple version. It assumes an interest-only mortgage, a property in England bought as an additional home, the usual lender test (' +
+    'This is the Simple calculator. It assumes an interest-only mortgage, a property in England bought as an additional home, the usual lender test (' +
     RATES.btl.cover +
     '% rent cover, at the higher of ' +
     RATES.btl.test +
     '% and your rate plus ' +
     RATES.btl.add +
-    ' points), a deposit of ' +
-    RATES.btl.dep +
-    '% of the price if you leave the deposit box empty, and typical fees of ' +
+    ' points), and typical fees of ' +
     gbp0(f.legal) +
     ' for legal costs, ' +
     gbp0(f.adviser) +
@@ -632,7 +650,31 @@ function btlAssume() {
     ' for the valuation, with no letting or running costs.'
   );
 }
-function btlMode(m) {
+function depAssume() {
+  var f = RATES.fees;
+  return (
+    'This is the Simple calculator. It assumes a deposit of ' +
+    RATES.btl.dep +
+    '% of the price, a property in England bought as an additional home, and typical fees of ' +
+    gbp0(f.legal) +
+    ' for legal costs, ' +
+    gbp0(f.adviser) +
+    ' for the adviser and ' +
+    gbp0(f.valuation) +
+    ' for the valuation.'
+  );
+}
+/* the address ends #deposit for the deposit tab and #advanced for the Advanced calculator (#deposit-advanced for both) */
+function btlHash() {
+  var h =
+    (btlTabNow() === 'dep' ? 'deposit' : '') +
+    (btlTabNow() === 'dep' && !btlSimple() ? '-' : '') +
+    (btlSimple() ? '' : 'advanced');
+  try {
+    history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : ''));
+  } catch (e) {}
+}
+function btlMode(m, quiet) {
   var adv = m === 'adv';
   document.body.setAttribute('data-mode', adv ? 'adv' : 'simple');
   [
@@ -642,7 +684,29 @@ function btlMode(m) {
     var e = $('#' + b[0]);
     if (e) e.setAttribute('aria-pressed', String(b[1]));
   });
-  runBtl();
+  if (!quiet) btlHash();
+  runBtlTab();
+}
+function btlTab(t, quiet) {
+  var dep = t === 'dep';
+  document.body.setAttribute('data-tab', dep ? 'dep' : 'btl');
+  [
+    ['tabBtl', !dep],
+    ['tabDep', dep]
+  ].forEach(function (b) {
+    var e = $('#' + b[0]);
+    if (e) {
+      e.setAttribute('aria-selected', String(b[1]));
+      e.tabIndex = b[1] ? 0 : -1;
+    }
+  });
+  if (!quiet) btlHash();
+  runBtlTab();
+}
+/* what is on show: the buy to let calculator or the deposit calculator */
+function runBtlTab() {
+  if (btlTabNow() === 'dep') runDep();
+  else runBtl();
 }
 function btlHint(rate, given) {
   return given > 0
@@ -660,6 +724,38 @@ function btlHint(rate, given) {
         '% and your rate plus ' +
         RATES.btl.add +
         ' points.';
+}
+/* the "Total funds needed" block: the deposit, the stamp duty and the other costs of buying, and the total.
+   o: dep, stamp, buy, funds, country, buyer, nonRes, legal, adv, val, bother */
+function btlFundsHtml(o) {
+  var one = function (l, v, b) {
+    return '<tr' + (b ? ' class="tot"' : '') + '><td>' + l + '</td><td>' + gbp(v) + '</td></tr>';
+  };
+  return (
+    '<h3 class="h3s">Total funds needed</h3><div class="big"><span>Cash to put in to buy</span><b>' +
+    gbp0(o.funds) +
+    '</b><span> deposit plus the costs of buying</span></div><div class="tw" tabindex="0" role="region" aria-label="The deposit and the costs of buying"><table><thead><tr><th></th><th>Amount</th></tr></thead><tbody>' +
+    one('Deposit', o.dep) +
+    one(
+      {
+        eng: 'Stamp duty (SDLT)',
+        sco: 'Land and Buildings Transaction Tax (LBTT)',
+        wal: 'Land Transaction Tax (LTT)'
+      }[o.country] +
+        ', ' +
+        { extra: 'additional property', company: 'bought by a company', std: 'standard rates' }[o.buyer] +
+        (o.nonRes ? ', non-UK resident' : ''),
+      o.stamp
+    ) +
+    (o.legal ? one('Legal costs', o.legal) : '') +
+    (o.adv ? one('Adviser fee', o.adv) : '') +
+    (o.val ? one('Valuation fee', o.val) : '') +
+    (o.bother ? one('Other costs of buying', o.bother) : '') +
+    one('Total funds needed', o.funds, true) +
+    '</tbody></table></div><p class="note">That is ' +
+    gbp0(o.stamp + o.buy) +
+    ' on top of the deposit. Stamp duty is worked out as on the <a href="/calculators/stamp-duty">stamp duty calculator</a>. The fees are typical figures: change them to match your quotes.</p>'
+  );
 }
 function runBtl() {
   var out = $('#out'),
@@ -681,7 +777,6 @@ function runBtl() {
     adv = num('#adv'),
     val = num('#val'),
     bother = num('#bother'),
-    dpct = num('#dpct'),
     hint = $('#testhint'),
     pc = function (x) {
       return (Math.round(x * 10) / 10).toFixed(1) + '%';
@@ -690,7 +785,6 @@ function runBtl() {
   if (simple) {
     /* only the price, deposit, rent and rate are used: everything else takes the usual starting figure, whatever is in the hidden boxes */
     kind = 'io';
-    dpct = NaN;
     years = NaN;
     cover = RATES.btl.cover;
     test = NaN;
@@ -706,8 +800,7 @@ function runBtl() {
     bother = NaN;
   }
   if (hint) hint.textContent = btlHint(rate, test);
-  var noDep = isNaN(dep);
-  if (noDep) dep = 0;
+  if (isNaN(dep)) dep = 0;
   if (isNaN(agent)) agent = 0;
   if (isNaN(costs)) costs = 0;
   if (isNaN(voids)) voids = 0;
@@ -716,10 +809,9 @@ function runBtl() {
   if (isNaN(val)) val = 0;
   if (isNaN(bother)) bother = 0;
   if (!(cover > 0)) cover = RATES.btl.cover;
-  if (!(dpct > 0)) dpct = RATES.btl.dep;
-  if (!(price > 0)) {
+  if (!(price > 0) || !(rent > 0) || isNaN(rate)) {
     out.innerHTML =
-      '<p class="empty">Enter the purchase price to see the deposit and the cash you need. Add the rent and the interest rate to see the rent cover, the yield and the monthly cash flow too.</p>';
+      '<p class="empty">Enter the price, the rent and the interest rate and the answers appear here.</p>';
     return;
   }
   if (
@@ -743,7 +835,6 @@ function runBtl() {
     val > 1e9 ||
     bother > 1e9 ||
     cover > 1000 ||
-    dpct > 100 ||
     test > 100 ||
     years > 100
   ) {
@@ -755,21 +846,7 @@ function runBtl() {
     out.innerHTML = '<p class="empty">The deposit cannot be more than the price. Check the figures.</p>';
     return;
   }
-  /* only the price is needed for the cash to buy: the rent and the rate add the rent cover, the yield and the cash flow */
-  var partial = !(rent > 0) || isNaN(rate),
-    missing =
-      !(rent > 0) && isNaN(rate)
-        ? 'the rent and the interest rate'
-        : !(rent > 0)
-          ? 'the rent'
-          : 'the interest rate';
-  if (partial) {
-    rent = 0;
-    rate = 0;
-  }
-  /* no deposit typed: it is a straight percentage of the price (25% for a buy to let) */
-  if (noDep) dep = (price * dpct) / 100;
-  if (kind === 'rep' && !(years > 0) && price > dep && !partial) {
+  if (kind === 'rep' && !(years > 0) && price > dep) {
     out.innerHTML = '<p class="empty">Enter the term in years to work out a repayment mortgage.</p>';
     return;
   }
@@ -807,79 +884,28 @@ function runBtl() {
         '</td></tr>'
       );
     },
-    one = function (l, v, b) {
-      return '<tr' + (b ? ' class="tot"' : '') + '><td>' + l + '</td><td>' + gbp(v) + '</td></tr>';
-    },
     top,
     verdict;
-  var funds =
-    '<h3 class="h3s">Total funds needed</h3><div class="big"><span>Cash to put in to buy</span><b>' +
-    gbp0(r.funds) +
-    '</b><span> deposit plus the costs of buying</span></div><div class="tw" tabindex="0" role="region" aria-label="The deposit and the costs of buying"><table><thead><tr><th></th><th>Amount</th></tr></thead><tbody>' +
-    one('Deposit', dep) +
-    one(
-      {
-        eng: 'Stamp duty (SDLT)',
-        sco: 'Land and Buildings Transaction Tax (LBTT)',
-        wal: 'Land Transaction Tax (LTT)'
-      }[country] +
-        ', ' +
-        { extra: 'additional property', company: 'bought by a company', std: 'standard rates' }[buyer] +
-        (nonRes ? ', non-UK resident' : ''),
-      r.stamp
-    ) +
-    (legal ? one('Legal costs', legal) : '') +
-    (adv ? one('Adviser fee', adv) : '') +
-    (val ? one('Valuation fee', val) : '') +
-    (bother ? one('Other costs of buying', bother) : '') +
-    one('Total funds needed', r.funds, true) +
-    '</tbody></table></div><p class="note">That is ' +
-    gbp0(r.stamp + r.buy) +
-    ' on top of the deposit. Stamp duty is worked out as on the <a href="/calculators/stamp-duty">stamp duty calculator</a>. The fees are typical figures: change them to match your quotes.</p>';
+  var funds = btlFundsHtml({
+    dep: dep,
+    stamp: r.stamp,
+    buy: r.buy,
+    funds: r.funds,
+    country: country,
+    buyer: buyer,
+    nonRes: nonRes,
+    legal: legal,
+    adv: adv,
+    val: val,
+    bother: bother
+  });
   var simpleNote = simple
     ? '<p class="note simplenote">' +
       btlAssume() +
-      ' <button type="button" class="linkbtn" data-mode-go="adv">Switch to Advanced</button> to change any of these.</p>'
+      ' <button type="button" class="linkbtn" data-mode-go="adv">Switch to the Advanced calculator</button> to change any of these.</p>'
     : '';
-  /* no deposit typed: the deposit is a straight percentage of the price, then the stamp duty and the other costs are added to it */
-  var depTop = '';
-  if (noDep) {
-    var dl = String(Math.round(dpct * 10) / 10) + '%',
-      taxName = { eng: 'stamp duty', sco: 'LBTT', wal: 'LTT' }[country];
-    depTop =
-      '<div class="deptop"><div class="big"><span>Deposit at ' +
-      dl +
-      '</span><b>' +
-      gbp0(dep) +
-      '</b><span> of the ' +
-      gbp0(price) +
-      ' price</span></div><p>' +
-      dl +
-      ' of ' +
-      gbp0(price) +
-      ' is ' +
-      gbp0(dep) +
-      '. Add ' +
-      gbp0(r.stamp) +
-      ' of ' +
-      taxName +
-      (r.buy ? ' and ' + gbp0(r.buy) + ' of other costs' : '') +
-      ' and you need <b>' +
-      gbp0(r.funds) +
-      '</b> in all.</p><p class="note">You left the deposit empty, so the answers use a ' +
-      dl +
-      ' deposit. Type your own deposit to change it.</p></div>';
-  }
-  if (partial) {
-    out.innerHTML =
-      depTop +
-      funds +
-      '<p class="note">Add ' +
-      missing +
-      ' to see the rent cover, the yield and the monthly cash flow.</p>' +
-      simpleNote;
-    return;
-  }
+  var depLink =
+    '<p class="note">Not sure how much deposit to put down? Use the <button type="button" class="linkbtn" data-tab-go="dep">Buy to let deposit calculator</button>.</p>';
   if (r.loan <= 0) {
     top = '<div class="big"><span>Rent cover</span><b>No mortgage</b></div>';
     verdict =
@@ -916,7 +942,6 @@ function runBtl() {
     (r.fee ? row('Letting agent fee (' + agent + '%)', -r.fee / 12, -r.fee) : '') +
     (r.costs ? row('Running costs', -r.costs / 12, -r.costs) : '');
   out.innerHTML =
-    depTop +
     top +
     verdict +
     '<div class="two"><div class="card2"><h3>Yield</h3><p>Gross yield <b>' +
@@ -927,7 +952,7 @@ function runBtl() {
     gbp0(price) +
     '.</p>' +
     (simple
-      ? '<p class="note">Net yield, after empty weeks, the agent’s fee and your other costs, is in the Advanced version.</p>'
+      ? '<p class="note">Net yield, after empty weeks, the agent’s fee and your other costs, is in the Advanced calculator.</p>'
       : '<p>Net yield <b>' +
         pc(r.netYield) +
         '</b></p><p class="note">After empty weeks, the agent’s fee and your other costs. Before the mortgage.</p>') +
@@ -956,6 +981,7 @@ function runBtl() {
       : '') +
     '</div></div>' +
     funds +
+    depLink +
     '<h3 class="h3s">Cash flow</h3><div class="tw" tabindex="0" role="region" aria-label="Rent, costs and mortgage each month and year"><table><thead><tr><th></th><th>Month</th><th>Year</th></tr></thead><tbody>' +
     row('Rent', rent, r.yr) +
     costRows +
@@ -971,6 +997,121 @@ function runBtl() {
     '<p class="note">This is before income tax, which depends on how the property is owned, and before any repairs you have not entered. The stamp duty and the other costs of buying are in the total funds above, not in this monthly figure.</p>' +
     simpleNote +
     '<p class="note">Lenders set their own test rate and rent cover, and may look at more than the rent, so treat this as a guide, not a quote.</p>';
+}
+
+/* the buy to let deposit calculator tab: a percentage of the price (25% to start with), then the stamp duty and the other costs of buying */
+function runDep() {
+  var out = $('#out'),
+    price = num('#price'),
+    pct = num('#dpct'),
+    country = ($('#country') || {}).value || 'eng',
+    buyer = ($('#buyer') || {}).value || 'extra',
+    nonRes = country === 'eng' && !!($('#nonres') || {}).checked,
+    legal = num('#legal'),
+    adv = num('#adv'),
+    val = num('#val'),
+    bother = num('#bother'),
+    simple = btlSimple(),
+    pc = function (x) {
+      return (Math.round(x * 10) / 10).toFixed(1) + '%';
+    };
+  if (simple) {
+    /* only the price is used: everything else takes the usual starting figure, whatever is in the hidden boxes */
+    pct = NaN;
+    country = 'eng';
+    buyer = 'extra';
+    nonRes = false;
+    legal = RATES.fees.legal;
+    adv = RATES.fees.adviser;
+    val = RATES.fees.valuation;
+    bother = NaN;
+  }
+  if (isNaN(legal)) legal = 0;
+  if (isNaN(adv)) adv = 0;
+  if (isNaN(val)) val = 0;
+  if (isNaN(bother)) bother = 0;
+  if (!(pct > 0)) pct = RATES.btl.dep;
+  if (!(price > 0)) {
+    out.innerHTML =
+      '<p class="empty">Enter the purchase price and the deposit, the stamp duty and the cash you need appear here.</p>';
+    return;
+  }
+  if (
+    price > 1e10 ||
+    pct > 100 ||
+    legal < 0 ||
+    adv < 0 ||
+    val < 0 ||
+    bother < 0 ||
+    legal > 1e9 ||
+    adv > 1e9 ||
+    val > 1e9 ||
+    bother > 1e9
+  ) {
+    out.innerHTML =
+      '<p class="empty">Those figures are outside what this calculator can work out. Check them.</p>';
+    return;
+  }
+  var r = btlDeposit({
+      price: price,
+      pct: pct,
+      country: country,
+      buyer: buyer,
+      nonRes: nonRes,
+      legal: legal,
+      adviser: adv,
+      valuation: val,
+      buyOther: bother
+    }),
+    dl = String(Math.round(pct * 10) / 10) + '%',
+    taxName = { eng: 'stamp duty', sco: 'LBTT', wal: 'LTT' }[country];
+  out.innerHTML =
+    '<div class="big"><span>Deposit at ' +
+    dl +
+    '</span><b>' +
+    gbp0(r.dep) +
+    '</b><span> of the ' +
+    gbp0(price) +
+    ' price</span></div><p>' +
+    dl +
+    ' of ' +
+    gbp0(price) +
+    ' is ' +
+    gbp0(r.dep) +
+    '. Add ' +
+    gbp0(r.stamp) +
+    ' of ' +
+    taxName +
+    (r.buy ? ' and ' + gbp0(r.buy) + ' of other costs' : '') +
+    ' and you need <b>' +
+    gbp0(r.funds) +
+    '</b> in all.</p><p class="note">' +
+    (r.loan > 0
+      ? 'That leaves a mortgage of ' + gbp0(r.loan) + ', which is ' + pc(100 - pct) + ' of the price.'
+      : 'That is the whole price, so there is no mortgage.') +
+    '</p>' +
+    btlFundsHtml({
+      dep: r.dep,
+      stamp: r.stamp,
+      buy: r.buy,
+      funds: r.funds,
+      country: country,
+      buyer: buyer,
+      nonRes: nonRes,
+      legal: legal,
+      adv: adv,
+      val: val,
+      bother: bother
+    }) +
+    '<p class="note">The rent can change the answer: a lender also wants the rent to cover the interest, so a low rent may mean you need more than ' +
+    dl +
+    ' down. Check it on the <button type="button" class="linkbtn" data-tab-go="btl">Buy to let calculator</button>.</p>' +
+    (simple
+      ? '<p class="note simplenote">' +
+        depAssume() +
+        ' <button type="button" class="linkbtn" data-mode-go="adv">Switch to the Advanced calculator</button> to change any of these.</p>'
+      : '') +
+    '<p class="note">Fees and lenders’ rules vary, so treat this as a guide, not a quote.</p>';
 }
 
 /* ---------- mortgage affordability: a guide to what lenders might lend ---------- */
@@ -1199,7 +1340,11 @@ function printSummary() {
   if (box)
     box.innerHTML =
       '<h2>MySimpleDesk: ' +
-      esc((document.querySelector('h1') || {}).textContent || 'Calculator') +
+      esc(
+        document.body.getAttribute('data-calc') === 'btl' && btlTabNow() === 'dep'
+          ? 'Buy to let deposit calculator'
+          : (document.querySelector('h1') || {}).textContent || 'Calculator'
+      ) +
       '</h2><p>Worked out on ' +
       new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) +
       '. A guide only, not tax, legal or financial advice. Rates checked ' +
@@ -1211,7 +1356,7 @@ function printSummary() {
       rows.join('') +
       '</table>' +
       (document.body.getAttribute('data-calc') === 'btl' && btlSimple()
-        ? '<p>' + esc(btlAssume()) + '</p>'
+        ? '<p>' + esc(btlTabNow() === 'dep' ? depAssume() : btlAssume()) + '</p>'
         : '');
 }
 function savePdf() {
@@ -1318,7 +1463,7 @@ function budRow(g, l, a, f) {
         return '<option value="' + q[0] + '"' + (q[0] === f ? ' selected' : '') + '>' + q[1] + '</option>';
       })
       .join('') +
-    '</select><span class="budm" aria-label="A month"></span></div>'
+    '</select><span class="budm"><span class="sr">A month: </span><span class="bv"></span></span></div>'
   );
 }
 function budSaved() {
@@ -1531,7 +1676,7 @@ function runBudget() {
   });
   document.querySelectorAll('#budget .budrow').forEach(function (r, i) {
     var m = budMonthly(lines[i].a, lines[i].f);
-    r.querySelector('.budm').textContent = lines[i].a > 0 ? gbp(m) : '';
+    r.querySelector('.budm .bv').textContent = lines[i].a > 0 ? gbp(m) : '';
   });
   document.querySelectorAll('#budget .budgrp').forEach(function (sec) {
     sec.querySelector('.budgt').textContent = gbp(g[sec.getAttribute('data-bg')]) + ' a month';
@@ -1726,7 +1871,7 @@ function start() {
       mortgage: runMortgage,
       pay: runPay,
       budget: runBudget,
-      btl: runBtl,
+      btl: runBtlTab,
       aff: runAff
     }[which];
   if (!run) return;
@@ -1750,12 +1895,38 @@ function start() {
   });
   if (which === 'btl') {
     document.addEventListener('click', function (e) {
-      var t = e.target && e.target.closest ? e.target.closest('#modeSimple, #modeAdv, [data-mode-go]') : null;
+      var t =
+        e.target && e.target.closest
+          ? e.target.closest('#modeSimple, #modeAdv, [data-mode-go], #tabBtl, #tabDep, [data-tab-go]')
+          : null;
       if (!t) return;
+      if (t.id === 'tabBtl' || t.id === 'tabDep' || t.hasAttribute('data-tab-go')) {
+        btlTab(t.id === 'tabDep' || t.getAttribute('data-tab-go') === 'dep' ? 'dep' : 'btl');
+        if (t.hasAttribute('data-tab-go') && $('#price')) $('#price').focus();
+        return;
+      }
       btlMode(t.id === 'modeSimple' ? 'simple' : 'adv');
-      if (t.hasAttribute('data-mode-go') && $('#kind')) $('#kind').focus();
+      if (t.hasAttribute('data-mode-go')) {
+        var f = $(btlTabNow() === 'dep' ? '#dpct' : '#kind');
+        if (f) f.focus();
+      }
     });
-    btlMode(location.hash === '#advanced' ? 'adv' : 'simple');
+    /* the arrow keys move between the two tabs */
+    document.addEventListener('keydown', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('#tabBtl, #tabDep') : null;
+      if (!t || !/^(ArrowLeft|ArrowRight|Home|End)$/.test(e.key)) return;
+      e.preventDefault();
+      var next = e.key === 'Home' ? 'btl' : e.key === 'End' ? 'dep' : t.id === 'tabBtl' ? 'dep' : 'btl';
+      btlTab(next);
+      var nb = $(next === 'dep' ? '#tabDep' : '#tabBtl');
+      if (nb) nb.focus();
+    });
+    var fromAddress = function () {
+      btlTab(/deposit/.test(location.hash) ? 'dep' : 'btl', true);
+      btlMode(/advanced/.test(location.hash) ? 'adv' : 'simple', true);
+    };
+    window.addEventListener('hashchange', fromAddress);
+    fromAddress();
   }
   staleNotice();
   syncCountry();
@@ -1777,6 +1948,7 @@ if (typeof window !== 'undefined')
     classFour: classFour,
     budMonthly: budMonthly,
     btlCalc: btlCalc,
+    btlDeposit: btlDeposit,
     btlTestRate: btlTestRate,
     affCalc: affCalc,
     RATES: RATES

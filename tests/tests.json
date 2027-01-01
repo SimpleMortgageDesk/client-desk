@@ -573,6 +573,11 @@
   "kind": "browser"
  },
  {
+  "name": "calcbtldep",
+  "file": "calcbtldep.js",
+  "kind": "browser"
+ },
+ {
   "name": "calcafford",
   "file": "calcafford.js",
   "kind": "browser"
@@ -580,6 +585,16 @@
  {
   "name": "calcwidth",
   "file": "calcwidth.js",
+  "kind": "browser"
+ },
+ {
+  "name": "navalign",
+  "file": "navalign.js",
+  "kind": "browser"
+ },
+ {
+  "name": "sitepolish",
+  "file": "sitepolish.js",
   "kind": "browser"
  },
  {

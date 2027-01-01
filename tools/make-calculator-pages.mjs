@@ -211,7 +211,7 @@ const btlWorked = `<h2 id="example">Worked example: ${gbp0(BP)} flat, ${gbp0(BR)
 </tbody></table>
 <p>So this loan does not pass. The most the rent supports is <b>${gbp0(bt.maxLoan)}</b>, which means about <b>${gbp0(bt.extraDep)}</b> more deposit. Or the rent would need to be <b>${gbp(bt.rentNeeded)}</b> a month. The real payment of ${gbp(bt.pay)} still leaves ${gbp(bt.month)} a month before tax and costs, but the lender looks at the test rate, not the real one.</p>
 <p><b>Cash needed to buy.</b> On top of the ${gbp0(BD)} deposit come stamp duty on an additional home in England of ${gbp0(bt.stamp)}, legal costs of ${gbp0(BUY.legal)}, an adviser’s fee of ${gbp0(BUY.adviser)} and a valuation fee of ${gbp0(BUY.valuation)}. That is ${gbp0(bt.stamp + bt.buy)} of costs, so the <b>total funds needed are ${gbp0(bt.funds)}</b>. Type these figures into the calculator above to see the same answers.</p>
-<p><b>How much deposit?</b> Leave the deposit box empty and the calculator does this sum for you: ${RATES.btl.dep}% of ${gbp0(BP)} is ${gbp0(BD)}, then it adds the stamp duty of ${gbp0(bt.stamp)} and ${gbp0(bt.buy)} of other costs, which is the same <b>${gbp0(bt.funds)}</b>. Most buy to let lenders lend up to 75% of the price, which is why the usual deposit is ${RATES.btl.dep}%.</p>
+<p><b>How much deposit?</b> Open the Buy to let deposit calculator tab and type the price, and it does this sum for you: ${RATES.btl.dep}% of ${gbp0(BP)} is ${gbp0(BD)}, then it adds the stamp duty of ${gbp0(bt.stamp)} and ${gbp0(bt.buy)} of other costs, which is the same <b>${gbp0(bt.funds)}</b>. Most buy to let lenders lend up to 75% of the price, which is why the usual deposit is ${RATES.btl.dep}%.</p>
 </div>`;
 const btlNext = `<h2>What next?</h2>
 <p>Buying as an additional home? Add the extra ${A('stamp-duty', 'stamp duty')} to the cash you need. To compare a repayment mortgage, use the ${A('mortgage-payment', 'mortgage payment calculator')}.</p>`;
@@ -403,18 +403,20 @@ const PAGES = [
     title: 'Buy to let calculator: rent cover and deposit | MySimpleDesk',
     desc: 'Work out rental yield, lender rent cover (ICR), the deposit you need, total funds and monthly cash flow on a buy to let. Free, nothing to sign up for.',
     h1: 'Buy to let calculator',
-    lead: 'Work out the rental yield, whether the rent passes a lender’s rent cover test, how much deposit you need, the total cash to buy, and what is left each month. Free, and nothing you type leaves your device.',
-    before: `<div class="modebar" role="group" aria-label="Version of the calculator"><button type="button" id="modeSimple" aria-pressed="true">Simple</button><button type="button" id="modeAdv" aria-pressed="false">Advanced</button></div>
-<p class="modenote">Simple needs just a few figures and uses the usual assumptions for the rest. Advanced lets you set the mortgage, the lender’s test, the costs of buying and the running costs yourself.</p>`,
+    lead: 'Work out the rental yield, whether the rent passes a lender’s rent cover test, the total cash to buy and what is left each month, or use the deposit calculator tab to see how much deposit you need. Free, and nothing you type leaves your device.',
+    before: `<div class="tabbar" role="tablist" aria-label="Buy to let tools"><button type="button" role="tab" id="tabBtl" aria-selected="true" aria-controls="out">Buy to let calculator</button><button type="button" role="tab" id="tabDep" aria-selected="false" tabindex="-1" aria-controls="out">Buy to let deposit calculator</button></div>
+<div class="modebar" role="group" aria-label="Version of the calculator"><button type="button" id="modeSimple" aria-pressed="true">Simple calculator</button><button type="button" id="modeAdv" aria-pressed="false">Advanced calculator</button></div>
+<p class="modenote" data-t="btl">The Simple calculator needs just a few figures and uses the usual assumptions for the rest. The Advanced calculator lets you set the mortgage, the lender’s test, the costs of buying and the running costs yourself.</p>
+<p class="modenote" data-t="dep">The Simple calculator needs only the price: it works out a ${RATES.btl.dep}% deposit, then adds the stamp duty and the usual fees. The Advanced calculator lets you change the deposit percentage, where the property is, who is buying and each cost.</p>`,
     form: `<label for="price">Purchase price<span class="ig"><i>£</i><input id="price" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 200000" autocomplete="off"></span></label>
-<label for="dep">Deposit<span class="ig"><i>£</i><input id="dep" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 50000" autocomplete="off"></span><span class="hint">Leave empty to use a ${RATES.btl.dep}% deposit.</span></label>
-<label for="rent">Rent each month<span class="ig"><i>£</i><input id="rent" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 1000" autocomplete="off"></span></label>
-<label for="rate">Interest rate (% a year)<input id="rate" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 5" autocomplete="off"></label>
-<label for="kind" class="adv">Mortgage type<select id="kind"><option value="io">Interest only</option><option value="rep">Repayment</option></select></label>
-<label for="years" class="adv">Term (years)<input id="years" type="number" step="1" min="0" inputmode="numeric" placeholder="e.g. 25" autocomplete="off"><span class="hint">Only needed for a repayment mortgage.</span></label>
-<label for="cover" class="adv">Rent cover the lender wants (%)<input id="cover" type="number" step="any" min="0" inputmode="decimal" value="125" autocomplete="off"><span class="hint">Usually 125 for a limited company or basic-rate taxpayer, and 140 to 145 for a higher-rate taxpayer.</span></label>
-<label for="test" class="adv">Lender’s test rate (% a year, optional)<input id="test" type="number" step="any" min="0" inputmode="decimal" placeholder="Usual rule" autocomplete="off"><span id="testhint" class="hint"></span></label>
-<label for="dpct" class="adv">Deposit if you leave it empty (% of the price)<input id="dpct" type="number" step="any" min="0" max="100" inputmode="decimal" value="${RATES.btl.dep}" autocomplete="off"><span class="hint">Usually ${RATES.btl.dep} for buy to let. A few lenders and products allow less.</span></label>
+<label for="dep" data-t="btl">Deposit<span class="ig"><i>£</i><input id="dep" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 50000" autocomplete="off"></span><span class="hint">Not sure? The Buy to let deposit calculator tab works it out.</span></label>
+<label for="rent" data-t="btl">Rent each month<span class="ig"><i>£</i><input id="rent" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 1000" autocomplete="off"></span></label>
+<label for="rate" data-t="btl">Interest rate (% a year)<input id="rate" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 5" autocomplete="off"></label>
+<label for="kind" class="adv" data-t="btl">Mortgage type<select id="kind"><option value="io">Interest only</option><option value="rep">Repayment</option></select></label>
+<label for="years" class="adv" data-t="btl">Term (years)<input id="years" type="number" step="1" min="0" inputmode="numeric" placeholder="e.g. 25" autocomplete="off"><span class="hint">Only needed for a repayment mortgage.</span></label>
+<label for="cover" class="adv" data-t="btl">Rent cover the lender wants (%)<input id="cover" type="number" step="any" min="0" inputmode="decimal" value="125" autocomplete="off"><span class="hint">Usually 125 for a limited company or basic-rate taxpayer, and 140 to 145 for a higher-rate taxpayer.</span></label>
+<label for="test" class="adv" data-t="btl">Lender’s test rate (% a year, optional)<input id="test" type="number" step="any" min="0" inputmode="decimal" placeholder="Usual rule" autocomplete="off"><span id="testhint" class="hint"></span></label>
+<label for="dpct" class="adv" data-t="dep">Deposit (% of the price)<input id="dpct" type="number" step="any" min="0" max="100" inputmode="decimal" value="${RATES.btl.dep}" autocomplete="off"><span class="hint">Usually ${RATES.btl.dep} for buy to let, because most lenders lend up to 75%. A few lenders and products allow less.</span></label>
 <h3 class="fgroup adv">Costs of buying</h3>
 <label for="country" class="adv">Where is the property?<select id="country"><option value="eng">England or Northern Ireland</option><option value="sco">Scotland</option><option value="wal">Wales</option></select></label>
 <label for="buyer" class="adv">Who is buying?<select id="buyer"><option value="extra">I own another home</option><option value="company">A limited company</option><option value="std">I own no other property</option></select></label>
@@ -423,15 +425,18 @@ const PAGES = [
 <label for="val" class="adv">Valuation fee<span class="ig"><i>£</i><input id="val" type="number" step="any" min="0" inputmode="decimal" value="${BUY.valuation}" autocomplete="off"></span><span class="hint">Usually £200 to £400.</span></label>
 <label for="bother" class="adv">Other costs of buying (optional)<span class="ig"><i>£</i><input id="bother" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 999" autocomplete="off"></span><span class="hint">Mortgage arrangement fee, survey, furniture, repairs before letting.</span></label>
 <label class="chk adv" id="nonresrow" for="nonres"><input id="nonres" type="checkbox"> The buyer is not resident in the UK (England and Northern Ireland only)</label>
-<h3 class="fgroup adv">Running the property (optional)</h3>
-<label for="agent" class="adv">Letting agent fee (% of rent)<input id="agent" type="number" step="any" min="0" max="100" inputmode="decimal" placeholder="e.g. 10" autocomplete="off"></label>
-<label for="costs" class="adv">Running costs each year<span class="ig"><i>£</i><input id="costs" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 1200" autocomplete="off"></span><span class="hint">Insurance, repairs, service charge, ground rent.</span></label>
-<label for="voids" class="adv">Empty weeks each year<input id="voids" type="number" step="any" min="0" max="52" inputmode="decimal" placeholder="e.g. 2" autocomplete="off"></label>`,
-    info: `<h2 id="deposit">How much deposit do I need?</h2>
-<p>Most buy to let lenders lend up to 75% of the price, so they want a <b>${RATES.btl.dep}% deposit</b>. Leave the <b>deposit</b> box empty and the calculator does the sum for you: ${RATES.btl.dep}% of the price, plus the stamp duty and the other costs of buying (legal costs, the adviser’s fee and the valuation fee), gives the total cash you need. You only need to enter the price for that.</p>
-<p>The rent can change the answer. The loan also has to be small enough for the rent to pass the lender’s rent cover test, so if the rent is low you may need more than ${RATES.btl.dep}% down. Add the rent and the interest rate and the calculator tells you whether the rent passes, and how much more deposit it would need if it does not.</p>
-<h2>Simple or Advanced</h2>
-<p><b>Simple</b> gives a quick answer from a few figures: the price (on its own, for the deposit and the cash you need), then the rent and the interest rate for the rent cover and cash flow, and your own deposit if you have one. It assumes an interest-only mortgage on an additional home in England, the usual lender test and typical fees. <b>Advanced</b> lets you change all of that: repayment or interest only, the rent cover and test rate your lender uses, where the property is and who is buying, each fee, and your running costs.</p>
+<h3 class="fgroup adv" data-t="btl">Running the property (optional)</h3>
+<label for="agent" class="adv" data-t="btl">Letting agent fee (% of rent)<input id="agent" type="number" step="any" min="0" max="100" inputmode="decimal" placeholder="e.g. 10" autocomplete="off"></label>
+<label for="costs" class="adv" data-t="btl">Running costs each year<span class="ig"><i>£</i><input id="costs" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 1200" autocomplete="off"></span><span class="hint">Insurance, repairs, service charge, ground rent.</span></label>
+<label for="voids" class="adv" data-t="btl">Empty weeks each year<input id="voids" type="number" step="any" min="0" max="52" inputmode="decimal" placeholder="e.g. 2" autocomplete="off"></label>`,
+    info: `<h2>Two calculators on this page</h2>
+<p>The <b>Buy to let calculator</b> tab works out the rental yield, whether the rent passes a lender’s rent cover test, the total cash to buy and what is left each month. The <b>Buy to let deposit calculator</b> tab works out how much deposit you need and the total cash to buy from the price alone. Each has a <b>Simple calculator</b> and an <b>Advanced calculator</b>, and the price you type is kept when you change tab.</p>
+<h2 id="deposit">How much deposit do I need?</h2>
+<p>Most buy to let lenders lend up to 75% of the price, so they want a <b>${RATES.btl.dep}% deposit</b>. Open the <b>Buy to let deposit calculator</b> tab and type the price. It does the sum for you: ${RATES.btl.dep}% of the price, plus the stamp duty and the other costs of buying (legal costs, the adviser’s fee and the valuation fee), gives the total cash you need. Nothing else is needed.</p>
+<p>The rent can change the answer. The loan also has to be small enough for the rent to pass the lender’s rent cover test, so if the rent is low you may need more than ${RATES.btl.dep}% down. Type your deposit, the rent and the interest rate on the <b>Buy to let calculator</b> tab and it tells you whether the rent passes, and how much more deposit it would need if it does not.</p>
+<h2>Simple calculator or Advanced calculator</h2>
+<p>On the <b>Buy to let calculator</b> tab, the <b>Simple calculator</b> gives a quick answer from four figures: the price, your deposit, the rent and the interest rate. It assumes an interest-only mortgage on an additional home in England, the usual lender test and typical fees. The <b>Advanced calculator</b> lets you change all of that: repayment or interest only, the rent cover and test rate your lender uses, where the property is and who is buying, each fee, and your running costs.</p>
+<p>On the <b>Buy to let deposit calculator</b> tab, the <b>Simple calculator</b> needs only the price. The <b>Advanced calculator</b> lets you change the deposit percentage, where the property is, who is buying and each cost of buying.</p>
 <h2>What the calculator shows</h2>
 <ul><li><b>Gross yield</b> is a year’s rent divided by the price. <b>Net yield</b> first takes off empty weeks, your letting agent’s fee and your other yearly costs. Neither includes the mortgage.</li>
 <li><b>Rent cover</b> (lenders also call it ICR, short for interest cover ratio) tests whether the rent is comfortably more than the mortgage interest. The lender works the interest out at a higher <b>test rate</b> than the real one, in case rates rise.</li>
@@ -447,15 +452,15 @@ const PAGES = [
     faqs: [
       [
         'How much deposit do I need for a buy to let?',
-        'Usually 25% of the price, because most buy to let lenders lend up to 75%. A few lenders and products allow a smaller deposit. Leave the deposit box empty and the calculator works out 25% of the price, then adds the stamp duty and the other costs of buying to show the total cash you need.'
+        'Usually 25% of the price, because most buy to let lenders lend up to 75%. A few lenders and products allow a smaller deposit. Open the Buy to let deposit calculator tab and type the price: it works out 25% of the price, then adds the stamp duty and the other costs of buying to show the total cash you need.'
       ],
       [
         'Why might I need more than a 25% deposit?',
-        'Because the rent has to pass the lender’s rent cover test. The lender works out the interest on the loan at a higher test rate than the real one and wants the rent to cover it by 125% to 145%. If the rent is low for the price, the loan must be smaller, so the deposit is bigger. Add the rent and the interest rate and the calculator shows how much more deposit the rent needs.'
+        'Because the rent has to pass the lender’s rent cover test. The lender works out the interest on the loan at a higher test rate than the real one and wants the rent to cover it by 125% to 145%. If the rent is low for the price, the loan must be smaller, so the deposit is bigger. The Buy to let calculator tab shows how much more deposit the rent needs.'
       ],
       [
-        'What is the difference between Simple and Advanced?',
-        'Simple needs only the price to show the deposit and the cash you need, and adds the rent and the interest rate for the rent cover and cash flow (and your own deposit, if you have one). It uses the usual assumptions for everything else: an interest-only mortgage, a property in England bought as an additional home, 125% rent cover at the usual test rate and typical fees. Advanced lets you change each of those and add your letting agent’s fee, running costs and empty weeks. Whatever you type in Advanced is kept if you switch to Simple and back, but Simple does not use it.'
+        'What is the difference between the Simple calculator and the Advanced calculator?',
+        'On the Buy to let calculator tab, the Simple calculator needs the price, your deposit, the rent and the interest rate, and uses the usual assumptions for everything else: an interest-only mortgage, a property in England bought as an additional home, 125% rent cover at the usual test rate and typical fees. The Advanced calculator lets you change each of those and add your letting agent’s fee, running costs and empty weeks. On the Buy to let deposit calculator tab, the Simple calculator needs only the price, and the Advanced calculator lets you change the deposit percentage and the costs of buying. Whatever you type in the Advanced calculator is kept if you switch to the Simple calculator and back, but the Simple calculator does not use it.'
       ],
       [
         'What is rent cover (ICR)?',
@@ -627,9 +632,9 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 ${configTag}
 ${style}
 <link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202612312530">
+<link rel="stylesheet" href="/calculators/calc.css?v=202701010200">
 </head>
-<body data-calc="${p.key}"${p.key === 'btl' ? ' data-mode="simple"' : ''}>
+<body data-calc="${p.key}"${p.key === 'btl' ? ' data-mode="simple" data-tab="btl"' : ''}>
 ${header}
 <main id="top">
 <div class="wrap calcpage">
@@ -737,7 +742,7 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 ${configTag}
 ${style}
 <link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202612312530">
+<link rel="stylesheet" href="/calculators/calc.css?v=202701010200">
 </head>
 <body>
 ${header}
