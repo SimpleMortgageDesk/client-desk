@@ -800,6 +800,56 @@ ${script}</script>
   console.log('calculators/' + p.slug + '.html', html.length);
 }
 
+/* the "Free calculators" section on the home page: written between the two markers in home.html, from the same list of calculators as the Free tools page,
+   so the two can never list different tools. The words are here; run this file to change the home page. */
+{
+  const ICONS = {
+    'stamp-duty':
+      '<circle cx="12" cy="6" r="2.6"/><path d="M12 8.6V13"/><path d="M6 13h12v4H6z"/><path d="M5 21h14"/>',
+    'mortgage-payment':
+      '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M9 15.5h6"/>',
+    'mortgage-affordability':
+      '<path d="M4.5 17a8 8 0 1 1 15 0"/><path d="M12 17l3.5-5"/><circle cx="12" cy="17" r="1"/>',
+    'buy-to-let':
+      '<path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><circle cx="9.5" cy="14.5" r="2"/><path d="M11.5 14.5H17M15 14.5v2"/>',
+    'income-tax':
+      '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/>',
+    'pension-calculator': '<path d="M3 17l6-6 4 4 7-8"/><path d="M15 7h5v5"/>',
+    'budget-planner': '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'
+  };
+  const SHORT = {
+    'stamp-duty': 'England, Northern Ireland, Scotland and Wales.',
+    'mortgage-payment': 'Your monthly payment, and what a rate rise would add.',
+    'mortgage-affordability': 'A guide to how much you might borrow.',
+    'buy-to-let': 'Rent cover, the deposit you need and the cash to buy.',
+    'income-tax': 'Your take-home pay, employed or self-employed.',
+    'pension-calculator': 'How much to save each month for the income you want.',
+    'budget-planner': 'What comes in and goes out each month, and what is left.'
+  };
+  for (const p of PAGES)
+    if (!ICONS[p.slug] || !SHORT[p.slug]) throw new Error('home page: no icon or words for ' + p.slug);
+  const cards = PAGES.map(
+    (p) =>
+      `<a class="card" href="/calculators/${p.slug}"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS[p.slug]}</svg></span><h3>${esc(p.name)}</h3><p>${esc(SHORT[p.slug])}</p><span class="go">Open &rarr;</span></a>`
+  ).join('\n      ');
+  const section = `<section id="tools" aria-labelledby="tools-h">
+  <div class="wrap">
+    <div class="kicker">Free tools</div>
+    <h2 id="tools-h">Free calculators for buying, letting and planning</h2>
+    <p class="intro">Stamp duty, mortgages, tax, pensions and a budget. Nothing to sign up for, and nothing you type leaves your device.</p>
+    <div class="who tools">
+      ${cards}
+    </div>
+    <p class="intro tmore" style="margin:26px 0 0"><a href="/calculators/">See all the free tools and calculators</a>. They are guides to help you plan, not advice.</p>
+  </div>
+</section>`;
+  const a = home.indexOf('<!-- calcs:start -->'),
+    b = home.indexOf('<!-- calcs:end -->');
+  if (a < 0 || b < a) throw new Error('home.html has no <!-- calcs:start --> and <!-- calcs:end --> markers');
+  writeFileSync('home.html', home.slice(0, a) + '<!-- calcs:start -->\n' + section + '\n' + home.slice(b));
+  console.log('home.html: the Free calculators section has', PAGES.length, 'cards');
+}
+
 /* the "Free tools and calculators" page: a short list of the calculators */
 {
   const url = SITE + '/calculators/';
