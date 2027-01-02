@@ -7,6 +7,20 @@
 var ckOff = false,
   ckSafe = null,
   ckSafeAt = 0;
+/* on a phone the card shows only the next step until "All steps" is pressed (the choice is remembered on this device) */
+function ckOpenGet() {
+  try {
+    return localStorage.getItem('cd.ckOpen') === '1';
+  } catch (e) {
+    return false;
+  }
+}
+function ckOpenSet(v) {
+  try {
+    if (v) localStorage.setItem('cd.ckOpen', '1');
+    else localStorage.removeItem('cd.ckOpen');
+  } catch (e) {}
+}
 /* the lines, in order, for this trade */
 function ckItems() {
   var out = [];
@@ -85,8 +99,16 @@ function ckRender() {
     }).length,
     all = n === it.length;
   b.hidden = false;
+  var open = all || ckOpenGet(),
+    nextId = (
+      it.filter(function (x) {
+        return !x.done;
+      })[0] || {}
+    ).id;
   b.innerHTML =
-    '<section class="ckcard" aria-label="Get started"><div class="ckhead"><h2>' +
+    '<section class="ckcard' +
+    (open ? ' ckopen' : '') +
+    '" aria-label="Get started"><div class="ckhead"><h2>' +
     (all ? 'You are all set' : 'Get started') +
     '</h2><span class="ckn">' +
     n +
@@ -102,6 +124,7 @@ function ckRender() {
         return (
           '<li class="' +
           (x.done ? 'ckdone' : '') +
+          (x.id === nextId ? ' cknext' : '') +
           '"><span class="ckdot" aria-hidden="true">' +
           (x.done ? '&#10003;' : '') +
           '</span><span class="cktxt"><b>' +
@@ -116,12 +139,26 @@ function ckRender() {
         );
       })
       .join('') +
-    '</ul></section>';
+    '</ul>' +
+    (all
+      ? ''
+      : '<button type="button" class="btn ghost sm ckmore" data-ckmore="1" aria-expanded="' +
+        open +
+        '">' +
+        (open ? 'Show fewer steps' : 'Show all steps') +
+        '</button>') +
+    '</section>';
 }
 document.addEventListener('click', function (e) {
-  var t = e.target.closest ? e.target.closest('#ckBox [data-ck],#ckBox [data-ckhide]') : null;
+  var t = e.target.closest
+    ? e.target.closest('#ckBox [data-ck],#ckBox [data-ckhide],#ckBox [data-ckmore]')
+    : null;
   if (!t) return;
   if (t.hasAttribute('data-ckhide')) return ckSave();
+  if (t.hasAttribute('data-ckmore')) {
+    ckOpenSet(!ckOpenGet());
+    return ckRender();
+  }
   var k = t.getAttribute('data-ck');
   if (k === 'client') {
     var nb = document.getElementById('newBtn');

@@ -1097,7 +1097,10 @@ function apHome() {
             })
             .join('')
         : '<div class="muted" style="margin:0 0 8px">Nothing booked today.</div>');
-    h += i === 0 && T.id === 'mortgage' ? '<div class="agtoday">' + sec + '</div>' : sec;
+    h +=
+      i === 0 && T.id === 'mortgage'
+        ? '<div class="agtoday' + (l.length ? '' : ' agempty') + '">' + sec + '</div>'
+        : sec;
   }
   if (!any) h += '<div class="muted" style="margin-top:6px">No appointments in the next 7 days.</div>';
   return h;

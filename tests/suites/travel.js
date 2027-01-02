@@ -3,7 +3,10 @@ const {chromium}=require('playwright');
 for(const [mode,vp] of [['computer',{width:1280,height:900}],['phone',{width:390,height:800}]]){
  const ctx=await b.newContext({viewport:vp,serviceWorkers:'block'});const p=await ctx.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
  await p.goto('http://localhost:8766/?test=travel');await p.waitForTimeout(3000);
+ /* on a phone the "Logged in as" bar is hidden for a single trade and the Menu names the trade instead, so open the Menu there */
+ if(mode==='phone'){await p.click('.mnubtn');await p.waitForTimeout(300)}
  const s=await p.evaluate(()=>({id:T.id,label:T.label,cases:cases.map(c=>c.id+':'+c.stage).join(),stages:T.stages.map(x=>x.id).join(),bar:document.body.innerText.indexOf('Travel agent')>-1}));
+ if(mode==='phone'){await p.keyboard.press('Escape');await p.waitForTimeout(200)}
  ok(mode+': the travel sample opens with the Travel agent trade',s.id==='travel'&&/^Travel agent$/.test(s.label)&&s.bar,JSON.stringify(s));
  ok(mode+': it has the three sample bookings and no stray extra one',s.cases==='t1:booked,t2:quoted,t3:deposit',s.cases);
  ok(mode+': the stages run from enquiry to closed',s.stages==='enquiry,quoted,deposit,booked,travelled,closed',s.stages);

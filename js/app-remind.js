@@ -53,7 +53,7 @@ function rmCalBar() {
   if (!cb.hidden) return;
   cb.hidden = false;
   cb.innerHTML =
-    '<div class="dupbar" role="status"><span>📅 Your booked appointments are <b>not</b> going to your Outlook calendar. Turn it on and each one is added automatically, with a 15-minute alert on your phone.</span><button type="button" class="btn" data-calon="1">Turn on</button><button type="button" class="btn ghost" data-callater="1">Not now</button><button type="button" class="btn ghost" data-calnever="1">Do not ask again</button></div>';
+    '<div class="dupbar" role="status"><span>📅 Your booked appointments are <b>not</b> going to your Outlook calendar.<span class="dmore"> Turn it on and each one is added automatically, with a 15-minute alert on your phone.</span></span><button type="button" class="btn" data-calon="1">Turn on</button><button type="button" class="btn ghost" data-callater="1">Not now</button><button type="button" class="btn ghost" data-calnever="1">Do not ask again</button></div>';
 }
 /* the bar under the menu, on every screen */
 /* the date the app works from is read once when the page opens, so an app left open (or a phone resuming it) on a later day moves on to the new day here */

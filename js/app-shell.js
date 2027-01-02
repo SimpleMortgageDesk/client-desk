@@ -340,7 +340,14 @@ function phoneMenu() {
   })[0];
   b.innerHTML = '<span aria-hidden="true" class="mnuic">&#9776;</span> <span>Menu</span>';
   b.setAttribute('aria-label', 'Menu' + (cur ? ', now on ' + String(cur.h).replace(/<[^>]*>/g, '') : ''));
+  /* a phone hides the "Logged in as" bar when there is only one trade, so the Menu says which trade you are in */
+  var who = '';
+  if (typeof TRADES !== 'undefined' && TRADES.length === 1 && window.CD_TRADES && window.CD_TRADES.all) {
+    var tx = window.CD_TRADES.all[T.id] || {};
+    who = '<div class="mnuwho">Logged in as <b>' + esc(tx.short || tx.label || T.id) + '</b></div>';
+  }
   pn.innerHTML =
+    who +
     rows
       .map(function (r) {
         return (
@@ -962,6 +969,7 @@ function calcUpdate() {
     calcActions();
 }
 function render() {
+  document.body.setAttribute('data-view', view);
   renderNav();
   ckRender();
   applySide();

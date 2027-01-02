@@ -1856,3 +1856,41 @@ input[type=time],input[type=date]{caret-color:#087B50}
 .lenforgot summary{cursor:pointer;font-weight:600;padding:4px 0}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lenerr{color:#FF9C8F}}
 :root[data-theme="dark"] .lenerr{color:#FF9C8F}
+
+/* ---- phones: a clear top of the screen (LATEST444) ----
+   The "Logged in as" bar is only shown when the account has more than one trade (it is then the switch); with one trade the Menu names it.
+   Banners are slim, with all their buttons in one row, and only one shows at a time. The search box is hidden on screens it does not apply to.
+   The "Get started" card shows the next step until "Show all steps" is pressed. Small labels are 12px. */
+.ckmore{display:none}
+.mnuwho{display:none}
+@media (max-width:759px){
+  .trsw.one{display:none}
+  .trsw .trl{font-size:12px;max-width:66px}
+  .mnuwho{display:block;padding:10px 14px 8px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line);margin-bottom:4px}
+  .mnuwho b{color:var(--ink)}
+  .dupbar{padding:8px 12px;gap:8px}
+  .dupbar span{flex:1 1 100%;font-size:14px;line-height:1.35}
+  .dupbar .dmore{display:none}
+  .dupbar .btn{flex:1 1 auto;min-height:44px;padding:8px 10px;font-size:14px}
+  #calBar:has(~ #rmBar:not([hidden])){display:none}
+  body[data-view="calculator"] #q,body[data-view="lenders"] #q,body[data-view="notebook"] #q,body[data-view="birthdays"] #q,body[data-view="marketing"] #q,body[data-view="myrecords"] #q,body[data-view="tradesmen"] #q,body[data-view="clients"] #q{display:none}
+  .ckmore{display:inline-flex;margin-top:8px}
+  .ckcard:not(.ckopen) .cklist li:not(.cknext){display:none}
+  .ckcard:not(.ckopen) .cklist li.cknext{border-top:0}
+  .tdrep{gap:10px}
+  .tdrep input{width:24px;height:24px;margin:0;flex:none}
+  nav .badge,.stat span,.chip,th,.tile span,.eyebrow,.strip span,.secbtn,.calcrise th,#side .sg,#homeRem .sg,.sg,.si .btn.sm,.si .sc,.si .sd,.cno,.note small,.apdow,.apchip,.apmore,.apst,.tbadge,.apdw,.tpsoon,.rhf,.cds-badge,.ptag,.budsrc{font-size:12px}
+  small{font-size:max(12px,.83em)}
+  .muted[style*="font-size:11px"]{font-size:12px!important}
+  .muted{font-size:max(12px,1em)}
+}
+@media (max-width:759px),(pointer:coarse){
+  td input[type=checkbox]{width:28px;height:28px}
+  .tt input[type=checkbox]{width:28px;height:28px;margin:0 4px 0 2px}
+}
+/* an empty day is not an alarm: the red box on a mortgage adviser's Today is only for a day that has appointments */
+.agtoday.agempty{background:var(--surface2,#F1F5F6);border:1px solid var(--line)}
+.agtoday.agempty .agd b{color:var(--ink)}
+.agtoday.agempty .muted{color:var(--muted)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .agtoday.agempty{background:var(--surface2,#1F2A33);border-color:var(--line)}:root:not([data-theme="light"]) .agtoday.agempty .agd b{color:var(--ink)}:root:not([data-theme="light"]) .agtoday.agempty .muted{color:var(--muted)}}
+:root[data-theme="dark"] .agtoday.agempty{background:var(--surface2,#1F2A33);border-color:var(--line)}:root[data-theme="dark"] .agtoday.agempty .agd b{color:var(--ink)}:root[data-theme="dark"] .agtoday.agempty .muted{color:var(--muted)}

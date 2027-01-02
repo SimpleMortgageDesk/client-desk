@@ -1053,5 +1053,10 @@
   "name": "lenpin",
   "file": "lenpin.js",
   "kind": "browser"
+ },
+ {
+  "name": "phonetop",
+  "file": "phonetop.js",
+  "kind": "browser"
  }
 ]
