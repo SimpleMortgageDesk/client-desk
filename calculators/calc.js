@@ -239,6 +239,11 @@ function runStamp() {
     tot = sdTotal(rows),
     notes = [],
     tax = { eng: 'stamp duty', sco: 'LBTT', wal: 'LTT' }[country];
+  /* the answer says which buyer it is worked out for, so the first figure a visitor sees is never taken for a different buyer's */
+  if (type === 'std')
+    notes.push(
+      'Worked out for someone moving home, who will own only that one home. Change “Who is buying?” if that is not you.'
+    );
   if (country === 'sco') {
     if (type === 'ftb')
       notes.push(

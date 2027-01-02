@@ -16,9 +16,9 @@
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Income tax calculator","url":"https://mysimpledesk.co.uk/calculators/income-tax","description":"Work out income tax, National Insurance and take-home pay for 2026/27, with tax code and student loan. Employed or self-employed. Free.","applicationCategory":"FinanceApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"publisher":{"@type":"Organization","name":"MySimpleDesk","url":"https://mysimpledesk.co.uk/home"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between net pay and salary sacrifice for a pension?","acceptedAnswer":{"@type":"Answer","text":"With net pay, your pension contribution is taken before income tax, so you save tax but still pay National Insurance on the full amount. With salary sacrifice you give up part of your salary, so you save both tax and National Insurance. Check with your employer which one your scheme uses."}},{"@type":"Question","name":"Why is my real pay slightly different?","acceptedAnswer":{"@type":"Answer","text":"Payroll uses your tax code, pay periods and any other income or deductions, such as student loans. This calculator assumes a standard tax code (1257L) and no other income, so treat it as a close guide."}},{"@type":"Question","name":"Does it work for Scotland?","acceptedAnswer":{"@type":"Answer","text":"No. Scotland sets its own income tax rates and bands, so the tax would be different. National Insurance is the same everywhere in the UK."}},{"@type":"Question","name":"How is self-employed tax different?","acceptedAnswer":{"@type":"Answer","text":"You pay income tax on your profit and Class 4 National Insurance on profits over £12,570. You pay it through your yearly Self Assessment tax return rather than from a payslip, so it helps to set money aside as you earn."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MySimpleDesk","item":"https://mysimpledesk.co.uk/home"},{"@type":"ListItem","position":2,"name":"Free tools and calculators","item":"https://mysimpledesk.co.uk/calculators/"},{"@type":"ListItem","position":3,"name":"Income tax calculator","item":"https://mysimpledesk.co.uk/calculators/income-tax"}]}]}</script>
 <script src="/config.js?v=202611221742"></script>
-<link rel="stylesheet" href="/site/base.css?v=acd71e69">
-<link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202701020155">
+<link rel="stylesheet" href="/site/base.css?v=a366bc60">
+<link rel="stylesheet" href="/site/lively.css?v=202701020400">
+<link rel="stylesheet" href="/calculators/calc.css?v=202701021040">
 </head>
 <body data-calc="pay">
 <header>
@@ -57,7 +57,7 @@
 <h3 id="disclaimerH">Important: this is not financial advice</h3>
 <p><b>This calculator is a guide only.</b> It is not financial, mortgage, tax, legal or investment advice, and not a quote, an offer or a recommendation. MySimpleDesk does not give financial advice.</p>
 <p>It gives estimates from the figures you type in and some general assumptions, and it cannot take your own circumstances into account. Rates, rules and lenders’ requirements change, and we cannot promise that the results are accurate, complete or up to date. Please do not rely on them alone when you make a decision, and check important figures with the organisation concerned.</p>
-<p><b>Before you make any financial decision, speak to a regulated financial adviser</b>, such as a mortgage adviser or an independent financial adviser, who can look at your whole situation. Free, impartial guidance is also available from <a href="https://www.moneyhelper.org.uk/" rel="noopener">MoneyHelper</a>.</p>
+<p><b>Before you make any financial decision, speak to a regulated financial adviser</b>, such as a mortgage adviser or an independent financial adviser, who can look at your whole situation. Free, impartial guidance is also available from <a href="https://www.moneyhelper.org.uk/" rel="noopener">MoneyHelper</a>. Our <a href="/terms">terms of use</a> say more (section 6, “Not advice”).</p>
 </div>
     <div id="printsum" class="printonly"></div></div>
   </section>
@@ -80,7 +80,7 @@
 </div>
 <h2>What next?</h2>
 <p>Put your take-home pay into the <a href="/calculators/budget-planner">household budget planner</a> to see what is left each month. Thinking of buying a home? See the <a href="/calculators/mortgage-payment">monthly mortgage payment</a> and the <a href="/calculators/stamp-duty">stamp duty</a>.</p>
-    <p class="fine">Rates last checked on <span id="checked">12 December 2026</span>. This calculator is a guide to help you plan and is not tax, legal or financial advice. Rates change, so check the figures with GOV.UK or a qualified adviser before you rely on them.</p>
+    <p class="fine">Rates last checked on <span id="checked">12 December 2026</span>. Rates change, so check the figures with GOV.UK before you rely on them.</p>
     <h2>Questions</h2>
     <div class="faq">
       <details><summary>What is the difference between net pay and salary sacrifice for a pension?</summary><p>With net pay, your pension contribution is taken before income tax, so you save tax but still pay National Insurance on the full amount. With salary sacrifice you give up part of your salary, so you save both tax and National Insurance. Check with your employer which one your scheme uses.</p></details>
@@ -109,13 +109,29 @@
 </footer>
 <script>
 (function () {
-  /* the "I am a" dropdown: choosing a trade opens its page (or scrolls to How it helps for home owners and landlords) */
+  /* the "I am a" dropdown: a trade chosen with the mouse, a finger or a screen reader opens its page at once (or scrolls to How it helps for home owners and landlords).
+     With the keyboard, the arrow keys and typed letters only move through the list and Enter opens the page: an arrow key must not take a keyboard user away from the page.
+     `how` is what the person did last ('key' = an arrow or a letter, 'enter', or '' = mouse, touch or the open list); `held` = a page was picked with the keys and waits for Enter. */
   var tp = document.getElementById('tradePick');
-  if (tp) tp.addEventListener('change', function () {
-    var v = tp.value; if (!v) return;
-    if (v.charAt(0) === '#') { tp.selectedIndex = 0; var t = document.querySelector(v); if (t) t.scrollIntoView({ behavior: 'smooth' }); location.hash = v; }
-    else location.href = v;
-  });
+  if (tp) {
+    var how = '', held = false;
+    var go = function () {
+      var v = tp.value; if (!v) return;
+      if (v.charAt(0) === '#') { tp.selectedIndex = 0; var t = document.querySelector(v); if (t) t.scrollIntoView({ behavior: 'smooth' }); location.hash = v; }
+      else location.href = v;
+    };
+    ['pointerdown', 'mousedown', 'touchstart'].forEach(function (n) { tp.addEventListener(n, function () { how = ''; held = false; }); });
+    tp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { how = 'enter'; if (held) { e.preventDefault(); go(); } return; }
+      if (/^(Tab|Shift|Control|Alt|Meta|Escape)$/.test(e.key)) return;
+      if (e.key === ' ' || e.key === 'F4' || e.altKey) { how = ''; held = false; return; }  /* these open the list: what is chosen there is confirmed by Enter or a click */
+      how = 'key';
+    });
+    tp.addEventListener('change', function () {
+      if (how === 'key') { held = true; return; }
+      go();
+    });
+  }
   var C = window.MD_CONFIG || {}, app = C.appName || 'MySimpleDesk';
   var real = function (v) { return v && !/PASTE/i.test(v) ? v : ''; };
   document.querySelectorAll('[data-app]').forEach(function (e) { e.textContent = app; });
@@ -138,7 +154,7 @@
   try { if (localStorage.getItem('cd.tok2')) document.querySelectorAll('a[href^="/?p="]').forEach(function (a) { a.href = '/'; }); } catch (e) {}
 })();
 </script>
-<script src="/calculators/calc.js?v=202701020155"></script>
-<script src="/site/lively.js?v=1" defer></script>
+<script src="/calculators/calc.js?v=202701021040"></script>
+<script src="/site/lively.js?v=202701020400" defer></script>
 </body>
 </html>

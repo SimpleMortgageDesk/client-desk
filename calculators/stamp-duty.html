@@ -16,9 +16,9 @@
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Stamp duty calculator","url":"https://mysimpledesk.co.uk/calculators/stamp-duty","description":"Work out stamp duty (SDLT), Scottish LBTT or Welsh LTT: home movers, first-time buyers, second homes and buy to let. Free, nothing to sign up for.","applicationCategory":"FinanceApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"publisher":{"@type":"Organization","name":"MySimpleDesk","url":"https://mysimpledesk.co.uk/home"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does this work for Scotland and Wales?","acceptedAnswer":{"@type":"Answer","text":"Yes. Choose where the property is. Scotland charges Land and Buildings Transaction Tax (LBTT) and Wales charges Land Transaction Tax (LTT), with their own rates, reliefs and rules."}},{"@type":"Question","name":"Who pays stamp duty and when?","acceptedAnswer":{"@type":"Answer","text":"The buyer pays. It has to be paid, and a return filed, within 14 days of completion. Your solicitor or conveyancer normally does this for you and collects the money from you before completion."}},{"@type":"Question","name":"Who counts as a first-time buyer?","acceptedAnswer":{"@type":"Answer","text":"Everyone buying the property must never have owned a home anywhere in the world, and the price must be £500,000 or less. If one buyer has owned a home before, the relief is lost."}},{"@type":"Question","name":"Is the answer a quote?","acceptedAnswer":{"@type":"Answer","text":"No. It is a guide to help you plan. Reliefs, mixed-use properties, shared ownership, leasehold and other cases can change the figure, so your solicitor confirms the exact amount."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MySimpleDesk","item":"https://mysimpledesk.co.uk/home"},{"@type":"ListItem","position":2,"name":"Free tools and calculators","item":"https://mysimpledesk.co.uk/calculators/"},{"@type":"ListItem","position":3,"name":"Stamp duty calculator","item":"https://mysimpledesk.co.uk/calculators/stamp-duty"}]}]}</script>
 <script src="/config.js?v=202611221742"></script>
-<link rel="stylesheet" href="/site/base.css?v=acd71e69">
-<link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202701020155">
+<link rel="stylesheet" href="/site/base.css?v=a366bc60">
+<link rel="stylesheet" href="/site/lively.css?v=202701020400">
+<link rel="stylesheet" href="/calculators/calc.css?v=202701021040">
 </head>
 <body data-calc="stamp">
 <header>
@@ -44,7 +44,7 @@
     <form class="fields" aria-label="Stamp duty calculator">
 <label for="price">Purchase price<span class="ig"><i>£</i><input id="price" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 350000" autocomplete="off"></span></label>
 <label for="country">Where is the property?<select id="country"><option value="eng">England or Northern Ireland</option><option value="sco">Scotland</option><option value="wal">Wales</option></select></label>
-<label for="type">Who is buying?<select id="type"><option value="ftb">First-time buyer</option><option value="std">Moving home (the only home you own)</option><option value="extra">Additional property (second home or buy to let)</option><option value="company">A company buying a home</option></select></label>
+<label for="type">Who is buying?<select id="type"><option value="std">Moving home</option><option value="ftb">First-time buyer</option><option value="extra">Additional property (second home or buy to let)</option><option value="company">A company buying a home</option></select></label>
 <label class="chk" id="nonresrow" for="nonres"><input id="nonres" type="checkbox"> The buyer is not resident in the UK (England and Northern Ireland only)</label>
     </form>
     <div class="rescol"><div class="res" id="out" aria-live="polite"></div>
@@ -53,7 +53,7 @@
 <h3 id="disclaimerH">Important: this is not financial advice</h3>
 <p><b>This calculator is a guide only.</b> It is not financial, mortgage, tax, legal or investment advice, and not a quote, an offer or a recommendation. MySimpleDesk does not give financial advice.</p>
 <p>It gives estimates from the figures you type in and some general assumptions, and it cannot take your own circumstances into account. Rates, rules and lenders’ requirements change, and we cannot promise that the results are accurate, complete or up to date. Please do not rely on them alone when you make a decision, and check important figures with the organisation concerned.</p>
-<p><b>Before you make any financial decision, speak to a regulated financial adviser</b>, such as a mortgage adviser or an independent financial adviser, who can look at your whole situation. Free, impartial guidance is also available from <a href="https://www.moneyhelper.org.uk/" rel="noopener">MoneyHelper</a>.</p>
+<p><b>Before you make any financial decision, speak to a regulated financial adviser</b>, such as a mortgage adviser or an independent financial adviser, who can look at your whole situation. Free, impartial guidance is also available from <a href="https://www.moneyhelper.org.uk/" rel="noopener">MoneyHelper</a>. Our <a href="/terms">terms of use</a> say more (section 6, “Not advice”).</p>
 </div>
     <div id="printsum" class="printonly"></div></div>
   </section>
@@ -80,7 +80,7 @@
 </div>
 <h2>What next?</h2>
 <p>Stamp duty is one cost of buying a home. Not sure how much you can borrow? Try the <a href="/calculators/mortgage-affordability">mortgage affordability calculator</a>. Work out what the mortgage will cost each month with the <a href="/calculators/mortgage-payment">mortgage payment calculator</a>, then see whether it fits in your <a href="/calculators/budget-planner">household budget</a>. Buying to let? Work out the rent cover and how much deposit you need with the <a href="/calculators/buy-to-let">buy to let calculator</a>.</p>
-    <p class="fine">Rates last checked on <span id="checked">12 December 2026</span>. This calculator is a guide to help you plan and is not tax, legal or financial advice. Rates change, so check the figures with GOV.UK or a qualified adviser before you rely on them.</p>
+    <p class="fine">Rates last checked on <span id="checked">12 December 2026</span>. Rates change, so check the figures with GOV.UK before you rely on them.</p>
     <h2>Questions</h2>
     <div class="faq">
       <details><summary>Does this work for Scotland and Wales?</summary><p>Yes. Choose where the property is. Scotland charges Land and Buildings Transaction Tax (LBTT) and Wales charges Land Transaction Tax (LTT), with their own rates, reliefs and rules.</p></details>
@@ -109,13 +109,29 @@
 </footer>
 <script>
 (function () {
-  /* the "I am a" dropdown: choosing a trade opens its page (or scrolls to How it helps for home owners and landlords) */
+  /* the "I am a" dropdown: a trade chosen with the mouse, a finger or a screen reader opens its page at once (or scrolls to How it helps for home owners and landlords).
+     With the keyboard, the arrow keys and typed letters only move through the list and Enter opens the page: an arrow key must not take a keyboard user away from the page.
+     `how` is what the person did last ('key' = an arrow or a letter, 'enter', or '' = mouse, touch or the open list); `held` = a page was picked with the keys and waits for Enter. */
   var tp = document.getElementById('tradePick');
-  if (tp) tp.addEventListener('change', function () {
-    var v = tp.value; if (!v) return;
-    if (v.charAt(0) === '#') { tp.selectedIndex = 0; var t = document.querySelector(v); if (t) t.scrollIntoView({ behavior: 'smooth' }); location.hash = v; }
-    else location.href = v;
-  });
+  if (tp) {
+    var how = '', held = false;
+    var go = function () {
+      var v = tp.value; if (!v) return;
+      if (v.charAt(0) === '#') { tp.selectedIndex = 0; var t = document.querySelector(v); if (t) t.scrollIntoView({ behavior: 'smooth' }); location.hash = v; }
+      else location.href = v;
+    };
+    ['pointerdown', 'mousedown', 'touchstart'].forEach(function (n) { tp.addEventListener(n, function () { how = ''; held = false; }); });
+    tp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { how = 'enter'; if (held) { e.preventDefault(); go(); } return; }
+      if (/^(Tab|Shift|Control|Alt|Meta|Escape)$/.test(e.key)) return;
+      if (e.key === ' ' || e.key === 'F4' || e.altKey) { how = ''; held = false; return; }  /* these open the list: what is chosen there is confirmed by Enter or a click */
+      how = 'key';
+    });
+    tp.addEventListener('change', function () {
+      if (how === 'key') { held = true; return; }
+      go();
+    });
+  }
   var C = window.MD_CONFIG || {}, app = C.appName || 'MySimpleDesk';
   var real = function (v) { return v && !/PASTE/i.test(v) ? v : ''; };
   document.querySelectorAll('[data-app]').forEach(function (e) { e.textContent = app; });
@@ -138,7 +154,7 @@
   try { if (localStorage.getItem('cd.tok2')) document.querySelectorAll('a[href^="/?p="]').forEach(function (a) { a.href = '/'; }); } catch (e) {}
 })();
 </script>
-<script src="/calculators/calc.js?v=202701020155"></script>
-<script src="/site/lively.js?v=1" defer></script>
+<script src="/calculators/calc.js?v=202701021040"></script>
+<script src="/site/lively.js?v=202701020400" defer></script>
 </body>
 </html>

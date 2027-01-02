@@ -4463,7 +4463,7 @@
         '<p style="color:#A3261F;font-size:14px">This copy has not been set up yet (no Microsoft or Google app ID).</p></div>';
     else if (page === 'login') {
       var lgInp =
-          'width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #CFCBC2;border-radius:9px;background:#F3F2EE;font:15px system-ui;margin:5px 0 8px;font-weight:400',
+          'width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #CFCBC2;border-radius:9px;background:#F3F2EE;font:16px system-ui;margin:5px 0 8px;font-weight:400',
         lastMail = ls('cd.lastMail') || profGet().email || (sget('cd.reg') || {}).email || '';
       html =
         '<form id="lgForm" novalidate class="mdl">' +
@@ -4504,7 +4504,7 @@
           ? ''
           : '<label style="display:flex;gap:9px;align-items:flex-start;margin:0 0 10px;font-size:14px;cursor:pointer"><input type="checkbox" id="lgShared"' +
             (SHARED ? ' checked' : '') +
-            ' style="margin-top:3px;width:18px;height:18px;flex:none"><span><b>Shared or public computer</b><br><span style="color:#58697A;font-size:13px">Tick this on a computer that is not yours. Nothing is kept on it and you are logged out after 2 hours. Leave it unticked on your own phone or computer and you stay logged in for 30 days.</span></span></label>') +
+            ' style="margin-top:0;width:24px;height:24px;flex:none"><span><b>Shared or public computer</b><br><span style="color:#58697A;font-size:13px">Tick this on a computer that is not yours. Nothing is kept on it and you are logged out after 2 hours. Leave it unticked on your own phone or computer and you stay logged in for 30 days.</span></span></label>') +
         '<div id="lgGoBox" style="' +
         (lastMail ? 'display:none' : '') +
         '"><button type="submit" id="lgGo" style="' +
@@ -4558,7 +4558,7 @@
         '<p class="lead"><b>Free forever for home owners only.</b> Landlords and professionals: first year free.</p>' +
         '<form id="rgEmailForm" novalidate>' +
         '<p style="margin:0 0 6px;color:#2b3b47;font-size:15px">Type your email address. We will take you to the right place to sign in, with no new password to make.</p>' +
-        '<label style="font-size:14px">Your email address<input id="rgEm" type="email" name="username" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="120" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #CFCBC2;border-radius:9px;background:#F3F2EE;font:15px system-ui;margin:5px 0 8px;font-weight:400"></label>' +
+        '<label style="font-size:14px">Your email address<input id="rgEm" type="email" name="username" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="120" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #CFCBC2;border-radius:9px;background:#F3F2EE;font:16px system-ui;margin:5px 0 8px;font-weight:400"></label>' +
         '<p id="rgEmMsg" role="alert" style="margin:0;color:#A3261F;font-size:13.5px;font-weight:600;min-height:0"></p>' +
         '<div id="rgBadMail" style="display:none"></div>' +
         '<button type="submit" id="rgNext" style="' +

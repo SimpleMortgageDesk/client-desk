@@ -16,9 +16,9 @@
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Pension calculator","url":"https://mysimpledesk.co.uk/calculators/pension-calculator","description":"See how much to save each month for the retirement income you want. Counts the State Pension and NHS, teachers’, civil service and council pensions. Free.","applicationCategory":"FinanceApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"publisher":{"@type":"Organization","name":"MySimpleDesk","url":"https://mysimpledesk.co.uk/home"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much should I save each month for a pension?","acceptedAnswer":{"@type":"Answer","text":"It depends on the income you want, when you retire, how much you have saved and how your investments grow. Enter those above and the calculator shows the monthly saving needed for a low, middle and high growth case. It is a guide, not a recommendation."}},{"@type":"Question","name":"Does it include the State Pension?","acceptedAnswer":{"@type":"Answer","text":"Yes. It counts the full new State Pension (£241.30 a week in 2026/27) from your State Pension age, and the pension pot only has to pay the rest. Your own State Pension may be less than the full amount, so check your forecast on GOV.UK and type it into the Advanced calculator."}},{"@type":"Question","name":"I work for the NHS, a school, the civil service or a council. Does the calculator count my pension?","acceptedAnswer":{"@type":"Answer","text":"Yes. Choose your scheme under “Your work pension”, type your pay and, if you know it, the pension you have built up so far. The calculator adds the pension you will build until you retire, counts it from its normal pension age, and shows the saving needed for the rest. It covers the NHS, Teachers’, Civil Service (alpha) and Local Government schemes. For any other pension that pays a set amount, choose “Another pension”."}},{"@type":"Question","name":"How are NHS, teachers’ and civil service pensions worked out?","acceptedAnswer":{"@type":"Answer","text":"They are career average schemes. Each year you build up a slice of pension from that year’s pay: 1/54th of pay in the NHS Pension Scheme, 1/57th of pay in the Teachers’ Pension Scheme, 2.32% of pay in the Civil Service Pension Scheme alpha scheme and 1/49th of pay in the Local Government Pension Scheme. Each year what has been built up so far is increased by inflation, plus 1.5% in the NHS scheme and 1.6% in the Teachers’ scheme while you are still working. It is paid from your State Pension age, and then goes up with inflation."}},{"@type":"Question","name":"Why could my State Pension be lower if I work in the public sector?","acceptedAnswer":{"@type":"Answer","text":"Most public service pensions were “contracted out” of the additional State Pension until April 2016. If you were contracted out, the new State Pension you get may be less than the full amount (£241.30 a week in 2026/27). Check your forecast on GOV.UK and type the weekly figure into the Advanced calculator."}},{"@type":"Question","name":"Are the answers in today’s money?","acceptedAnswer":{"@type":"Answer","text":"Yes. Growth is worked out after charges and inflation, so the pot you need and the monthly saving are in the same money you spend today. The saving rises each year with inflation. If you pay a fixed amount that never goes up, you would need to start with more."}},{"@type":"Question","name":"What growth does it assume?","acceptedAnswer":{"@type":"Answer","text":"The Simple calculator uses 5% a year for the middle case before charges of 0.75%, and shows 2% and 8% as a low and a high case. Investments can fall as well as rise, so no growth figure is certain. The Advanced calculator lets you change all of these."}},{"@type":"Question","name":"Does it include tax?","acceptedAnswer":{"@type":"Answer","text":"The income you want is before tax, and the calculator does not take tax off it. It does show what the monthly saving costs you after tax relief on what you pay in."}},{"@type":"Question","name":"Is this financial advice?","acceptedAnswer":{"@type":"Answer","text":"No. It is a guide to help you plan, not advice or a promise of what you will get. Pensions are complicated, so for your own plans speak to MoneyHelper, which gives free guidance, or a regulated financial adviser."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MySimpleDesk","item":"https://mysimpledesk.co.uk/home"},{"@type":"ListItem","position":2,"name":"Free tools and calculators","item":"https://mysimpledesk.co.uk/calculators/"},{"@type":"ListItem","position":3,"name":"Pension calculator","item":"https://mysimpledesk.co.uk/calculators/pension-calculator"}]}]}</script>
 <script src="/config.js?v=202611221742"></script>
-<link rel="stylesheet" href="/site/base.css?v=acd71e69">
-<link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202701020155">
+<link rel="stylesheet" href="/site/base.css?v=a366bc60">
+<link rel="stylesheet" href="/site/lively.css?v=202701020400">
+<link rel="stylesheet" href="/calculators/calc.css?v=202701021040">
 </head>
 <body data-calc="pen" data-mode="simple">
 <header>
@@ -41,7 +41,7 @@
     <h2 class="chead">Your figures</h2>
     <p id="ratesnote" class="ratesnote" role="status" hidden></p>
 <div class="modebar" role="group" aria-label="Version of the calculator"><button type="button" id="modeSimple" aria-pressed="true">Simple calculator</button><button type="button" id="modeAdv" aria-pressed="false">Advanced calculator</button></div>
-<p class="modenote">The Simple calculator needs just your age, the age you want to retire, the income you want and what you have saved, and uses the usual assumptions for the rest. If you are in the NHS, teachers’, civil service or local government pension, it also asks for your pay. The Advanced calculator lets you change the growth, charges, inflation, State Pension and tax relief, add your employer’s payments, and set the age your work pension starts.</p>
+<p class="modenote">Simple needs just your age, the age you retire, the income you want and your savings, and uses the usual assumptions. Advanced lets you change them, add your employer’s payments and set when a work pension starts.</p>
     <form class="fields" aria-label="Pension calculator">
 <label for="age">Your age now<input id="age" type="number" step="1" min="16" max="84" inputmode="numeric" placeholder="e.g. 40" autocomplete="off"></label>
 <label for="ret">Age you want to retire<input id="ret" type="number" step="1" min="17" max="85" inputmode="numeric" placeholder="e.g. 67" autocomplete="off"></label>
@@ -74,7 +74,7 @@
 <h3 id="disclaimerH">Important: this is not financial advice</h3>
 <p><b>This calculator is a guide only.</b> It is not financial, mortgage, tax, legal or investment advice, and not a quote, an offer or a recommendation. MySimpleDesk does not give financial advice.</p>
 <p>It gives estimates from the figures you type in and some general assumptions, and it cannot take your own circumstances into account. Rates, rules and lenders’ requirements change, and we cannot promise that the results are accurate, complete or up to date. Please do not rely on them alone when you make a decision, and check important figures with the organisation concerned.</p>
-<p><b>Before you make any financial decision, speak to a regulated financial adviser</b>, such as a mortgage adviser or an independent financial adviser, who can look at your whole situation. Free, impartial guidance is also available from <a href="https://www.moneyhelper.org.uk/" rel="noopener">MoneyHelper</a>.</p>
+<p><b>Before you make any financial decision, speak to a regulated financial adviser</b>, such as a mortgage adviser or an independent financial adviser, who can look at your whole situation. Free, impartial guidance is also available from <a href="https://www.moneyhelper.org.uk/" rel="noopener">MoneyHelper</a>. Our <a href="/terms">terms of use</a> say more (section 6, “Not advice”).</p>
 </div>
     <div id="printsum" class="printonly"></div></div>
   </section>
@@ -142,7 +142,7 @@
 </div>
 <h2>What next?</h2>
 <p>Work out your <a href="/calculators/income-tax">take-home pay</a> to see what paying into a pension does to it, and put the monthly saving into the <a href="/calculators/budget-planner">household budget planner</a>. Still paying off a home? See what the mortgage costs each month on the <a href="/calculators/mortgage-payment">mortgage payment calculator</a>.</p>
-    <p class="fine">The State Pension figure was last checked on <span id="checked">1 January 2027</span>, and the work pension rules on 2 January 2027. This calculator is a guide to help you plan and is not financial advice. Pension rules and rates change, so check the figures with GOV.UK, and speak to MoneyHelper or a regulated financial adviser about your own plans.</p>
+    <p class="fine">The State Pension figure was last checked on <span id="checked">1 January 2027</span>, and the work pension rules on 2 January 2027. Pension rules and rates change, so check the figures with GOV.UK.</p>
     <h2>Questions</h2>
     <div class="faq">
       <details><summary>How much should I save each month for a pension?</summary><p>It depends on the income you want, when you retire, how much you have saved and how your investments grow. Enter those above and the calculator shows the monthly saving needed for a low, middle and high growth case. It is a guide, not a recommendation.</p></details>
@@ -176,13 +176,29 @@
 </footer>
 <script>
 (function () {
-  /* the "I am a" dropdown: choosing a trade opens its page (or scrolls to How it helps for home owners and landlords) */
+  /* the "I am a" dropdown: a trade chosen with the mouse, a finger or a screen reader opens its page at once (or scrolls to How it helps for home owners and landlords).
+     With the keyboard, the arrow keys and typed letters only move through the list and Enter opens the page: an arrow key must not take a keyboard user away from the page.
+     `how` is what the person did last ('key' = an arrow or a letter, 'enter', or '' = mouse, touch or the open list); `held` = a page was picked with the keys and waits for Enter. */
   var tp = document.getElementById('tradePick');
-  if (tp) tp.addEventListener('change', function () {
-    var v = tp.value; if (!v) return;
-    if (v.charAt(0) === '#') { tp.selectedIndex = 0; var t = document.querySelector(v); if (t) t.scrollIntoView({ behavior: 'smooth' }); location.hash = v; }
-    else location.href = v;
-  });
+  if (tp) {
+    var how = '', held = false;
+    var go = function () {
+      var v = tp.value; if (!v) return;
+      if (v.charAt(0) === '#') { tp.selectedIndex = 0; var t = document.querySelector(v); if (t) t.scrollIntoView({ behavior: 'smooth' }); location.hash = v; }
+      else location.href = v;
+    };
+    ['pointerdown', 'mousedown', 'touchstart'].forEach(function (n) { tp.addEventListener(n, function () { how = ''; held = false; }); });
+    tp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { how = 'enter'; if (held) { e.preventDefault(); go(); } return; }
+      if (/^(Tab|Shift|Control|Alt|Meta|Escape)$/.test(e.key)) return;
+      if (e.key === ' ' || e.key === 'F4' || e.altKey) { how = ''; held = false; return; }  /* these open the list: what is chosen there is confirmed by Enter or a click */
+      how = 'key';
+    });
+    tp.addEventListener('change', function () {
+      if (how === 'key') { held = true; return; }
+      go();
+    });
+  }
   var C = window.MD_CONFIG || {}, app = C.appName || 'MySimpleDesk';
   var real = function (v) { return v && !/PASTE/i.test(v) ? v : ''; };
   document.querySelectorAll('[data-app]').forEach(function (e) { e.textContent = app; });
@@ -205,7 +221,7 @@
   try { if (localStorage.getItem('cd.tok2')) document.querySelectorAll('a[href^="/?p="]').forEach(function (a) { a.href = '/'; }); } catch (e) {}
 })();
 </script>
-<script src="/calculators/calc.js?v=202701020155"></script>
-<script src="/site/lively.js?v=1" defer></script>
+<script src="/calculators/calc.js?v=202701021040"></script>
+<script src="/site/lively.js?v=202701020400" defer></script>
 </body>
 </html>

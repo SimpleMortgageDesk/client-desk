@@ -14,11 +14,11 @@
 <meta property="og:description" content="Your diary, reminders, documents and receipts in one simple place, with reminders before anything is due. For home owners, families, landlords and professionals. Free forever for home owners. Saved in your own OneDrive or Google Drive.">
 <meta property="og:image" content="https://mysimpledesk.co.uk/icon-512.png">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="site/base.css?v=acd71e69">
+<link rel="stylesheet" href="site/base.css?v=a366bc60">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"MySimpleDesk","applicationCategory":"LifestyleApplication","operatingSystem":"Web browser, Android","url":"https://mysimpledesk.co.uk/home","description":"A simple diary and file organiser for home owners, landlords and trades, with reminders for tasks, appointments and renewals, and a place for documents, receipts and scans.","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP","description":"Free forever for home owners only; first year free for landlords and professionals"}},{"@type":"WebSite","name":"MySimpleDesk","url":"https://mysimpledesk.co.uk/"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need to be a landlord or run a business?","acceptedAnswer":{"@type":"Answer","text":"No. Home owners and anyone who wants a simple diary and file organiser can use it free. Choose the home owner and landlord option when you register to get your home, cars, reminders and to-do list. Professionals and trades choose their own kind of work."}},{"@type":"Question","name":"How will I be reminded?","acceptedAnswer":{"@type":"Answer","text":"Reminders show on your Today screen and in your calendar, with anything overdue first. When an appointment is tomorrow, a bar in the app prompts you to send the person a reminder. You can also turn on notifications on your device; they appear while the app is open."}},{"@type":"Question","name":"Which email accounts can I use?","acceptedAnswer":{"@type":"Answer","text":"A personal Microsoft account (Outlook, Hotmail or Live). Your records are saved in that account's OneDrive or Google Drive. It runs in your browser, so there is nothing to install, and you can use it on any device by logging in with the same account."}},{"@type":"Question","name":"What does it cost?","acceptedAnswer":{"@type":"Answer","text":"Home owners use it free. Landlords and professionals get the first year free with no card needed. After that the price is shown before you pay anything, and you can leave at any time with your records still in your own account."}},{"@type":"Question","name":"What if I lose my phone?","acceptedAnswer":{"@type":"Answer","text":"Your records are safe in your OneDrive. Log in on a new device and they come back. The app on the lost phone locks itself and logs out after a period of inactivity."}},{"@type":"Question","name":"Is the tenancy agreement legal advice?","acceptedAnswer":{"@type":"Answer","text":"No. The agreements are templates for England that follow current government guidance. Always have important documents checked by a solicitor."}}]}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"MySimpleDesk in one minute","description":"A quick tour of the Today screen, tasks, appointment reminders, the diary, jobs and invoices. All names and figures are invented.","thumbnailUrl":"https://mysimpledesk.co.uk/media/demo-poster.jpg","contentUrl":"https://mysimpledesk.co.uk/media/demo.mp4","uploadDate":"2026-11-25T12:00:00+00:00","duration":"PT1M13S"}</script>
 <script src="config.js?v=202611221742"></script>
-<link rel="stylesheet" href="/site/lively.css?v=1">
+<link rel="stylesheet" href="/site/lively.css?v=202701020400">
 </head>
 <body>
 <header>
@@ -47,7 +47,7 @@
     <div>
       <div class="freebox" role="note" aria-label="Pricing"><span class="fb1"><b>Free forever</b> for home owners only</span><span class="fb2">Landlords and professionals: first year free, no card needed.</span></div>
       <h1>A simple diary and <em>file organiser</em> for home and work.</h1>
-      <p class="pick"><label for="tradePick"><b>I am a:</b></label><select id="tradePick" aria-label="Choose your trade or profession"><option value="" selected>Choose your trade…</option><option value="/for/landlords">Home owner or landlord</option><option value="/for/mortgage-advisers">Mortgage adviser</option><option value="/for/accountants">Accountant</option><option value="/for/gas-engineers">Gas engineer</option><option value="/for/builders">Plumber, electrician or builder</option><option value="/for/garages">Garage or car repairs (new)</option><option value="/for/hairdressers-and-beauticians">Hair or beauty salon</option><option value="/for/driving-instructors">Driving instructor</option><option value="/for/solicitors">Solicitor</option><option value="/for/architects-and-designers">Architect or designer</option><option value="/for/travel-agents">Travel agent (new)</option><option value="/for/self-employed">Other trade or self-employed</option></select></p>
+      <p class="pick"><label for="tradePick"><b>I am a:</b></label><select id="tradePick" aria-label="Choose your trade or profession" aria-describedby="tpHint"><option value="" selected>Choose your trade…</option><option value="/for/landlords">Home owner or landlord</option><option value="/for/mortgage-advisers">Mortgage adviser</option><option value="/for/accountants">Accountant</option><option value="/for/gas-engineers">Gas engineer</option><option value="/for/builders">Plumber, electrician or builder</option><option value="/for/garages">Garage or car repairs (new)</option><option value="/for/hairdressers-and-beauticians">Hair or beauty salon</option><option value="/for/driving-instructors">Driving instructor</option><option value="/for/solicitors">Solicitor</option><option value="/for/architects-and-designers">Architect or designer</option><option value="/for/travel-agents">Travel agent (new)</option><option value="/for/self-employed">Other trade or self-employed</option></select><span id="tpHint" class="sr">Use the arrow keys to move through the list, then press Enter to open that page.</span></p>
       <p class="lead">Your appointments, tasks, documents and deadlines in one simple place, with a reminder before anything is due. Made for home owners, landlords and mortgage advisers, with a version for other trades too. Your records stay in your own OneDrive or Google Drive, so they stay yours.</p>
       <div class="cta">
         <a class="btn pri" href="./?p=register">Start free</a>
@@ -235,13 +235,29 @@
 </footer>
 <script>
 (function () {
-  /* the "I am a" dropdown: choosing a trade opens its page (or scrolls to How it helps for home owners and landlords) */
+  /* the "I am a" dropdown: a trade chosen with the mouse, a finger or a screen reader opens its page at once (or scrolls to How it helps for home owners and landlords).
+     With the keyboard, the arrow keys and typed letters only move through the list and Enter opens the page: an arrow key must not take a keyboard user away from the page.
+     `how` is what the person did last ('key' = an arrow or a letter, 'enter', or '' = mouse, touch or the open list); `held` = a page was picked with the keys and waits for Enter. */
   var tp = document.getElementById('tradePick');
-  if (tp) tp.addEventListener('change', function () {
-    var v = tp.value; if (!v) return;
-    if (v.charAt(0) === '#') { tp.selectedIndex = 0; var t = document.querySelector(v); if (t) t.scrollIntoView({ behavior: 'smooth' }); location.hash = v; }
-    else location.href = v;
-  });
+  if (tp) {
+    var how = '', held = false;
+    var go = function () {
+      var v = tp.value; if (!v) return;
+      if (v.charAt(0) === '#') { tp.selectedIndex = 0; var t = document.querySelector(v); if (t) t.scrollIntoView({ behavior: 'smooth' }); location.hash = v; }
+      else location.href = v;
+    };
+    ['pointerdown', 'mousedown', 'touchstart'].forEach(function (n) { tp.addEventListener(n, function () { how = ''; held = false; }); });
+    tp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { how = 'enter'; if (held) { e.preventDefault(); go(); } return; }
+      if (/^(Tab|Shift|Control|Alt|Meta|Escape)$/.test(e.key)) return;
+      if (e.key === ' ' || e.key === 'F4' || e.altKey) { how = ''; held = false; return; }  /* these open the list: what is chosen there is confirmed by Enter or a click */
+      how = 'key';
+    });
+    tp.addEventListener('change', function () {
+      if (how === 'key') { held = true; return; }
+      go();
+    });
+  }
   var C = window.MD_CONFIG || {}, app = C.appName || 'MySimpleDesk';
   var real = function (v) { return v && !/PASTE/i.test(v) ? v : ''; };
   document.title = app + ' – a simple diary and file organiser';
@@ -287,6 +303,6 @@
   setPlay(); tick();
 })();
 </script>
-<script src="/site/lively.js?v=1" defer></script>
+<script src="/site/lively.js?v=202701020400" defer></script>
 </body>
 </html>

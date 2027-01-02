@@ -1068,5 +1068,10 @@
   "name": "calcdisclaim",
   "file": "calcdisclaim.js",
   "kind": "browser"
+ },
+ {
+  "name": "sitefix1",
+  "file": "sitefix1.js",
+  "kind": "browser"
  }
 ]

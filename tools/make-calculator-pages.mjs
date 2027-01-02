@@ -80,7 +80,7 @@ const disclaimer = (
 <h3 id="disclaimerH">Important: ${many ? 'these are' : 'this is'} not financial advice</h3>
 <p><b>${many ? 'These calculators are guides' : 'This calculator is a guide'} only.</b> ${many ? 'They are' : 'It is'} not financial, mortgage, tax, legal or investment advice, and ${many ? 'not quotes, offers or recommendations' : 'not a quote, an offer or a recommendation'}. MySimpleDesk does not give financial advice.</p>
 <p>${many ? 'They give' : 'It gives'} estimates from the figures you type in and some general assumptions, and ${many ? 'they cannot' : 'it cannot'} take your own circumstances into account. Rates, rules and lenders’ requirements change, and we cannot promise that the results are accurate, complete or up to date. Please do not rely on them alone when you make a decision, and check important figures with the organisation concerned.</p>
-<p><b>Before you make any financial decision, speak to a regulated financial adviser</b>, such as a mortgage adviser or an independent financial adviser, who can look at your whole situation. Free, impartial guidance is also available from <a href="https://www.moneyhelper.org.uk/" rel="noopener">MoneyHelper</a>.</p>
+<p><b>Before you make any financial decision, speak to a regulated financial adviser</b>, such as a mortgage adviser or an independent financial adviser, who can look at your whole situation. Free, impartial guidance is also available from <a href="https://www.moneyhelper.org.uk/" rel="noopener">MoneyHelper</a>. Our <a href="/terms">terms of use</a> say more (section 6, “Not advice”).</p>
 </div>`;
 const guideNote = (many) =>
   `<p class="guide-note"><b>${many ? 'Guides only, not financial advice.' : 'A guide only, not financial advice.'}</b> <a href="#disclaimer">Read the important notice</a> and speak to a regulated financial adviser before you make any financial decision.</p>`;
@@ -406,7 +406,7 @@ const PAGES = [
     lead: 'Work out the tax on a home in England, Northern Ireland, Scotland or Wales: stamp duty (SDLT), Scottish LBTT or Welsh LTT. See how it is worked out, slice by slice. Free, and nothing you type leaves your device.',
     form: `<label for="price">Purchase price<span class="ig"><i>£</i><input id="price" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 350000" autocomplete="off"></span></label>
 <label for="country">Where is the property?<select id="country"><option value="eng">England or Northern Ireland</option><option value="sco">Scotland</option><option value="wal">Wales</option></select></label>
-<label for="type">Who is buying?<select id="type"><option value="ftb">First-time buyer</option><option value="std">Moving home (the only home you own)</option><option value="extra">Additional property (second home or buy to let)</option><option value="company">A company buying a home</option></select></label>
+<label for="type">Who is buying?<select id="type"><option value="std">Moving home</option><option value="ftb">First-time buyer</option><option value="extra">Additional property (second home or buy to let)</option><option value="company">A company buying a home</option></select></label>
 <label class="chk" id="nonresrow" for="nonres"><input id="nonres" type="checkbox"> The buyer is not resident in the UK (England and Northern Ireland only)</label>`,
     info: `<h2>How stamp duty is worked out</h2>
 <p>Stamp duty land tax is charged on <b>slices</b> of the price, not on the whole price. Each slice has its own rate, and you add them up. These are the rates for homes bought in England and Northern Ireland, completing on or after 1 April 2025.</p>
@@ -527,7 +527,7 @@ const PAGES = [
         'No. It is a guide to help you plan, not a mortgage offer or advice. For what lenders would really offer you, speak to a qualified mortgage adviser.'
       ]
     ],
-    fine: `Lender figures last checked on <span id="checked">${RATES.aff.checked}</span>. This calculator is a guide to help you plan and is not a mortgage offer, an illustration or financial advice. Every lender sets its own rules, so speak to a qualified mortgage adviser about what you could really borrow.`,
+    fine: `Lender figures last checked on <span id="checked">${RATES.aff.checked}</span>. This is not a mortgage offer or an illustration. Every lender sets its own rules, so a qualified mortgage adviser can tell you what you could really borrow.`,
     cta: 'Advising clients on mortgages? Keep clients, cases and key dates in one place.'
   },
   {
@@ -621,7 +621,7 @@ const PAGES = [
         'No. It is an illustration to help you plan. A lender decides what it will lend, and a qualified mortgage adviser can tell you which mortgage suits you.'
       ]
     ],
-    fine: `Typical lender tests last checked on <span id="checked">${RATES.btl.checked}</span>. This calculator is a guide to help you plan and is not tax, legal or financial advice. Lenders set their own rent cover and test rate, so check with the lender or a qualified adviser before you rely on it.`,
+    fine: `Typical lender tests last checked on <span id="checked">${RATES.btl.checked}</span>. Lenders set their own rent cover and test rate, so check with the lender or a qualified adviser before you rely on it.`,
     cta: 'Let out property? Keep each property, its tenancy, certificates and rent reminders in one place.'
   },
   {
@@ -674,7 +674,7 @@ const PAGES = [
     h1: 'Pension calculator',
     lead: 'Say how much income you want in retirement, and see how much to pay into your pension each month to get there, with the State Pension counted, and your NHS, teachers’, civil service or council pension if you have one. Everything is in today’s money. Free, and nothing you type leaves your device.',
     before: `<div class="modebar" role="group" aria-label="Version of the calculator"><button type="button" id="modeSimple" aria-pressed="true">Simple calculator</button><button type="button" id="modeAdv" aria-pressed="false">Advanced calculator</button></div>
-<p class="modenote">The Simple calculator needs just your age, the age you want to retire, the income you want and what you have saved, and uses the usual assumptions for the rest. If you are in the NHS, teachers’, civil service or local government pension, it also asks for your pay. The Advanced calculator lets you change the growth, charges, inflation, State Pension and tax relief, add your employer’s payments, and set the age your work pension starts.</p>`,
+<p class="modenote">Simple needs just your age, the age you retire, the income you want and your savings, and uses the usual assumptions. Advanced lets you change them, add your employer’s payments and set when a work pension starts.</p>`,
     form: `<label for="age">Your age now<input id="age" type="number" step="1" min="16" max="84" inputmode="numeric" placeholder="e.g. 40" autocomplete="off"></label>
 <label for="ret">Age you want to retire<input id="ret" type="number" step="1" min="17" max="85" inputmode="numeric" placeholder="e.g. 67" autocomplete="off"></label>
 <div class="amtrow"><label for="want" class="amtl">Pension income you want</label><span class="ig"><i>£</i><input id="want" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 20000" autocomplete="off"></span><span class="per"><label for="per" class="sr">How often</label><select id="per"><option value="y">a year</option><option value="m">a month</option></select></span><span class="hint">Before tax, in today’s money.</span></div>
@@ -805,7 +805,7 @@ const PAGES = [
         'No. It is a guide to help you plan, not advice or a promise of what you will get. Pensions are complicated, so for your own plans speak to MoneyHelper, which gives free guidance, or a regulated financial adviser.'
       ]
     ],
-    fine: `The State Pension figure was last checked on <span id="checked">${RATES.pen.checked}</span>, and the work pension rules on ${RATES.pen.schChecked}. This calculator is a guide to help you plan and is not financial advice. Pension rules and rates change, so check the figures with GOV.UK, and speak to MoneyHelper or a regulated financial adviser about your own plans.`,
+    fine: `The State Pension figure was last checked on <span id="checked">${RATES.pen.checked}</span>, and the work pension rules on ${RATES.pen.schChecked}. Pension rules and rates change, so check the figures with GOV.UK.`,
     cta: 'Helping clients plan their finances? Keep clients, cases and key dates in one place.'
   },
   {
@@ -908,8 +908,8 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 <script type="application/ld+json">${ld}</script>
 ${configTag}
 ${style}
-<link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202701020155">
+<link rel="stylesheet" href="/site/lively.css?v=202701020400">
+<link rel="stylesheet" href="/calculators/calc.css?v=202701021040">
 </head>
 <body data-calc="${p.key}"${p.key === 'btl' ? ' data-mode="simple" data-tab="btl"' : p.key === 'pen' ? ' data-mode="simple"' : ''}>
 ${header}
@@ -934,7 +934,7 @@ ${p.form}
   <div class="cinfo">
 ${p.info}
 ${EXTRA[p.slug]}
-    <p class="fine">${p.fine || `Rates last checked on <span id="checked">${CHECKED}</span>. This calculator is a guide to help you plan and is not tax, legal or financial advice. Rates change, so check the figures with GOV.UK or a qualified adviser before you rely on them.`}</p>
+    <p class="fine">${p.fine || `Rates last checked on <span id="checked">${CHECKED}</span>. Rates change, so check the figures with GOV.UK before you rely on them.`}</p>
     <h2>Questions</h2>
     <div class="faq">
 ${p.faqs.map(([q, a]) => `      <details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}
@@ -946,8 +946,8 @@ ${p.faqs.map(([q, a]) => `      <details><summary>${esc(q)}</summary><p>${esc(a)
 </main>
 ${footer}
 ${script}</script>
-<script src="/calculators/calc.js?v=202701020155"></script>
-<script src="/site/lively.js?v=1" defer></script>
+<script src="/calculators/calc.js?v=202701021040"></script>
+<script src="/site/lively.js?v=202701020400" defer></script>
 </body>
 </html>
 `;
@@ -1072,8 +1072,8 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 <script type="application/ld+json">${ld}</script>
 ${configTag}
 ${style}
-<link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202701020155">
+<link rel="stylesheet" href="/site/lively.css?v=202701020400">
+<link rel="stylesheet" href="/calculators/calc.css?v=202701021040">
 </head>
 <body>
 ${header}
@@ -1087,13 +1087,12 @@ ${header}
       ${cards}
   </div>
   ${disclaimer(true)}
-  <p class="fine">These are guides to help you plan, not tax, legal or financial advice. Rates change, so check the figures with GOV.UK or a qualified adviser before you rely on them.</p>
   <div class="stamp"><div><h2>Looking after clients, jobs or properties?</h2><p>MySimpleDesk is a simple app for landlords, home owners and tradespeople. Your records are saved in your own OneDrive or Google Drive, and the first year is free.</p></div><a class="btn pri" href="/home">See how it works</a></div>
 </div>
 </main>
 ${footer}
 ${script}</script>
-<script src="/site/lively.js?v=1" defer></script>
+<script src="/site/lively.js?v=202701020400" defer></script>
 </body>
 </html>
 `;

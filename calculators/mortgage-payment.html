@@ -16,9 +16,9 @@
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Mortgage payment calculator","url":"https://mysimpledesk.co.uk/calculators/mortgage-payment","description":"Work out your monthly mortgage payment, repayment or interest only, and what a rate rise would add. Free, nothing to sign up for.","applicationCategory":"FinanceApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"publisher":{"@type":"Organization","name":"MySimpleDesk","url":"https://mysimpledesk.co.uk/home"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How is the monthly payment worked out?","acceptedAnswer":{"@type":"Answer","text":"The standard repayment formula is used, with the interest rate divided by 12 and compounded each month. Your lender may work it out slightly differently, for example by charging interest daily, so your real payment can differ by a small amount."}},{"@type":"Question","name":"Does it include fees, insurance or a fixed-rate period?","acceptedAnswer":{"@type":"Answer","text":"No. It works out the payment on the amount, rate and term you enter, as if the rate stayed the same for the whole term. Most mortgages have a fixed period, after which the rate changes."}},{"@type":"Question","name":"What if I want to overpay?","acceptedAnswer":{"@type":"Answer","text":"Overpaying reduces the amount you owe and the interest you pay. This calculator does not include overpayments, and many lenders limit how much you can overpay each year without a charge."}},{"@type":"Question","name":"Is this advice?","acceptedAnswer":{"@type":"Answer","text":"No. It is an illustration to help you understand the numbers. For advice on which mortgage suits you, speak to a qualified mortgage adviser."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MySimpleDesk","item":"https://mysimpledesk.co.uk/home"},{"@type":"ListItem","position":2,"name":"Free tools and calculators","item":"https://mysimpledesk.co.uk/calculators/"},{"@type":"ListItem","position":3,"name":"Mortgage payment calculator","item":"https://mysimpledesk.co.uk/calculators/mortgage-payment"}]}]}</script>
 <script src="/config.js?v=202611221742"></script>
-<link rel="stylesheet" href="/site/base.css?v=acd71e69">
-<link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202701020155">
+<link rel="stylesheet" href="/site/base.css?v=a366bc60">
+<link rel="stylesheet" href="/site/lively.css?v=202701020400">
+<link rel="stylesheet" href="/calculators/calc.css?v=202701021040">
 </head>
 <body data-calc="mortgage">
 <header>
@@ -52,7 +52,7 @@
 <h3 id="disclaimerH">Important: this is not financial advice</h3>
 <p><b>This calculator is a guide only.</b> It is not financial, mortgage, tax, legal or investment advice, and not a quote, an offer or a recommendation. MySimpleDesk does not give financial advice.</p>
 <p>It gives estimates from the figures you type in and some general assumptions, and it cannot take your own circumstances into account. Rates, rules and lenders’ requirements change, and we cannot promise that the results are accurate, complete or up to date. Please do not rely on them alone when you make a decision, and check important figures with the organisation concerned.</p>
-<p><b>Before you make any financial decision, speak to a regulated financial adviser</b>, such as a mortgage adviser or an independent financial adviser, who can look at your whole situation. Free, impartial guidance is also available from <a href="https://www.moneyhelper.org.uk/" rel="noopener">MoneyHelper</a>.</p>
+<p><b>Before you make any financial decision, speak to a regulated financial adviser</b>, such as a mortgage adviser or an independent financial adviser, who can look at your whole situation. Free, impartial guidance is also available from <a href="https://www.moneyhelper.org.uk/" rel="noopener">MoneyHelper</a>. Our <a href="/terms">terms of use</a> say more (section 6, “Not advice”).</p>
 </div>
     <div id="printsum" class="printonly"></div></div>
   </section>
@@ -74,7 +74,7 @@
 </div>
 <h2>What next?</h2>
 <p>Not sure how much you can borrow? Try the <a href="/calculators/mortgage-affordability">mortgage affordability calculator</a>. Buying a home? Add the <a href="/calculators/stamp-duty">stamp duty</a> to the cash you need on the day. To see whether the payment fits what you earn, work out your <a href="/calculators/income-tax">take-home pay</a> and put it into the <a href="/calculators/budget-planner">household budget planner</a>. Buying to let? Use the <a href="/calculators/buy-to-let">buy to let calculator</a>, which also works out how much deposit you need.</p>
-    <p class="fine">Rates last checked on <span id="checked">12 December 2026</span>. This calculator is a guide to help you plan and is not tax, legal or financial advice. Rates change, so check the figures with GOV.UK or a qualified adviser before you rely on them.</p>
+    <p class="fine">Rates last checked on <span id="checked">12 December 2026</span>. Rates change, so check the figures with GOV.UK before you rely on them.</p>
     <h2>Questions</h2>
     <div class="faq">
       <details><summary>How is the monthly payment worked out?</summary><p>The standard repayment formula is used, with the interest rate divided by 12 and compounded each month. Your lender may work it out slightly differently, for example by charging interest daily, so your real payment can differ by a small amount.</p></details>
@@ -103,13 +103,29 @@
 </footer>
 <script>
 (function () {
-  /* the "I am a" dropdown: choosing a trade opens its page (or scrolls to How it helps for home owners and landlords) */
+  /* the "I am a" dropdown: a trade chosen with the mouse, a finger or a screen reader opens its page at once (or scrolls to How it helps for home owners and landlords).
+     With the keyboard, the arrow keys and typed letters only move through the list and Enter opens the page: an arrow key must not take a keyboard user away from the page.
+     `how` is what the person did last ('key' = an arrow or a letter, 'enter', or '' = mouse, touch or the open list); `held` = a page was picked with the keys and waits for Enter. */
   var tp = document.getElementById('tradePick');
-  if (tp) tp.addEventListener('change', function () {
-    var v = tp.value; if (!v) return;
-    if (v.charAt(0) === '#') { tp.selectedIndex = 0; var t = document.querySelector(v); if (t) t.scrollIntoView({ behavior: 'smooth' }); location.hash = v; }
-    else location.href = v;
-  });
+  if (tp) {
+    var how = '', held = false;
+    var go = function () {
+      var v = tp.value; if (!v) return;
+      if (v.charAt(0) === '#') { tp.selectedIndex = 0; var t = document.querySelector(v); if (t) t.scrollIntoView({ behavior: 'smooth' }); location.hash = v; }
+      else location.href = v;
+    };
+    ['pointerdown', 'mousedown', 'touchstart'].forEach(function (n) { tp.addEventListener(n, function () { how = ''; held = false; }); });
+    tp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { how = 'enter'; if (held) { e.preventDefault(); go(); } return; }
+      if (/^(Tab|Shift|Control|Alt|Meta|Escape)$/.test(e.key)) return;
+      if (e.key === ' ' || e.key === 'F4' || e.altKey) { how = ''; held = false; return; }  /* these open the list: what is chosen there is confirmed by Enter or a click */
+      how = 'key';
+    });
+    tp.addEventListener('change', function () {
+      if (how === 'key') { held = true; return; }
+      go();
+    });
+  }
   var C = window.MD_CONFIG || {}, app = C.appName || 'MySimpleDesk';
   var real = function (v) { return v && !/PASTE/i.test(v) ? v : ''; };
   document.querySelectorAll('[data-app]').forEach(function (e) { e.textContent = app; });
@@ -132,7 +148,7 @@
   try { if (localStorage.getItem('cd.tok2')) document.querySelectorAll('a[href^="/?p="]').forEach(function (a) { a.href = '/'; }); } catch (e) {}
 })();
 </script>
-<script src="/calculators/calc.js?v=202701020155"></script>
-<script src="/site/lively.js?v=1" defer></script>
+<script src="/calculators/calc.js?v=202701021040"></script>
+<script src="/site/lively.js?v=202701020400" defer></script>
 </body>
 </html>

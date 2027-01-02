@@ -404,9 +404,7 @@ const path = require('path');
       canon: (document.querySelector('link[rel=canonical]') || {}).href,
       nav: [...document.querySelectorAll('header nav a')].map((a) => a.getAttribute('href')),
       more: [...document.querySelectorAll('.more a')].map((a) => a.getAttribute('href')),
-      guide: /not a mortgage offer, an illustration or financial advice/.test(
-        document.querySelector('.fine').textContent
-      )
+      guide: /not a mortgage offer or an illustration/.test(document.querySelector('.fine').textContent)
     }));
     ok(mode + ': no sideways scrolling', m.over <= 0, m.over);
     ok(

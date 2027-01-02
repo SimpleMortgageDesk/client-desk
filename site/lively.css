@@ -64,6 +64,11 @@ header.scrolled{box-shadow:0 8px 22px rgba(10,60,45,.09)}
 .tr-card.all .tr-done{display:block;animation:pop .4s ease-out}
 /* the legal pages and other plain pages */
 .legal h2,main h2{position:relative}
+/* printing or saving as PDF shows every section, even ones the visitor has not scrolled to (they only fade in as you scroll) */
+@media print{
+  .rv:not(.in)>*,.rvb:not(.in){opacity:1!important;transform:none!important}
+  .rv.in>*,.rvb.in{animation:none!important}
+}
 @media (prefers-reduced-motion:reduce){
   .hero:before,.hero:after,.hero .btn.pri,.final .btn.pri,.ico .pulse,.flow .arrow,.dataviz .flowline{animation:none}
   .rv:not(.in)>*,.rvb:not(.in){opacity:1;transform:none}

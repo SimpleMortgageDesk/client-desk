@@ -16,8 +16,8 @@
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"MySimpleDesk","applicationCategory":"BusinessApplication","operatingSystem":"Web browser, Android","url":"https://mysimpledesk.co.uk/for/gas-engineers","description":"A simple app for gas and heating engineers: customers, jobs, quotes, invoices, certificates and annual service reminders. Saved in your own OneDrive or Google Drive. First year free.","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP","description":"First year free, no card needed"},"audience":{"@type":"Audience","audienceType":"gas and heating engineers"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can it remind my customers about their annual service?","acceptedAnswer":{"@type":"Answer","text":"The app shows you who is due a service and prompts you to send each customer a message by WhatsApp, text or email. You press send from your own phone."}},{"@type":"Question","name":"Does it replace my gas safety certificate software?","acceptedAnswer":{"@type":"Answer","text":"No. It keeps the certificates you already issue with each job and reminds you when they are due again."}},{"@type":"Question","name":"What does it cost?","acceptedAnswer":{"@type":"Answer","text":"The first year is free and needs no card. After that the price is shown before you pay anything, and you can leave at any time with your records still in your own account."}},{"@type":"Question","name":"Where are my records kept?","acceptedAnswer":{"@type":"Answer","text":"In a folder in your own OneDrive or Google Drive. We do not collect, sell or read your records. Your customers' details are not on our computers, apart from a document PDF a customer sends you with Ask for documents, which waits in our secure storage until your app saves it in your own folder and is then deleted."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MySimpleDesk","item":"https://mysimpledesk.co.uk/home"},{"@type":"ListItem","position":2,"name":"For gas and heating engineers","item":"https://mysimpledesk.co.uk/for/gas-engineers"}]}]}</script>
 <script src="/config.js?v=202611221742"></script>
-<link rel="stylesheet" href="/site/base.css?v=acd71e69">
-<link rel="stylesheet" href="/site/lively.css?v=1">
+<link rel="stylesheet" href="/site/base.css?v=a366bc60">
+<link rel="stylesheet" href="/site/lively.css?v=202701020400">
 </head>
 <body>
 <header>
@@ -44,7 +44,7 @@
     <div>
       <span class="pill"><b>First year free.</b> No card needed.</span>
       <h1>Never miss an annual service or a <em>gas safety record</em> renewal.</h1>
-      <p class="pick"><label for="tradePick"><b>I am a:</b></label><select id="tradePick" aria-label="Choose your trade or profession"><option value="">Choose your trade…</option><option value="/for/landlords">Home owner or landlord</option><option value="/for/mortgage-advisers">Mortgage adviser</option><option value="/for/accountants">Accountant</option><option value="/for/gas-engineers" selected>Gas engineer</option><option value="/for/builders">Plumber, electrician or builder</option><option value="/for/garages">Garage or car repairs (new)</option><option value="/for/hairdressers-and-beauticians">Hair or beauty salon</option><option value="/for/driving-instructors">Driving instructor</option><option value="/for/solicitors">Solicitor</option><option value="/for/architects-and-designers">Architect or designer</option><option value="/for/travel-agents">Travel agent (new)</option><option value="/for/self-employed">Other trade or self-employed</option></select></p>
+      <p class="pick"><label for="tradePick"><b>I am a:</b></label><select id="tradePick" aria-label="Choose your trade or profession" aria-describedby="tpHint"><option value="">Choose your trade…</option><option value="/for/landlords">Home owner or landlord</option><option value="/for/mortgage-advisers">Mortgage adviser</option><option value="/for/accountants">Accountant</option><option value="/for/gas-engineers" selected>Gas engineer</option><option value="/for/builders">Plumber, electrician or builder</option><option value="/for/garages">Garage or car repairs (new)</option><option value="/for/hairdressers-and-beauticians">Hair or beauty salon</option><option value="/for/driving-instructors">Driving instructor</option><option value="/for/solicitors">Solicitor</option><option value="/for/architects-and-designers">Architect or designer</option><option value="/for/travel-agents">Travel agent (new)</option><option value="/for/self-employed">Other trade or self-employed</option></select><span id="tpHint" class="sr">Use the arrow keys to move through the list, then press Enter to open that page.</span></p>
       <p class="lead">A simple diary, job list and reminder app for gas and heating engineers. Customers, jobs, certificates and service dates in one place, with reminders before each one is due.</p>
       <div class="cta">
         <a class="btn pri" href="/?p=register&trade=gas">Start free</a>
@@ -142,13 +142,29 @@
 </footer>
 <script>
 (function () {
-  /* the "I am a" dropdown: choosing a trade opens its page (or scrolls to How it helps for home owners and landlords) */
+  /* the "I am a" dropdown: a trade chosen with the mouse, a finger or a screen reader opens its page at once (or scrolls to How it helps for home owners and landlords).
+     With the keyboard, the arrow keys and typed letters only move through the list and Enter opens the page: an arrow key must not take a keyboard user away from the page.
+     `how` is what the person did last ('key' = an arrow or a letter, 'enter', or '' = mouse, touch or the open list); `held` = a page was picked with the keys and waits for Enter. */
   var tp = document.getElementById('tradePick');
-  if (tp) tp.addEventListener('change', function () {
-    var v = tp.value; if (!v) return;
-    if (v.charAt(0) === '#') { tp.selectedIndex = 0; var t = document.querySelector(v); if (t) t.scrollIntoView({ behavior: 'smooth' }); location.hash = v; }
-    else location.href = v;
-  });
+  if (tp) {
+    var how = '', held = false;
+    var go = function () {
+      var v = tp.value; if (!v) return;
+      if (v.charAt(0) === '#') { tp.selectedIndex = 0; var t = document.querySelector(v); if (t) t.scrollIntoView({ behavior: 'smooth' }); location.hash = v; }
+      else location.href = v;
+    };
+    ['pointerdown', 'mousedown', 'touchstart'].forEach(function (n) { tp.addEventListener(n, function () { how = ''; held = false; }); });
+    tp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { how = 'enter'; if (held) { e.preventDefault(); go(); } return; }
+      if (/^(Tab|Shift|Control|Alt|Meta|Escape)$/.test(e.key)) return;
+      if (e.key === ' ' || e.key === 'F4' || e.altKey) { how = ''; held = false; return; }  /* these open the list: what is chosen there is confirmed by Enter or a click */
+      how = 'key';
+    });
+    tp.addEventListener('change', function () {
+      if (how === 'key') { held = true; return; }
+      go();
+    });
+  }
   var C = window.MD_CONFIG || {}, app = C.appName || 'MySimpleDesk';
   var real = function (v) { return v && !/PASTE/i.test(v) ? v : ''; };
   document.querySelectorAll('[data-app]').forEach(function (e) { e.textContent = app; });
@@ -171,6 +187,6 @@
   try { if (localStorage.getItem('cd.tok2')) document.querySelectorAll('a[href^="/?p="]').forEach(function (a) { a.href = '/'; }); } catch (e) {}
 })();
 </script>
-<script src="/site/lively.js?v=1" defer></script>
+<script src="/site/lively.js?v=202701020400" defer></script>
 </body>
 </html>

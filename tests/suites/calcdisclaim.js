@@ -95,7 +95,8 @@ const { chromium, devices } = require('playwright');
         m.role !== 'note' ||
         !/not financial advice/.test(m.labelled) ||
         missing.length ||
-        JSON.stringify(m.links) !== JSON.stringify(['https://www.moneyhelper.org.uk/|noopener'])
+        JSON.stringify(m.links) !==
+          JSON.stringify(['https://www.moneyhelper.org.uk/|noopener', '/terms|null'])
       )
         bad.push(
           s + ': ' + JSON.stringify({ n: m.n, role: m.role, labelled: m.labelled, missing, links: m.links })
@@ -103,7 +104,7 @@ const { chromium, devices } = require('playwright');
       await ctx.close();
     }
     ok(
-      'every calculator and the list page has the notice once, labelled, with all its sentences and the MoneyHelper link (rel="noopener")',
+      'every calculator and the list page has the notice once, labelled, with all its sentences, the MoneyHelper link (rel="noopener") and the link to the terms',
       bad.length === 0,
       bad.join(' | ')
     );
