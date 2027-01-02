@@ -221,8 +221,8 @@ footer .r{margin-left:auto}
   .pains,.who{grid-template-columns:1fr 1fr}
   .grid,.steps{grid-template-columns:1fr 1fr}
 }
-/* the page links move to a second, swipeable row under the logo and buttons (below 1100px: on a small laptop or an iPad turned sideways one row is too tight and the links broke over two lines) */
-@media (max-width:1100px){
+/* the page links move to a second, swipeable row under the logo and buttons (at 1140px and below: on a small laptop or an iPad turned sideways one row is too tight and the links broke over two lines; a wide font such as DejaVu Sans needs about 1105px, so 1140px leaves room to spare) */
+@media (max-width:1140px){
   header .wrap{flex-wrap:wrap;height:auto;row-gap:0;padding-top:8px}
   nav.links{order:3;flex:1 1 100%;margin:0 0 0 -3px;gap:14px;overflow-x:auto;white-space:nowrap;padding:4px 3px 9px;scrollbar-width:none}
   nav.links a{font-size:14px}
@@ -276,4 +276,4 @@ footer .r{margin-left:auto}
 @media (pointer:coarse){nav.links a,footer .wrap>a{display:inline-block;padding:11px 0;margin:-11px 0}.brand{min-height:44px}summary{padding:9px 0}}
 /* touch screens: the yellow menu pill looks the same size as on a computer and lines up with the other links; only the area that can be tapped is taller (the pill is drawn behind the link) */
 @media (pointer:coarse){nav.links a.ft{position:relative;isolation:isolate;padding:11px 14px;background:none;box-shadow:none}nav.links a.ft::before{content:"";position:absolute;left:0;right:0;top:6px;bottom:6px;border-radius:999px;background:#FFC857;box-shadow:0 0 0 3px #FFC85744;z-index:-1}nav.links a.ft:hover{background:none}nav.links a.ft:hover::before{background:#FFB627}}
-@media (pointer:coarse) and (max-width:1100px){nav.links{padding-top:8px}}
+@media (pointer:coarse) and (max-width:1140px){nav.links{padding-top:8px}}

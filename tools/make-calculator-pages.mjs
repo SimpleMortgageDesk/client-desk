@@ -909,7 +909,7 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 ${configTag}
 ${style}
 <link rel="stylesheet" href="/site/lively.css?v=202701020400">
-<link rel="stylesheet" href="/calculators/calc.css?v=202701021040">
+<link rel="stylesheet" href="/calculators/calc.css?v=202701021240">
 </head>
 <body data-calc="${p.key}"${p.key === 'btl' ? ' data-mode="simple" data-tab="btl"' : p.key === 'pen' ? ' data-mode="simple"' : ''}>
 ${header}
@@ -946,7 +946,7 @@ ${p.faqs.map(([q, a]) => `      <details><summary>${esc(q)}</summary><p>${esc(a)
 </main>
 ${footer}
 ${script}</script>
-<script src="/calculators/calc.js?v=202701021040"></script>
+<script src="/calculators/calc.js?v=202701021240"></script>
 <script src="/site/lively.js?v=202701020400" defer></script>
 </body>
 </html>
@@ -1073,7 +1073,7 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 ${configTag}
 ${style}
 <link rel="stylesheet" href="/site/lively.css?v=202701020400">
-<link rel="stylesheet" href="/calculators/calc.css?v=202701021040">
+<link rel="stylesheet" href="/calculators/calc.css?v=202701021240">
 </head>
 <body>
 ${header}

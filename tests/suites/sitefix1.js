@@ -4,7 +4,7 @@
    3. the "I am a" dropdown: arrow keys and typing only move through the list, Enter opens the page, a mouse or finger choice opens it at once, screen readers are told;
    4. the log in and register email boxes are 16px (an iPhone zooms in on anything smaller);
    5. tap sizes on a phone: the "How it works" link, the tick boxes on the calculators and on the log in screen;
-   6. the top bar never breaks a link over two lines, at any width from 700 to 1240 (the iPad turned sideways, a small laptop);
+   6. the top bar never breaks a link over two lines, at any width from 700 to 1300, in the usual font and a wide one (the iPad turned sideways, a small laptop);
    7. the dots under the home page picture are one row or two even rows, never a row and a stray dot;
    8. the pension page explains itself in a few lines, and the small print does not repeat the notice. */
 const { chromium, devices } = require('playwright');
@@ -45,6 +45,20 @@ const path = require('path');
   const want = (n) => !ONLY.length || ONLY.includes(String(n));
   const flat = (s) => String(s || '').replace(/\s+/g, ' ');
   const pagePath = (p) => new URL(p.url()).pathname;
+  /* the width-sensitive checks run twice: in the usual font and in the wide one GitHub's test machine uses (a link that fits in one and breaks in the other is still a bug) */
+  const widen = (ctx, f) =>
+    ctx.addInitScript((font) => {
+      document.addEventListener('DOMContentLoaded', () => {
+        const st = document.createElement('style');
+        st.textContent =
+          'html,body,input,select,button,textarea{font-family:"' + font + '",sans-serif!important}';
+        document.head.appendChild(st);
+      });
+    }, f);
+  const FONTS = [
+    ['usual font', ''],
+    ['wide font', WIDE]
+  ];
 
   /* 1. stamp duty opens on "Moving home" */
   if (want(1))
@@ -297,67 +311,78 @@ const path = require('path');
   if (want(5)) {
     const pages = ['/home.html'];
     for (const f of fs.readdirSync(path.join(ROOT, 'for'))) if (f.endsWith('.html')) pages.push('/for/' + f);
-    const ctx = await b.newContext({ serviceWorkers: 'block', ...PHONE });
-    const small = [];
-    let seen = 0;
-    for (const u of pages) {
-      const p = await ctx.newPage();
-      await p.goto(BASE + u);
-      await p.waitForTimeout(350);
-      const r = await p.evaluate(() => {
-        const a = document.querySelector('.trustbar a');
-        if (!a) return null;
-        const x = a.getBoundingClientRect();
-        return { w: Math.round(x.width), h: Math.round(x.height) };
-      });
-      if (r) {
-        seen++;
-        if (r.h < 40 || r.w < 40) small.push(u + ' ' + r.w + 'x' + r.h);
+    for (const [fname, font] of FONTS) {
+      const ctx = await b.newContext({ serviceWorkers: 'block', ...PHONE });
+      if (font) await widen(ctx, font);
+      const small = [];
+      let seen = 0;
+      for (const u of pages) {
+        const p = await ctx.newPage();
+        await p.goto(BASE + u);
+        await p.waitForTimeout(350);
+        const r = await p.evaluate(() => {
+          const a = document.querySelector('.trustbar a');
+          if (!a) return null;
+          const x = a.getBoundingClientRect();
+          return { w: Math.round(x.width), h: Math.round(x.height) };
+        });
+        if (r) {
+          seen++;
+          if (r.h < 40 || r.w < 40) small.push(u + ' ' + r.w + 'x' + r.h);
+        }
+        await p.close();
       }
-      await p.close();
-    }
-    await ctx.close();
-    ok(
-      'the "How it works" link in the green bar is at least 40px tall and wide to tap, on all ' +
-        seen +
-        ' pages that have it',
-      seen >= 14 && small.length === 0,
-      seen + ' pages; too small: ' + small.join(' | ')
-    );
+      await ctx.close();
+      ok(
+        'the "How it works" link in the green bar is at least 40px tall and wide to tap, on all ' +
+          seen +
+          ' pages that have it (' +
+          fname +
+          ')',
+        seen >= 14 && small.length === 0,
+        seen + ' pages; too small: ' + small.join(' | ')
+      );
 
-    const boxes = [
-      ['/calculators/stamp-duty.html', '#nonres'],
-      ['/calculators/income-tax.html', '#pgl'],
-      ['/calculators/budget-planner.html', '#budkeep']
-    ];
-    const tiny = [];
-    for (const w of [320, 390]) {
-      for (const [u, sel] of boxes) {
-        const r = await open(u, { viewport: { width: w, height: 800 }, isMobile: true, hasTouch: true });
-        await r.p.waitForSelector(sel, { timeout: 8000 }).catch(() => {});
-        const m = await r.p.evaluate((s) => {
-          const e = document.querySelector(s);
-          if (!e) return null;
-          const x = e.getBoundingClientRect();
-          const l = e.closest('label');
-          return {
-            w: Math.round(x.width),
-            h: Math.round(x.height),
-            row: l ? Math.round(l.getBoundingClientRect().height) : 0
-          };
-        }, sel);
-        if (!m || m.w < 24 || m.h < 24 || m.row < 40) tiny.push(w + ' ' + sel + ' ' + JSON.stringify(m));
-        await r.ctx.close();
+      const boxes = [
+        ['/calculators/stamp-duty.html', '#nonres'],
+        ['/calculators/income-tax.html', '#pgl'],
+        ['/calculators/budget-planner.html', '#budkeep']
+      ];
+      const tiny = [];
+      for (const w of [320, 390]) {
+        for (const [u, sel] of boxes) {
+          const r = await open(
+            u,
+            { viewport: { width: w, height: 800 }, isMobile: true, hasTouch: true },
+            font
+          );
+          await r.p.waitForSelector(sel, { timeout: 8000 }).catch(() => {});
+          const m = await r.p.evaluate((s) => {
+            const e = document.querySelector(s);
+            if (!e) return null;
+            const x = e.getBoundingClientRect();
+            const l = e.closest('label');
+            return {
+              w: Math.round(x.width),
+              h: Math.round(x.height),
+              row: l ? Math.round(l.getBoundingClientRect().height) : 0
+            };
+          }, sel);
+          if (!m || m.w < 24 || m.h < 24 || m.row < 40) tiny.push(w + ' ' + sel + ' ' + JSON.stringify(m));
+          await r.ctx.close();
+        }
       }
+      ok(
+        'the tick boxes (not resident, postgraduate loan, remember my figures) are at least 24px with a row at least 40px tall, at 320 and 390 wide (' +
+          fname +
+          ')',
+        tiny.length === 0,
+        tiny.join(' | ')
+      );
     }
-    ok(
-      'the tick boxes (not resident, postgraduate loan, remember my figures) are at least 24px with a row at least 40px tall, at 320 and 390 wide',
-      tiny.length === 0,
-      tiny.join(' | ')
-    );
   }
 
-  /* 6. the top bar never breaks a link over two lines, and is one row above 1100px */
+  /* 6. the top bar never breaks a link over two lines, and is one row above 1140px */
   if (want(6)) {
     const pages = [
       '/home.html',
@@ -366,107 +391,123 @@ const path = require('path');
       '/calculators/stamp-duty.html',
       '/calculators/index.html'
     ];
+    const ONE_ROW = 1140; /* the home and trade pages switch to two rows at or below this width */
     const widths = [];
-    for (let w = 700; w <= 1240; w += w >= 980 && w <= 1140 ? 2 : 20) widths.push(w);
-    const bad = [];
-    const ctx = await b.newContext({ serviceWorkers: 'block', viewport: { width: 1200, height: 400 } });
-    for (const u of pages) {
-      const p = await ctx.newPage();
-      await p.goto(BASE + u);
-      await p.waitForTimeout(500);
-      for (const w of widths) {
-        await p.setViewportSize({ width: w, height: 400 });
-        await p.waitForTimeout(25);
-        const r = await p.evaluate(() => {
-          const split = [...document.querySelectorAll('header a, header button')]
-            .filter((e) => e.getBoundingClientRect().width > 0)
-            .filter((e) => {
-              const g = document.createRange();
-              g.selectNodeContents(e);
-              return (
-                new Set([...g.getClientRects()].filter((x) => x.width > 2).map((x) => Math.round(x.top / 6)))
-                  .size > 1
-              );
-            })
-            .map((e) => e.textContent.trim().slice(0, 16));
-          const h = document.querySelector('header').getBoundingClientRect().height;
-          const seven = !!document.querySelector('header .wrap.hdr7');
-          const nav = document.querySelector('header nav.links');
-          const brand = document.querySelector('header .brand');
-          const second =
-            nav && brand ? nav.getBoundingClientRect().top >= brand.getBoundingClientRect().bottom - 2 : null;
-          return {
-            split,
-            h: Math.round(h),
-            second,
-            seven,
-            over: document.documentElement.scrollWidth - innerWidth
-          };
-        });
-        if (r.split.length) bad.push(u + '@' + w + ' split: ' + r.split.join('/'));
-        else if (r.over > 0) bad.push(u + '@' + w + ' sideways scroll ' + r.over);
-        else if (w > 1100 && !r.seven && r.h > 80)
-          bad.push(u + '@' + w + ' header is ' + r.h + 'px tall (should be one row)');
-        else if ((w <= 1100 || r.seven) && r.second === false)
-          bad.push(u + '@' + w + ' links are not on their own row');
+    for (let w = 700; w <= 1300; w += w >= 980 && w <= 1200 ? 2 : 20) widths.push(w);
+    for (const [fname, font] of FONTS) {
+      const bad = [];
+      const ctx = await b.newContext({ serviceWorkers: 'block', viewport: { width: 1200, height: 400 } });
+      if (font) await widen(ctx, font);
+      for (const u of pages) {
+        const p = await ctx.newPage();
+        await p.goto(BASE + u);
+        await p.waitForTimeout(500);
+        for (const w of widths) {
+          await p.setViewportSize({ width: w, height: 400 });
+          await p.waitForTimeout(25);
+          const r = await p.evaluate(() => {
+            /* a link is broken when its words sit on lines more than 10px apart (the logo's icon and words differ by a few px, which is not a break) */
+            const split = [...document.querySelectorAll('header a, header button')]
+              .filter((e) => e.getBoundingClientRect().width > 0 && !e.classList.contains('brand'))
+              .filter((e) => {
+                const g = document.createRange();
+                g.selectNodeContents(e);
+                const tops = [...g.getClientRects()].filter((x) => x.width > 2).map((x) => x.top);
+                return tops.length > 1 && Math.max(...tops) - Math.min(...tops) > 10;
+              })
+              .map((e) => e.textContent.trim().slice(0, 16));
+            const h = document.querySelector('header').getBoundingClientRect().height;
+            const seven = !!document.querySelector('header .wrap.hdr7');
+            const nav = document.querySelector('header nav.links');
+            const brand = document.querySelector('header .brand');
+            const second =
+              nav && brand
+                ? nav.getBoundingClientRect().top >= brand.getBoundingClientRect().bottom - 2
+                : null;
+            return {
+              split,
+              h: Math.round(h),
+              second,
+              seven,
+              over: document.documentElement.scrollWidth - innerWidth
+            };
+          });
+          if (r.split.length) bad.push(u + '@' + w + ' split: ' + r.split.join('/'));
+          else if (r.over > 0) bad.push(u + '@' + w + ' sideways scroll ' + r.over);
+          else if (w > ONE_ROW && !r.seven && r.h > 80)
+            bad.push(u + '@' + w + ' header is ' + r.h + 'px tall (should be one row)');
+          else if ((w <= ONE_ROW || r.seven) && r.second === false)
+            bad.push(u + '@' + w + ' links are not on their own row');
+        }
+        await p.close();
       }
-      await p.close();
+      await ctx.close();
+      ok(
+        'the top bar (' +
+          fname +
+          '): no link or button breaks over two lines and nothing scrolls sideways at any width from 700 to 1300 (five pages); on the home and trade pages it is one row above ' +
+          ONE_ROW +
+          'px and at or below ' +
+          ONE_ROW +
+          'px the links have their own swipeable row (the calculator pages keep the two rows up to 1700px on purpose)',
+        bad.length === 0,
+        bad.slice(0, 6).join(' | ') + (bad.length > 6 ? ' ... ' + bad.length + ' in all' : '')
+      );
     }
-    await ctx.close();
-    ok(
-      'the top bar: no link or button breaks over two lines and nothing scrolls sideways at any width from 700 to 1240 (five pages); on the home and trade pages it is one row above 1100px and at or below 1100px the links have their own swipeable row (the calculator pages keep the two rows up to 1700px on purpose)',
-      bad.length === 0,
-      bad.slice(0, 6).join(' | ') + (bad.length > 6 ? ' ... ' + bad.length + ' in all' : '')
-    );
   }
 
   /* 7. the dots under the home page picture */
   if (want(7)) {
-    const ctx = await b.newContext({
-      serviceWorkers: 'block',
-      viewport: { width: 390, height: 800 },
-      isMobile: true,
-      hasTouch: true
-    });
-    const p = await ctx.newPage();
-    await p.goto(BASE + '/home.html');
-    await p.waitForTimeout(600);
-    const widths = [];
-    for (let w = 320; w <= 700; w += 4) widths.push(w);
-    [360, 375, 390, 393, 412, 414, 420, 421, 428, 430].forEach((w) => widths.push(w));
-    const bad = [];
-    let n = 0;
-    for (const w of widths) {
-      await p.setViewportSize({ width: w, height: 800 });
-      await p.waitForTimeout(30);
-      const rows = await p.evaluate(() => {
-        const o = {};
-        const d = [...document.querySelectorAll('.dots .dot')];
-        d.forEach((x) => {
-          const t = Math.round(x.getBoundingClientRect().top);
-          o[t] = (o[t] || 0) + 1;
-        });
-        return {
-          n: d.length,
-          rows: Object.keys(o)
-            .sort((a, c) => a - c)
-            .map((k) => o[k])
-        };
+    for (const [fname, font] of FONTS) {
+      const ctx = await b.newContext({
+        serviceWorkers: 'block',
+        viewport: { width: 390, height: 800 },
+        isMobile: true,
+        hasTouch: true
       });
-      n = rows.n;
-      const r = rows.rows;
-      const fine = r.length === 1 || (r.length === 2 && Math.abs(r[0] - r[1]) <= 1);
-      if (!fine) bad.push(w + ':' + r.join('+'));
-      if (w <= 420 && r.length !== 2) bad.push(w + ' (phone) should be two even rows, got ' + r.join('+'));
+      if (font) await widen(ctx, font);
+      const p = await ctx.newPage();
+      await p.goto(BASE + '/home.html');
+      await p.waitForTimeout(600);
+      const widths = [];
+      for (let w = 320; w <= 700; w += 4) widths.push(w);
+      [360, 375, 390, 393, 412, 414, 420, 421, 428, 430].forEach((w) => widths.push(w));
+      const bad = [];
+      let n = 0;
+      for (const w of widths) {
+        await p.setViewportSize({ width: w, height: 800 });
+        await p.waitForTimeout(30);
+        const rows = await p.evaluate(() => {
+          const o = {};
+          const d = [...document.querySelectorAll('.dots .dot')];
+          d.forEach((x) => {
+            const t = Math.round(x.getBoundingClientRect().top);
+            o[t] = (o[t] || 0) + 1;
+          });
+          return {
+            n: d.length,
+            rows: Object.keys(o)
+              .sort((a, c) => a - c)
+              .map((k) => o[k])
+          };
+        });
+        n = rows.n;
+        const r = rows.rows;
+        const fine = r.length === 1 || (r.length === 2 && Math.abs(r[0] - r[1]) <= 1);
+        if (!fine) bad.push(w + ':' + r.join('+'));
+        if (w <= 420 && r.length !== 2) bad.push(w + ' (phone) should be two even rows, got ' + r.join('+'));
+      }
+      await ctx.close();
+      ok(
+        'the ' +
+          n +
+          ' dots under the home page picture are one row or two even rows at every phone and small tablet width (never a row and a stray dot); two rows up to 420px wide (' +
+          fname +
+          ')',
+        n >= 10 && bad.length === 0,
+        bad.slice(0, 6).join(' | ')
+      );
     }
-    await ctx.close();
-    ok(
-      'the ' +
-        n +
-        ' dots under the home page picture are one row or two even rows at every phone and small tablet width (never a row and a stray dot); two rows up to 420px wide',
-      n >= 10 && bad.length === 0,
-      bad.slice(0, 6).join(' | ')
-    );
   }
 
   /* 8. the pension page explains itself briefly; the small print does not repeat the notice */
