@@ -112,9 +112,9 @@ const path = require('path');
       h.text.slice(0, 300)
     );
     ok(
-      'the closing line links to the Free tools page and says the calculators are guides, not advice',
+      'the closing line links to the Free tools page and says the calculators are guides, not financial advice, so speak to a regulated financial adviser',
       JSON.stringify(h.more) === JSON.stringify(['/calculators/']) &&
-        /They are guides to help you plan, not advice\./.test(h.text),
+        /They are guides to help you plan, not financial advice, so speak to a regulated financial adviser before you make any financial decision\./.test(h.text),
       JSON.stringify(h.more)
     );
     const codes = [];

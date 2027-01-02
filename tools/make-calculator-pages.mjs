@@ -45,8 +45,21 @@ const script = cut('<script>\n(function () {', '})();\n')
 const sb = {};
 vm.createContext(sb);
 vm.runInContext(readFileSync('calculators/calc.js', 'utf8'), sb);
-const { sdBands, sdTotal, mPay, takeHome, budMonthly, btlCalc, affCalc, penCalc, penSpa, gbp, gbp0, RATES } =
-  sb;
+const {
+  sdBands,
+  sdTotal,
+  mPay,
+  takeHome,
+  budMonthly,
+  btlCalc,
+  affCalc,
+  penCalc,
+  penSch,
+  penSpa,
+  gbp,
+  gbp0,
+  RATES
+} = sb;
 const must = (c, m) => {
   if (!c)
     throw new Error(
@@ -60,6 +73,17 @@ const BUY = RATES.fees;
 const attr = (o) => esc(JSON.stringify(o));
 const pct = (x) => Math.round(x * 100);
 const A = (slug, text) => `<a href="/calculators/${slug}">${text}</a>`;
+/* the "not financial advice" notice, the same on every calculator (the plural form is for the page that lists them all). tests/suites/calcdisclaim.js checks it on every page. */
+const disclaimer = (
+  many
+) => `<div class="disclaimer" id="disclaimer" role="note" aria-labelledby="disclaimerH">
+<h3 id="disclaimerH">Important: ${many ? 'these are' : 'this is'} not financial advice</h3>
+<p><b>${many ? 'These calculators are guides' : 'This calculator is a guide'} only.</b> ${many ? 'They are' : 'It is'} not financial, mortgage, tax, legal or investment advice, and ${many ? 'not quotes, offers or recommendations' : 'not a quote, an offer or a recommendation'}. MySimpleDesk does not give financial advice.</p>
+<p>${many ? 'They give' : 'It gives'} estimates from the figures you type in and some general assumptions, and ${many ? 'they cannot' : 'it cannot'} take your own circumstances into account. Rates, rules and lenders’ requirements change, and we cannot promise that the results are accurate, complete or up to date. Please do not rely on them alone when you make a decision, and check important figures with the organisation concerned.</p>
+<p><b>Before you make any financial decision, speak to a regulated financial adviser</b>, such as a mortgage adviser or an independent financial adviser, who can look at your whole situation. Free, impartial guidance is also available from <a href="https://www.moneyhelper.org.uk/" rel="noopener">MoneyHelper</a>.</p>
+</div>`;
+const guideNote = (many) =>
+  `<p class="guide-note"><b>${many ? 'Guides only, not financial advice.' : 'A guide only, not financial advice.'}</b> <a href="#disclaimer">Read the important notice</a> and speak to a regulated financial adviser before you make any financial decision.</p>`;
 
 /* stamp duty: a 350,000 home in England */
 const SDP = 350000;
@@ -295,6 +319,67 @@ const penWorked = `<h2 id="example">Worked example: ${gbp0(PW)} a year from age 
 <p>The State Pension pays ${gbp0(pe.spYr)} a year from age ${PSPA}, so the pot has to pay all of the income for the first year and only the other ${gbp0(PW - pe.spYr)} a year after that. <b>That is about ${gbp0(up(pMid.total))} a month</b>, or about ${gbp0(up(pMid.net))} after ${RATES.pen.rel}% tax relief.</p>
 <p>Growth makes a big difference. If the investments grow at ${pLo.g}% a year instead of ${pMid.g}%, the same income needs about <b>${gbp0(up(pLo.total))}</b> a month, and at ${pHi.g}% about <b>${gbp0(up(pHi.total))}</b>. Type these figures into the calculator above to see the same answers.</p>
 </div>`;
+/* pension with a work pension: a teacher aged 45 on 42,000 who has built up 9,000 a year so far, has 20,000 in other pensions and wants 30,000 a year from 65 (three years
+   before her normal pension age), and the same teacher working on to her normal pension age */
+const SA = 45,
+  SR = 65,
+  SW = 30000,
+  SPOT = 20000,
+  SPAY = 42000,
+  SBUILT = 9000,
+  SID = 'tps';
+const SSPA = penSpa(SA, new Date().getFullYear());
+const SNPA = Math.max(RATES.pen.schMin, SSPA);
+const sch1 = penSch(SID, SPAY, SBUILT, SR - SA, RATES.pen.infl);
+const sch2 = penSch(SID, SPAY, SBUILT, SNPA - SA, RATES.pen.infl);
+const sBase = {
+  age: SA,
+  ret: SR,
+  want: SW,
+  pot: SPOT,
+  sp: RATES.pen.sp,
+  spa: SSPA,
+  end: RATES.pen.end,
+  grow: RATES.pen.grow,
+  chg: RATES.pen.chg,
+  infl: RATES.pen.infl,
+  emp: 0,
+  rel: RATES.pen.rel,
+  pay: SPAY
+};
+const sWith = penCalc({ ...sBase, sch: sch1.total, schAge: SNPA });
+const sWithout = penCalc({ ...sBase, sch: 0 });
+const sLate = penCalc({ ...sBase, ret: SNPA, sch: sch2.total, schAge: SNPA });
+const [sLo, sMid, sHi] = sWith.cols;
+must(
+  SSPA === 68 && SNPA === 68 && sWith.k0 === SNPA - SR && sWith.k1 === SNPA - SR,
+  'the work pension example: State Pension age and normal pension age 68 for someone aged 45, so she stops work three years before both'
+);
+must(
+  sLo.total > sMid.total &&
+    sMid.total > sHi.total &&
+    sHi.total > 0 &&
+    sWithout.cols[1].total > 3 * sMid.total,
+  'the work pension example: the three growth cases all need some saving, and the scheme makes a big difference'
+);
+must(
+  sLate.cols.every((c) => c.total === 0) && sch2.total + sWith.spYr > SW && sch1.total + sWith.spYr > SW,
+  'the work pension example: working on to the normal pension age, the scheme and the State Pension together pay more than she wants'
+);
+const penWorked2 = `<h2 id="example-work">Worked example with a work pension: a teacher who wants ${gbp0(SW)} a year</h2>
+<div class="worked" data-ex-sch="${attr({ id: SID, age: SA, ret: SR, want: SW, pot: SPOT, pay: SPAY, built: SBUILT, spa: SSPA, scheme: Math.round(sch1.total), future: Math.round(sch1.future), need: Math.round(sMid.need), fv: Math.round(sMid.fv), build: Math.round(sMid.build), totals: sWith.cols.map((c) => up(c.total)), without: up(sWithout.cols[1].total), late: Math.round(sch2.total) })}">
+<p>A teacher aged ${SA} in the ${RATES.pen.sch[SID].name} on ${gbp0(SPAY)} a year, who has built up ${gbp0(SBUILT)} a year of pension so far (it is on her statement) and has ${gbp0(SPOT)} in other pensions. She wants ${gbp0(SW)} a year before tax, in today’s money, and would like to retire at ${SR}. The usual figures are used, and her State Pension age is ${SSPA}.</p>
+<table><tbody>
+<tr><td>Pension from her scheme, paid from ${SNPA} (${gbp0(SBUILT)} built so far plus ${gbp0(sch1.future)} from the next ${SR - SA} years)</td><td>${gbp0(sch1.total)} a year</td></tr>
+<tr><td>The State Pension, paid from ${SSPA}</td><td>${gbp0(sWith.spYr)} a year</td></tr>
+<tr><td>Pot needed at ${SR}, to pay the whole ${gbp0(SW)} for the ${SNPA - SR} years before that (the middle case)</td><td>${gbp0(sMid.need)}</td></tr>
+<tr><td>Her ${gbp0(SPOT)} grown to ${SR}</td><td>${gbp0(sMid.fv)}</td></tr>
+<tr><td>Still to build</td><td>${gbp0(sMid.build)}</td></tr>
+<tr class="tot"><td>Saving needed each month</td><td>${gbp0(up(sMid.total))}</td></tr>
+</tbody></table>
+<p>From ${SNPA} the scheme pension and the State Pension together (${gbp0(sch1.total + sWith.spYr)} a year) pay more than the ${gbp0(SW)} she wants, so her pot only has to pay for the ${SNPA - SR} years before that. <b>That is about ${gbp0(up(sMid.total))} a month</b> in the middle case, ${gbp0(up(sLo.total))} if growth is low and ${gbp0(up(sHi.total))} if it is high. Without the scheme pension it would be about <b>${gbp0(up(sWithout.cols[1].total))}</b> a month.</p>
+<p>The age she stops work matters. If she kept working until ${SNPA}, her scheme pension would be ${gbp0(sch2.total)} a year and she would be <b>already covered</b>, with nothing more to save. A pension like this can usually be taken earlier with a reduction, which the calculator does not work out: ask your scheme for an estimate and try it under “Another pension”. Choose the ${RATES.pen.sch[SID].name} and type these figures into the calculator above to see the same answers.</p>
+</div>`;
 const penNext = `<h2>What next?</h2>
 <p>Work out your ${A('income-tax', 'take-home pay')} to see what paying into a pension does to it, and put the monthly saving into the ${A('budget-planner', 'household budget planner')}. Still paying off a home? See what the mortgage costs each month on the ${A('mortgage-payment', 'mortgage payment calculator')}.</p>`;
 
@@ -303,7 +388,7 @@ const EXTRA = {
   'mortgage-payment': mortWorked + '\n' + mortNext,
   'buy-to-let': btlWorked + '\n' + btlNext,
   'income-tax': taxWorked + '\n' + taxNext,
-  'pension-calculator': penWorked + '\n' + penNext,
+  'pension-calculator': penWorked + '\n' + penWorked2 + '\n' + penNext,
   'mortgage-affordability': affWorked + '\n' + affNext,
   'budget-planner': budWorked + '\n' + budNext
 };
@@ -585,15 +670,29 @@ const PAGES = [
     key: 'pen',
     name: 'Pension calculator',
     title: 'Pension calculator: how much to save a month | MySimpleDesk',
-    desc: 'Say how much pension income you want and see how much to save each month to get it, with the State Pension counted. Free, nothing to sign up for.',
+    desc: 'See how much to save each month for the retirement income you want. Counts the State Pension and NHS, teachers’, civil service and council pensions. Free.',
     h1: 'Pension calculator',
-    lead: 'Say how much income you want in retirement, and see how much to pay into your pension each month to get there, with the State Pension counted. Everything is in today’s money. Free, and nothing you type leaves your device.',
+    lead: 'Say how much income you want in retirement, and see how much to pay into your pension each month to get there, with the State Pension counted, and your NHS, teachers’, civil service or council pension if you have one. Everything is in today’s money. Free, and nothing you type leaves your device.',
     before: `<div class="modebar" role="group" aria-label="Version of the calculator"><button type="button" id="modeSimple" aria-pressed="true">Simple calculator</button><button type="button" id="modeAdv" aria-pressed="false">Advanced calculator</button></div>
-<p class="modenote">The Simple calculator needs just your age, the age you want to retire, the income you want and what you have saved, and uses the usual assumptions for the rest. The Advanced calculator lets you change the growth, charges, inflation, State Pension and tax relief, and add your employer’s payments.</p>`,
+<p class="modenote">The Simple calculator needs just your age, the age you want to retire, the income you want and what you have saved, and uses the usual assumptions for the rest. If you are in the NHS, teachers’, civil service or local government pension, it also asks for your pay. The Advanced calculator lets you change the growth, charges, inflation, State Pension and tax relief, add your employer’s payments, and set the age your work pension starts.</p>`,
     form: `<label for="age">Your age now<input id="age" type="number" step="1" min="16" max="84" inputmode="numeric" placeholder="e.g. 40" autocomplete="off"></label>
 <label for="ret">Age you want to retire<input id="ret" type="number" step="1" min="17" max="85" inputmode="numeric" placeholder="e.g. 67" autocomplete="off"></label>
 <div class="amtrow"><label for="want" class="amtl">Pension income you want</label><span class="ig"><i>£</i><input id="want" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 20000" autocomplete="off"></span><span class="per"><label for="per" class="sr">How often</label><select id="per"><option value="y">a year</option><option value="m">a month</option></select></span><span class="hint">Before tax, in today’s money.</span></div>
-<label for="pot">Pension savings you have now (optional)<span class="ig"><i>£</i><input id="pot" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 30000" autocomplete="off"></span><span class="hint">All your pension pots added together. Leave empty if you have none.</span></label>
+<label for="pot">Pension savings you have now (optional)<span class="ig"><i>£</i><input id="pot" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 30000" autocomplete="off"></span><span class="hint">All your pension pots added together, but not a work pension that pays a set income (choose that below). Leave empty if you have none.</span></label>
+<h3 class="fgroup">Your work pension (optional)</h3>
+<label for="sch">Are you in one of these pension schemes?<select id="sch"><option value="" selected>No, or not sure</option>${Object.keys(
+      RATES.pen.sch
+    )
+      .map((k) => '<option value="' + k + '">' + RATES.pen.sch[k].label + '</option>')
+      .join(
+        ''
+      )}<option value="other">Another pension that pays a set amount for life</option></select><span class="hint">These schemes pay an income for life that depends on your pay and how long you are in them. Choose yours and the calculator counts it, so you only save for the rest.</span></label>
+<p id="schinfo" class="schinfo" role="note"></p>
+<label for="spay" class="sch-n">Your pay before tax (a year)<span class="ig"><i>£</i><input id="spay" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 40000" autocomplete="off"></span><span class="hint">Your pay in the scheme, before tax. The pension you build from now on is worked out from it.</span></label>
+<label for="sbuilt" class="sch-n">Pension you have built up so far (a year, optional)<span class="ig"><i>£</i><input id="sbuilt" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 5000" autocomplete="off"></span><span class="hint">From your latest annual benefit statement: the yearly pension built up to date, not the amount projected to retirement. Leave empty if you joined recently or do not know.</span></label>
+<label for="sage" class="sch-n adv">Age the scheme pension starts (optional)<input id="sage" type="number" step="1" min="0" max="100" inputmode="numeric" placeholder="Your State Pension age" autocomplete="off"><span class="hint">Leave empty to use your State Pension age. Older parts of these schemes may pay from 60 or 65: check your statement.</span></label>
+<label for="ofix" class="sch-o">Yearly pension it will pay<span class="ig"><i>£</i><input id="ofix" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 8000" autocomplete="off"></span><span class="hint">The yearly amount your statement shows, before tax, in today’s money. Add them together if you have more than one.</span></label>
+<label for="oage" class="sch-o">Age it starts (optional)<input id="oage" type="number" step="1" min="0" max="100" inputmode="numeric" placeholder="Your State Pension age" autocomplete="off"><span class="hint">Leave empty to use your State Pension age.</span></label>
 <h3 class="fgroup adv">Your pay and your employer</h3>
 <label for="pay" class="adv">Your pay before tax (a year, optional)<span class="ig"><i>£</i><input id="pay" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 40000" autocomplete="off"></span><span class="hint">Only used to show the saving as a share of your pay.</span></label>
 <label for="emp" class="adv">Your employer pays in (a month, optional)<span class="ig"><i>£</i><input id="emp" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 100" autocomplete="off"></span><span class="hint">It counts towards the total, and the calculator shows how much of it you add.</span></label>
@@ -609,6 +708,7 @@ const PAGES = [
     info: `<h2>How the answer is worked out</h2>
 <ol><li><b>The income you want</b> is paid every year from the age you retire until the age you choose (${RATES.pen.end} in the Simple calculator).</li>
 <li><b>The State Pension</b> counts once it starts, so your pension pot only has to pay the rest. Until then, the pot pays all of it.</li>
+<li><b>A work pension</b>, if you choose one, counts in the same way from the age it starts.</li>
 <li><b>The pot you need</b> when you retire is the amount that, while it carries on growing, pays that income for that long.</li>
 <li><b>What you have saved already</b> keeps growing until you retire, and the monthly saving covers the gap.</li></ol>
 <p>Everything is in today’s money. Growth is worked out after charges and after inflation, so the pot you need and the saving are in the same money you spend now. That means the saving rises each year with inflation. If you pay the same cash amount every month and never increase it, you would need to start with more.</p>
@@ -618,11 +718,39 @@ const PAGES = [
 <p>Nobody knows what investments will do, so the table shows three cases: the growth you chose (${RATES.pen.grow}% a year in the Simple calculator) and ${RATES.pen.spread} points lower and higher (${RATES.pen.grow - RATES.pen.spread}% and ${RATES.pen.grow + RATES.pen.spread}%). The same income needs far more saving if growth is low, so it is worth looking at all three. Investments can fall as well as rise, and nothing here is guaranteed.</p>
 <h2>The State Pension</h2>
 <p>The full new State Pension is ${gbp(RATES.pen.sp)} a week in ${RATES.pen.taxYear} (${gbp0(RATES.pen.sp * 52)} a year). You need enough years of National Insurance to get the full amount, usually 35, so <a href="https://www.gov.uk/check-state-pension" rel="noopener">check your own State Pension forecast on GOV.UK</a>. It is paid from your <a href="https://www.gov.uk/state-pension-age" rel="noopener">State Pension age</a>, which depends on when you were born: 66 if you were born before 6 April 1960, 67 if you were born from 6 March 1961 to 5 April 1977, and 68 if you were born on or after 6 April 1978, with some months added for people born in between. The Simple calculator works it out from your age, and the Advanced calculator lets you type yours. The government reviews the age from time to time, so it could change for younger people.</p>
+<h2 id="work-pensions">Work pensions: NHS, teachers’, civil service and local government</h2>
+<p>If you work for the NHS, a school, the civil service or a council, you probably have a pension that pays an income for life, and it may cover a big part of what you want. Choose your scheme under “Your work pension” and the calculator counts it, so you only save for the rest.</p>
+<div class="tw" tabindex="0" role="region" aria-label="How the four work pensions build up"><table><thead><tr><th>Scheme</th><th>Built up each year</th><th>Increased each year while you work</th></tr></thead><tbody>${Object.keys(
+      RATES.pen.sch
+    )
+      .map((k) => {
+        const q = RATES.pen.sch[k];
+        return (
+          '<tr><td>' +
+          q.label +
+          '</td><td>' +
+          q.txt +
+          ' of your pay</td><td>Inflation' +
+          (q.rev > 0 ? ' plus ' + q.rev + '%' : '') +
+          '</td></tr>'
+        );
+      })
+      .join('')}</tbody></table></div>
+<p>In all four the pension is paid from your State Pension age, and never before age ${RATES.pen.schMin}. These are “career average” schemes: each year you build up a slice of pension from that year’s pay, and the slices are increased each year so they keep up with prices (the Consumer Prices Index, CPI). By 1 April 2022 everyone still working in them was building pension this way. Some members also have older “final salary” pension from before then, which is why the pension you have built up so far is best taken from your latest annual benefit statement.</p>
+<h3>How the calculator counts it</h3>
+<ul><li><b>What you have built up so far</b> is the figure you type in. It is kept as it is, with no extra increase.</li>
+<li><b>What you will build from now on</b> is your pay times the rate above, for each year until you retire. Each year’s slice is then increased every year after it by inflation plus the extra in the table. Your pay is taken as staying the same in today’s money, so pay rises above inflation and promotions are not counted.</li>
+<li><b>The pension is counted from its normal pension age</b>, which is your State Pension age (never under ${RATES.pen.schMin}), and it goes up with inflation once it is being paid. If you stop work before then, your pot pays the whole income until it starts.</li>
+<li><b>Taking it earlier</b> is usually possible with a reduction, which the calculator does not work out. Ask your scheme for an estimate at the age you want, then type it under “Another pension” to compare.</li>
+<li><b>Not included:</b> lump sums from the older parts of the schemes, extra pension you have bought, and what you pay into the scheme from your pay.</li></ul>
+<h3>Your State Pension may be lower</h3>
+<p>Most public service pensions were “contracted out” of the additional State Pension until 6 April 2016, and that can make your State Pension lower than the full amount. <a href="https://www.gov.uk/new-state-pension/youve-been-in-a-workplace-personal-or-stakeholder-pension" rel="noopener">GOV.UK explains how</a>, and you can <a href="https://www.gov.uk/check-state-pension" rel="noopener">check your own forecast</a> and type the weekly figure into the Advanced calculator.</p>
+<p>The NHS, teachers’ and local government schemes are run separately in Scotland and Northern Ireland, and the Northern Ireland civil service has its own scheme. They work in a similar way but with their own details, so choose “Another pension” and type the yearly amount from your statement. The same goes for the police, fire and armed forces schemes. The rates above were last checked on ${RATES.pen.schChecked} against the schemes’ own websites and rules: <a href="https://www.nhsbsa.nhs.uk/information-about-nhs-pensions/about-nhs-pension-scheme" rel="noopener">NHS Pensions</a>, <a href="https://www.teacherspensions.co.uk/members/working-life/paying-in/how-your-pension-is-made-up" rel="noopener">Teachers’ Pensions</a>, <a href="https://www.civilservicepensionscheme.org.uk/knowledge-centre/pension-schemes/alpha-scheme-guide/alpha-scheme-guide-general-information-section-01/building-up-your-benefits-section-01b/" rel="noopener">Civil Service Pensions</a> and the <a href="https://www.legislation.gov.uk/uksi/2013/2356" rel="noopener">Local Government Pension Scheme Regulations</a>.</p>
 <h2>Tax</h2>
 <p>The income is before tax. Pension income is taxed like other income, and most people have a tax-free Personal Allowance (${gbp0(RATES.pa)} in ${RATES.pen.taxYear}). Most people can take up to 25% of their pension pot tax-free, and this calculator does not use that. Paying into a pension usually gets tax relief, so it costs you less than the amount that goes into the pension, and the calculator shows both.</p>
 <h2>What this does not include</h2>
 <ul><li><b>Tax</b> on the income you take.</li>
-<li><b>Other income</b>, such as rent, savings or a partner’s pension. Only the State Pension is counted.</li>
+<li><b>Other income</b>, such as rent, savings or a partner’s pension. Only the State Pension and the work pension you choose are counted.</li>
 <li><b>An annuity.</b> The calculator works as if you draw an income from the pot until the age you choose. An annuity pays for life, and what it pays depends on the rates when you buy it.</li>
 <li><b>Fees for advice</b>, or changes to the rules.</li></ul>
 <p>Free, impartial guidance on pensions is available from <a href="https://www.moneyhelper.org.uk/" rel="noopener">MoneyHelper</a>, and a regulated financial adviser can look at your whole picture.</p>`,
@@ -634,6 +762,31 @@ const PAGES = [
       [
         'Does it include the State Pension?',
         `Yes. It counts the full new State Pension (${gbp(RATES.pen.sp)} a week in ${RATES.pen.taxYear}) from your State Pension age, and the pension pot only has to pay the rest. Your own State Pension may be less than the full amount, so check your forecast on GOV.UK and type it into the Advanced calculator.`
+      ],
+      [
+        'I work for the NHS, a school, the civil service or a council. Does the calculator count my pension?',
+        'Yes. Choose your scheme under “Your work pension”, type your pay and, if you know it, the pension you have built up so far. The calculator adds the pension you will build until you retire, counts it from its normal pension age, and shows the saving needed for the rest. It covers the NHS, Teachers’, Civil Service (alpha) and Local Government schemes. For any other pension that pays a set amount, choose “Another pension”.'
+      ],
+      [
+        'How are NHS, teachers’ and civil service pensions worked out?',
+        `They are career average schemes. Each year you build up a slice of pension from that year’s pay: ${Object.keys(
+          RATES.pen.sch
+        )
+          .map(
+            (k) =>
+              RATES.pen.sch[k].txt +
+              ' of pay in the ' +
+              RATES.pen.sch[k].name.replace(' (alpha)', ' alpha scheme')
+          )
+          .join(', ')
+          .replace(
+            /, ([^,]*)$/,
+            ' and $1'
+          )}. Each year what has been built up so far is increased by inflation, plus ${RATES.pen.sch.nhs.rev}% in the NHS scheme and ${RATES.pen.sch.tps.rev}% in the Teachers’ scheme while you are still working. It is paid from your State Pension age, and then goes up with inflation.`
+      ],
+      [
+        'Why could my State Pension be lower if I work in the public sector?',
+        `Most public service pensions were “contracted out” of the additional State Pension until April 2016. If you were contracted out, the new State Pension you get may be less than the full amount (${gbp(RATES.pen.sp)} a week in ${RATES.pen.taxYear}). Check your forecast on GOV.UK and type the weekly figure into the Advanced calculator.`
       ],
       [
         'Are the answers in today’s money?',
@@ -652,7 +805,7 @@ const PAGES = [
         'No. It is a guide to help you plan, not advice or a promise of what you will get. Pensions are complicated, so for your own plans speak to MoneyHelper, which gives free guidance, or a regulated financial adviser.'
       ]
     ],
-    fine: `The State Pension figure was last checked on <span id="checked">${RATES.pen.checked}</span>. This calculator is a guide to help you plan and is not financial advice. Pension rules and rates change, so check the figures with GOV.UK, and speak to MoneyHelper or a regulated financial adviser about your own plans.`,
+    fine: `The State Pension figure was last checked on <span id="checked">${RATES.pen.checked}</span>, and the work pension rules on ${RATES.pen.schChecked}. This calculator is a guide to help you plan and is not financial advice. Pension rules and rates change, so check the figures with GOV.UK, and speak to MoneyHelper or a regulated financial adviser about your own plans.`,
     cta: 'Helping clients plan their finances? Keep clients, cases and key dates in one place.'
   },
   {
@@ -756,7 +909,7 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 ${configTag}
 ${style}
 <link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202701010600">
+<link rel="stylesheet" href="/calculators/calc.css?v=202701020155">
 </head>
 <body data-calc="${p.key}"${p.key === 'btl' ? ' data-mode="simple" data-tab="btl"' : p.key === 'pen' ? ' data-mode="simple"' : ''}>
 ${header}
@@ -765,6 +918,7 @@ ${header}
   <p class="crumbs"><a href="/home">MySimpleDesk</a> &rsaquo; <a href="/calculators/">Free tools and calculators</a></p>
   <h1>${p.h1}</h1>
   <p class="lead">${p.lead}</p>
+  ${guideNote(false)}
   <section class="cbox cfig" style="--cols:${{ stamp: 3, mortgage: 4, aff: 3, btl: 3, pay: 3, pen: 3, budget: 1 }[p.key]}" aria-label="${esc(p.name)}">
     <h2 class="chead">Your figures</h2>
     <p id="ratesnote" class="ratesnote" role="status" hidden></p>
@@ -774,6 +928,7 @@ ${p.form}
     </form>
     <div class="rescol"><div class="res" id="out" aria-live="polite"></div>
     <div class="pdfbar"><button type="button" class="btn ghost" id="savepdf">Save as PDF</button><span class="muted">Opens your print window. Choose “Save as PDF” there.</span></div>
+    ${disclaimer(false)}
     <div id="printsum" class="printonly"></div></div>
   </section>
   <div class="cinfo">
@@ -791,7 +946,7 @@ ${p.faqs.map(([q, a]) => `      <details><summary>${esc(q)}</summary><p>${esc(a)
 </main>
 ${footer}
 ${script}</script>
-<script src="/calculators/calc.js?v=202612181300"></script>
+<script src="/calculators/calc.js?v=202701020155"></script>
 <script src="/site/lively.js?v=1" defer></script>
 </body>
 </html>
@@ -840,7 +995,7 @@ ${script}</script>
     <div class="who tools">
       ${cards}
     </div>
-    <p class="intro tmore" style="margin:26px 0 0"><a href="/calculators/">See all the free tools and calculators</a>. They are guides to help you plan, not advice.</p>
+    <p class="intro tmore" style="margin:26px 0 0"><a href="/calculators/">See all the free tools and calculators</a>. They are guides to help you plan, not financial advice, so speak to a regulated financial adviser before you make any financial decision.</p>
   </div>
 </section>`;
   const a = home.indexOf('<!-- calcs:start -->'),
@@ -868,7 +1023,7 @@ ${script}</script>
     'income-tax':
       'Your income tax, National Insurance, student loan and what you keep after pension in 2026/27, employed or self-employed.',
     'pension-calculator':
-      'Say how much income you want in retirement and see how much to save each month to get it, with the State Pension counted, in a low, a middle and a high growth case.',
+      'Say how much income you want in retirement and see how much to save each month to get it, with the State Pension counted, in a low, a middle and a high growth case. Your NHS, teachers’, civil service or council pension can be counted too.',
     'budget-planner':
       'What comes in and what goes out each month, in four groups, with what is left over each month and each year. Print it or keep it in your browser.'
   };
@@ -918,7 +1073,7 @@ ${icons}<link rel="icon" href="/icon-192.png?v=3">
 ${configTag}
 ${style}
 <link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202701010600">
+<link rel="stylesheet" href="/calculators/calc.css?v=202701020155">
 </head>
 <body>
 ${header}
@@ -927,9 +1082,11 @@ ${header}
   <p class="crumbs"><a href="/home">MySimpleDesk</a> &rsaquo; Free tools and calculators</p>
   <h1>Free tools and calculators</h1>
   <p class="lead">Simple calculators you can use straight away. There is nothing to sign up for, and nothing you type leaves your device.</p>
+  ${guideNote(true)}
   <div class="toolgrid">
       ${cards}
   </div>
+  ${disclaimer(true)}
   <p class="fine">These are guides to help you plan, not tax, legal or financial advice. Rates change, so check the figures with GOV.UK or a qualified adviser before you rely on them.</p>
   <div class="stamp"><div><h2>Looking after clients, jobs or properties?</h2><p>MySimpleDesk is a simple app for landlords, home owners and tradespeople. Your records are saved in your own OneDrive or Google Drive, and the first year is free.</p></div><a class="btn pri" href="/home">See how it works</a></div>
 </div>

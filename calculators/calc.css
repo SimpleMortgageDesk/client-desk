@@ -229,6 +229,20 @@ nav.links a,header .acts .btn{white-space:nowrap}
 body[data-mode="simple"] .adv{display:none!important}
 body[data-mode="simple"] .cfig .fields{--cols:2}
 .linkbtn{border:0;background:none;padding:0;color:var(--acc);font:inherit;text-decoration:underline;cursor:pointer}
+/* pension: the work pension question. The boxes that belong to the choice show when it is made (the page carries data-sch="n" for one of the four schemes, "o" for another pension) */
+body:not([data-sch="n"]) .sch-n,body:not([data-sch="o"]) .sch-o,body:not([data-sch]) .schinfo{display:none}
+.cfig .fields>.schinfo{grid-column:1/-1;margin:0 0 14px;font-size:14px;color:var(--muted);max-width:none}
+/* the "not financial advice" notice, the same on every calculator: a short line under the introduction and the full notice under the results (it prints with them) */
+.guide-note{margin:0 0 16px;font-size:14.5px;color:var(--muted);max-width:760px}
+.guide-note b{color:var(--ink)}
+.disclaimer{margin:18px 0 4px;padding:14px 16px;border:1px solid #E3D3A0;border-left:5px solid #C99A06;border-radius:12px;background:#FFF9E8;color:#3D3205;font-size:14.5px;line-height:1.5;max-width:none}
+.disclaimer h3{margin:0 0 6px;font-size:16px;color:#3D3205}
+.disclaimer{scroll-margin-top:130px}
+.disclaimer p{margin:6px 0 0;max-width:none}
+.disclaimer a{color:#0A5A43;text-decoration:underline}
+.cinfo .tw{overflow-x:auto}
+@media print{.guide-note{display:none!important}}
+.cfig .res .schnote{margin:8px 0 12px;padding:10px 14px;border-radius:12px;background:#F2F7F4;border:1px solid var(--line);font-size:15px;max-width:none}
 /* buy to let: the two tabs, the calculator and the deposit calculator. A field or note marked data-t shows on that tab only. */
 .tabbar{display:flex;gap:4px;margin:0 0 14px;border-bottom:2px solid var(--line)}
 .tabbar button{flex:1 1 0;border:0;background:none;padding:12px 14px;min-height:48px;font:700 16px var(--font);color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;border-radius:10px 10px 0 0}

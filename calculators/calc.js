@@ -102,7 +102,45 @@ var RATES = {
     chg: 0.75,
     infl: 2.5,
     end: 95,
-    rel: 20
+    rel: 20,
+    /* the work pensions the calculator knows: these four pay an income for life from a share of each year's pay ("career average" schemes, which everyone still
+       working in them has built up in since 1 April 2022). rate: the part of each year's pay that becomes yearly pension; rev: the points added to inflation
+       each year to what has been built up while you are still working; schMin: the lowest normal pension age (it is the State Pension age, never under 65).
+       NHS, Teachers' and Local Government are the England and Wales schemes. Checked on 2 January 2027 against: NHSBSA (2015 Scheme: 1/54th, CPI + 1.5%),
+       Teachers' Pensions (career average: 1/57th, CPI + 1.6%), Civil Service Pensions (alpha: 2.32%, CPI), Local Government Pension Scheme Regulations 2013
+       (1/49th, CPI) and GOV.UK (State Pension for people who were contracted out) */
+    schChecked: '2 January 2027',
+    schMin: 65,
+    sch: {
+      nhs: {
+        name: 'NHS Pension Scheme',
+        label: 'NHS Pension Scheme (England and Wales)',
+        rate: 1 / 54,
+        txt: '1/54th',
+        rev: 1.5
+      },
+      tps: {
+        name: 'Teachers’ Pension Scheme',
+        label: 'Teachers’ Pension Scheme (England and Wales)',
+        rate: 1 / 57,
+        txt: '1/57th',
+        rev: 1.6
+      },
+      csps: {
+        name: 'Civil Service Pension Scheme (alpha)',
+        label: 'Civil Service Pension Scheme (alpha)',
+        rate: 0.0232,
+        txt: '2.32%',
+        rev: 0
+      },
+      lgps: {
+        name: 'Local Government Pension Scheme',
+        label: 'Local Government Pension Scheme (England and Wales)',
+        rate: 1 / 49,
+        txt: '1/49th',
+        rev: 0
+      }
+    }
   }
 };
 var $ = function (s) {
@@ -1341,30 +1379,63 @@ function penAnn(r, n) {
   var v = 1 / (1 + r);
   return (1 - Math.pow(v, n)) / (1 - v);
 }
-/* The pot needed pays the whole income for the k0 years before the State Pension starts, then only what the State Pension does not cover (never less than nothing).
+/* The yearly pension a work pension should pay at retirement, in today's money. What you have built up so far ('built') is kept as it is. Each year from now
+   until you retire builds pay x rate, and that slice is increased every year after it by inflation plus 'rev' points; inflation itself drops out in today's
+   money, so the real increase is (1 + infl + rev) / (1 + infl) - 1, and the slice built in the last year has had no increase yet. years: the years to go */
+function penSch(id, pay, built, years, infl) {
+  var s = RATES.pen.sch[id];
+  if (!s) return { built: 0, future: 0, total: 0, g: 0, fac: 0 };
+  var f = infl || 0,
+    g = (1 + (f + s.rev) / 100) / (1 + f / 100) - 1,
+    n = years > 0 ? years : 0,
+    fac = Math.abs(g) < 1e-12 ? n : (Math.pow(1 + g, n) - 1) / g,
+    b = built > 0 ? built : 0,
+    fut = (pay > 0 ? pay : 0) * s.rate * fac;
+  return { built: b, future: fut, total: b + fut, g: g, fac: fac };
+}
+/* The pot needed at retirement to pay the income 'want' a year for N years, when money grows at the real rate r. The State Pension (spYr a year) starts k0 years
+   after retirement and a work pension (sch a year) starts k1 years after it. Every year is paid at its start. Between two start dates the amount the pot has to
+   find is the same each year, so the years are added up in up to three pieces: from the start to the first start date, to the second, and to the end. */
+function penNeed(r, want, spYr, k0, sch, k1, N) {
+  var v = 1 / (1 + r),
+    cuts = [0, Math.min(k0, k1), Math.max(k0, k1), N].map(function (c) {
+      return Math.min(Math.max(c, 0), N);
+    }),
+    total = 0;
+  for (var j = 0; j < 3; j++) {
+    var a = cuts[j],
+      b = cuts[j + 1];
+    if (!(b > a)) continue;
+    total +=
+      Math.max(0, want - (a >= k0 ? spYr : 0) - (a >= k1 ? sch : 0)) * Math.pow(v, a) * penAnn(r, b - a);
+  }
+  return total;
+}
+/* The pot needed pays the whole income until the State Pension (and a work pension, if there is one) starts, then only what they do not cover (never less than nothing).
    i: age, ret (retirement age), want (income a year, today's money, before tax), pot (pounds now), sp (State Pension a week), spa (State Pension age),
    end (the age the income should last to), grow (middle growth, % a year before charges), chg, infl (% a year), emp (employer pays in, a month),
-   rel (tax relief, %), pay (yearly pay, or 0) */
+   rel (tax relief, %), pay (yearly pay, or 0), sch (a work pension, a year in today's money, or 0), schAge (the age it starts, or 0 for the State Pension age) */
 function penCalc(i) {
   var T = i.ret - i.age,
     n = Math.round(T * 12),
     N = i.end - i.ret,
     spYr = i.sp * 52,
     k0 = Math.max(0, i.spa - i.ret),
+    sch = i.sch > 0 ? i.sch : 0,
+    k1 = sch > 0 ? Math.max(0, (i.schAge > 0 ? i.schAge : i.spa) - i.ret) : Infinity,
     pay = i.pay > 0 ? i.pay / 12 : 0;
   return {
     T: T,
     N: N,
     spYr: spYr,
     k0: k0,
+    sch: sch,
+    k1: sch > 0 ? k1 : null,
     cols: [-RATES.pen.spread, 0, RATES.pen.spread].map(function (d) {
       var g = i.grow + d,
         r = (1 + (g - i.chg) / 100) / (1 + i.infl / 100) - 1,
-        v = 1 / (1 + r),
         m = Math.pow(1 + r, 1 / 12) - 1,
-        need =
-          i.want * penAnn(r, Math.min(k0, N)) +
-          (N > k0 ? Math.max(0, i.want - spYr) * Math.pow(v, k0) * penAnn(r, N - k0) : 0),
+        need = penNeed(r, i.want, spYr, k0, sch, k1, N),
         fv = i.pot * Math.pow(1 + r, T),
         fac = Math.abs(m) < 1e-12 ? n : (Math.pow(1 + m, n) - 1) / m,
         total = Math.max(0, (need - fv) / fac),
@@ -1427,6 +1498,38 @@ function penMode(m, quiet) {
   if (!quiet) penHash();
   runPen();
 }
+/* a copy of the figures with some changed */
+function penWith(o, x) {
+  var c = {},
+    k;
+  for (k in o) c[k] = o[k];
+  for (k in x) c[k] = x[k];
+  return c;
+}
+/* The work pension question: shows the boxes that belong to the choice (the page carries data-sch="n" for one of the four schemes, "o" for another pension)
+   and says in a line what the scheme does. Gives back the choice: the scheme's short name, 'other', or '' for none. */
+function syncSch() {
+  var el = $('#sch'),
+    v = el ? el.value : '',
+    S = RATES.pen.sch[v],
+    kind = S ? 'n' : v === 'other' ? 'o' : '',
+    info = $('#schinfo');
+  if (kind) document.body.setAttribute('data-sch', kind);
+  else document.body.removeAttribute('data-sch');
+  if (info)
+    info.textContent = S
+      ? 'You build up ' +
+        S.txt +
+        ' of your pay as yearly pension each year. What you have built up is increased each year by inflation' +
+        (S.rev > 0 ? ' plus ' + S.rev + '%' : '') +
+        ' while you are still working. It is paid from your State Pension age (never under ' +
+        RATES.pen.schMin +
+        '), and goes up with inflation once it is being paid.'
+      : v === 'other'
+        ? 'Use this for a police, fire, armed forces, Scottish or Northern Irish scheme, a company final salary pension, or to try an early-retirement figure your scheme has worked out. It is counted from the age you give, and goes up with inflation once it is being paid.'
+        : '';
+  return kind ? v : '';
+}
 function runPen() {
   var out = $('#out'),
     age = num('#age'),
@@ -1443,6 +1546,12 @@ function runPen() {
     chg = num('#chg'),
     infl = num('#infl'),
     end = num('#end'),
+    sch = syncSch(),
+    spay = num('#spay'),
+    sbuilt = num('#sbuilt'),
+    sage = num('#sage'),
+    ofix = num('#ofix'),
+    oage = num('#oage'),
     Q = RATES.pen,
     year = new Date().getFullYear(),
     up = function (x) {
@@ -1465,6 +1574,7 @@ function runPen() {
     chg = NaN;
     infl = NaN;
     end = NaN;
+    sage = NaN;
   }
   if (isNaN(pot)) pot = 0;
   if (isNaN(pay)) pay = 0;
@@ -1501,6 +1611,14 @@ function runPen() {
     infl < -5 ||
     infl > 20 ||
     end > 120 ||
+    spay < 0 ||
+    spay > 1e7 ||
+    sbuilt < 0 ||
+    sbuilt > 1e6 ||
+    ofix < 0 ||
+    ofix > 1e7 ||
+    sage > 100 ||
+    oage > 100 ||
     [0, 20, 40, 45].indexOf(rel) < 0
   ) {
     out.innerHTML =
@@ -1518,7 +1636,12 @@ function runPen() {
   }
   var wantYr = per === 'm' ? amt * 12 : amt,
     spaUsed = spa > 0 ? spa : penSpa(age, year),
-    r = penCalc({
+    S = Q.sch[sch],
+    built = S ? penSch(sch, spay, sbuilt, ret - age, infl) : null,
+    schYr = built ? built.total : sch === 'other' && ofix > 0 ? ofix : 0,
+    schAge = S ? (sage > 0 ? sage : Math.max(Q.schMin, spaUsed)) : oage > 0 ? oage : spaUsed,
+    payUsed = pay > 0 ? pay : S && spay > 0 ? spay : 0,
+    base = {
       age: age,
       ret: ret,
       want: wantYr,
@@ -1531,8 +1654,10 @@ function runPen() {
       infl: infl,
       emp: emp,
       rel: rel,
-      pay: pay
-    }),
+      pay: payUsed
+    },
+    r = penCalc(penWith(base, { sch: schYr, schAge: schAge })),
+    r0 = schYr > 0 ? penCalc(penWith(base, { sch: 0 })) : null,
     slow = r.cols[0],
     mid = r.cols[1],
     fast = r.cols[2],
@@ -1553,7 +1678,11 @@ function runPen() {
           ret +
           '</span><b>Nothing more</b><span>to save on the middle case</span></div><p class="verdict ok"><b>You are already covered.</b> ' +
           (mid.need <= 0
-            ? 'The State Pension alone pays at least that much.'
+            ? schYr > 0
+              ? 'The State Pension and ' +
+                (S ? 'your ' + S.name : 'the pension you typed') +
+                ' pay at least that much.'
+              : 'The State Pension alone pays at least that much.'
             : 'The pot you have now, growing at ' + rt(mid.g) + ' a year, is enough.') +
           ' Try the low case in the table below to see how much you could need if growth is poor.</p>'
         : '<div class="big wide"><span>To get ' +
@@ -1570,7 +1699,7 @@ function runPen() {
           (rel > 0
             ? 'After ' + rel + '% tax relief it costs you about <b>' + gbp0(up(mid.net)) + '</b> a month'
             : 'With no tax relief it costs you about <b>' + gbp0(up(mid.net)) + '</b> a month') +
-          (pay > 0 ? ', and the total is about ' + pc(mid.share) + ' of your pay' : '') +
+          (payUsed > 0 ? ', and the total is about ' + pc(mid.share) + ' of your pay' : '') +
           '.</p><p>If your investments grow more slowly (' +
           rt(slow.g) +
           ' a year) you would need about <b>' +
@@ -1582,8 +1711,75 @@ function runPen() {
             ? 'about <b>' + gbp0(up(fast.total)) + '</b>.'
             : 'you would not need to save anything more.') +
           '</p>';
+  var schTop = '',
+    schNote = '',
+    without =
+      r0 && r0.cols[1].total > mid.total + 0.5
+        ? ' Without it the middle case would need about <b>' + gbp0(up(r0.cols[1].total)) + '</b> a month.'
+        : '';
+  if (S && schYr > 0) {
+    schTop =
+      '<p class="schnote">Your <b>' +
+      S.name +
+      '</b> pension is counted: about <b>' +
+      gbp0(schYr) +
+      ' a year</b> from age ' +
+      schAge +
+      ', in today’s money' +
+      (built.built > 0 && built.future > 0
+        ? ' (' +
+          gbp0(built.built) +
+          ' built up so far and about ' +
+          gbp0(built.future) +
+          ' from the years you still work)'
+        : built.future > 0
+          ? ' (built from the years you still work)'
+          : ' (what you have built up so far; add your pay to count the years you still work)') +
+      '.' +
+      without +
+      '</p>';
+    schNote =
+      '<p class="note">Your ' +
+      S.name +
+      ' pension is counted from age ' +
+      schAge +
+      (sage > 0 ? '' : ', your normal pension age') +
+      '. Each year ' +
+      S.txt +
+      ' of your pay is built up as yearly pension, and what has been built up is increased each year by inflation' +
+      (S.rev > 0 ? ' plus ' + S.rev + '%' : '') +
+      ' while you are still working. Your pay is taken as staying the same in today’s money. Lump sums from older parts of the scheme, pension you have bought and early-retirement reductions are not worked out.</p>' +
+      (ret < schAge
+        ? '<p class="note">You plan to stop work before age ' +
+          schAge +
+          ', so your pot pays the whole income until the pension starts. These pensions can usually be taken earlier, with a reduction: ask your scheme for an estimate at your age and try it under “Another pension”.</p>'
+        : '');
+  } else if (S) {
+    schTop =
+      '<p class="schnote">Add your pay, and the pension you have built up so far if you know it, and the calculator will count your <b>' +
+      S.name +
+      '</b> pension.</p>';
+  } else if (sch === 'other' && schYr > 0) {
+    schTop =
+      '<p class="schnote">The pension you typed is counted: <b>' +
+      gbp0(schYr) +
+      ' a year</b> from age ' +
+      schAge +
+      ', in today’s money.' +
+      without +
+      '</p>';
+    schNote =
+      '<p class="note">The pension you typed is counted from age ' +
+      schAge +
+      (oage > 0 ? '' : ', your State Pension age') +
+      ', and is taken as going up with inflation once it is being paid.</p>';
+  }
+  if (S && sp >= Q.sp - 0.005)
+    schNote +=
+      '<p class="note">Most public service pensions were “contracted out” of the additional State Pension until April 2016, so your State Pension may be less than the full amount. <a href="https://www.gov.uk/check-state-pension" rel="noopener">Check your forecast on GOV.UK</a> and type the weekly figure into the Advanced calculator.</p>';
   out.innerHTML =
     top +
+    schTop +
     '<h3 class="h3s">The three growth cases</h3><div class="tw" tabindex="0" role="region" aria-label="The pension you need and the monthly saving at low, middle and high growth"><table><thead><tr><th></th><th>Low (' +
     rt(r.cols[0].g) +
     ')</th><th>Middle (' +
@@ -1627,7 +1823,7 @@ function runPen() {
         }) +
         '</tr>'
       : '') +
-    (pay > 0
+    (payUsed > 0
       ? '<tr><td>Share of your pay</td>' +
         cell(function (c) {
           return pc(c.share);
@@ -1654,6 +1850,7 @@ function runPen() {
     '), and charges of ' +
     rt(chg) +
     ' a year come off the growth.</p>' +
+    schNote +
     (ret < mpa
       ? '<p class="note">Most pensions cannot be taken before age ' +
         mpa +
@@ -1707,7 +1904,7 @@ function printSummary() {
       ) +
       '</h2><p>Worked out on ' +
       new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) +
-      '. A guide only, not tax, legal or financial advice. Rates checked ' +
+      '. A guide only: not financial, mortgage, tax, legal or investment advice, and not a quote, an offer or a recommendation. Speak to a regulated financial adviser before you make any financial decision. Rates checked ' +
       esc(
         { btl: RATES.btl.checked, aff: RATES.aff.checked, pen: RATES.pen.checked }[
           document.body.getAttribute('data-calc')
@@ -2336,6 +2533,8 @@ if (typeof window !== 'undefined')
     btlTestRate: btlTestRate,
     affCalc: affCalc,
     penCalc: penCalc,
+    penSch: penSch,
+    penNeed: penNeed,
     penSpa: penSpa,
     RATES: RATES
   };

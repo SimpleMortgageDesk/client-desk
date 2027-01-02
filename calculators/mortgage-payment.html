@@ -18,7 +18,7 @@
 <script src="/config.js?v=202611221742"></script>
 <link rel="stylesheet" href="/site/base.css?v=acd71e69">
 <link rel="stylesheet" href="/site/lively.css?v=1">
-<link rel="stylesheet" href="/calculators/calc.css?v=202701010600">
+<link rel="stylesheet" href="/calculators/calc.css?v=202701020155">
 </head>
 <body data-calc="mortgage">
 <header>
@@ -36,6 +36,7 @@
   <p class="crumbs"><a href="/home">MySimpleDesk</a> &rsaquo; <a href="/calculators/">Free tools and calculators</a></p>
   <h1>Mortgage payment calculator</h1>
   <p class="lead">See your monthly mortgage payment on a repayment and an interest-only mortgage, and what it would be if the rate went up. Free, and nothing you type leaves your device.</p>
+  <p class="guide-note"><b>A guide only, not financial advice.</b> <a href="#disclaimer">Read the important notice</a> and speak to a regulated financial adviser before you make any financial decision.</p>
   <section class="cbox cfig" style="--cols:4" aria-label="Mortgage payment calculator">
     <h2 class="chead">Your figures</h2>
     <p id="ratesnote" class="ratesnote" role="status" hidden></p>
@@ -47,6 +48,12 @@
     </form>
     <div class="rescol"><div class="res" id="out" aria-live="polite"></div>
     <div class="pdfbar"><button type="button" class="btn ghost" id="savepdf">Save as PDF</button><span class="muted">Opens your print window. Choose “Save as PDF” there.</span></div>
+    <div class="disclaimer" id="disclaimer" role="note" aria-labelledby="disclaimerH">
+<h3 id="disclaimerH">Important: this is not financial advice</h3>
+<p><b>This calculator is a guide only.</b> It is not financial, mortgage, tax, legal or investment advice, and not a quote, an offer or a recommendation. MySimpleDesk does not give financial advice.</p>
+<p>It gives estimates from the figures you type in and some general assumptions, and it cannot take your own circumstances into account. Rates, rules and lenders’ requirements change, and we cannot promise that the results are accurate, complete or up to date. Please do not rely on them alone when you make a decision, and check important figures with the organisation concerned.</p>
+<p><b>Before you make any financial decision, speak to a regulated financial adviser</b>, such as a mortgage adviser or an independent financial adviser, who can look at your whole situation. Free, impartial guidance is also available from <a href="https://www.moneyhelper.org.uk/" rel="noopener">MoneyHelper</a>.</p>
+</div>
     <div id="printsum" class="printonly"></div></div>
   </section>
   <div class="cinfo">
@@ -125,7 +132,7 @@
   try { if (localStorage.getItem('cd.tok2')) document.querySelectorAll('a[href^="/?p="]').forEach(function (a) { a.href = '/'; }); } catch (e) {}
 })();
 </script>
-<script src="/calculators/calc.js?v=202612181300"></script>
+<script src="/calculators/calc.js?v=202701020155"></script>
 <script src="/site/lively.js?v=1" defer></script>
 </body>
 </html>

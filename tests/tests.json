@@ -1058,5 +1058,15 @@
   "name": "phonetop",
   "file": "phonetop.js",
   "kind": "browser"
+ },
+ {
+  "name": "calcpensch",
+  "file": "calcpensch.js",
+  "kind": "browser"
+ },
+ {
+  "name": "calcdisclaim",
+  "file": "calcdisclaim.js",
+  "kind": "browser"
  }
 ]

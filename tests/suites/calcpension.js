@@ -828,16 +828,30 @@ const path = require('path');
         /regulated/.test(m.info),
       ''
     );
-    ok(
-      'the only links that leave the site are GOV.UK (State Pension forecast and age) and MoneyHelper, each with rel="noopener"',
-      JSON.stringify(m.links.filter((l) => /^https?:/.test(l)).sort()) ===
-        JSON.stringify([
-          'https://www.gov.uk/check-state-pension|noopener',
-          'https://www.gov.uk/state-pension-age|noopener',
-          'https://www.moneyhelper.org.uk/|noopener'
-        ]),
-      JSON.stringify(m.links)
-    );
+    {
+      /* GOV.UK and MoneyHelper, and for the work pensions the schemes' own websites and the Local Government regulations: nothing else, each with rel="noopener" */
+      const ext = m.links.filter((l) => /^https?:/.test(l));
+      const hosts = [...new Set(ext.map((l) => new URL(l.split('|')[0]).host))].sort();
+      ok(
+        'the only links that leave the site are GOV.UK, MoneyHelper and the four work pension sources, each with rel="noopener"',
+        ext.every((l) => /\|noopener$/.test(l)) &&
+          JSON.stringify(hosts) ===
+            JSON.stringify([
+              'www.civilservicepensionscheme.org.uk',
+              'www.gov.uk',
+              'www.legislation.gov.uk',
+              'www.moneyhelper.org.uk',
+              'www.nhsbsa.nhs.uk',
+              'www.teacherspensions.co.uk'
+            ]) &&
+          ext.includes('https://www.gov.uk/check-state-pension|noopener') &&
+          ext.includes('https://www.gov.uk/state-pension-age|noopener') &&
+          ext.includes(
+            'https://www.gov.uk/new-state-pension/youve-been-in-a-workplace-personal-or-stakeholder-pension|noopener'
+          ),
+        JSON.stringify(ext)
+      );
+    }
     ok(
       'one heading, the canonical address, every box has a label, and the answer is announced to screen readers',
       m.h1 === 'Pension calculator' &&
@@ -846,7 +860,22 @@ const path = require('path');
         m.live === 'polite',
       JSON.stringify([m.h1, m.canon, m.labelled, m.live])
     );
-    ok('six questions and answers', m.faq.length === 6, JSON.stringify(m.faq));
+    ok(
+      'nine questions and answers, with the three about work pensions after the State Pension one',
+      JSON.stringify(m.faq) ===
+        JSON.stringify([
+          'How much should I save each month for a pension?',
+          'Does it include the State Pension?',
+          'I work for the NHS, a school, the civil service or a council. Does the calculator count my pension?',
+          'How are NHS, teachers’ and civil service pensions worked out?',
+          'Why could my State Pension be lower if I work in the public sector?',
+          'Are the answers in today’s money?',
+          'What growth does it assume?',
+          'Does it include tax?',
+          'Is this financial advice?'
+        ]),
+      JSON.stringify(m.faq)
+    );
     await ctx.close();
   }
 
